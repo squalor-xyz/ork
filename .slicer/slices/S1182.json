@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of s476, project slicer, item s476:\n\nwhen the brief lists \"Files changed after the spec\", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read\n\nEvidence: fcec979b shifted the `add` subparser from cli_parser.py:534-554 to 544-564; s476's Files still cites 534-554"
+      "body": "The \"Files anchors moved\" sections of the briefs already flag anchors that later commits moved or changed (S950, S954). They also give the current range of the symbol, heading, paragraph or list item that the bullet names, but only for Go and Markdown files. `NamedTargets` in `internal/codemap/codemap.go` returns nothing for Python, JavaScript and C#, although `itemsOf` already lists their symbols. A reader of a moved or changed anchor in such a file gets the shifted range or \"read it again\", and has to find the symbol by hand. The reported case was in a Python file.\n\nThe owner chose to name the current range of a cited Python, JavaScript or C# symbol on moved or changed anchors (`briefs.anchor-drift-scope`, option 1, adj 1297). Anchors whose lines no later commit moved or changed stay unflagged. A cited block that is not a named function, class, type, method or property gets no added sentence."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/codemap/codemap.go:285-333` (`NamedTargets`; `itemsOf` and `namedItem` are reused)\n- `internal/codemap/codemap_test.go:65-95` (the new `TestNamedTargetsScripts` goes beside `TestNamedTargets`)\n- `docs/design.md:4099-4105` (the S1042 paragraph)\n- `landed-changed/S1182.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestNamedTargetsScripts` (`internal/codemap/codemap_test.go`, new): a table over three files written in a temp root, comparing the result of `NamedTargets` with the expected targets. It fails now because these extensions give no targets.\n  - Python file: top-level `run` on lines 1-2; decorated `main` with its decorator on line 4 and its end on line 6; class `C` with methods `run` (lines 9-10) and `stop`; class `D` with method `stop` (lines 16-17). A note naming `main` gives func `main` 4-6. `C.run` gives method `C.run` 9-10. `run` gives the top-level func `run` 1-2. `D.stop` gives method `D.stop` 16-17. `stop` alone gives none, because two methods have that name. A name the file does not define gives none.\n  - JavaScript file: `function add` on lines 1-3 and an arrow function `sub` with a braced body on lines 5-7. A note naming both, in that order, gives func `add` 1-3 then func `sub` 5-7.\n  - C# file: class `Foo` on lines 1-10 with a constructor on lines 3-5 and method `Bar` on lines 7-9. `Foo` gives type `Foo` 1-10, not the constructor. `Bar` and `Foo.Bar` each give method `Foo.Bar` 7-9. `Foo.Foo` gives the constructor, 3-5."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/codemap/codemap.go`, add a case for `.py`, `.js` and `.cs` to the extension switch of `NamedTargets`. It takes the items from `itemsOf`. It reads each backticked span of the note that is an identifier or a dotted chain of identifiers, where an identifier may hold `$`. It appends targets in note order without repeats, as the Go case does.\n2. Resolve each span this way. If exactly one item has the span as its `item.Name` (the outline name, such as `C.run` or `Foo`), that item is the target. If no item has that name, `namedItem` looks for a unique bare name. If several items have the name, there is no target. The Go and Markdown cases stay as they are.\n3. Update the doc comment of `NamedTargets` to say what a Python, JavaScript or C# note gives (S1182, *proposed*, adj 1297).\n4. Leave `internal/engine/anchordrift.go` unchanged: `fileAnchorDrift` already calls `NamedTargets` for every path. `filesPassages` in `internal/engine/specfilechanges.go` calls it too, so \"Files changed after the spec\" will also use a named symbol's range for these languages, as it does for Go. Leave Files resolution (`resolvePath`) as it is.\n5. In `docs/design.md`, extend the S1042 paragraph by changing or rewrapping its lines, not by inserting a bare line: *Proposed (S1182, adj 1297):* a Python, JavaScript or C# bullet that names a symbol in backticks, bare or dotted, gets its current range the same way.\n6. Run the Check commands. Write the changelog entry with `slicer changelog add S1182 --text 'Files anchors moved lines now give the current range of a Python, JavaScript or C# symbol the bullet names.'` Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: in the Files anchors moved sections of the spec-check and worker briefs, a moved or changed anchor in a Python, JavaScript or C# file whose bullet names a symbol in backticks also gives that symbol's current range, under the same rules as for Go.\n\n- `go -C DIR test -v -run TestNamedTargetsScripts ./internal/codemap` passes.\n- `go -C DIR test -v -run TestNamedTarget ./internal/codemap` passes, including the existing Go and Markdown target tests.\n- `go -C DIR test -v -run TestFileAnchorDrift ./internal/engine` passes.\n- `go -C DIR test -v -run TestFilesPassages ./internal/engine` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
