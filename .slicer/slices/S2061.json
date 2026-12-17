@@ -1,0 +1,39 @@
+{
+  "id": "S2061",
+  "title": "give the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S23, project ainal, item S23:\n\ngive the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID\n\nEvidence: S23 waits on open adj 55 and 56, the prompt says not to ask an open question, and a slice that is not ready must still carry a question block"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

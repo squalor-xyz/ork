@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2061,
+  "next_id": 2062,
   "preamble": "",
   "passes": [
     {
@@ -58876,7 +58876,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cec8fcb3-067b-4eec-959e-a74974a5459f",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T10:12:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -93047,6 +93062,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-70d36266",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2061",
+      "title": "give the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID",
+      "short_title": "give the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ec333830",
         "pass": "v1.6",
         "group": "",
         "reason": "",
