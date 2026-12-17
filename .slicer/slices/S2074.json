@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1138, project ork, item S1138:\n\nhave the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts\n\nEvidence: S1138 Failing tests holds `../b` in a backticked span; the brief listed only the absolute `/a` lines, while citedPaths treats `../b` as a missing cited path"
+      "body": "A launch refuses a slice that cites a path that does not exist (adj 1029, `CheckCitedPaths`). The spec check does not say so. `roleCitedPaths` drops the missing list, so a spec can pass the check and then fail when the wave starts it.\n\nThe spec check of S1138 showed this. Its Failing tests section held a missing ../ relative path in a code span. The brief listed only the absolute paths, under the absolute-paths section, while the launch check treats the relative one as a missing cited path. The spec check brief should list each path the launch would refuse, so the spec is fixed before the wave starts."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citedpaths.go`\n- `internal/engine/speccheck.go:456-632`\n- `internal/engine/speccited_test.go`\n- `docs/design.md:3257-3262`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citedpaths.go`, add a helper for the spec check that returns the missing list of `citedPaths` for one slice's JSON, one finding line for each path, saying that the path is cited and does not exist. It takes the project root, the slice's launch worktree and the run store root. It reads the home dir as `roleCitedPaths` does. Do not write a second path parser, so the list and the launch refusal follow the same skip rules.\n2. In the same file, add a function that builds the brief section titled Cited paths that do not exist, in the shape of `newFilesExistSection`: lines prefixed with the slice id, ids sorted, and nil when no slice has a finding. The closing text says that a launch refuses a slice that cites any of these paths (adj 1029), and asks the role to write a Finding: line after the slice's Ready with a fix: correct the path, create the file it names, mark a file the slice creates as (new) on its Files line, or remove the citation.\n3. In `runSpecCheckOnce` in `internal/engine/speccheck.go`, collect the findings for each item in the existing loop over `cfg.Items`. Pass `worktreePath(cfg.Project, id)` as the worktree, not the project root, so that the paths skipped are the ones a launch skips. Pass `filepath.Dir(d.Store.Dir)` as the store root, as `CheckCitedPaths` does. Append the section to the brief with the other finding sections.\n4. Leave `roleCitedPaths`, `CheckCitedPaths` and the spec draft and carve briefs as they are. A missing path still does not stop the spec check.\n5. In `docs/design.md`, add a new paragraph for S2074, marked *proposed*, beside the other spec check brief lists, with a blank line before and after it. Cite the code as (`internal/engine/citedpaths.go`, `citedPaths`) or the new function's name, with no line number.\n6. Write the changelog entry with `slicer changelog add S2074 --text '...'`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec check brief names, for each slice, every cited path that would make its launch fail, and has no such section when there is none.\n\n- `go -C DIR test -run TestSpecCheckBriefListsMissingCitedPaths ./internal/engine`\n- `go -C DIR test -run TestSpecRolesNameCitedPaths ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
