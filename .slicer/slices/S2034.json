@@ -1,0 +1,39 @@
+{
+  "id": "S2034",
+  "title": "Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1272 was decided to file it:\n\nProposal: Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go\nRole: reviewer\nRun: ork-20261217-031152-27b4a73a\nProject: ainal\nItem: S28\nEvidence: `proto/target/debug/ainal check TMPDIR/p1.ainal` was denied, so a diagnostic finding could only be traced by hand"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
