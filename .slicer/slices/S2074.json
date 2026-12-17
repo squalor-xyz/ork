@@ -1,0 +1,39 @@
+{
+  "id": "S2074",
+  "title": "have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1138, project ork, item S1138:\n\nhave the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts\n\nEvidence: S1138 Failing tests holds `../b` in a backticked span; the brief listed only the absolute `/a` lines, while citedPaths treats `../b` as a missing cited path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
