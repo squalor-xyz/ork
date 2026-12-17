@@ -19004,3 +19004,26 @@
 {"when": "2026-12-17T06:23:54Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T06:23:54Z", "item": "S1139", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T06:28:17Z", "item": "S1148", "action": "retire", "from": "open", "to": "retired", "note": "Covered by cited reference paths (adj 1029, adj 1280): a port slice gets its Python file by citing its path."}
+{"when": "2026-12-17T06:39:35Z", "item": "S1151", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T06:39:35Z", "item": "S1151", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T06:39:36Z", "item": "S1151", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T06:39:36Z", "item": "S1151", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T06:39:36Z", "item": "S1151", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T06:39:37Z", "item": "S1151", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T06:40:55Z", "item": "S2044", "action": "add", "from": "", "to": "open", "note": "Show `auto_answer` in the TUI settings view"}
+{"when": "2026-12-17T06:40:56Z", "item": "S2044", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T06:40:56Z", "item": "S2044", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T06:40:57Z", "item": "S2044", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T06:40:57Z", "item": "S2045", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for `ork show` with answers ork gave"}
+{"when": "2026-12-17T06:40:58Z", "item": "S2045", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T06:40:58Z", "item": "S2045", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T06:40:59Z", "item": "S2045", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T06:40:59Z", "item": "S2046", "action": "add", "from": "", "to": "open", "note": "Print the chosen option's summary under `questions answered by ork:`"}
+{"when": "2026-12-17T06:41:00Z", "item": "S2046", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T06:41:00Z", "item": "S2046", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T06:41:01Z", "item": "S2046", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T06:41:01Z", "item": "S2047", "action": "add", "from": "", "to": "open", "note": "Tell roles when ork, not the owner, gave an answer"}
+{"when": "2026-12-17T06:41:01Z", "item": "S2047", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T06:41:02Z", "item": "S2047", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-17T06:41:02Z", "item": "S2047", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T06:43:31Z", "item": "S1969", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}

@@ -1,0 +1,39 @@
+{
+  "id": "S2045",
+  "title": "Add a CLI render fixture for `ork show` with answers ork gave",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261217-051308-f051a5e3 for S1899 (discovered from S1899):\n\nAdd a CLI render fixture for `ork show` with answers ork gave\nNo fixture prints `answer (ork):` or `questions answered by ork:`, so the approval card cannot show the owner the new output. CONFIRMED by a search of the 10 renders. `internal/cli/render_test.go` is not in this slice's Files.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

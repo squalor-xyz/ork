@@ -1,0 +1,39 @@
+{
+  "id": "S2047",
+  "title": "Tell roles when ork, not the owner, gave an answer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261217-051308-f051a5e3 for S1899 (discovered from S1899):\n\nTell roles when ork, not the owner, gave an answer\nLater briefs credit ork's answers to the owner. `internal/engine/round.go:481` writes \"The owner answered:\", `internal/engine/round.go:1134` writes \"Owner answered:\", and `otherAnswersSection` (`internal/engine/round.go:77`) uses the title \"Answers the owner gave other roles\" and calls them settled. A reviewer or gate can then treat ork's default as an owner decision. The slice asks only that the brief hold the answer and that `ork show` mark it, so this is not a defect against the spec. CONFIRMED by reading.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
