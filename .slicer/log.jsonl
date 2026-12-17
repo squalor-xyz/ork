@@ -19035,3 +19035,5 @@
 {"when": "2026-12-17T06:59:29Z", "item": "S1157", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T07:07:33Z", "item": "S2048", "action": "add", "from": "", "to": "open", "note": "add `rg --files` (or a read-only file-listing form) to the allowed forms, or name `ork api outline` for listing files"}
 {"when": "2026-12-17T07:07:34Z", "item": "S2048", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T07:20:38Z", "item": "S2049", "action": "add", "from": "", "to": "open", "note": "git: allow git diff --no-index against /dev/null in the worktree sandbox"}
+{"when": "2026-12-17T07:20:39Z", "item": "S2049", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2049,
+  "next_id": 2050,
   "preamble": "",
   "passes": [
     {
@@ -92465,6 +92465,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5a9a7e00",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2049",
+      "title": "git: allow git diff --no-index against /dev/null in the worktree sandbox",
+      "short_title": "git: allow git diff --no-index against /dev/null in the worktree sandbox",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1139",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-git-06649b65",
         "pass": "v1.6",
         "group": "",
         "reason": "",
