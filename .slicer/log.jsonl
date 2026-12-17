@@ -19213,3 +19213,9 @@
 {"when": "2026-12-17T12:07:16Z", "item": "S1176", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-17: reviewers can already run git archive from a Python script (adj 1293)."}
 {"when": "2026-12-17T12:09:00Z", "item": "S2067", "action": "add", "from": "", "to": "open", "note": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note"}
 {"when": "2026-12-17T12:09:01Z", "item": "S2067", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:25:41Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T12:25:41Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T12:25:42Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T12:25:42Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T12:25:43Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T12:25:44Z", "item": "S1138", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
