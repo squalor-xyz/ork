@@ -1,0 +1,39 @@
+{
+  "id": "S2065",
+  "title": "Files resolution should give symbol ranges for Python files, since `ork api outline` already reads Python",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-104734-f90f0d69, project ainal, item S34:\n\nFiles resolution should give symbol ranges for Python files, since `ork api outline` already reads Python\n\nEvidence: the brief says models.py, cli.py and the test files are \"not a Go or Markdown file\", while the helper text lists Python among the outline languages"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

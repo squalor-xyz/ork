@@ -19170,6 +19170,11 @@
 {"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "note", "from": "", "to": "", "note": "Second case, 2026-12-17 05:18 ET: run ork-20261217-100949-7b", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3"}
 {"when": "2026-12-17T10:20:11Z", "item": "S1170", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T10:32:07Z", "item": "S1171", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:50:58Z", "item": "S1171", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T10:57:37Z", "item": "S1171", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T11:02:40Z", "item": "S1171", "action": "note", "from": "", "to": "", "note": "The design doc now describes the new section as separate fro", "by": "Jon Robbins"}
+{"when": "2026-12-17T11:02:40Z", "item": "S1171", "action": "status", "from": "started", "to": "done", "note": "The design doc now describes the new section as separate from Files changed after the spec, with the commit scope that the code uses, and the header comment states the adj 1289 scope as decided.", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:21:12Z", "item": "S1170", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:33:24Z", "item": "S1170", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-17T10:37:54Z", "item": "S1170", "action": "note", "from": "", "to": "", "note": "Files resolution now adds a Locked testdata paragraph for a ", "by": "Jon Robbins"}
@@ -19190,3 +19195,5 @@
 {"when": "2026-12-17T10:57:26Z", "item": "S1172", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-17T11:22:28Z", "item": "S1172", "action": "note", "from": "", "to": "", "note": "A UI pass brief holds a \"TUI views unchanged\" section when a", "by": "Jon Robbins"}
 {"when": "2026-12-17T11:22:29Z", "item": "S1172", "action": "status", "from": "started", "to": "done", "note": "A UI pass brief holds a \"TUI views unchanged\" section when a slice diff changes no TUI render code or golden file (comments aside, compared token by token with go/scanner) and still asks for the renders; the design doc now names the no-TestRenderTUIViews case; the full suite passes (7294 tests).", "by": "Jon Robbins"}
+{"when": "2026-12-17T11:07:02Z", "item": "S2065", "action": "add", "from": "", "to": "open", "note": "Files resolution should give symbol ranges for Python files, since `ork api outline` already reads Python"}
+{"when": "2026-12-17T11:07:03Z", "item": "S2065", "action": "promote", "from": "", "to": "", "note": ""}

@@ -171,8 +171,9 @@ func filesChangedFindings(paths []string, byPath, passages map[string][]string) 
 // filesChangedAfterSpec lists the Files paths of the slice in raw that
 // commits changed after the spec's last write. For a path whose entry names a
 // passage it also asks git log -L for the commits in it (S1482, proposed).
-// A slicer log or --name-only git log failure gives nil.
-func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []byte) []string {
+// It also returns the short hashes of those commits, each once, in path order
+// (S1171, proposed). A slicer log or --name-only git log failure gives nil.
+func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []byte) ([]string, []string) {
 	files := filesBodyFromSlice(string(raw))
 	var paths []string
 	for p := range checkFilesPaths(files) {
@@ -186,18 +187,18 @@ func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []b
 		paths = append(paths, p)
 	}
 	if len(paths) == 0 {
-		return nil
+		return nil, nil
 	}
 	slices.Sort(paths)
 	wrote, found, err := d.Slicer.LastSpecWrite(ctx, root, id)
 	if err != nil || !found {
-		return nil
+		return nil, nil
 	}
 	since := "--since=" + wrote.UTC().Format(time.RFC3339)
 	args := []string{"-C", root, "log", since, changedLogFormat, "--name-only", "--relative", "HEAD", "--"}
 	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: append(args, paths...), Timeout: 30 * time.Second})
 	if err != nil {
-		return nil
+		return nil, nil
 	}
 	byPath := parseChangedLog(string(res.Stdout))
 	ranges := filesPassages(root, files, paths)
@@ -216,7 +217,16 @@ func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []b
 		}
 		passages[p] = changedLabels(string(res.Stdout))
 	}
-	return filesChangedFindings(paths, byPath, passages)
+	var commits []string
+	for _, p := range paths {
+		for _, label := range byPath[p] {
+			hash, _, _ := strings.Cut(label, " ")
+			if !slices.Contains(commits, hash) {
+				commits = append(commits, hash)
+			}
+		}
+	}
+	return filesChangedFindings(paths, byPath, passages), commits
 }
 
 // filesChangedSection is the advisory brief section, or nil when no slice

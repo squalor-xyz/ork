@@ -85,10 +85,13 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    choice that is the owner's open in the text: interfaces, data models, new
    components and tradeoffs. Ask the owner about them in `## Owner needed` instead and
    keep that part of the text neutral. When the slice only edits `.md` files and
-   removes a concept, write one line in **Implement** that starts with `Removed phrases:`.
+   removes a concept, or when a step in any slice renames or rewrites a string such
+   as a path, a name or a term, write one line in **Implement** that starts with
+   `Removed phrases:`.
    Put no list marker, step number or backticks around that line. For example:
-   Removed phrases: "open question", "design.md section 10". The line names the phrases
-   the removed concept used, so ork lists the guidance lines that still contain them.
+   Removed phrases: "open question", "design.md section 10". The line names the old
+   strings in double quotes, so ork lists the guidance lines that still contain them,
+   and the lines that later commits add.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 
