@@ -1,0 +1,39 @@
+{
+  "id": "S2052",
+  "title": "Show the python3 Check grant in the spec-check, spec-draft and carve briefs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261217-081149-46656430 for S1119 (discovered from S1119):\n\nShow the python3 Check grant in the spec-check, spec-draft and carve briefs\nThese briefs take the implementer's plain allowlist (`speccheck.go:638`, `specdraft.go:707`, `carve.go:109`), without the new grant. A `python3 gen.py` Check line whose script is committed is therefore still classified there as a command ork runs, although the implementer can now run it. CONFIRMED by reading the code; I did not render those briefs. This slice's spec names only the reviewer and gate briefs.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
