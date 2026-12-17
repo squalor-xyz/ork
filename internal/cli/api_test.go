@@ -230,7 +230,7 @@ func TestAPIRefsDirGuards(t *testing.T) {
 func apiCitedFixture(t *testing.T) (app *App, file, dir string) {
 	t.Helper()
 	app = apiFixture(t)
-	outside := t.TempDir()
+	outside := resolvedTemp(t)
 	file = filepath.Join(outside, "cited", "ids.py")
 	dir = filepath.Join(outside, "lib")
 	for name, body := range map[string]string{

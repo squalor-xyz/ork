@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2072 items · — 463 · done 1117 · retired 492
+2072 items · — 462 · done 1118 · retired 492
 
 ## v1.6
 
@@ -779,7 +779,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 718 | S2021 | CI failed: CI on 2596672 |  | - |  | Duplicate of S2023: same CI run (49898767238), the daemon test segmentation fault. | retired |
 | 719 | [S2023](slices/S2023.md) | CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause | S | 2 |  | Closed under adj 1263: 31 completed CI runs on main contain S2018 (first 49899763507, last 49980319860), all successful, with no segmentation fault. The cause was not proven. Reopen if the crash recurs. · discovered from S2018 | retired |
 | 720 | [S2040](slices/S2040.md) | Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites |  | 1 |  | discovered from S2016 | done |
-| 721 | [S2072](slices/S2072.md) | Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS |  | 1 |  | discovered from S1135 | — |
+| 721 | [S2072](slices/S2072.md) | Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS |  | 1 |  | discovered from S1135 | done |
 
 ---
 
