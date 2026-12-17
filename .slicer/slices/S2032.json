@@ -1,0 +1,39 @@
+{
+  "id": "S2032",
+  "title": "support Rust (.rs) in `ork api outline` and `ork api sym`, so the outline step works for proto/src/types.rs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-031152-27b4a73a, project ainal, item S28:\n\nsupport Rust (.rs) in `ork api outline` and `ork api sym`, so the outline step works for proto/src/types.rs\n\nEvidence: `ork api outline proto/src/types.rs` returned \"outline reads a .go, .cs, .js, .py or .md file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
