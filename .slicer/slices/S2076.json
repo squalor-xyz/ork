@@ -1,0 +1,39 @@
+{
+  "id": "S2076",
+  "title": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Observed 2026-12-16 on a project in a subfolder of its repo, with its worktrees under the project's own `.worktrees/`.\n\nThe worktree is a checkout of the whole repo, so its root has no `.slicer`. slicer looks in the parent folders and finds the main checkout's `.slicer`, because the worktree is inside the project folder. Measured: `slicer show ID --json --lean` from the worktree root gives the same output as from the main checkout, and other output from the project folder inside the worktree.\n\nWhat goes wrong:\n- `runChecks` (`internal/engine/states.go:963`) calls `Slicer.Check(ctx, rec.Worktree)`, so the round check judges main and not the branch. It was green in several rounds while the branch had stale renders.\n- The S1812 render (`states.go:638`) also gets `rec.Worktree`. The other calls that pass the worktree root are `states.go:2565` and `land.go:370` and `383`. A landing stopped twice on stale renders after main was merged in; a render by hand in the project folder cleared it.\n- The slice Check row `slicer check` runs in `CheckDir` (S1642), so it read the right `.slicer` and was red. The two checks disagree.\n- The implementer, told of stale renders, got `render already current` and `check passed` from slicer, which is what main gives. It reported \"not reproducible\" and changed nothing, so the later rounds ended with \"slice check remains red; product unchanged\" (S545).\n- Tracking writes of roles (a status, spec edits) went to main, uncommitted, and not to their branches.\n\nPossible fix, not decided: pass the `CheckDir` folder to every slicer call that now gets the worktree root, and have role briefs run slicer with `--root` set to that folder.\n\nTest idea: a repo with the project in a subfolder and the worktree inside the project; make the branch's render stale and main's current; the round check must be red, and the S1812 render must fix the branch's copy and leave main's files alone.\n\nRelated: S293, S1642, S1800, S1812, S545."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2076,
+  "next_id": 2078,
   "preamble": "",
   "passes": [
     {
@@ -93735,6 +93735,62 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2076",
+      "title": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project",
+      "short_title": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2077",
+      "title": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders",
+      "short_title": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
