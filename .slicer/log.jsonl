@@ -19135,3 +19135,10 @@
 {"when": "2026-12-17T09:55:54Z", "item": "S1172", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-17T09:55:54Z", "item": "S1172", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T09:55:55Z", "item": "S1172", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T09:56:57Z", "item": "S1173", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T09:56:57Z", "item": "S1173", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T09:56:57Z", "item": "S1173", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T09:56:58Z", "item": "S1173", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T09:56:59Z", "item": "S1173", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T09:57:32Z", "item": "S2056", "action": "add", "from": "", "to": "open", "note": "when applying a drafted spec, flag or rewrite a cited decision key that adj does not find, such as one named only in the answer to a draft question"}
+{"when": "2026-12-17T09:57:33Z", "item": "S2056", "action": "promote", "from": "", "to": "", "note": ""}

@@ -1,0 +1,39 @@
+{
+  "id": "S2056",
+  "title": "when applying a drafted spec, flag or rewrite a cited decision key that adj does not find, such as one named only in the answer to a draft question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1173, project ork, item S1173:\n\nwhen applying a drafted spec, flag or rewrite a cited decision key that adj does not find, such as one named only in the answer to a draft question\n\nEvidence: S1173 Why cites review.rename-diff-scan; the brief's Cited decisions says \"not found\", and the answer is in adj 1291 under key autopilot.s1173-draft"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

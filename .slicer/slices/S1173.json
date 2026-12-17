@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-205648-92107291, project ork, item S1099:\n\nWhen a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable\n\nEvidence: the brief said \"Check incomplete: docs/dashboard.md could not be read\" and \"Check incomplete: the branch diff against the base could not be read\", but `git diff -M b2b0f603` shows a clean rename to docs/tui.md"
+      "body": "A slice that renames a doc used to get \"could not be read\" notices for the old path in the brief's decision-key, friction-event and proposed-text checks. S1813 fixed this: `Engine.branchDecisionLines` now skips a changed path that no longer exists, and all three checks read their lines through it. The only test of the rename case, TestBranchDecisionLinesSkipsDeletedPath, asserts just the decision-key section.\n\nThis slice extends that test to cover the proposed-text section and the friction-event note, with no behavior change (`review.rename-diff-scan` = 1, test only, adj 1291). The branch scan keeps `--no-renames`, so every line of a renamed file still counts as added."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/decisionkeys_test.go:362-378`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/decisionkeys_test.go`, extend TestBranchDecisionLinesSkipsDeletedPath. Add two lines to the b.cs argument of `decisionDiff`, after the existing `+adj test.missing` line: `+(*proposed*, adj 42)` and `+r.OpenFriction(kind)`. Keep the a.cs deletion hunk and the changed-paths string as they are.\n2. In the same test, assert the proposed-text section for `RoleImplementer`, `RoleReviewer` and `RoleGate`, using `decisionSection` with `proposedTitle`.\n3. Assert the friction note from the reviewer brief, using `frictionEventBody(baseOverlayReviewer(t, h).Brief)`, against \"The diff opens a friction event.\" plus two newlines plus `frictionExplanation`. The harness's default implementer report has no `Timed event:` line, so the reviewer brief holds this note.\n4. Give the test a doc comment with the `// ork:passes-on-base` line, and one line saying it guards the S1813 skip of a renamed-from path in all three checks. Update the comment inside the body to match.\n5. Change no non-test file."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the rename test covers the decision-key, proposed-text and friction-event checks, all three follow a renamed file with no unreadable-path notice, and no non-test code changes.\n\n- `go -C DIR test -run TestBranchDecisionLinesSkipsDeletedPath ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
