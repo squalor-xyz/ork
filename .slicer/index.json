@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2030,
+  "next_id": 2031,
   "preamble": "",
   "passes": [
     {
@@ -91587,7 +91587,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "53a4dc0b-e995-4419-ae37-96af0c9634d5",
+          "kind": "",
+          "text": "**2026-12-17** — repeat tool feedback (friction) from spec-check in spec check of S64, project adjudicate, item S64: Skip \"Reference paths not found\" for a path that a Check command in the same slice writes. Evidence: .cache/cover-after.out is the -coverprofile output of an S64 Check command",
+          "created_at": "2026-12-17T01:04:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -91627,6 +91642,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-123fbb35",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2030",
+      "title": "Do not list a test under \"Failing tests outside Files\" when the entry says the test is unedited and only covers a cut",
+      "short_title": "Do not list a test under \"Failing tests outside Files\" when the entry says the test is unedited and only covers a cut",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e2002827",
         "pass": "v1.6",
         "group": "",
         "reason": "",

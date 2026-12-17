@@ -1,0 +1,39 @@
+{
+  "id": "S2030",
+  "title": "Do not list a test under \"Failing tests outside Files\" when the entry says the test is unedited and only covers a cut",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S64, project adjudicate, item S64:\n\nDo not list a test under \"Failing tests outside Files\" when the entry says the test is unedited and only covers a cut\n\nEvidence: S64 Failing tests says the five tests \"are not edited\", yet all five internal/cli tests were listed for adding to Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
