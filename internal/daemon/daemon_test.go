@@ -2732,6 +2732,38 @@ func TestProjectsSetBellAndAutoLand(t *testing.T) {
 	})
 }
 
+// S1899: the daemon stores the auto-answer setting, which is off when unset, and
+// refuses the change while a run is unfinished.
+func TestProjectsSetAutoAnswer(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","cap":4}`)); err != nil {
+		t.Fatal(err)
+	}
+	if f, _ := registry.Load(d.registryPath()); f.Projects[0].AutoAnswer {
+		t.Fatalf("auto-answer is on when unset: %+v", f.Projects[0])
+	}
+	for _, want := range []bool{true, false} {
+		if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, fmt.Sprintf(`{"name":"p","auto_answer":%v}`, want))); err != nil {
+			t.Fatalf("auto_answer %v: %v", want, err)
+		}
+		if f, _ := registry.Load(d.registryPath()); f.Projects[0].AutoAnswer != want || f.Projects[0].Cap != 4 {
+			t.Fatalf("saved after %v: %+v", want, f.Projects[0])
+		}
+	}
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","auto_answer":true}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--auto-answer", "it") {
+		t.Fatalf("auto_answer with an unfinished run: %v", err)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
 // S1204: a mute is saved while a run is unfinished, since no run reads it,
 // and the status of a muted project keeps its asks.
 func TestProjectsSetMute(t *testing.T) {

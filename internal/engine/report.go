@@ -380,7 +380,7 @@ func parseOwnerQuestion(body string) (*OwnerQuestion, error) {
 // the block (context).
 func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, err error) {
 	var lines []string
-	structured := false
+	structured, routine := false, false
 	for _, line := range strings.Split(body, "\n") {
 		line = strings.TrimSpace(line)
 		if fenceLine.MatchString(line) {
@@ -388,6 +388,10 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 		}
 		if strings.HasPrefix(line, "Question:") || line == "Options:" || strings.HasPrefix(line, "Recommend:") {
 			structured = true
+		}
+		if line == routineMark {
+			routine = true // the mark is taken out of the block, as the Decision key line is (S1899)
+			continue
 		}
 		if line != "" && !strings.HasPrefix(line, "Decision key:") {
 			lines = append(lines, line)
@@ -429,7 +433,7 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 	if n := len(lines) - 3; n < 2 || n > 4 {
 		return bad(fmt.Sprintf("needs 2 to 4 options, has %d", n))
 	}
-	q = &OwnerQuestion{Title: title}
+	q = &OwnerQuestion{Title: title, Routine: routine}
 	labels := map[string]bool{}
 	for i, line := range lines[2 : len(lines)-1] {
 		m := optionLine.FindStringSubmatch(line)

@@ -439,3 +439,37 @@ func TestRunShowNamesTheNextCommandOfAPausedRunWithNoPending(t *testing.T) {
 		t.Fatalf("reply %+v", got)
 	}
 }
+
+// S1899: run.show marks each answer ork gave (answered_by) and lists the
+// pausing questions ork answered under ork_answers. The owner's answers appear
+// in neither form.
+func TestShowCarriesOrkAnswers(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	ask := &runrec.OwnerQuestion{Title: "Keep?", Options: []runrec.Option{{Label: "drop", Summary: "remove"}, {Label: "keep", Summary: "keep it"}}, Recommend: 2, Reason: "safe", Routine: true}
+	_, err := store.Create(runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StatePaused,
+		Pending: &runrec.Pending{Kind: runrec.PendingQuestion, State: runrec.StateReview, Role: "reviewer", Round: 2, Reason: "needs the owner", Ask: ask},
+		Questions: []runrec.Question{
+			{Role: "reviewer", Round: 1, Text: "Drop?", Ask: ask, Answer: "1 - drop"},
+			{Role: "reviewer", Round: 1, Text: "Keep?", Ask: ask, Answer: "2 - keep", AnsweredBy: runrec.AnsweredByOrk},
+		},
+		Findings: []runrec.Finding{
+			{Kind: runrec.FindingOwner, Role: "reviewer", Round: 1, Title: "Rename?", Ask: ask, Answer: "2 - keep", AnsweredBy: runrec.AnsweredByOrk},
+			{Kind: runrec.FindingOwner, Role: "reviewer", Round: 1, Title: "Split?", Ask: ask, Answer: "1 - drop"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if len(got.Findings) != 2 || got.Findings[0].AnsweredBy != runrec.AnsweredByOrk || got.Findings[1].AnsweredBy != "" {
+		t.Fatalf("finding answers: %+v", got.Findings)
+	}
+	if len(got.OrkAnswers) != 1 || got.OrkAnswers[0].Role != "reviewer" || got.OrkAnswers[0].Round != 1 || got.OrkAnswers[0].Title != "Keep?" || got.OrkAnswers[0].Answer != "2 - keep" {
+		t.Fatalf("ork answers: %+v", got.OrkAnswers)
+	}
+	raw := string(request(t, d, MethodRunShow, `{"run":"r1"}`))
+	if n := strings.Count(raw, `"answered_by":"ork"`); n != 1 || !strings.Contains(raw, `"ork_answers":[`) {
+		t.Fatalf("the reply's answered_by and ork_answers keys: %s", raw)
+	}
+}

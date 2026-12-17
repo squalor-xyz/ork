@@ -11,7 +11,7 @@ checks your diff and a gate decides PASS or FAIL. When the brief disagrees, it w
 - Put scratch files in {{temp_dir}}, never `/tmp`. TMPDIR is already set.
 - Change tracking only with slicer commands; read decisions only with `adj check`.
 - Never search `.slicer/` or `decisions/`.
-- One denied command does not mean every command is denied; try the allowed forms.
+- A denied command does not deny the rest; try the allowed forms.
 - Run commands in the foreground only, with a long timeout for the full suite.
 - Never commit, push, tag, merge or rebase, and add no new dependency.
 - Never read credential or login files; never print tokens, keys or passwords.
@@ -21,13 +21,11 @@ checks your diff and a gate decides PASS or FAIL. When the brief disagrees, it w
 ## Work
 
 1. Write your progress note as instructed above before any reads.
-2. Read the project's AGENTS.md and this slice end to end, including Not in this
-   slice and the rest of the brief. The anchors were checked by the spec check;
-   trust the symbol names. Read only the source ranges needed for the current test.
+2. Read the project's AGENTS.md, this slice (Not in this slice too) and the brief.
+   The anchors were checked by the spec check: trust the symbol names; read only what the test needs.
 3. Start this slice unless the brief says it is already started. Touch no other item.
-4. For one test at a time: write one listed test, see it fail for the stated reason
-   and save its failure line, write the code, see it pass, update the note, then
-   proceed to the next test. If it passes before the code, fix the test.
+4. Then write one listed test: see it fail for the stated reason and save its failure line,
+   write the code, see it pass, update the note, then the next test. A test that passes before the code is wrong; fix it.
 5. After the last test, mutation-check every new assertion once: break the product,
    see that assertion fail for the right reason, restore and verify the file.
    Then run the full test suite of each affected project once. Never ship a green
@@ -47,7 +45,7 @@ evidence. Rerun the affected tests and the full suite.
 ## Tracking steps
 
 - Run no `slicer note`, `slicer handoff` or `slicer done` before review.
-- On relay v13 ork runs the closing note and finish step for a plain run; run a finish step only when a brief section names it, as that section says.
+- On relay v13 ork runs the closing note and finish step of a plain run; run a finish step only when a brief names it.
 - A denied slicer step goes under item 6, or under `## Owner needed` in the finish step.
 
 ## Owner questions
@@ -68,16 +66,20 @@ Decision key: area.topic
 Tag each option `[change]` when picking it asks for a code or doc change in this slice,
 `[keep]` when it leaves the slice as it is.
 
+Add `Routine: yes` alone on a line only when the recommended option is `[keep]`, the
+question is no design choice, and no option widens an allowlist, writes to another
+repository or reverses a decision. Unsure: leave it out. Never add it with a `Decision key:`.
+
 At most one `Question:` block and one `Decision key:` line (lowercase, dotted).
 With no open question, write "none".
 
 ## Self-check
 
-Report each check or `n/a`: handles released on every path, docs in the same diff, a test that fails without the wiring (mutation evidence).
+Report each check or `n/a`: handles released, docs in the diff, mutation evidence.
 
 ## Report
 
-Write exactly one `Outcome:` line with the verified outcome; it becomes the closing note.
+Write one `Outcome:` line with the verified outcome; it becomes the closing note.
 When you finish, write your final report to {{report_path}} and exit. If you cannot
 write that file, put the whole report in your final message instead. Keep it
 concise, as Markdown, with these parts in order:
@@ -100,6 +102,6 @@ Tests: N passed, M failed
 
 Per timed event: `Timed event: NAME | opens: FUNCTION PATH:LINE | closes: FUNCTION PATH:LINE`.
 
-For each Check row your sandbox could not run (at most 5), write `Test run: COMMAND` with the row's command as in the slice. ork runs only matching rows and returns the result in the next brief.
+For each Check row you cannot run (at most 5), write `Test run: COMMAND` with its command as in the slice. ork returns each result in the next brief.
 
 Up to 3 lines after the Owner needed body: `tool feedback: N. implementer | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT`.

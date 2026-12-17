@@ -821,6 +821,12 @@ var uiPassRoute = clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: 
 // on its question. The UI pass asks that question once: its later rounds report
 // no question, so an answer ends the pause.
 func busyQuestionDaemon(t *testing.T) (*Daemon, *runrec.Store, *roleGate) {
+	return busyDaemon(t, "Question: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\nDecision key: ui.screen\n", false)
+}
+
+// busyDaemon is busyQuestionDaemon with the UI pass's question block given, and
+// with the project's auto-answer setting on when autoAnswer is set (S1899).
+func busyDaemon(t *testing.T, question string, autoAnswer bool) (*Daemon, *runrec.Store, *roleGate) {
 	t.Helper()
 	g := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
 	var asked atomic.Bool
@@ -828,7 +834,7 @@ func busyQuestionDaemon(t *testing.T) (*Daemon, *runrec.Store, *roleGate) {
 		if r.Role == engine.RoleUI {
 			report := "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nnone\n"
 			if !asked.Swap(true) {
-				report = "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nQuestion: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\nDecision key: ui.screen\n"
+				report = "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\n" + question
 			}
 			return engine.Result{Exit: engine.ExitOK, Report: report}, nil
 		}
@@ -844,6 +850,10 @@ func busyQuestionDaemon(t *testing.T) (*Daemon, *runrec.Store, *roleGate) {
 	r, err := store.Open("r1")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if autoAnswer {
+		autoEdit(t, d, func(f *registry.File) { f.Projects[0].AutoAnswer = true })
+		p.AutoAnswer = true
 	}
 	d.runs.runs["r1"].engine = engine.Load(d.runDeps(p), p, r)
 	t.Cleanup(g.open)
@@ -984,6 +994,68 @@ func TestQueuedAnswerIsDroppedWhenTheRunNoLongerWaits(t *testing.T) {
 	}
 	if rec := d.runs.runs["r1"].engine.Snapshot(); rec.Resume != nil {
 		t.Errorf("a resume was set from the dropped answer: %+v", rec.Resume)
+	}
+}
+
+// TestRoutineQuestionAnswerIsRefusedWhileARoleRuns: with the setting on, an owner
+// answer to a routine question that a role raised while another role runs is
+// refused, because ork answers that question when the role ends. The refused
+// answer is not applied, and ork's answer is the one recorded (S1899).
+func TestRoutineQuestionAnswerIsRefusedWhileARoleRuns(t *testing.T) {
+	d, store, g := busyDaemon(t, "Question: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - keep as it is\nRoutine: yes\n", true)
+	startBusyQuestion(t, d, store, g)
+	if _, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "2"}); err == nil || !strings.Contains(err.Error(), "ork answers this routine question itself when reviewer ends") {
+		t.Fatalf("answer to a routine question: %v", err)
+	}
+	g.open()
+	rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d, "r1")
+	if n := answersGiven(rec, "1 - YES"); n != 1 {
+		t.Errorf("ork's answer recorded %d times, want once: %+v", n, rec.Questions)
+	}
+	if n := answersGiven(rec, "2"); n != 0 {
+		t.Errorf("the refused answer was applied: %+v", rec.Questions)
+	}
+}
+
+// TestRoutineQuestionNextSaysOrkAnswers: while a role runs, status and run.show
+// say that ork answers a routine question itself when the role ends. They name no
+// answer command, since the owner's answer would be refused (S1899, adj 1279).
+func TestRoutineQuestionNextSaysOrkAnswers(t *testing.T) {
+	d, store, g := busyDaemon(t, "Question: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - keep as it is\nRoutine: yes\n", true)
+	startBusyQuestion(t, d, store, g)
+	checkQuestionNext(t, d, "ork answers this routine question itself when reviewer ends")
+	g.open()
+	waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d, "r1")
+}
+
+// TestQueuedAnswerIsDroppedWhenAnotherQuestionPauses: at the job's end a queued
+// answer is applied only while the question it answers still pauses the run. A
+// run that waits on another question takes none of it (S1899).
+func TestQueuedAnswerIsDroppedWhenAnotherQuestionPauses(t *testing.T) {
+	other := runrec.Pending{Kind: runrec.PendingQuestion, State: runrec.StateImplement, Role: engine.RoleImplementer, Round: 1, Question: "Which font?"}
+	for _, tc := range []struct {
+		name      string
+		queuedFor runrec.Pending
+		applied   bool
+	}{{"the question it answers", *askedQuestion, true}, {"another question", other, false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, _, _ := retryDaemonWith(t, runrec.StatePaused, askedQuestion, retryRunner, nil)
+			m := d.runs.runs["r1"]
+			m.queuedFor = tc.queuedFor
+			msg := captureRunErrors(t, func() {
+				d.runs.mu.Lock()
+				d.applyQueuedAnswerLocked(m, RunAction{Run: "r1", Text: "1"})
+				d.runs.mu.Unlock()
+			})
+			if got := m.engine.Snapshot().Resume != nil; got != tc.applied {
+				t.Errorf("resume set %v, want %v (stderr %q)", got, tc.applied, msg)
+			}
+			if !tc.applied && !strings.Contains(msg, "queued answer of r1 dropped: the run now waits on another question") {
+				t.Errorf("stderr %q", msg)
+			}
+		})
 	}
 }
 

@@ -237,7 +237,15 @@ type OwnerQuestion struct {
 	Options   []Option `json:"options"`
 	Recommend int      `json:"recommend"` // one-based option number
 	Reason    string   `json:"reason"`
+	// Routine is the role's mark that the question is routine (S1899). ork may
+	// answer a marked question that recommends a keep option, when the project
+	// has the auto-answer setting on.
+	Routine bool `json:"routine,omitempty"`
 }
+
+// AnsweredByOrk is the AnsweredBy value of an answer ork gave itself under the
+// project's auto-answer setting (S1899). An empty AnsweredBy is the owner's.
+const AnsweredByOrk = "ork"
 
 // Option is one answer the owner can pick. Change says picking it asks for a
 // change in the slice, so an owner finding answered with it starts a fix round
@@ -258,6 +266,8 @@ type Question struct {
 	At         time.Time      `json:"at"`
 	Answer     string         `json:"answer,omitempty"`
 	AnsweredAt time.Time      `json:"answered_at,omitzero"`
+	// AnsweredBy is AnsweredByOrk for an answer ork gave (S1899); empty is the owner.
+	AnsweredBy string `json:"answered_by,omitempty"`
 }
 
 // Commit is the commit ork made on the slice branch.
@@ -683,6 +693,7 @@ type Finding struct {
 	Scores         *FindingScores `json:"scores,omitempty"`
 	Answer         string         `json:"answer,omitempty"`
 	AnsweredAt     time.Time      `json:"answered_at,omitzero"`
+	AnsweredBy     string         `json:"answered_by,omitempty"` // AnsweredByOrk for an answer ork gave (S1899)
 	Kind           string         `json:"kind"`
 	Role           string         `json:"role"`
 	Round          int            `json:"round"`

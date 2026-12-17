@@ -2494,6 +2494,20 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   auto-land, and at the round limit it stays at approval with
   `owner change answer not applied: round limit reached`.
 
+  A role marks a question routine by writing `Routine: yes` alone on a line in
+  the block (adj 1270). ork takes that line out of the block and sets `routine`
+  on the question. With the project's `auto_answer` setting on, ork answers a
+  marked question whose recommended option is a keep option, and that has no
+  decision key, with that option as `N - LABEL`. The answer is recorded with
+  `answered_by` `ork`, and a pausing question resumes its role at once. A marked
+  finding answered this way starts no fix round. A marked question with a change
+  recommendation or a decision key goes to the owner, and so does a second marked
+  question from the same role in the same round. While a role runs, `ork answer`
+  refuses an answer to such a routine question, because ork answers it when that
+  role ends, and `ork status` and `run.show` say ork answers it then, in place of an
+  answer command; an answer queued while a role runs is applied only while the
+  question it was given for still pauses the run.
+
   The dash in `Recommend: N - reason` may be an ASCII hyphen, an en dash or an
   em dash (S132, *proposed*); a role that writes `Recommend: 2 – reason` is not
   a shape error. The prompts keep teaching the hyphen, and `Recommend: 1 -- r`
@@ -6121,7 +6135,9 @@ says of a run, as file names and text fields, never file text: `id`, `item`,
 `round`, `attempt`, `exit`, `report`, `denied` as a count and `denied_first`
 as the first three denied commands, `denied_reasons` parallel to it (*proposed*, S1731)), `checks[]` (`round`, `command`, `ok`, `seconds`, `log`, `deferred`;
 not the record's log hash), `findings[]` (`n`, `kind`, `title`, `text`, `ask`, `answer`,
-`filed`) and `latest_report`. For a paused run `reason` is the whole stored
+`filed`, `answered_by` (`ork` for an answer ork gave; S1899, adj 1270)) and
+`latest_report`, with `ork_answers[]` (`role`, `round`, `title`, `answer`) for the
+pausing questions ork answered (S1899, adj 1270). For a paused run `reason` is the whole stored
 pause reason, without the `; next: ...` suffix that `ork status` adds, and
 `next` is that suffix's command, set for every paused run, also one whose
 record has no pending. `latest_report` is the newest report of the
@@ -6136,7 +6152,7 @@ when the kind is `question`, the next command, each role attempt with its
 report name, a `cause:` line when the attempt ended in an exit other than ok
 and its cause was recorded (S864, *proposed*), and, when it had denials,
 `denied N:` and the first three, each with a `reason N:` line when the hook gave one (*proposed*, S1731), the
-checks with their log names, the findings with their text and, for a paused
+checks with their log names, the findings with their text (an answer ork gave prints as `answer (ork):`), the pausing questions ork answered under `questions answered by ork:` and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by
 the `next:` line again so a long report does not scroll the command away. The command
@@ -6658,7 +6674,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--wake-refile on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--wake-refile on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--auto-answer on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--reviewer-scripts A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
@@ -6798,7 +6814,12 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   stores `false`, an absent field reads as on, and the text line says
   `auto_land=on` or `auto_land=off`. A started run reads it at its gate, so
   the call is refused with `project_busy` while the project has unfinished
-  runs, as `--push` is. At least one
+  runs, as `--push` is. `--auto-answer` (adj 1270) takes `on` or `off` and sets the
+  registry field `auto_answer` (absent means off); the text line says `auto_answer=on`
+  or `auto_answer=off`. A started run reads it when a role's report asks the owner
+  a question, so the call is refused with `project_busy` while runs are unfinished.
+  A question that ork answers sends no question notice, in an autopilot project too.
+  At least one
   flag is required, and an unknown flag, a bad `--push`, `--bell` or `--auto-land` value or a non-number is a usage error
   (exit 2) before the daemon starts. The daemon (`projects.set`) validates the
   values and refuses with `bad_params` (a `ui_doc` that is absolute or leaves

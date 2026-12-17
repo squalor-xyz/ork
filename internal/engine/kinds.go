@@ -291,8 +291,13 @@ func (g segment) finding(lenient bool) (Finding, string) {
 		return f, ""
 	}
 	var body []string
+	routine := false
 	for _, line := range rest {
 		line = strings.TrimSpace(line)
+		if line == routineMark {
+			routine = true // taken out of the body, as the Decision key line is (S1899)
+			continue
+		}
 		if strings.HasPrefix(line, "Decision key:") {
 			key := strings.TrimSpace(strings.TrimPrefix(line, "Decision key:"))
 			if f.Key != "" || !decisionKey.MatchString(key) {
@@ -328,6 +333,7 @@ func (g segment) finding(lenient bool) (Finding, string) {
 		}
 		return f, fmt.Sprintf("owner finding %q %s (an owner finding is Options: with 2 to 4 numbered unique labels and summaries, and Recommend: N - reason, %s)", f.Title, why, ownerShapeTail)
 	}
+	ask.Routine = routine
 	f.Ask = ask
 	f.Context = strings.Join(context, "\n")
 	return f, ""

@@ -293,6 +293,13 @@ Notes on the fields:
   (design.md, Engine). An older ork refuses a registry with `auto_land`
   because `Load` uses strict keys.
 
+- `auto_answer` (S1899; adj 1270) says ork answers a routine owner question that
+  recommends a keep option, as design.md's Structured questions describes. Absent
+  means off. `ork projects set NAME --auto-answer on|off` writes it (`on` stores
+  `true`). A started run reads it when a role's report asks the owner a question, so the call is refused
+  while the project has unfinished runs. An older ork refuses a registry with
+  `auto_answer` because `Load` uses strict keys.
+
 - `auto` (*proposed*, S1594; adj 1069, adj 1070) says the project is on the
   autopilot allowlist: the daemon runs its wake steps every 10 minutes and
   does not idle-exit. Absent means off. The owner sets it with `ork auto
@@ -1012,9 +1019,14 @@ before the finish step; an answer found there is recorded as `answer` and
 run had no ledger run, or the run already had a commit.
 The record version stays 1. Records without these fields still load; an older
 ork that does not know `scores`, `answer`, `answered_at`, `ledger_question`,
-`fix_round` or `change` refuses a `run.json` containing them because `Store.Open` uses strict keys.
+`answered_by`, `fix_round`, `change` or `routine` refuses a `run.json` containing them because `Store.Open` uses strict keys.
 Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
+
+`answered_by` (omitted when empty; S1899, adj 1270) is `ork` on an answer that
+ork gave under the project's `auto_answer` setting, on a finding or on a question
+in `questions`; an owner's answer leaves it empty. `routine` (omitted when false;
+S1899, adj 1270) is the role's `Routine: yes` mark, kept on the question's `ask`.
 
 `filing_warning` (omitted when empty; *proposed*, S1644, adj 1110, decided) is
 the last warning of a pull before filing in this run: before ork files a slice

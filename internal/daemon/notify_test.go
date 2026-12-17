@@ -543,3 +543,66 @@ func TestNotifyDoesNotBlockRunManager(t *testing.T) {
 		t.Fatal("shutdown did not cancel and join notification")
 	}
 }
+
+// S1899: a pause that ork will answer sends no question notice. The same pause
+// with the project's setting off sends one.
+func TestRoutineQuestionSendsNoNotice(t *testing.T) {
+	routine := &runrec.Pending{Kind: runrec.PendingQuestion, Reason: "ready", Role: "reviewer", Round: 1, Ask: &runrec.OwnerQuestion{
+		Title: "Keep?", Options: []runrec.Option{{Label: "drop", Summary: "remove"}, {Label: "keep", Summary: "keep it"}}, Recommend: 2, Reason: "safe", Routine: true,
+	}}
+	for _, tc := range []struct {
+		name string
+		on   bool
+		auto bool
+	}{{"setting on", true, false}, {"setting off", false, false}, {"autopilot, setting on", true, true}, {"autopilot, setting off", false, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, store, p, output := notifyFixture(t, notifyCapture)
+			raw, _ := json.Marshal(map[string]any{"name": p.Name, "auto_answer": tc.on})
+			if _, err := d.handle(context.Background(), MethodProjectsSet, raw); err != nil {
+				t.Fatal(err)
+			}
+			if tc.auto {
+				// An autopilot project's question notice comes from the pass's
+				// pendingQuestion, not from a record change (S1985).
+				autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+				run := notifyRun(t, store, p, "run", runrec.StatePaused, "ready", routine)
+				cur, err := d.registered(p.Name)
+				if err != nil {
+					t.Fatal(err)
+				}
+				d.pendingQuestionSender(run, cur)()
+				d.runs.notifications.wg.Wait()
+				if !tc.on {
+					if got := notifyAwait(t, output); !strings.HasPrefix(got, "question|") {
+						t.Fatalf("no question notice with the setting off: %q", got)
+					}
+					return
+				}
+				if got := notifyRead(output); got != "" {
+					t.Fatalf("a question notice for a question ork answers: %q", got)
+				}
+				return
+			}
+			notifyRun(t, store, p, "run", runrec.StatePaused, "ready", routine)
+			if !tc.on {
+				if got := notifyAwait(t, output); !strings.HasPrefix(got, "question|") {
+					t.Fatalf("no question notice with the setting off: %q", got)
+				}
+				return
+			}
+			// A later landed run's notice shows that the question's notice had its
+			// turn: a question notice sent at all would be in the file by then.
+			notifyRun(t, store, p, "done", runrec.StateCommitted, "", nil)
+			deadline := time.Now().Add(3 * time.Second)
+			for !strings.Contains(notifyRead(output), "landed|") {
+				if time.Now().After(deadline) {
+					t.Fatal("the landed notice never ran")
+				}
+				time.Sleep(5 * time.Millisecond)
+			}
+			if got := notifyRead(output); strings.Contains(got, "question|") {
+				t.Fatalf("a question notice for a question ork answers: %q", got)
+			}
+		})
+	}
+}

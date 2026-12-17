@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -81,6 +82,10 @@ func (n *notifier) changed(run *runrec.Run, before, after runrec.Record) {
 		if event == "question" && proj.Auto {
 			return
 		}
+		// A question ork answers itself sends no notice (S1899).
+		if event == "question" && engine.RoutineQuestion(proj, after) {
+			return
+		}
 		n.sendRun(run, after, proj, event, key)
 	}()
 }
@@ -98,7 +103,8 @@ func (n *notifier) pendingQuestion(run *runrec.Run, proj registry.Project) {
 	run = n.d.liveRunLocked(run)
 	n.d.runs.mu.Unlock()
 	rec := run.Snapshot()
-	if !questionWait(rec) {
+	// A question ork answers itself sends no notice (S1899), as in changed.
+	if !questionWait(rec) || engine.RoutineQuestion(proj, rec) {
 		return
 	}
 	key := questionKey(rec)
@@ -112,7 +118,7 @@ func (n *notifier) pendingQuestion(run *runrec.Run, proj registry.Project) {
 		defer n.wg.Done()
 		// The owner may have answered since the pass read the run.
 		cur := run.Snapshot()
-		if !questionWait(cur) || questionKey(cur) != key {
+		if !questionWait(cur) || questionKey(cur) != key || engine.RoutineQuestion(proj, cur) {
 			return
 		}
 		n.sendRun(run, cur, proj, "question", key)

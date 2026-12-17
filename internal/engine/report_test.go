@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -1077,5 +1078,65 @@ func TestFenceDoesNotHideContextInsideTheBlock(t *testing.T) {
 	_, err = parseOwnerQuestion("```text\n" + strings.Replace(fencedQuestionBlock, "1. LABEL: summary", "1. LABEL: summary\nSome context between the options.", 1) + "\n```\n")
 	if err == nil || !strings.Contains(err.Error(), "Owner needed requires") {
 		t.Errorf("context between options inside a fence was accepted: %v", err)
+	}
+}
+
+// S1899 (adj 1270): a `Routine: yes` line marks a question as routine. Only that
+// exact line marks it, and the mark leaves the options, the recommendation and
+// the reason as they are.
+func TestOwnerRoutineMark(t *testing.T) {
+	const plain = "Question: Which store?\nOptions:\n1. a: one\n2. b: two\nRecommend: 1 - cheaper"
+	base, err := parseOwnerQuestion(plain)
+	if err != nil || base.Routine {
+		t.Fatalf("plain block: %+v, %v", base, err)
+	}
+	for name, body := range map[string]string{
+		"after Recommend":  plain + "\nRoutine: yes",
+		"before Recommend": "Question: Which store?\nOptions:\n1. a: one\n2. b: two\nRoutine: yes\nRecommend: 1 - cheaper",
+	} {
+		t.Run("block "+name, func(t *testing.T) {
+			q, err := parseOwnerQuestion(body)
+			if err != nil || q == nil || !q.Routine {
+				t.Fatalf("not routine: %+v, %v", q, err)
+			}
+			q.Routine = false
+			if !reflect.DeepEqual(q, base) {
+				t.Errorf("the mark changed the question: %+v, want %+v", q, base)
+			}
+		})
+	}
+	for name, body := range map[string]string{
+		"Routine: no":     plain + "\nRoutine: no",
+		"behind a marker": plain + "\n- Routine: yes",
+	} {
+		if q, err := parseOwnerQuestion(body); err != nil || q.Routine {
+			t.Errorf("block %s: routine %v, %v", name, q != nil && q.Routine, err)
+		}
+	}
+
+	ownerBody := "- [owner] Which store?\n  Options:\n  1. a: one\n  2. b: two\n  Recommend: 1 - cheaper"
+	for name, tc := range map[string]struct {
+		body string
+		want bool
+	}{
+		"finding, mark after Recommend":  {ownerBody + "\n  Routine: yes", true},
+		"finding, mark before Recommend": {"- [owner] Which store?\n  Options:\n  1. a: one\n  2. b: two\n  Routine: yes\n  Recommend: 1 - cheaper", true},
+		"finding, no mark":               {ownerBody, false},
+		"finding, Routine: no":           {ownerBody + "\n  Routine: no", false},
+		"finding, mark behind a marker":  {ownerBody + "\n  - Routine: yes", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := Triage(review(tc.body, "nothing", "nothing", "nothing"))
+			if err != nil || len(got.Owner) != 1 || got.Owner[0].Ask == nil {
+				t.Fatalf("owner finding: %+v, %v", got, err)
+			}
+			ask := got.Owner[0].Ask
+			if ask.Routine != tc.want {
+				t.Errorf("routine %v, want %v", ask.Routine, tc.want)
+			}
+			if len(ask.Options) != 2 || ask.Options[1].Label != "b" || ask.Recommend != 1 || ask.Reason != "cheaper" {
+				t.Errorf("the mark changed the question: %+v", ask)
+			}
+		})
 	}
 }

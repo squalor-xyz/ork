@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2042 items · — 475 · done 1100 · parked 1 · retired 466</p>
+<p class="summary">2042 items · — 474 · done 1101 · parked 1 · retired 466</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1113</td><td>grant read access to the brief&#x27;s named read-only reference (../slicer) when the slice cites it</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -719,7 +719,7 @@
 <tr class="done"><td>662</td><td>S1893</td><td>Clear a run&#x27;s tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>663</td><td>S1894</td><td>ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>664</td><td>S1895</td><td>Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>665</td><td>S1899</td><td>Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>665</td><td>S1899</td><td>Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>666</td><td>S1900</td><td>Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines</td><td>M</td><td>3</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>667</td><td>S1901</td><td>After landing, verify the chosen owner answer shows in the landed diff; flag the run if not</td><td>S</td><td>1</td><td>internal/engine</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>668</td><td>S1904</td><td>Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>

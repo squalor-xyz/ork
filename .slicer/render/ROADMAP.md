@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2042 items · — 475 · done 1100 · parked 1 · retired 466
+2042 items · — 474 · done 1101 · parked 1 · retired 466
 
 ## v1.6
 
@@ -723,7 +723,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 662 | [S1893](slices/S1893.md) | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | 2 |  |  | done |
 | 663 | [S1894](slices/S1894.md) | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | 1 |  |  | done |
 | 664 | [S1895](slices/S1895.md) | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | S | 2 |  |  | done |
-| 665 | [S1899](slices/S1899.md) | Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox |  | - |  |  | — |
+| 665 | [S1899](slices/S1899.md) | Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox |  | - |  |  | done |
 | 666 | [S1900](slices/S1900.md) | Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines | M | 3 | internal/daemon |  | done |
 | 667 | [S1901](slices/S1901.md) | After landing, verify the chosen owner answer shows in the landed diff; flag the run if not | S | 1 | internal/engine |  | done |
 | 668 | [S1904](slices/S1904.md) | Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch | S | 1 |  |  | done |

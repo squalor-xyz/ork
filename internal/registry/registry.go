@@ -446,6 +446,10 @@ type Project struct {
 	// adj 1070). Off by default.
 	Auto bool `json:"auto,omitempty"`
 
+	// AutoAnswer says ork answers a routine owner question that recommends a keep
+	// option, when a role marks it routine (S1899; adj 1270). Off by default.
+	AutoAnswer bool `json:"auto_answer,omitempty"`
+
 	// SpecAheadBuffer is the number of ready slices the autopilot keeps specced
 	// ahead (S1898; adj 1175). Zero means unset: SpecAheadBufferOr gives 8.
 	SpecAheadBuffer int `json:"spec_ahead_buffer,omitempty"`

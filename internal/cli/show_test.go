@@ -567,3 +567,28 @@ func TestShowHelpEntryIsShortAndWithin80Columns(t *testing.T) {
 		}
 	}
 }
+
+// S1899: an answer ork gave prints as ork's, and the pausing questions ork
+// answered print in a block of their own. The block is absent when there are none.
+func TestShowPrintsOrkAnswers(t *testing.T) {
+	show := pausedShow()
+	show.Findings[0].Answer = "2 - keep"
+	show.Findings[0].AnsweredBy = "ork"
+	show.Findings = append(show.Findings, daemon.ShowFinding{N: 3, Kind: "owner", Title: "Split?", Answer: "1 - drop"})
+	show.OrkAnswers = []daemon.ShowOrkAnswer{{Role: "reviewer", Round: 2, Title: "Keep?", Answer: "1 - drop"}}
+	_, out, _ := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	for _, want := range []string{
+		"    answer (ork): 2 - keep\n",
+		"    answer: 1 - drop\n",
+		"questions answered by ork:\n  reviewer round 2: Keep?\n    answer (ork): 1 - drop\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+
+	show.OrkAnswers = nil
+	if _, out, _ := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1"); strings.Contains(out, "questions answered by ork:") {
+		t.Errorf("the block is printed with no question answered by ork:\n%s", out)
+	}
+}

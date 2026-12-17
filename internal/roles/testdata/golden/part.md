@@ -110,6 +110,8 @@ Decision key: area.topic
 Tag each option `[change]` when picking it asks for a code or doc change in this slice,
 `[keep]` when it leaves the slice as it is.
 
+Add `Routine: yes` alone on a line in the block only when the recommended option is `[keep]`, the question is not a design choice, and no option widens an allowlist, writes to another repository or reverses a decision. When unsure, leave it out; never add it with a `Decision key:`.
+
 Do not guess a spec detail, a design choice or a decision that is the owner's. Stop
 the work that depends on it and ask in your report, under `## Owner needed`: the
 question, the options you see, and your recommendation. Finish any independent work

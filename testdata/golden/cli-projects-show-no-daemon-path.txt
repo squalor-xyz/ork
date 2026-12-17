@@ -10,6 +10,7 @@ wake_refile           off
 bell                  on
 auto_land             on
 auto                  off
+auto_answer           off
 cap                   unset
 check_command         dotnet test
 round_check_command   unset

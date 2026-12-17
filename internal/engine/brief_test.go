@@ -736,18 +736,19 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S1232 adds the backslash-u escape bullet to the implementer Rules.
 			// S1827 adds the whole-slice refutation sentence to the implementer prompt.
 			// S1881 adds the [change] and [keep] option tags to the Question block.
+			// S1899 adds the Routine: yes mark paragraph after the option tags.
 			// S1808 adds the Test run report paragraph and points the sandbox sentence at it.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "500666bba9a92158e2f1f1203fa5c2853c4b80375c1a4b24082f9b910d3b6044"
+				want = "b93a12d5f47e29c5b9bc7bc53ba40b7fe07da6c8e9edb6a555045c265fcf96cc"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "d0614916ab492050c3259381f7cc0032d62d0f0ac5c6e7925cb50615931d77a1"
+				want = "2a70b68f342f65cbf594a85c79d18a71c39f6685e19bb47236e4dc308687454a"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "37a03fe07f647b5487770edf1cbc8965cd29457bc17f5df939a53707cefe547b"
+				want = "fb2479002a7a6eb67b75683249efb7716c0ee714809af338a3abde3190023b43"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

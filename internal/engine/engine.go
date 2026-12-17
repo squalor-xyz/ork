@@ -622,7 +622,7 @@ func (e *Engine) advance(ctx context.Context) error {
 		}
 		rec := e.run.Snapshot()
 		if !resting(rec.State) && len(rec.QueuedQuestions) > 0 {
-			return e.run.Update(func(r *runrec.Record) {
+			err := e.run.Update(func(r *runrec.Record) {
 				p := r.QueuedQuestions[0]
 				r.QueuedQuestions = r.QueuedQuestions[1:]
 				if r.Pending != nil && p.Retry == nil {
@@ -632,6 +632,21 @@ func (e *Engine) advance(ctx context.Context) error {
 				r.State = runrec.StatePaused
 				r.Reason = p.Reason
 			})
+			if err != nil {
+				return err
+			}
+			// The queued question is the pause now, so the loop checks it for ork's
+			// answer as it checks any other pause (S1899).
+			continue
+		}
+		if rec.State == runrec.StatePaused {
+			answered, err := e.routineAnswer(ctx)
+			if err != nil {
+				return err
+			}
+			if answered {
+				continue
+			}
 		}
 		var err error
 		switch state := e.run.Snapshot().State; state {
@@ -732,11 +747,25 @@ func (e *Engine) Answer(ctx context.Context, text string) error {
 	if text == "" {
 		return refusef("the answer is empty")
 	}
+	if err := e.answerQuestion(ctx, text, ""); err != nil {
+		return err
+	}
+	applied(ctx)()
+	return e.advance(ctx)
+}
+
+// answerQuestion records text as the answer to the paused question and resumes the
+// role with it. by is who answered: empty for the owner, runrec.AnsweredByOrk for
+// an answer ork gave (S1899). The caller holds e.mu and has checked that the run
+// is paused on a question.
+func (e *Engine) answerQuestion(ctx context.Context, text, by string) error {
+	rec := e.run.Snapshot()
 	err := e.run.Update(func(r *runrec.Record) {
 		for i := len(r.Questions) - 1; i >= 0; i-- {
 			if r.Questions[i].Answer == "" && r.Questions[i].Role == r.Pending.Role && r.Questions[i].Round == r.Pending.Round && r.Questions[i].Text == r.Pending.Question {
 				r.Questions[i].Answer = text
 				r.Questions[i].AnsweredAt = e.d.now()
+				r.Questions[i].AnsweredBy = by
 				break
 			}
 		}
@@ -751,8 +780,7 @@ func (e *Engine) Answer(ctx context.Context, text string) error {
 		e.d.Slicer.RelayAnswer(ctx, e.wr, rec.Worktree, rec.RelayRun, rec.Pending.LedgerQuestion, slicercli.RelayAnswerSpec{Text: text})
 	}
 	e.orchestratorPhase(ctx, "start", "")
-	applied(ctx)()
-	return e.advance(ctx)
+	return nil
 }
 
 // Retry runs again the role, or the step, that a paused slice stopped at. A

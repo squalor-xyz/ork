@@ -89,6 +89,11 @@ func (e *Engine) recordFindings(r round, t *Triaged) error {
 				}
 			}
 			f.Role, f.Round, f.At = r.role, r.n, e.d.now()
+			if routineEligible(e.proj, f.Ask, f.Key) {
+				// ork answers a routine question with its keep recommendation (S1899). The
+				// answer is written with the finding, so no fix round takes it.
+				f.Answer, f.AnsweredAt, f.AnsweredBy = routineAnswerText(f.Ask), f.At, runrec.AnsweredByOrk
+			}
 			rr.Findings = append(rr.Findings, f)
 			kept = append(kept, f)
 		}

@@ -176,6 +176,9 @@ type managedRun struct {
 	// queuedAnswer is the owner's answer taken while another role of the run
 	// still ran; the job's end hands it to the waiting resume (S1861).
 	queuedAnswer *RunAction
+	// queuedFor is the question the queued answer answers (S1899): the job's end
+	// applies the answer only while that question still pauses the run.
+	queuedFor runrec.Pending
 	// lastPermission is how the run's last permission call stopped waiting,
 	// guarded by d.runs.mu; approveTool replaces it and never changes it (S1362).
 	lastPermission *permissionEnd
@@ -2726,6 +2729,11 @@ func (d *Daemon) queueAnswerLocked(r *managedRun, p RunAction, roles string) (Ru
 		return RunReply{}, errors.New("run needs a pending question and a non-empty answer")
 	}
 	rec := r.engine.Snapshot()
+	// ork answers a routine question itself when the role ends (S1899). Queuing
+	// the owner's answer to it would let that answer land on the next question.
+	if d.routineQuestionLocked(rec) {
+		return RunReply{}, fmt.Errorf("ork answers this routine question itself when %s ends; the answer is not queued", roles)
+	}
 	var notFiled string
 	p.Adj, p.By, notFiled = d.runAnswerFilingLocked(rec, p)
 	if p.Adj && rec.Pending.Key != "" && strings.TrimSpace(p.By) == "" {
@@ -2733,6 +2741,9 @@ func (d *Daemon) queueAnswerLocked(r *managedRun, p RunAction, roles string) (Ru
 	}
 	queued := p
 	r.queuedAnswer = &queued
+	if rec.Pending != nil {
+		r.queuedFor = *rec.Pending
+	}
 	message := "answer queued; ork applies it when " + roles + " ends"
 	if notFiled != "" {
 		message = notFiled + "; " + message
@@ -2750,10 +2761,22 @@ func (d *Daemon) applyQueuedAnswerLocked(r *managedRun, q RunAction) {
 		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: the run no longer waits for an answer\n", q.Run)
 		return
 	}
+	// The answer was given for the question queuedFor. A run that now waits on
+	// another question takes no answer meant for the old one (S1899).
+	if !sameQuestion(*rec.Pending, r.queuedFor) {
+		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: the run now waits on another question\n", q.Run)
+		return
+	}
 	req := runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: q.Text, Adj: q.Adj, By: q.By, At: time.Now()}
 	if err := r.engine.SetResume(req); err != nil {
 		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: %v\n", q.Run, err)
 	}
+}
+
+// sameQuestion reports whether a and b are one pending question: its kind, role,
+// round and text (S1899).
+func sameQuestion(a, b runrec.Pending) bool {
+	return a.Kind == b.Kind && a.Role == b.Role && a.Round == b.Round && a.Question == b.Question
 }
 
 // queuedAnswerLocked says whether the owner's answer to the run's question is
@@ -3675,6 +3698,9 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 				if d.queuedAnswerLocked(rec.ID) {
 					next = queuedAnswerNext(roles) // S1861
 				}
+				if d.routineQuestionLocked(rec) {
+					next = routineAnswerNext(roles) // S1899
+				}
 			}
 			wait += "; next: " + next
 		case runrec.StateAwaitingApproval:
@@ -3855,6 +3881,25 @@ func queuedAnswerNext(roles string) string {
 	return "answer queued; applies when " + roles + " ends"
 }
 
+// routineAnswerNext is the next step of a run paused on a routine question while
+// roles still run: ork answers the question when they end, so no answer command
+// is named, as the owner's answer would be refused (S1899, adj 1279).
+func routineAnswerNext(roles string) string {
+	return "ork answers this routine question itself when " + roles + " ends"
+}
+
+// routineQuestionLocked reports whether ork answers the question that rec waits on
+// by itself, under the project's auto-answer setting (S1899; adj 1270). The caller
+// holds d.runs.mu.
+func (d *Daemon) routineQuestionLocked(rec runrec.Record) bool {
+	f, err := d.loadRunRegistryLocked()
+	if err != nil || f == nil {
+		return false
+	}
+	proj, ok := find(f, rec.Project)
+	return ok && engine.RoutineQuestion(proj, rec)
+}
+
 // roleDenials returns the text of each denial a role had (DeniedCommand.Text).
 // A record from before S45 has no denied_commands, so its tool names stand.
 func roleDenials(role runrec.RoleRecord) []string {
@@ -3901,6 +3946,8 @@ type ShowReply struct {
 	Grants       []string      `json:"grants,omitempty"`        // proposed (S346): the patterns ork retry --allow granted this run's implementer
 
 	ToolFeedback []ShowToolFeedback `json:"tool_feedback,omitempty"` // proposed (S389; adj 417): the kept entries, in report order
+
+	OrkAnswers []ShowOrkAnswer `json:"ork_answers,omitempty"` // S1899: the pausing questions ork answered
 }
 
 // ShowToolFeedback is one kept tool feedback entry with what came of filing it:
@@ -3960,13 +4007,33 @@ type ShowRole struct {
 
 // ShowFinding is an owner or later finding with its full text.
 type ShowFinding struct {
-	Ask    *runrec.OwnerQuestion `json:"ask,omitempty"`
-	N      int                   `json:"n"`
-	Kind   string                `json:"kind"`
-	Title  string                `json:"title"`
-	Text   string                `json:"text"`
-	Answer string                `json:"answer,omitempty"`
-	Filed  string                `json:"filed,omitempty"`
+	Ask        *runrec.OwnerQuestion `json:"ask,omitempty"`
+	N          int                   `json:"n"`
+	Kind       string                `json:"kind"`
+	Title      string                `json:"title"`
+	Text       string                `json:"text"`
+	Answer     string                `json:"answer,omitempty"`
+	AnsweredBy string                `json:"answered_by,omitempty"` // "ork" for an answer ork gave (S1899)
+	Filed      string                `json:"filed,omitempty"`
+}
+
+// ShowOrkAnswer is a pausing question that ork answered under the project's
+// auto-answer setting (S1899). Role and Round name the role that asked.
+type ShowOrkAnswer struct {
+	Role   string `json:"role"`
+	Round  int    `json:"round"`
+	Title  string `json:"title"`
+	Answer string `json:"answer"`
+}
+
+// questionTitle is the title of a recorded question: the structured title, or the
+// first line of the text of a free-text question.
+func questionTitle(q runrec.Question) string {
+	if q.Ask != nil {
+		return q.Ask.Title
+	}
+	first, _, _ := strings.Cut(q.Text, "\n")
+	return first
 }
 
 // openRun opens the stored record of a run for a read-only call. A run id that
@@ -4068,6 +4135,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	permission := d.firstPermissionLocked(rec.ID)
 	questionRoles := d.questionWaitRolesLocked(rec.ID, rec)
 	queued := d.queuedAnswerLocked(rec.ID)
+	routine := d.routineQuestionLocked(rec)
 	d.runs.mu.Unlock()
 	if permission != nil {
 		ask := *permission.question
@@ -4080,6 +4148,9 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 			reply.Next = answerOnceEnds(rec.ID, questionRoles) // S1739, as ork status
 			if queued {
 				reply.Next = queuedAnswerNext(questionRoles) // S1861
+			}
+			if routine {
+				reply.Next = routineAnswerNext(questionRoles) // S1899, as ork status
 			}
 		}
 	}
@@ -4117,7 +4188,13 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		reply.Checks = append(reply.Checks, ShowCheck{Round: c.Round, Command: c.Command, OK: c.OK, Seconds: c.Seconds, Log: c.Log, Deferred: c.Deferred})
 	}
 	for i, f := range rec.Findings {
-		reply.Findings = append(reply.Findings, ShowFinding{Ask: f.Ask, N: i + 1, Kind: f.Kind, Title: f.Title, Text: f.Text, Answer: f.Answer, Filed: f.Filed})
+		reply.Findings = append(reply.Findings, ShowFinding{Ask: f.Ask, N: i + 1, Kind: f.Kind, Title: f.Title, Text: f.Text, Answer: f.Answer, AnsweredBy: f.AnsweredBy, Filed: f.Filed})
+	}
+	for _, q := range rec.Questions {
+		// The pausing questions ork answered under the auto-answer setting (S1899).
+		if q.AnsweredBy == runrec.AnsweredByOrk {
+			reply.OrkAnswers = append(reply.OrkAnswers, ShowOrkAnswer{Role: q.Role, Round: q.Round, Title: questionTitle(q), Answer: q.Answer})
+		}
 	}
 	for i, f := range rec.ToolFeedback {
 		reply.ToolFeedback = append(reply.ToolFeedback, ShowToolFeedback{N: i + 1, Role: f.Role, Tool: f.Tool, Kind: f.Kind, Proposal: f.Proposal, Filed: f.Filed, Asked: f.Asked, Error: f.FileError})

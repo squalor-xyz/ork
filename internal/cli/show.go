@@ -251,11 +251,22 @@ func writeShow(o *output, r daemon.ShowReply) {
 			fmt.Fprintln(w, indent(f.Text, "    "))
 		}
 		if f.Answer != "" {
-			fmt.Fprintln(w, labeled("    ", "answer: ", f.Answer))
+			label := "answer: "
+			if f.AnsweredBy == runrec.AnsweredByOrk {
+				label = "answer (ork): " // an answer ork gave under the auto-answer setting (S1899)
+			}
+			fmt.Fprintln(w, labeled("    ", label, f.Answer))
 		}
 		if f.Filed != "" {
 			fmt.Fprintf(w, "    filed as %s\n", f.Filed)
 		}
+	}
+	if len(r.OrkAnswers) > 0 {
+		fmt.Fprintln(w, "questions answered by ork:")
+	}
+	for _, a := range r.OrkAnswers {
+		fmt.Fprintf(w, "  %s round %d: %s\n", runrec.PlainText(a.Role), a.Round, runrec.PlainText(a.Title))
+		fmt.Fprintln(w, labeled("    ", "answer (ork): ", a.Answer))
 	}
 	if len(r.ToolFeedback) > 0 {
 		// Tool feedback (S389, *proposed*; adj 417): each kept entry, then what

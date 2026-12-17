@@ -143,8 +143,8 @@ report by the tag.
 - `[fix]`: a defect or gap the implementer must fix in this slice. Only these go to
   the fix round.
 - `[owner]`: a design call that is the owner's, not the implementer's. The body under
-  the tag, indented, holds only `Options:`, the numbered options, `Recommend:` and an
-  optional `Decision key:` line. Give 2 to 4 numbered options (`[change]` or `[keep]`,
+  the tag, indented, holds only `Options:`, the numbered options, `Recommend:`, an
+  optional `Decision key:` line and an optional `Routine: yes` line. Give 2 to 4 numbered options (`[change]` or `[keep]`,
   a unique label, a colon, a one-line summary), `Recommend: N - one-line reasoning`, and
   `Decision key: area.topic` when it should be filed in adj. Write no list marker
   before `Options:`, `Recommend:` or `Decision key:`, and put no line between the
@@ -231,6 +231,8 @@ Decision key: area.topic
 
 Tag each option `[change]` when picking it asks for a code or doc change in this slice,
 `[keep]` when it leaves the slice as it is.
+
+Add `Routine: yes` alone on a line in the block only when the recommended option is `[keep]`, the question is not a design choice, and no option widens an allowlist, writes to another repository or reverses a decision. When unsure, leave it out; never add it with a `Decision key:`.
 
 Do not guess a design choice that is the owner's. Put it in your report under
 `## Owner needed`: the question, the options, and your recommendation. Do not run
