@@ -57174,7 +57174,7 @@
       "id": "S1135",
       "title": "let `ork api outline` read the read-only reference checkout the brief and the slice cite",
       "short_title": "let `ork api outline` read the read-only reference checkout the brief and the slice cite",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57205,6 +57205,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0aa7141a-e842-4d7d-9bb4-e25c64b37709",
+          "kind": "",
+          "text": "**2026-12-17** — `ork api outline`, `sym` and `refs` read the files and directories a slice cites outside the worktree, which a Claude round names in `ORK_CITED_PATHS`; every other outside path is still refused (adj 1273).",
+          "created_at": "2026-12-17T06:03:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -57224,7 +57238,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

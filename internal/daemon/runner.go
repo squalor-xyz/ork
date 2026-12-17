@@ -191,6 +191,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if req.RefsDir != "" {
 		env = roleEnv(env, map[string]string{refsDirEnv: req.RefsDir})
 	}
+	if len(req.CitedPaths) > 0 {
+		env = roleEnv(env, map[string]string{citedPathsEnv: strings.Join(req.CitedPaths, "\n")})
+	}
 	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, CitedPaths: req.CitedPaths, WriteDir: writeDir, WriteTMP: writeTMP, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
@@ -521,6 +524,12 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 // *proposed*; adj 988 decides a new variable, not its name. internal/cli
 // declares the same name.
 const refsDirEnv = "ORK_REFS_DIR"
+
+// citedPathsEnv names the paths the slice cites outside the worktree, one per
+// line, in a Claude round's environment, so `ork api outline`, `sym` and `refs`
+// can read them (S1135, adj 1273). The name is *proposed*. internal/cli declares
+// the same name.
+const citedPathsEnv = "ORK_CITED_PATHS"
 
 // roleEnv returns base (the process environment when nil) with each named
 // variable set to the given value, replacing every inherited entry of that

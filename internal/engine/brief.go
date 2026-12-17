@@ -503,6 +503,11 @@ func BuildBrief(in BriefInput) (string, error) {
 	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe. Each command prints at most 150 lines. ork api outline reads only Go, C#, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
 	helpers += " `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
 	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
+	// S1135 (adj 1273): with cited paths, outline, sym and refs also read them.
+	// The role overrides below replace the whole helpers text, so they drop it.
+	if len(in.CitedPaths) > 0 {
+		helpers += " `ork api outline`, `sym` and `refs` also read the paths the slice cites, given as absolute paths (adj 1273)."
+	}
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
 		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."
 		helpers += " Run `ork api config KEY` to print one slicer config value of the project, such as `changelog_categories`, to confirm a value a spec cites; it is read-only."

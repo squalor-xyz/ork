@@ -346,6 +346,77 @@ func TestApprovalOrkAPIRefsGuards(t *testing.T) {
 	}
 }
 
+// citedAPIFixture is a worktree, a cited file and a cited dir outside it, and a
+// sibling of the cited file (S1135, adj 1273).
+func citedAPIFixture(t *testing.T) (root, file, dir, sibling string) {
+	t.Helper()
+	root, outside := t.TempDir(), t.TempDir()
+	file = filepath.Join(outside, "cited", "ids.py")
+	dir = filepath.Join(outside, "lib")
+	sibling = filepath.Join(outside, "cited", "other.py")
+	for _, p := range []string{file, sibling, filepath.Join(dir, "lib.go")} {
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("def parse():\n    pass\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root, file, dir, sibling
+}
+
+// TestApprovalAllowsOrkAPIOnCitedPaths checks that ork api outline, sym and refs
+// may name a cited file or a path under a cited dir, and that the cloud hook
+// defers them (S1135, adj 1273).
+func TestApprovalAllowsOrkAPIOnCitedPaths(t *testing.T) {
+	root, file, dir, _ := citedAPIFixture(t)
+	allow := []string{"Read", "Bash(ork api *)", "Bash(cat *)"}
+	for _, tc := range []struct {
+		name, command string
+		paths         bool
+		want          string
+	}{
+		{"outline", "ork api outline " + file, false, "allow"},
+		{"sym", "ork api sym parse " + dir, false, "allow"},
+		{"refs", "ork api refs Draw " + dir, false, "allow"},
+		{"cloud hook outline", "ork api outline " + file, true, DecisionDefer},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, CitedPaths: []string{file, dir}, Allowlist: allow, PathsOnly: tc.paths}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%+v, want %s", got, tc.want)
+			}
+			if tc.want == "allow" && got.Reason != "role allowlist" {
+				t.Fatalf("%+v, want reason role allowlist", got)
+			}
+		})
+	}
+}
+
+// TestApprovalOrkAPICitedGuards checks that the cited paths grant nothing else:
+// a sibling of a cited file, a cited path under ork api spec, a compound
+// command and cat of a cited file are all denied (S1135, adj 1273).
+// ork:passes-on-base
+func TestApprovalOrkAPICitedGuards(t *testing.T) {
+	root, file, dir, sibling := citedAPIFixture(t)
+	allow := []string{"Read", "Bash(ork api *)", "Bash(cat *)"}
+	for _, tc := range []struct{ name, command string }{
+		{"sibling", "ork api outline " + sibling},
+		{"spec", "ork api spec S1 " + file},
+		{"compound", "ork api outline " + file + " && cat " + file},
+		{"cat", "cat " + file},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, CitedPaths: []string{file, dir}, Allowlist: allow}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != "deny" || !strings.Contains(got.Reason, "outside worktree") {
+				t.Fatalf("%+v, want deny outside worktree", got)
+			}
+		})
+	}
+}
+
 func TestApprovalDeniesRemovingOutsideTheWorktree(t *testing.T) {
 	for _, command := range []string{"rm ../other/file", "rm /home/x/file", "git -C /elsewhere rm f"} {
 		t.Run(command, func(t *testing.T) {

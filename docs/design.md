@@ -3974,13 +3974,21 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   lines and more files follow, its text is one line shorter so the cut note
   fits (`internal/codemap/codemap.go`, `outlineDir`).
 
-  S826 (adj 862): the Helpers paragraph says the api commands read the current
-  directory and take no `--root`, and that `--match` is for outline only. S1111 (adj 988):
-  a Claude round whose run has a refs dir gets its path in
-  `ORK_REFS_DIR`, and `ork api outline`, `sym` and `refs` read a path under that
-  dir, and no other path outside the current directory; the approval hook lets
-  only those three commands name it. They print the absolute path for a file
-  under that dir (adj 1023), and a worktree path stays relative.
+  S826 (adj 862): the Helpers paragraph says the api commands read the
+  current directory and take no `--root`, and that `--match` is for outline
+  only. S1111 (adj 988): a Claude round whose run has a refs dir gets its
+  path in `ORK_REFS_DIR`, and `ork api outline`, `sym` and `refs` read a path
+  under that dir and no other path outside the current directory. The approval
+  hook lets only those three commands name it. They print the absolute path
+  for a file under that dir (adj 1023), and a worktree path stays relative.
+  S1135 (adj 1273): a Claude round also gets the paths its slice cites outside
+  the worktree in `ORK_CITED_PATHS` (*proposed*), one per line, and the same
+  three commands may read a cited file or a path under a cited dir, printing
+  absolute paths. The grant does not widen to the other files in a cited
+  file's directory. One command reads from one root: its paths must all lie
+  under the refs dir, or all under one cited root (a cited dir, or the parent
+  of a cited file). Otherwise the working directory is the root, and the
+  paths outside it are refused.
 
   *Proposed (S994):* when the implementer's or part's allowlist admits no ork
   api command, the Helpers section says so and points to Grep and ranged Read

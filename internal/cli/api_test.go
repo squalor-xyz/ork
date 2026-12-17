@@ -224,6 +224,176 @@ func TestAPIRefsDirGuards(t *testing.T) {
 	}
 }
 
+// apiCitedFixture is apiFixture plus a cited file, cited/ids.py, and a cited
+// dir, lib, both outside the worktree, named by ORK_CITED_PATHS through
+// app.Getenv (S1135, adj 1273). lib holds lib.go.
+func apiCitedFixture(t *testing.T) (app *App, file, dir string) {
+	t.Helper()
+	app = apiFixture(t)
+	outside := t.TempDir()
+	file = filepath.Join(outside, "cited", "ids.py")
+	dir = filepath.Join(outside, "lib")
+	for name, body := range map[string]string{
+		file:                         "def parse():\n    pass\n",
+		filepath.Join(dir, "lib.go"): "package lib\n\nfunc Draw() {}\n\nfunc Use() { Draw() }\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app.Getenv = func(k string) string {
+		if k == "ORK_CITED_PATHS" {
+			return file + "\n" + dir
+		}
+		return ""
+	}
+	return app, file, dir
+}
+
+// TestAPIOutlineReadsCitedPathsFromEnv checks that api outline reads a cited
+// file, a file under a cited dir and the cited dir itself, and prints absolute
+// paths (S1135, adj 1273).
+func TestAPIOutlineReadsCitedPathsFromEnv(t *testing.T) {
+	app, file, dir := apiCitedFixture(t)
+	lib := filepath.Join(dir, "lib.go")
+	for _, path := range []string{file, lib, dir} {
+		code, stdout, stderr := run(t, app, "api", "outline", path)
+		if code != 0 || stderr != "" || !strings.Contains(stdout, path) {
+			t.Fatalf("outline %s: exit %d, stdout %q, stderr %q", path, code, stdout, stderr)
+		}
+	}
+	code, stdout, stderr := run(t, app, "api", "outline", file, "--json")
+	if code != 0 {
+		t.Fatalf("json: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	var doc struct {
+		Path string `json:"path"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.Path != file {
+		t.Fatalf("json path %q, want %q", doc.Path, file)
+	}
+}
+
+// TestAPISymAndRefsReadCitedPathsFromEnv checks that api sym and refs find a
+// definition in a cited file and a use under a cited dir, and print absolute
+// file paths (S1135, adj 1273).
+func TestAPISymAndRefsReadCitedPathsFromEnv(t *testing.T) {
+	app, file, dir := apiCitedFixture(t)
+	lib := filepath.Join(dir, "lib.go")
+	code, stdout, stderr := run(t, app, "api", "sym", "parse", file)
+	if code != 0 || !strings.Contains(stdout, file+":1-2") {
+		t.Fatalf("sym: exit %d, stdout %q, stderr %q, want %s:1-2", code, stdout, stderr, file)
+	}
+	code, stdout, stderr = run(t, app, "api", "refs", "Draw", dir)
+	if code != 0 || !strings.Contains(stdout, "Use") || !strings.Contains(stdout, lib+":5") {
+		t.Fatalf("refs: exit %d, stdout %q, stderr %q, want %s:5", code, stdout, stderr, lib)
+	}
+}
+
+// TestAPICitedPathsGuards checks that every path the cited paths do not cover
+// is still refused: an unset variable, a sibling of a cited file, its parent
+// dir, a relative path to it, a symlink under a cited dir that leaves it, and a
+// sym command whose paths have different roots (S1135, adj 1273).
+// ork:passes-on-base
+func TestAPICitedPathsGuards(t *testing.T) {
+	app, file, dir := apiCitedFixture(t)
+	sibling := filepath.Join(filepath.Dir(file), "other.py")
+	if err := os.WriteFile(sibling, []byte("def other():\n    pass\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	target := t.TempDir()
+	if err := os.WriteFile(filepath.Join(target, "leak.py"), []byte("def leak():\n    pass\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(target, "leak.py"), filepath.Join(dir, "link.py")); err != nil {
+		t.Fatal(err)
+	}
+	worktree, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(worktree, file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withCited := app.Getenv
+	// top is a cited file whose parent, outside, holds the cited dir: the two
+	// paths of one command then have nested roots, which share no one root.
+	top := filepath.Join(filepath.Dir(dir), "top.py")
+	if err := os.WriteFile(top, []byte("def top():\n    pass\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	withTop := func(k string) string {
+		if k == "ORK_CITED_PATHS" {
+			return file + "\n" + dir + "\n" + top
+		}
+		return ""
+	}
+	const want = "is outside the working directory"
+	cases := []struct {
+		name   string
+		getenv func(string) string
+		args   []string
+	}{
+		{"unset", func(string) string { return "" }, []string{"api", "outline", file}},
+		{"sibling", withCited, []string{"api", "outline", sibling}},
+		{"parent", withCited, []string{"api", "outline", filepath.Dir(file)}},
+		{"relative", withCited, []string{"api", "outline", rel}},
+		{"symlink", withCited, []string{"api", "outline", filepath.Join(dir, "link.py")}},
+		{"mixed roots", withCited, []string{"api", "sym", "parse", file, dir}},
+		{"nested roots, dir first", withTop, []string{"api", "sym", "parse", dir, top}},
+		{"nested roots, file first", withTop, []string{"api", "sym", "parse", top, dir}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			app.Getenv = c.getenv
+			code, stdout, stderr := run(t, app, c.args...)
+			if code != 2 || !strings.Contains(stdout+stderr, want) {
+				t.Fatalf("exit %d, stdout %q, stderr %q, want exit 2 and %q", code, stdout, stderr, want)
+			}
+		})
+	}
+}
+
+// TestAPICitedSymlinkFileReadsItsTarget checks that a cited file which is a
+// symlink is read through the link, from the parent of its target, so outline
+// prints the target's absolute path (S1135, adj 1273).
+func TestAPICitedSymlinkFileReadsItsTarget(t *testing.T) {
+	app := apiFixture(t)
+	outside := t.TempDir()
+	target := filepath.Join(outside, "real", "x.py")
+	link := filepath.Join(outside, "cited", "link.py")
+	for _, p := range []string{target, link} {
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(target, []byte("def parse():\n    pass\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	app.Getenv = func(k string) string {
+		if k == "ORK_CITED_PATHS" {
+			return link
+		}
+		return ""
+	}
+	resolved, err := filepath.EvalSymlinks(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "outline", link)
+	if code != 0 || stderr != "" || !strings.HasPrefix(stdout, resolved+"  ") {
+		t.Fatalf("exit %d, stdout %q, stderr %q, want a prefix of %s", code, stdout, stderr, resolved)
+	}
+}
+
 // TestAPIOutlineRepeatedMatch checks that a repeated --match keeps the items
 // whose name contains any of the texts, in text and JSON output (S1348).
 func TestAPIOutlineRepeatedMatch(t *testing.T) {

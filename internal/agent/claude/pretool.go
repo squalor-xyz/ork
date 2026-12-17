@@ -50,8 +50,9 @@ type ApprovalPolicy struct {
 	RefsDir string
 	// CitedPaths are the files and dirs outside the worktree the slice cites
 	// (adj 1029). Read, Grep and Glob may name them and, for a cited file, its
-	// directory (adj 1243); a Bash word may only in a command that is an exact
-	// Allowlist entry.
+	// directory (adj 1243). An `ork api outline`, `sym` or `refs` command may name
+	// a cited file or a path under a cited dir (S1135, adj 1273), and a Bash word
+	// may otherwise name one only in a command that is an exact Allowlist entry.
 	CitedPaths []string
 }
 
@@ -168,7 +169,9 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		tokens, operators, valid := scanShell(in.Command)
 		expansion := false
 		// S1111, adj 988: one `ork api outline|sym|refs` command may name a
-		// path under the run's refs dir; no other command or subcommand may.
+		// path under the run's refs dir. S1135, adj 1273: it may also name a
+		// cited file or a path under a cited dir. No other command or subcommand
+		// may.
 		apiRead := operators == "" && len(tokens) >= 3 && tokens[0].text == "ork" && tokens[1].text == "api" &&
 			(tokens[2].text == "outline" || tokens[2].text == "sym" || tokens[2].text == "refs")
 		// adj 1029: only a command the allowlist holds word for word, such as an
@@ -192,7 +195,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) && !(apiRead && p.inRefs(path)) && !(exact && p.inCited(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
+				if !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
 					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
 				}
 			}

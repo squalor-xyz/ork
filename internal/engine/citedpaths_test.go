@@ -627,3 +627,30 @@ func TestCitedPathsRoundPausesOnMissing(t *testing.T) {
 		t.Errorf("roles started: %v", got)
 	}
 }
+
+// S1135 (adj 1273): a brief with cited paths says ork api outline, sym and refs
+// read them by absolute path; a brief without cited paths has no such sentence.
+func TestCitedPathsBriefNamesOrkAPI(t *testing.T) {
+	const sentence = "`ork api outline`, `sym` and `refs` also read the paths the slice cites, given as absolute paths (adj 1273)."
+	for _, tc := range []struct {
+		name  string
+		cited []string
+		want  int
+	}{
+		{"with cited paths", []string{"/cited/ids.py"}, 1},
+		{"without cited paths", nil, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.CitedPaths = tc.cited
+			brief, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			helpers, _ := section(brief, "## Helpers")
+			if n := strings.Count(helpers, sentence); n != tc.want {
+				t.Fatalf("sentence count = %d, want %d in helpers %q", n, tc.want, helpers)
+			}
+		})
+	}
+}
