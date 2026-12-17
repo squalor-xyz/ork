@@ -202,7 +202,7 @@ func TestFrictionDraftIsAskedWhenARunRecordsARepeat(t *testing.T) {
 		t.Fatalf("one short event asked %d questions", n)
 	}
 	add(runs[1], "2026-11-30T02:00:00Z") // the second event of the day: the change asks
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for len(adjAsks()) == 0 && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -262,7 +262,7 @@ func TestCloseRunsJoinsAFrictionAsk(t *testing.T) {
 	}
 	add(runs[0], "2026-11-30T01:00:00Z")
 	add(runs[1], "2026-11-30T02:00:00Z")
-	deadline := time.Now().Add(3 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		if _, err := os.Stat(filepath.Join(hold, "started")); err == nil {
 			break
@@ -287,7 +287,7 @@ func TestCloseRunsJoinsAFrictionAsk(t *testing.T) {
 	}
 	select {
 	case <-done:
-	case <-time.After(3 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("closeRuns did not return after the friction ask finished")
 	}
 }
@@ -389,7 +389,7 @@ func TestRebuildResumeClosesTheRebuildWaitEvent(t *testing.T) {
 	recoverRebuildDaemon(t, d)
 	select {
 	case <-started:
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("marked run did not resume")
 	}
 	r, err = store.Open("rebuild")

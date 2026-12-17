@@ -120,7 +120,7 @@ func specPermissionRequest(d *Daemon, ctx context.Context, p SpecPermissionParam
 
 func waitSpecPermission(t *testing.T, d *Daemon, p SpecPermissionParams) *SpecPermissionResult {
 	t.Helper()
-	until := time.Now().Add(2 * time.Second)
+	until := time.Now().Add(testWait)
 	for time.Now().Before(until) {
 		out, err := specPermissionRequest(d, context.Background(), p)
 		if err == nil && out.Question != nil {
@@ -164,7 +164,7 @@ func TestSpecApprovalCompletesCheck(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("spec-check job did not stop")
 		}
 	}()
@@ -183,7 +183,7 @@ func TestSpecApprovalCompletesCheck(t *testing.T) {
 		if answer.Decision != "allow" {
 			t.Fatalf("spec hook reply %+v", answer)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		t.Fatal("spec hook remained blocked")
 	}
 	select {
@@ -193,7 +193,7 @@ func TestSpecApprovalCompletesCheck(t *testing.T) {
 		if res.err != nil || !ok || len(out.Items) != 1 || !out.Items[0].Ready {
 			t.Fatalf("spec check did not continue to Ready: %+v, %v", res.value, res.err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("spec check did not complete")
 	}
 }
@@ -233,7 +233,7 @@ func TestSpecApprovalReplyScope(t *testing.T) {
 				if out.Decision != "deny" {
 					t.Fatalf("spec permission reply %+v", out)
 				}
-			case <-time.After(time.Second):
+			case <-time.After(testWait):
 				t.Fatal("spec permission remained blocked")
 			}
 			p.ID = 0

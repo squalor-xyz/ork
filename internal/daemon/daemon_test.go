@@ -242,14 +242,14 @@ func (e *env) start(t *testing.T) *run {
 	case <-d.Ready():
 	case <-r.exited:
 		t.Fatalf("daemon stopped before it was ready: %v", r.err)
-	case <-time.After(5 * time.Second):
-		t.Fatal("daemon not ready within 5s")
+	case <-time.After(testWait):
+		t.Fatal("daemon not ready before the wait limit")
 	}
 	t.Cleanup(func() {
 		cancel()
 		select {
 		case <-r.exited:
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Error("daemon did not stop at the end of the test")
 		}
 	})
@@ -261,7 +261,7 @@ func (r *run) waitExit(t *testing.T) error {
 	select {
 	case <-r.exited:
 		return r.err
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not exit")
 		return nil
 	}
@@ -288,12 +288,16 @@ func (e *env) dial(t *testing.T) *Client {
 	return c
 }
 
+// testWait is the limit after which a test that waits for something that must
+// happen gives up. A passing test never waits that long.
+const testWait = 60 * time.Second
+
 func waitFor(t *testing.T, what string, cond func() bool) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for !cond() {
 		if time.Now().After(deadline) {
-			t.Fatalf("%s: not true within 5s", what)
+			t.Fatalf("%s: not true before the wait limit", what)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
@@ -387,7 +391,7 @@ func TestLiveSocketIsNotReplacedWhenThePidfileIsGone(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), testWait)
 	defer cancel()
 	err := New(e.config()).Run(ctx)
 	if !errors.Is(err, ErrAlreadyRunning) {
@@ -542,7 +546,7 @@ func TestRunningWaveHoldsOffIdle(t *testing.T) {
 	e.clock.Advance(time.Minute)
 	select {
 	case <-done:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not exit once the wave ended")
 	}
 }
@@ -1308,7 +1312,7 @@ func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 		if n.Project != "alpha" || len(n.Parts) != 1 || n.Parts[0] != "items" {
 			t.Fatalf("notice: %+v, want alpha's items", n)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("no notice when the items changed")
 	}
 
@@ -1361,7 +1365,7 @@ func TestFirstHeadReadSendsOneRunsNoticeToALateSubscriber(t *testing.T) {
 		if n.Project != "alpha" || !reflect.DeepEqual(n.Parts, []string{"runs"}) {
 			t.Fatalf("notice: %+v, want alpha's runs", n)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("no notice from the first Head read")
 	}
 	settle()

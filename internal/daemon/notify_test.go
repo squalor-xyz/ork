@@ -181,7 +181,7 @@ func notifyRead(path string) string {
 
 func notifyAwait(t *testing.T, path string) string {
 	t.Helper()
-	deadline := time.Now().Add(3 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		if got := notifyRead(path); got != "" {
 			return got
@@ -296,7 +296,7 @@ func TestNotifyDeduplicatesAcrossRestart(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
-			deadline := time.Now().Add(3 * time.Second)
+			deadline := time.Now().Add(testWait)
 			for notifyRead(output) != first+first && time.Now().Before(deadline) {
 				time.Sleep(5 * time.Millisecond)
 			}
@@ -593,7 +593,7 @@ func TestRoutineQuestionSendsNoNotice(t *testing.T) {
 			// A later landed run's notice shows that the question's notice had its
 			// turn: a question notice sent at all would be in the file by then.
 			notifyRun(t, store, p, "done", runrec.StateCommitted, "", nil)
-			deadline := time.Now().Add(3 * time.Second)
+			deadline := time.Now().Add(testWait)
 			for !strings.Contains(notifyRead(output), "landed|") {
 				if time.Now().After(deadline) {
 					t.Fatal("the landed notice never ran")

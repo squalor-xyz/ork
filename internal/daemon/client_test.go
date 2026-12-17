@@ -54,7 +54,7 @@ func TestClientPlanAndStart(t *testing.T) {
 					cancel()
 					select {
 					case <-done:
-					case <-time.After(2 * time.Second):
+					case <-time.After(testWait):
 						t.Error("server did not stop")
 					}
 				})
@@ -106,7 +106,7 @@ func TestClientSnapshotCarriesTheDaemonBuild(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("server did not stop")
 		}
 	})
@@ -140,7 +140,7 @@ func TestClientSnapshotCarriesTheEngineRunsError(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("server did not stop")
 		}
 	})
@@ -185,7 +185,7 @@ func TestClientSpecCheckAndAnswer(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("server did not stop")
 		}
 	})
@@ -234,7 +234,7 @@ func TestClientApproveRecordCarriesTheLandingFields(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("server did not stop")
 		}
 	})

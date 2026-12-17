@@ -121,7 +121,7 @@ func (r *recoverRig) hold(t *testing.T, item string) string {
 	}
 	select {
 	case <-r.holding:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		run, _ := r.store.Open(rec.ID)
 		snap := run.Snapshot()
 		t.Fatalf("the role of %s did not start: run %s is %s, pending %+v, reason %q", item, rec.ID, snap.State, snap.Pending, snap.Reason)

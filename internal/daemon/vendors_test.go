@@ -329,7 +329,7 @@ func TestDaemonSharesOneVendorsValueAndDefaultsCodexToOne(t *testing.T) {
 	request(t, d, "run.start", `{"project":"p","item":"S2",`+codex+`}`)
 
 	// The second run waits for the one codex slot and says so.
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	var waiting []EngineRun
 	for time.Now().Before(deadline) {
 		waiting = waiting[:0]
@@ -353,7 +353,7 @@ func TestDaemonSharesOneVendorsValueAndDefaultsCodexToOne(t *testing.T) {
 		defer mu.Unlock()
 		return len(started)
 	}
-	for deadline = time.Now().Add(5 * time.Second); count() == 0 && time.Now().Before(deadline); {
+	for deadline = time.Now().Add(testWait); count() == 0 && time.Now().Before(deadline); {
 		time.Sleep(time.Millisecond)
 	}
 	time.Sleep(50 * time.Millisecond)
@@ -363,7 +363,7 @@ func TestDaemonSharesOneVendorsValueAndDefaultsCodexToOne(t *testing.T) {
 	}
 
 	close(release)
-	deadline = time.Now().Add(5 * time.Second)
+	deadline = time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		mu.Lock()
 		n := len(started)
@@ -421,7 +421,7 @@ func TestClientCarriesVendorsOutAndTheWaitingRun(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(2 * time.Second):
+		case <-time.After(testWait):
 			t.Error("server did not stop")
 		}
 	})

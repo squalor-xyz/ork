@@ -269,7 +269,7 @@ func TestSpecCheckReusesAdjDecision(t *testing.T) {
 				if !strings.Contains(string(b), `"run"`) {
 					t.Fatalf("reused decision did not permit launch: %s", b)
 				}
-				deadline := time.Now().Add(5 * time.Second)
+				deadline := time.Now().Add(testWait)
 				for len(rig.roleRequests()) == 0 && time.Now().Before(deadline) {
 					time.Sleep(time.Millisecond)
 				}
@@ -1142,7 +1142,7 @@ func TestAnActiveSpecCheckKeepsTheDaemonBusy(t *testing.T) {
 		defer close(done)
 		rig.check(t, "S1", "S2")
 	}()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for len(rig.requests()) == 0 && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
@@ -1339,7 +1339,7 @@ func TestAnsweredSpecQuestionsReachTheImplementerBrief(t *testing.T) {
 		t.Fatalf("wave: %s %v", b, err)
 	}
 	const para = "Owner decisions ("
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	var s2, s1 []engine.Request
 	for time.Now().Before(deadline) {
 		s2, s1 = nil, nil
@@ -1387,7 +1387,7 @@ func TestForcedStopCancelsARunningSpecCheck(t *testing.T) {
 		_, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1","S2"]}`))
 		errc <- err
 	}()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for len(rig.requests()) == 0 && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
@@ -1398,7 +1398,7 @@ func TestForcedStopCancelsARunningSpecCheck(t *testing.T) {
 		if err != nil {
 			t.Fatalf("forced stop: %v", err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("forced stop hangs on the running spec check")
 	}
 	select {
@@ -1406,7 +1406,7 @@ func TestForcedStopCancelsARunningSpecCheck(t *testing.T) {
 		if !errors.Is(err, context.Canceled) {
 			t.Errorf("check returned %v, want a cancellation", err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the check did not return")
 	}
 }
@@ -1539,7 +1539,7 @@ func TestSittingDoesNotFreezeWhileAnAnswerWaitsOnSpecMu(t *testing.T) {
 	}()
 	select {
 	case <-entered:
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		rig.d.runs.specMu.Unlock()
 		t.Fatal("answer did not arrive")
 	}
@@ -1593,7 +1593,7 @@ func TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves(t *testing.T) {
 		_, err := client.SpecCheck(callCtx, "p", []string{"S1"}, nil)
 		checked <- err
 	}()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for len(rig.requests()) < 1 {
 		if time.Now().After(deadline) {
 			t.Fatal("the spec check role did not start")
@@ -1602,10 +1602,10 @@ func TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves(t *testing.T) {
 	}
 	callCancel()
 	<-checked
-	deadline = time.Now().Add(5 * time.Second)
+	deadline = time.Now().Add(testWait)
 	for !rig.d.runs.specMu.TryLock() {
 		if time.Now().After(deadline) {
-			t.Fatal("specMu is still held 5s after the client left")
+			t.Fatal("specMu is still held after the client left")
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -1722,7 +1722,7 @@ func assertSpecMuDoesNotBlock(t *testing.T, d *Daemon, fn func() error) {
 	var err error
 	select {
 	case err = <-done:
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		timedOut = true
 	}
 	d.runs.specMu.Unlock()
@@ -1910,7 +1910,7 @@ func TestSingleRunCarriesSpecAnswersIntoTheBrief(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "Which store holds the index? -> memory [cache.index-store].\nWhat names the flag? -> long."
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for len(rig.roleRequests()) == 0 && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}

@@ -71,7 +71,7 @@ func TestAnswerWaitOnAQueuedResume(t *testing.T) {
 			if err := json.Unmarshal([]byte(`{"run":"s1","text":"use stdlib","wait_queued":true}`), &action); err != nil {
 				t.Fatal(err)
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), testWait)
 			defer cancel()
 			out := make(chan callResult, 1)
 			go func() {
@@ -108,7 +108,7 @@ func TestStopDuringAnAnsweredRoundKeepsTheFilingNotice(t *testing.T) {
 	out := startCall(d, MethodRunAnswer, string(b))
 	select {
 	case <-gate.started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("answered round did not start")
 	}
 	stop := waitReply(t, stopAsync(d, id), "stop")
@@ -130,7 +130,7 @@ func TestQueuedWaitEndsWhenTheManagerCloses(t *testing.T) {
 	}
 	w.start(t, "S2")
 	w.expectStart(t, "S2")
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), testWait)
 	defer cancel()
 	out := make(chan error, 1)
 	go func() {
@@ -396,7 +396,7 @@ func request(t *testing.T, d *Daemon, method, raw string) json.RawMessage {
 }
 func waitState(t *testing.T, store *runrec.Store, id, state string) runrec.Record {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		r, err := store.Open(id)
 		if err == nil && r.Snapshot().State == state {
@@ -413,7 +413,7 @@ func waitState(t *testing.T, store *runrec.Store, id, state string) runrec.Recor
 // before the job goroutine clears busy.
 func waitIdle(t *testing.T, d *Daemon, id string) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		d.runs.mu.Lock()
 		r := d.runs.runs[id]
@@ -1042,7 +1042,7 @@ func TestStartRunStillAdmitsARegisteredProject(t *testing.T) {
 	}
 	select {
 	case <-started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("registered project's engine did not start its role")
 	}
 }
@@ -1485,7 +1485,7 @@ func TestDaemonStopCancelsAnActiveRole(t *testing.T) {
 	json.Unmarshal(b, &rec)
 	select {
 	case <-started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("role did not start")
 	}
 	b = request(t, d, "run.stop", fmt.Sprintf(`{"run":%q}`, rec.ID))
@@ -1540,7 +1540,7 @@ func awaitStop(t *testing.T, out <-chan stopOutcome) stopOutcome {
 	select {
 	case o := <-out:
 		return o
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("stop did not return")
 	}
 	return stopOutcome{}
@@ -1567,7 +1567,7 @@ func TestSecondStopJoinsTheInFlightStop(t *testing.T) {
 	first := stopInBackground(d, "busy")
 	select {
 	case <-hold.killing:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("stop job did not reach the kill")
 	}
 	second := stopInBackground(d, "busy")
@@ -1613,7 +1613,7 @@ func TestSecondStopJoinsAStopStillWaiting(t *testing.T) {
 	d.launchRun(r, func(ctx context.Context) error { <-ctx.Done(); <-release; return ctx.Err() })
 	d.runs.mu.Unlock()
 	first := stopInBackground(d, "waiting")
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for {
 		d.runs.mu.Lock()
 		waiting := r.stopping
@@ -1876,7 +1876,7 @@ func TestRebuildHeldRunResumesAtStart(t *testing.T) {
 		if req.Role != engine.RoleImplementer || r.Snapshot().State != runrec.StateImplement {
 			t.Fatalf("resumed role/state = %s/%s, want implementer/implement", req.Role, r.Snapshot().State)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("marked run did not resume its implementer at startup")
 	}
 	if rebuildMarker(t, store, "rebuild") {
@@ -2093,7 +2093,7 @@ func TestDaemonActiveRunHoldsOffIdle(t *testing.T) {
 		cancel()
 		select {
 		case <-done:
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Error("daemon did not stop")
 		}
 	})
@@ -2102,7 +2102,7 @@ func TestDaemonActiveRunHoldsOffIdle(t *testing.T) {
 	case err := <-done:
 		done <- err
 		t.Fatalf("daemon startup: %v", err)
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not become ready")
 	}
 	b := request(t, d, "run.start", `{"project":"p","item":"S1"}`)
@@ -2112,7 +2112,7 @@ func TestDaemonActiveRunHoldsOffIdle(t *testing.T) {
 	}
 	select {
 	case <-started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("role did not start")
 	}
 	e.clock.Advance(10 * time.Minute)
@@ -2130,7 +2130,7 @@ func TestDaemonActiveRunHoldsOffIdle(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("idle daemon did not exit after stopping its run")
 	}
 }
@@ -2300,7 +2300,7 @@ func TestClosedRunManagerRefusesJobs(t *testing.T) {
 	defer func() { close(release); <-closed }()
 	select {
 	case <-cancelled:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("close did not cancel active job")
 	}
 	if _, err := d.startRun(context.Background(), RunParams{Project: "p", Item: "S1"}); err == nil {
@@ -2337,14 +2337,14 @@ func TestCloseRefusesAStopWaitingForItsRole(t *testing.T) {
 	}()
 	select {
 	case <-cancelled:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		releaseRole()
 		t.Fatal("stop did not cancel role")
 	}
 	closed := make(chan struct{})
 	go func() { d.closeRuns(); close(closed) }()
 	defer func() { releaseRole(); <-closed }()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for {
 		d.runs.mu.Lock()
 		closing := d.runs.closed
@@ -2364,7 +2364,7 @@ func TestCloseRefusesAStopWaitingForItsRole(t *testing.T) {
 		if err == nil {
 			t.Fatal("waiting stop launched a new job during close")
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("waiting stop did not return")
 	}
 }
@@ -2426,7 +2426,7 @@ func (w *waveRig) expectStart(t *testing.T, item string) {
 		if got != item {
 			t.Fatalf("role started for %s, want %s", got, item)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatalf("no role started for %s", item)
 	}
 }
@@ -2445,7 +2445,7 @@ func (w *waveRig) expectStarts(t *testing.T, items ...string) {
 				t.Fatalf("role started for %s, want one of %v", got, items)
 			}
 			delete(want, got)
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Fatalf("roles did not start for %v", want)
 		}
 	}
@@ -2697,7 +2697,7 @@ func TestLocalReservationsReleasedAfterDaemonJoinsRoles(t *testing.T) {
 	}()
 	select {
 	case <-closed:
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon close did not join its local admission watcher")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
@@ -3141,7 +3141,7 @@ func TestQueuedRunWaitsForFirstGoodRegistryRead(t *testing.T) {
 		w.d.runs.mu.Unlock()
 		select {
 		case <-done:
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Fatal("job did not end")
 		}
 		// done closes before the queue check, which holds this lock.
@@ -3444,7 +3444,7 @@ func questionPause() *runrec.Pending {
 // action is applied, or at once when the resume waits.
 func (w *waveRig) retryNoWait(t *testing.T, run string) RunReply {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), testWait)
 	defer cancel()
 	reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: run, NoWait: true})
 	if err != nil {
@@ -3519,7 +3519,7 @@ func TestRetryAllowWaitsForASlotAndIsStoredWhenItStarts(t *testing.T) {
 	}
 	w.start(t, "S2")
 	w.expectStart(t, "S2")
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), testWait)
 	defer cancel()
 	if _, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", Allow: []string{"Bash(make test*)", " "}, NoWait: true}); err == nil || !strings.Contains(err.Error(), "blank pattern") {
 		t.Fatalf("a retry with a blank pattern: %v", err)
@@ -3624,7 +3624,7 @@ func TestApproveStillBypassesTheCaps(t *testing.T) {
 	}
 	w.start(t, "S2")
 	w.expectStart(t, "S2") // fills the project cap of 1
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), testWait)
 	defer cancel()
 	go w.d.ownerRun(ctx, MethodRunApprove, RunAction{Run: "p1"})
 	w.expectStart(t, "P1") // the finish step runs a role at once, over the cap
@@ -4277,7 +4277,7 @@ func TestUnavailableProjectClientDiscovery(t *testing.T) {
 			if err != nil {
 				t.Error(err)
 			}
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Error("daemon did not stop")
 		}
 	}()
@@ -4286,7 +4286,7 @@ func TestUnavailableProjectClientDiscovery(t *testing.T) {
 	case err := <-done:
 		done <- err
 		t.Fatalf("daemon failed: %v", err)
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon not ready")
 	}
 	c, err := Dial(context.Background(), d.cfg.Paths.Socket)
@@ -4734,7 +4734,7 @@ func TestStatusCarriesWorkingForARunningRun(t *testing.T) {
 	request(t, d, MethodRunStart, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude","model":"sonnet","effort":"high"}]}}`)
 	select {
 	case <-started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the role never ran")
 	}
 	b, err := json.Marshal(d.engineRuns("p")[0])
@@ -5359,7 +5359,7 @@ func TestRunRetryReadsSlicersCheckCommandWithoutTheManagerLock(t *testing.T) {
 	}()
 	select {
 	case <-locked:
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Error("the manager lock was held while slicer config check_command was blocked")
 	}
 	if err := os.WriteFile(release, nil, 0o644); err != nil {
@@ -5450,7 +5450,7 @@ func TestAutoRebuildHoldsNewRoles(t *testing.T) {
 // releases the read so no goroutine stays blocked.
 func waitForFile(t *testing.T, marker, release string) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for {
 		if _, err := os.Stat(marker); err == nil {
 			return

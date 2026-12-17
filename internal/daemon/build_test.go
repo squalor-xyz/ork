@@ -390,7 +390,7 @@ func (f *rebuildFake) waitBuilding(t *testing.T) {
 	t.Helper()
 	select {
 	case <-f.entered:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the build never started")
 	}
 }
@@ -620,7 +620,7 @@ func (b *blockingFirstRunner) waitEntered(t *testing.T) {
 	t.Helper()
 	select {
 	case <-b.entered:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the first role never started")
 	}
 }
@@ -683,7 +683,7 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	roles.open()
 	select {
 	case <-exited:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the daemon did not end for the rebuild")
 	}
 	d.runs.mu.Lock()
@@ -737,7 +737,7 @@ func TestManualDrainRestartsAfterRunningRoles(t *testing.T) {
 	roles.open()
 	select {
 	case <-exited:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not exit")
 	}
 	endLikeRun(d)
@@ -849,7 +849,7 @@ func TestAutoRebuildHoldsRoleStartsDuringTheBuild(t *testing.T) {
 	roles.open()
 	select {
 	case <-exited:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the daemon did not end for the rebuild")
 	}
 	endLikeRun(d)
@@ -947,7 +947,7 @@ func TestAutoRebuildReleasesTheHoldAfterTheLimit(t *testing.T) {
 	roles.open()
 	select {
 	case <-exited:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the daemon did not end once no role ran")
 	}
 	endLikeRun(d)
@@ -1131,7 +1131,7 @@ func TestAutoRebuildBlocksALandingDuringTheBuild(t *testing.T) {
 	select {
 	case rel := <-got:
 		rel()
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the landing did not start after the build")
 	}
 }
@@ -1382,7 +1382,7 @@ func TestAutoRebuildHoldsAStartQueuedForASlot(t *testing.T) {
 	roles.open()
 	select {
 	case <-exited:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the daemon did not end for the rebuild")
 	}
 	if got := roles.starts(); !reflect.DeepEqual(got, []string{"r1 implementer"}) {
@@ -1479,7 +1479,7 @@ func TestAutoRebuildRunStartsTheSuccessor(t *testing.T) {
 		if err != nil {
 			t.Fatalf("daemon run: %v", err)
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the daemon did not end for the rebuild")
 	}
 	if builds, starts := fake.counts(); builds != 1 || starts != 1 {

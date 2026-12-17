@@ -441,7 +441,7 @@ func TestRunStateChangeSavesTheHandoff(t *testing.T) {
 	update(func(r *runrec.Record) { r.State = runrec.StateReview })
 	select {
 	case <-entered:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("no save started")
 	}
 	for _, state := range []string{runrec.StateArchitect, runrec.StateGate, runrec.StateFinish} {
@@ -499,7 +499,7 @@ func TestHandoffQueueLogsAndCloses(t *testing.T) {
 	q.request()
 	select {
 	case <-started:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("no save started")
 	}
 	q.request() // folds into a follow-up that close drops

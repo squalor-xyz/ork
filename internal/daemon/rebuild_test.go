@@ -122,7 +122,7 @@ func TestSetAutoRebuildCountsItsCheckAndDrain(t *testing.T) {
 	fake.releaseBuild()
 	select {
 	case <-done:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("rebuild.bg never ended after the build was released")
 	}
 	if r := rebuildOf(t, d); r == nil || r.State != RebuildFailed {

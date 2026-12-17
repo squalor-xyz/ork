@@ -155,7 +155,7 @@ func TestProjectWakeHoldsLandingLockDuringPush(t *testing.T) {
 		_ = os.WriteFile(proceed, nil, 0o600)
 		<-done
 	}()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for {
 		if _, err := os.Stat(started); err == nil {
 			break

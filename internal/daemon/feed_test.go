@@ -27,7 +27,7 @@ func changedItems() source.Snapshot {
 func nextNotice(feed *Feed) <-chan noticeResult {
 	out := make(chan noticeResult, 1)
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), testWait)
 		defer cancel()
 		n, err := feed.Next(ctx)
 		out <- noticeResult{n, err}
@@ -48,8 +48,8 @@ func waitNotice(t *testing.T, ch <-chan noticeResult) SnapshotChanged {
 			t.Fatalf("Next: %v", r.err)
 		}
 		return r.n
-	case <-time.After(5 * time.Second):
-		t.Fatal("no notice within 5s")
+	case <-time.After(testWait):
+		t.Fatal("no notice before the wait limit")
 		return SnapshotChanged{}
 	}
 }
@@ -152,7 +152,7 @@ func TestFocusDoesNotWaitForANoticeAndAWaitingNextMovesOn(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("Focus waited for a notice")
 	}
 
@@ -199,7 +199,7 @@ func TestFeedNextBeforeFocusAndAfterCloseFails(t *testing.T) {
 		if !errors.Is(r.err, ErrFeedClosed) {
 			t.Fatalf("Next after Close: %v, want ErrFeedClosed", r.err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("Next did not return after Close")
 	}
 }

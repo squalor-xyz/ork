@@ -80,7 +80,7 @@ func TestSnapshotActivityUsesDaemonClock(t *testing.T) {
 	request(t, d, MethodRunStart, `{"project":"p","item":"S1"}`)
 	select {
 	case <-emitted:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("runner did not emit")
 	}
 	for _, age := range []time.Duration{0, 30 * time.Second, 270 * time.Second} {
@@ -142,7 +142,7 @@ func TestSnapshotPreservesZeroUsageAndTailCut(t *testing.T) {
 	request(t, d, MethodRunStart, `{"project":"p","item":"S1"}`)
 	select {
 	case <-emitted:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("runner did not emit")
 	}
 	raw, err := json.Marshal(d.engineRuns("p"))

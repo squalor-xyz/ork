@@ -413,7 +413,7 @@ func TestAutoPassNowDoesNotOverlapTheLoop(t *testing.T) {
 	var r reply
 	select {
 	case r = <-replied:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("auto.pass did not answer after the loop's pass ended")
 	}
 	if r.err != nil {
@@ -498,7 +498,7 @@ func TestAutoStatusMarksPendingProjects(t *testing.T) {
 	trackingWrite(t, releaseB, "x")
 	select {
 	case <-done:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the pass did not return after b was released")
 	}
 	for _, name := range []string{"a", "b"} {
@@ -541,7 +541,7 @@ func TestAutoStatusMarksOnlyTheNamedProjectOfAPass(t *testing.T) {
 	trackingWrite(t, release, "x")
 	select {
 	case <-done:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the pass did not return after b was released")
 	}
 	if e := autoEntry(t, d, "b"); e.PassStarted != "" {
@@ -589,7 +589,7 @@ func TestAutoPassNowClientLeavingDoesNotCancelThePass(t *testing.T) {
 		if err == nil {
 			t.Error("auto.pass returned no error to a client that left")
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("auto.pass did not return after its client left")
 	}
 
@@ -652,7 +652,7 @@ func TestAutoPassNowClientLeavingWhileQueued(t *testing.T) {
 		if err == nil {
 			t.Error("auto.pass returned no error to a client that had left")
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("auto.pass did not return while the loop's pass held")
 	}
 
@@ -713,7 +713,7 @@ func TestAutoPassNowWhenTheLoopStops(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "the daemon is stopping") {
 			t.Errorf("auto.pass error = %v, want it to say the daemon is stopping", err)
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("auto.pass did not return after the loop stopped")
 	}
 	<-loopDone
@@ -999,7 +999,7 @@ func TestAutoRunPassesEveryTenMinutes(t *testing.T) {
 	cancel()
 	select {
 	case <-done:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not stop")
 	}
 	// Run has stopped the pass timer. The idle timer is stopped too.
@@ -1045,7 +1045,7 @@ func TestAutoExitDuringCommitLetsItFinish(t *testing.T) {
 	cancel()
 	select {
 	case <-done:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("daemon did not stop")
 	}
 

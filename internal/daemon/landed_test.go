@@ -554,7 +554,7 @@ func blockedGitMain() {
 	if err := os.WriteFile(filepath.Join(dir, "started"), []byte("started"), 0600); err != nil {
 		os.Exit(2)
 	}
-	deadline := time.Now().Add(10 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		if _, err := os.Stat(filepath.Join(dir, "release")); err == nil {
 			os.Exit(0)

@@ -186,7 +186,7 @@ func TestSecondSliverWaitsForTheFirst(t *testing.T) {
 	first := w.start(t, "S1a")
 	select {
 	case <-w.started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("first sliver did not start")
 	}
 	second := w.start(t, "S1b")
@@ -198,7 +198,7 @@ func TestSecondSliverWaitsForTheFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitState(t, w.store, first.ID, runrec.StateStopped)
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := time.Now().Add(testWait)
 	for time.Now().Before(deadline) {
 		run, err := w.store.Open(second.ID)
 		if err == nil && run.Snapshot().State != runrec.StateQueued {

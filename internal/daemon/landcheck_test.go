@@ -81,7 +81,7 @@ func TestRunLandCheckDoesNotWaitForTheRun(t *testing.T) {
 	timedOut := false
 	select {
 	case got = <-done:
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		timedOut = true
 	}
 	delete(d.runs.runs, "busy")

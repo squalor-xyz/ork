@@ -427,6 +427,8 @@ func TestCIWatchEndsOnClose(t *testing.T) {
 	d.runs.ciWatch = nil
 	gh := &ciGHFake{t: t, dir: P, lists: []string{ciRunsInProgress}}
 	ciSeams(d, gh)
+	// The watch must outlast the wait below, so only closeRuns can end it in time.
+	d.runs.ciTimeout = 2 * testWait
 	d.startCIWatch(ciProject(t, d), ciTestSHA)
 	done := make(chan struct{})
 	go func() {
@@ -435,7 +437,7 @@ func TestCIWatchEndsOnClose(t *testing.T) {
 	}()
 	select {
 	case <-done:
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("closeRuns waited for the CI watch")
 	}
 }

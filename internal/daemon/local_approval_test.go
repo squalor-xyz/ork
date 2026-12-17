@@ -32,7 +32,7 @@ func approvalRun(t *testing.T) (*Daemon, engine.Request) {
 
 func waitPermission(t *testing.T, d *Daemon, run string) source.EngineRun {
 	t.Helper()
-	until := time.Now().Add(2 * time.Second)
+	until := time.Now().Add(testWait)
 	for time.Now().Before(until) {
 		for _, r := range d.engineRuns("p") {
 			if r.ID == run && r.Question != nil {
@@ -75,7 +75,7 @@ func TestApprovalOwnerRoundTrip(t *testing.T) {
 				if a.Decision != answer {
 					t.Fatalf("owner decision %+v", a)
 				}
-			case <-time.After(time.Second):
+			case <-time.After(testWait):
 				t.Fatal("hook did not receive answer")
 			}
 			for _, r := range d.engineRuns("p") {
@@ -151,7 +151,7 @@ func TestApprovalTimeout(t *testing.T) {
 				if a.Decision != "deny" {
 					t.Fatalf("expired hook %+v", a)
 				}
-			case <-time.After(time.Second):
+			case <-time.After(testWait):
 				t.Fatal("expired hook blocked")
 			}
 			for _, r := range d.engineRuns("p") {
@@ -277,7 +277,7 @@ func TestAnswerAfterTheCallWasAnsweredSaysWhy(t *testing.T) {
 		if a.Decision != "allow" {
 			t.Fatalf("first hook answer %+v", a)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		t.Fatal("first hook did not receive answer")
 	}
 	// Second answer: the call is no longer waiting
@@ -317,7 +317,7 @@ func TestAnswerAfterTheCallTimedOutSaysWhy(t *testing.T) {
 		if a.Decision != "deny" {
 			t.Fatalf("timed out hook %+v", a)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		t.Fatal("timed out hook blocked")
 	}
 	// Now try to answer
@@ -356,7 +356,7 @@ func TestAnswerAfterTheHookCallEndedSaysWhy(t *testing.T) {
 		if a.Decision != "deny" {
 			t.Fatalf("canceled hook %+v", a)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(testWait):
 		t.Fatal("canceled hook blocked")
 	}
 	// Now try to answer
@@ -403,7 +403,7 @@ func TestAnswerAfterTheRoleEndedSaysWhy(t *testing.T) {
 				if a.Decision != "deny" {
 					t.Fatalf("ended role hook %+v", a)
 				}
-			case <-time.After(time.Second):
+			case <-time.After(testWait):
 				t.Fatal("ended role hook blocked")
 			}
 			d.runs.mu.Lock()

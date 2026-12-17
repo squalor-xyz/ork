@@ -99,7 +99,7 @@ func TestDaemonForceStopCancelsRole(t *testing.T) {
 	request(t, d, "run.start", `{"project":"p","item":"S1"}`)
 	select {
 	case <-started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("role did not start")
 	}
 	b := request(t, d, "status", `{}`)

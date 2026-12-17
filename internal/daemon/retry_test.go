@@ -251,7 +251,7 @@ func TestRetryRestartChainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
 			}
 			w.start(t, "S2") // the paused run holds no slot, so S2 starts
 			w.expectStart(t, "S2")
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), testWait)
 			defer cancel()
 			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", RestartChain: restart, NoWait: true})
 			if err != nil {
@@ -322,7 +322,7 @@ func TestRetryMergeMainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
 			}
 			w.start(t, "S2") // the paused run holds no slot, so S2 starts
 			w.expectStart(t, "S2")
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), testWait)
 			defer cancel()
 			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", MergeMain: merge, NoWait: true})
 			if err != nil {
@@ -625,7 +625,7 @@ func (g *roleGate) wait(t *testing.T) {
 	t.Helper()
 	select {
 	case <-g.started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the role did not start")
 	}
 }
@@ -638,7 +638,7 @@ func busyNow(d *Daemon, id string) bool {
 
 func TestRunAnswerNoWaitReturnsBeforeTheRoleEnds(t *testing.T) {
 	d, store, g := gatedRetryDaemon(t, askedQuestion)
-	rep, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, 2*time.Second)
+	rep, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, testWait)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -656,7 +656,7 @@ func TestRunAnswerNoWaitReturnsBeforeTheRoleEnds(t *testing.T) {
 
 func TestRunRetryNoWaitReturnsBeforeTheRoleEnds(t *testing.T) {
 	d, store, g := gatedRetryDaemon(t, lostPause)
-	rep, err := callWithin(t, d, "run.retry", `{"run":"r1","no_wait":true}`, 2*time.Second)
+	rep, err := callWithin(t, d, "run.retry", `{"run":"r1","no_wait":true}`, testWait)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -694,7 +694,7 @@ func requireWaitsUntilRest(t *testing.T, d *Daemon, g *roleGate, method, raw str
 		if res.rep.State != runrec.StateAwaitingApproval {
 			t.Errorf("%s %s: reply state %q, want awaiting-approval", method, raw, res.rep.State)
 		}
-	case <-time.After(10 * time.Second):
+	case <-time.After(testWait):
 		t.Fatalf("%s %s did not return after the role ended", method, raw)
 	}
 }
@@ -736,7 +736,7 @@ func TestRunNoWaitRefusalsAreUnchanged(t *testing.T) {
 			for i, raw := range []string{`{"run":"r1","text":"x"}`, `{"run":"r1","text":"x","no_wait":true}`} {
 				d, _, _ := retryDaemonWith(t, runrec.StatePaused, pending, retryRunner, change)
 				d.runs.runs["r1"].busy = c.busy
-				_, err := callWithin(t, d, c.method, raw, 2*time.Second)
+				_, err := callWithin(t, d, c.method, raw, testWait)
 				if err == nil || !strings.Contains(err.Error(), c.want) {
 					t.Fatalf("%s: %v, want text %q", raw, err, c.want)
 				}
@@ -754,15 +754,15 @@ func TestRunNoWaitRefusalsAreUnchanged(t *testing.T) {
 
 func TestSecondAnswerAfterAnEarlyReturnIsBusy(t *testing.T) {
 	d, store, g := gatedRetryDaemon(t, askedQuestion)
-	if _, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, testWait); err != nil {
 		t.Fatal(err)
 	}
 	g.wait(t)
-	_, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"again","no_wait":true}`, 2*time.Second)
+	_, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"again","no_wait":true}`, testWait)
 	if err == nil || !strings.Contains(err.Error(), "is busy") {
 		t.Fatalf("second answer: %v, want busy", err)
 	}
-	rep, err := callWithin(t, d, "run.stop", `{"run":"r1"}`, 5*time.Second)
+	rep, err := callWithin(t, d, "run.stop", `{"run":"r1"}`, testWait)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -784,7 +784,7 @@ func TestSecondAnswerAfterAnEarlyReturnIsBusy(t *testing.T) {
 
 func TestNoWaitJobFailureAppearsInStatus(t *testing.T) {
 	d, store, g := gatedRetryDaemon(t, askedQuestion)
-	if _, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, "run.answer", `{"run":"r1","text":"8","no_wait":true}`, testWait); err != nil {
 		t.Fatal(err)
 	}
 	g.wait(t)
@@ -872,7 +872,7 @@ var busyAdjRoutes = []clitest.Route{
 // until the UI pass has paused the run while the reviewer still runs.
 func startBusyQuestion(t *testing.T, d *Daemon, store *runrec.Store, g *roleGate) {
 	t.Helper()
-	if _, err := callWithin(t, d, MethodRunRetry, `{"run":"r1","no_wait":true}`, 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, MethodRunRetry, `{"run":"r1","no_wait":true}`, testWait); err != nil {
 		t.Fatal(err)
 	}
 	g.wait(t)
@@ -965,7 +965,7 @@ func TestStopDropsAQueuedAnswer(t *testing.T) {
 	if _, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1"}); err != nil {
 		t.Fatal(err)
 	}
-	rep, err := callWithin(t, d, MethodRunStop, `{"run":"r1"}`, 5*time.Second)
+	rep, err := callWithin(t, d, MethodRunStop, `{"run":"r1"}`, testWait)
 	if err != nil {
 		t.Fatal(err)
 	}

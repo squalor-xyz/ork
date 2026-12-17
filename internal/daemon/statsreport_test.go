@@ -317,7 +317,7 @@ func waitReportSignal(t *testing.T, ch <-chan struct{}, name string) {
 	t.Helper()
 	select {
 	case <-ch:
-	case <-time.After(2 * time.Second):
+	case <-time.After(testWait):
 		t.Fatalf("%s did not happen", name)
 	}
 }
@@ -584,7 +584,7 @@ func TestDaemonReportProjectsWriteIndependently(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(relayreport.Dir(d.cfg.Paths.Dir, "q"), "relay-report.json")
-	deadline := time.After(2 * time.Second)
+	deadline := time.After(testWait)
 	for {
 		if _, err := os.Stat(path); err == nil {
 			break

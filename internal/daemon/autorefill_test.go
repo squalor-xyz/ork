@@ -136,7 +136,7 @@ func (r *refillRig) expect(t *testing.T, items ...string) {
 				t.Fatalf("role started for %s, want one of %v", got, items)
 			}
 			want = slices.Delete(want, i, i+1)
-		case <-time.After(5 * time.Second):
+		case <-time.After(testWait):
 			t.Fatalf("roles did not start for %v", want)
 		}
 	}

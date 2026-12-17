@@ -87,7 +87,7 @@ func rerunBrief(t *testing.T, gate *roleGate, store *runrec.Store, id string) (s
 	t.Helper()
 	select {
 	case <-gate.started:
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatal("the rerun round did not start")
 	}
 	got, err := store.Open(id)
@@ -118,7 +118,7 @@ func TestRunAnswerNamesTheFiledAdjRecordInTheRerunBrief(t *testing.T) {
 	d, store, id := adjAnswerRunGated(t, gate, `{"result":"not found"}`, false)
 	t.Cleanup(gate.open)
 	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
-	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), testWait); err != nil {
 		t.Fatal(err)
 	}
 	brief, pend := rerunBrief(t, gate, store, id)
@@ -138,7 +138,7 @@ func TestRunAnswerNamesTheAlreadyDecidedRecordInTheRerunBrief(t *testing.T) {
 	d, store, id := adjAnswerRunGated(t, gate, `{"decided":[{"id":9,"key":"storage.engine"}]}`, false)
 	t.Cleanup(gate.open)
 	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
-	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), testWait); err != nil {
 		t.Fatal(err)
 	}
 	brief, pend := rerunBrief(t, gate, store, id)
@@ -164,7 +164,7 @@ func TestRunAnswerWithoutFilingNamesTheKeyOnly(t *testing.T) {
 	t.Cleanup(gate.open)
 	setAnswerRegistry(t, d, true, "Jon", nil)
 	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", NoAdj: true, NoWait: true})
-	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), testWait); err != nil {
 		t.Fatal(err)
 	}
 	brief, pend := rerunBrief(t, gate, store, id)
@@ -230,7 +230,7 @@ func TestRunAnswerNoWaitFilesInAdjBeforeReturning(t *testing.T) {
 	d, store, id := adjAnswerRunGated(t, gate, `{"result":"not found"}`, false)
 	t.Cleanup(gate.open)
 	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
-	rep, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second)
+	rep, err := callWithin(t, d, MethodRunAnswer, string(b), testWait)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -722,7 +722,7 @@ func waitReply(t *testing.T, ch <-chan callResult, what string) callResult {
 	select {
 	case res := <-ch:
 		return res
-	case <-time.After(5 * time.Second):
+	case <-time.After(testWait):
 		t.Fatalf("%s did not return", what)
 	}
 	return callResult{}
@@ -737,7 +737,7 @@ func stopAsync(d *Daemon, id string) <-chan callResult {
 func TestAnswerThatWaitsFilesInAdjAtOnce(t *testing.T) {
 	d, store, id, free := fullProjectRig(t)
 	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
-	rep, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second)
+	rep, err := callWithin(t, d, MethodRunAnswer, string(b), testWait)
 	if err != nil {
 		t.Fatal(err)
 	}

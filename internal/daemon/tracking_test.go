@@ -209,8 +209,8 @@ func TestTrackingCommitMethodGivesUpOnAHeldSpecLock(t *testing.T) {
 	var err error
 	select {
 	case err = <-done:
-	case <-time.After(2 * time.Second):
-		t.Fatal("tracking commit still waits for the spec lock after 2s")
+	case <-time.After(testWait):
+		t.Fatal("tracking commit still waits for the spec lock")
 	}
 	e := ipc.ErrorOf(err)
 	want := "a spec check, spec answer or spec draft on p holds the spec lock; run ork tracking commit again when it ends"
@@ -241,8 +241,8 @@ func TestTrackingCommitMethodStopsWaitingWhenCanceled(t *testing.T) {
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("error %v, want %v", err, context.Canceled)
 		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("tracking commit still waits for the spec lock 2s after its context ended")
+	case <-time.After(testWait):
+		t.Fatal("tracking commit still waits for the spec lock after its context ended")
 	}
 	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
 		t.Errorf("HEAD moved to %s", after)

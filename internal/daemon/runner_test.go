@@ -979,7 +979,7 @@ func hookToken(t *testing.T, capture string) string {
 
 func waitFile(t *testing.T, path string) {
 	t.Helper()
-	until := time.Now().Add(5 * time.Second)
+	until := time.Now().Add(testWait)
 	for time.Now().Before(until) {
 		if b, err := os.ReadFile(path); err == nil && len(b) > 0 {
 			return
