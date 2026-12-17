@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2067,
+  "next_id": 2068,
   "preamble": "",
   "passes": [
     {
@@ -93331,6 +93331,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d6da478",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2067",
+      "title": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note",
+      "short_title": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1180",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49a699bc",
         "pass": "v1.6",
         "group": "",
         "reason": "",
