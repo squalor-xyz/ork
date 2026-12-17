@@ -19329,3 +19329,7 @@
 {"when": "2026-12-17T15:36:21Z", "item": "S2077", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-17T15:36:21Z", "item": "S2077", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T15:37:30Z", "item": "S2077", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T15:40:30Z", "item": "S2081", "action": "add", "from": "", "to": "open", "note": "Leave out the `ork api spec` cited-key intro when the slice cites nothing"}
+{"when": "2026-12-17T15:40:30Z", "item": "S2081", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T15:40:31Z", "item": "S2081", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T15:40:36Z", "item": "S2081", "action": "set", "from": "", "to": "", "note": "pass_key"}
