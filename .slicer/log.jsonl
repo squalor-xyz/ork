@@ -19191,3 +19191,5 @@
 {"when": "2026-12-17T10:45:40Z", "item": "S1180", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:47:03Z", "item": "S2064", "action": "add", "from": "", "to": "open", "note": "List open adj records whose refs include a slice in that slice's Cited decisions"}
 {"when": "2026-12-17T10:47:04Z", "item": "S2064", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T11:07:02Z", "item": "S2065", "action": "add", "from": "", "to": "open", "note": "Files resolution should give symbol ranges for Python files, since `ork api outline` already reads Python"}
+{"when": "2026-12-17T11:07:03Z", "item": "S2065", "action": "promote", "from": "", "to": "", "note": ""}

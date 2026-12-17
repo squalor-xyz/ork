@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2065,
+  "next_id": 2066,
   "preamble": "",
   "passes": [
     {
@@ -93232,6 +93232,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4b7f5c72",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2065",
+      "title": "Files resolution should give symbol ranges for Python files, since `ork api outline` already reads Python",
+      "short_title": "Files resolution should give symbol ranges for Python files, since `ork api outline` already reads Python",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d0e82cf7",
         "pass": "v1.6",
         "group": "",
         "reason": "",
