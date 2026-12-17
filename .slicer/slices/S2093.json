@@ -1,0 +1,39 @@
+{
+  "id": "S2093",
+  "title": "Set DOTNET_ROLL_FORWARD=Major in the role environment when the project's Check command uses it, so the focused .NET test recipe can run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261217-170504-dd88f6ae, project slipstream, item S13:\n\nSet DOTNET_ROLL_FORWARD=Major in the role environment when the project's Check command uses it, so the focused .NET test recipe can run\n\nEvidence: The focused dotnet test --no-build run aborted with \"You must install or update .NET to run this application\" because only 11.0.1 is installed, and env prefixes are banned for the role"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
