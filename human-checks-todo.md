@@ -605,3 +605,8 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1876 (run ork-20261214-050842-058a2d5f, 2026-12-14)
 
 - [ ] the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden on the Run header line, and no card line is lost.
+
+## S1181 (run ork-20261217-124451-8dc7ac4b, 2026-12-17)
+
+- [ ] With no unfinished slicer runs, the owner sets the slicer project's reviewer scripts to include tests/affected.py, keeping any script already listed. The project's settings then show it under reviewer_scripts.
+- [ ] In the next slicer run that reaches a claude or claude-local reviewer or gate, the role's brief names the script command with `-I -B` and the worktree path. When the role runs it with the run and lines arguments, it is not denied and the script runs its tests. An import error or a missing-environment error means isolated mode does not work for this script.
