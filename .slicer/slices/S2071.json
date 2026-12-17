@@ -1,0 +1,39 @@
+{
+  "id": "S2071",
+  "title": "Commit the drafted slices of `ork wave spec-ahead` when wake_commit is on",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261217-115222-9ca97f82 for S2057 (discovered from S2057):\n\nCommit the drafted slices of `ork wave spec-ahead` when wake_commit is on\nThe CLI command applies drafts through the daemon method and writes its own note (`internal/cli/wave.go:325-331`). Its files stay dirty on main and can pause a landing in the same way. This slice covers only the autopilot step.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S2069",
+  "title": "Base overlays should not say a left-out test's body matches the base when that base could not be read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261217-113447-49b500bf for S1180 (discovered from S1180):\n\nBase overlays should not say a left-out test's body matches the base when that base could not be read\nThis is the edge implementer-1 asked the reviewer to check. CONFIRMED with my probe `TestProbeUnreadableBase`: `git show` fails for `a_test.go`, `TestNamed` is named, and `TestMaybeAdded` is not.\nThe entry drops `TestMaybeAdded` and says \"its body matches the base\", which ork did not verify. The test could even be one the slice added.\nNon-blocking: the code follows Implement steps 3 to 5 literally, a failed `git show` after a good merge base should be rare, and the same section already prints \"Check incomplete\" for that file.\nFix: in the loop at `internal/engine/baseoverlay.go:501-507`, keep listing tests from a file whose `addedOf` result is nil, or word the sentence differently for them.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

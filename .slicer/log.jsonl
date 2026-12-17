@@ -19235,3 +19235,15 @@
 {"when": "2026-12-17T12:28:53Z", "item": "S1182", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-17T12:28:54Z", "item": "S1182", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T12:28:55Z", "item": "S1182", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T12:31:49Z", "item": "S2069", "action": "add", "from": "", "to": "open", "note": "Base overlays should not say a left-out test's body matches the base when that base could not be read"}
+{"when": "2026-12-17T12:31:50Z", "item": "S2069", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:31:50Z", "item": "S2069", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T12:31:51Z", "item": "S2069", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T12:31:52Z", "item": "S2070", "action": "add", "from": "", "to": "open", "note": "Guard the gate's use of the Failing tests names in Base overlays, and merge the duplicate reviewer test"}
+{"when": "2026-12-17T12:31:52Z", "item": "S2070", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:31:53Z", "item": "S2070", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T12:31:54Z", "item": "S2070", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T12:31:54Z", "item": "S2071", "action": "add", "from": "", "to": "open", "note": "Commit the drafted slices of `ork wave spec-ahead` when wake_commit is on"}
+{"when": "2026-12-17T12:31:55Z", "item": "S2071", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:31:55Z", "item": "S2071", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T12:31:56Z", "item": "S2071", "action": "set", "from": "", "to": "", "note": "pass_key"}

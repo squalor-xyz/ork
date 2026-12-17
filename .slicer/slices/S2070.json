@@ -1,0 +1,39 @@
+{
+  "id": "S2070",
+  "title": "Guard the gate's use of the Failing tests names in Base overlays, and merge the duplicate reviewer test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261217-113447-49b500bf for S1180 (discovered from S1180):\n\nGuard the gate's use of the Failing tests names in Base overlays, and merge the duplicate reviewer test\nCONFIRMED: I overlaid a copy of `round.go` that passes `nil` at line 1125 (the gate caller), and all of `./internal/engine` still passed. The gate half of the Acceptance line has no test, though the code is correct by reading.\n`TestBaseOverlayReviewerBriefUsesTheSliceFailingTests` also repeats `TestBaseOverlayNamedTestsDropUnrelated`. Both use `overlaySliceHarness` and read the reviewer brief through `overlayVetResult`.\nNon-blocking: the spec names both tests and asks for no gate test. Pointing the duplicate at the gate brief would fix both.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

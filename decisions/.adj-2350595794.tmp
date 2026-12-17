@@ -1,0 +1,20 @@
+---
+{
+  "id": 1299,
+  "title": "Spec draft of S1189 needs an owner answer",
+  "status": "open",
+  "key": "autopilot.s1189-draft",
+  "asked_by": "ork autopilot",
+  "created": "2026-12-17",
+  "context": "S1189 repeats S1187, which is done: adj 943 says it was filed as S1187. I ran `ork api pyinspect unittest.main`, with and without `--source`, and both worked. The only gap I found is that no spec brief names the command. The sections above cover that gap and do not apply if the slice is retired.\n\nQuestion: What should S1189 still do, now that S1187 added ork api pyinspect?\nOptions:\n1. name-in-spec-briefs: add one sentence naming ork api pyinspect to the spec draft and spec check briefs\n2. retire: retire S1189 as covered by S1187, with no run\n3. name-in-all-read-only: also name the command in the reviewer, gate, architect and UI pass briefs, which widens the spec above\nRecommend: 1 - it is a small change, and without it the spec roles are not told the command exists\nDecision key: roles.stdlib-inspection-brief",
+  "refs": [
+    "S1189"
+  ],
+  "history": [
+    {
+      "date": "2026-12-17",
+      "event": "ask"
+    }
+  ]
+}
+---
