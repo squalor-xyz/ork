@@ -1,0 +1,39 @@
+{
+  "id": "S2062",
+  "title": "list a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1171, project ork, item S1171:\n\nlist a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check\n\nEvidence: S1171 brief listed 19 tests counting git commit or git show; the slice adds no git commit, and its git show runs only in a spec check of a slice with a Removed phrases line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

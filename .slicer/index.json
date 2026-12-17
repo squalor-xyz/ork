@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2062,
+  "next_id": 2063,
   "preamble": "",
   "passes": [
     {
@@ -93105,6 +93105,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ec333830",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2062",
+      "title": "list a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check",
+      "short_title": "list a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1171",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-67da48df",
         "pass": "v1.6",
         "group": "",
         "reason": "",
