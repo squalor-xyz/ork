@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2075,
+  "next_id": 2076,
   "preamble": "",
   "passes": [
     {
@@ -93706,6 +93706,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2075",
+      "title": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them",
+      "short_title": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": null,
         "attempts": 0
       }
