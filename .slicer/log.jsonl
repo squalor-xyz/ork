@@ -19164,3 +19164,5 @@
 {"when": "2026-12-17T10:12:50Z", "item": "S1178", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:16:27Z", "item": "S2061", "action": "add", "from": "", "to": "open", "note": "give the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID"}
 {"when": "2026-12-17T10:16:28Z", "item": "S2061", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "note", "from": "", "to": "", "note": "Second case, 2026-12-17 05:18 ET: run ork-20261217-100949-7b", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3"}
