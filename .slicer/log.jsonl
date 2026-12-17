@@ -19155,3 +19155,12 @@
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "add", "from": "", "to": "open", "note": "Let a spec check report mark a slice as waiting on open adj records without repeating their questions"}
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T10:09:20Z", "item": "S2060", "action": "add", "from": "", "to": "open", "note": "skip paths in \"Reference paths not found\" when the Failing tests section says the fixture trees are written under t.TempDir()"}
+{"when": "2026-12-17T10:09:20Z", "item": "S2060", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T10:12:47Z", "item": "S1178", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T10:12:48Z", "item": "S1178", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T10:12:48Z", "item": "S1178", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T10:12:49Z", "item": "S1178", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T10:12:50Z", "item": "S1178", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:16:27Z", "item": "S2061", "action": "add", "from": "", "to": "open", "note": "give the report format a line for a slice that waits on an already open adj record, such as Waits on adj ID"}
+{"when": "2026-12-17T10:16:28Z", "item": "S2061", "action": "promote", "from": "", "to": "", "note": ""}
