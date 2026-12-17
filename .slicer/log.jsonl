@@ -19170,3 +19170,5 @@
 {"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "note", "from": "", "to": "", "note": "Second case, 2026-12-17 05:18 ET: run ork-20261217-100949-7b", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:19:59Z", "item": "S2057", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3"}
 {"when": "2026-12-17T10:20:11Z", "item": "S1170", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T10:31:46Z", "item": "S2062", "action": "add", "from": "", "to": "open", "note": "list a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check"}
+{"when": "2026-12-17T10:31:47Z", "item": "S2062", "action": "promote", "from": "", "to": "", "note": ""}
