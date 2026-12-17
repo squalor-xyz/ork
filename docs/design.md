@@ -4239,8 +4239,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   that are not owner questions; the slice stays ready and ork shows each as a
   notice (`ID spec check finding: TEXT`), and any other line after `Ready` is a
   shape error. *Proposed (S1598):* a slice's question blocks may carry
-  `Finding:` lines too; ork takes them out of the question text, so they are
-  not filed in adj, and shows each as the same notice. The
+  `Finding:` lines too, before, between or after the blocks (adj 1269); ork
+  takes them out of the question text, so they are not filed in adj, and
+  shows each as the same notice. The
   multi-block parse (`ParseOwnerQuestions`) reads every `Question:` block of a
   section, each block read as an `## Owner needed` block is (list markers
   and context lines allowed, S288, *proposed*; the block's structure is still

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2042 items · — 474 · done 1101 · retired 467
+2042 items · — 473 · done 1102 · retired 467
 
 ## v1.6
 
@@ -57,7 +57,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 3 | [S1123](slices/S1123.md) | allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output |  | - |  |  | done |
 | 4 | [S1128](slices/S1128.md) | allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers |  | - |  | adj 1267: no probe command; the reported case is in the Python slicer, which no longer gets runs. | retired |
 | 5 | [S1130](slices/S1130.md) | allow python3 -I on a script in the reviewer temp dir with read-only reference paths as arguments |  | - |  |  | done |
-| 6 | [S1134](slices/S1134.md) | allow Finding lines under a slice that also has question blocks, or say where they belong |  | - |  |  | — |
+| 6 | [S1134](slices/S1134.md) | allow Finding lines under a slice that also has question blocks, or say where they belong |  | - |  |  | done |
 | 7 | [S1135](slices/S1135.md) | let `ork api outline` read the read-only reference checkout the brief and the slice cite |  | - |  |  | — |
 | 8 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 9 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
