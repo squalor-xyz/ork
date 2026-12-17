@@ -646,7 +646,7 @@ entries:
 			show := func(id int) (*adjcli.Record, error) {
 				return d.Adj.Show(ctx, root, id)
 			}
-			if s := SpecCitedDecisions([]byte(sliceJSON), check, show); s != nil {
+			if s := SpecCitedDecisions([]byte(sliceJSON), check, show, NewSpecDependencyReads(ctx, d.Adj, d.Slicer, root)); s != nil {
 				sections = append(sections, *s)
 			}
 		} else {

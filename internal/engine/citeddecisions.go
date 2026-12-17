@@ -269,6 +269,9 @@ type SpecView struct {
 	// ProposedDecided lists Implement lines that say proposed (S881) or held
 	// (S982) while citing a decided record.
 	ProposedDecided []string `json:"proposed_decided,omitempty"`
+	// DependencyDecisions lists the uncited decided records that ref a direct
+	// dependency of the slice (S1184, adj 1298), without their decision text.
+	DependencyDecisions []string `json:"dependency_decisions,omitempty"`
 	// NoDecisionLog is true when no lookup ran because the project has no
 	// decision log (S1629, *proposed*): Keys is then empty.
 	NoDecisionLog bool `json:"no_decision_log,omitempty"`
@@ -281,14 +284,16 @@ type specResolved struct {
 	missing         []string
 	unreadable      []string
 	proposedDecided []string // S881: advisory Implement-line findings.
+	dependency      []dependencyDecision
 }
 
 // SpecCitedDecisions is the key-status section for a spec draft or spec check
 // brief (S805, adj 822). raw is one slicer show object or an array of them.
 // A found record is one line, with no decision and no rationale. A failed read
-// stays advisory. It returns nil when the text cites nothing and every read worked.
-func SpecCitedDecisions(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) *BriefSection {
-	resolved, _, err := resolveSpecCites(raw, check, show)
+// stays advisory. It returns nil when the text cites nothing, no dependency
+// decision qualifies and every read worked.
+func SpecCitedDecisions(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error), reads ...SpecDependencyReads) *BriefSection {
+	resolved, _, err := resolveSpecCites(raw, check, show, reads...)
 	if err != nil {
 		return decisionKeysSection("Cited decisions", []string{specCiteIntro(false)}, []string{"slice text could not be read"})
 	}
@@ -298,7 +303,7 @@ func SpecCitedDecisions(raw []byte, check func(string) (string, *adjcli.Record, 
 // SpecViewOf reads one slice from raw and resolves the keys it cites. A nil
 // check and show mean the project has no decision log: no lookup runs, Keys is
 // empty and NoDecisionLog is true (S1629, *proposed*).
-func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (SpecView, error) {
+func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error), reads ...SpecDependencyReads) (SpecView, error) {
 	detail, err := specOne(raw)
 	if err != nil {
 		return SpecView{}, err
@@ -314,7 +319,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 			Keys: []SpecKey{}, NoDecisionLog: true,
 		}, nil
 	}
-	resolved, _, err := resolveSpecCites(raw, check, show)
+	resolved, _, err := resolveSpecCites(raw, check, show, reads...)
 	if err != nil {
 		return SpecView{}, err
 	}
@@ -326,7 +331,8 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 		ID: detail.Slice.ID, Title: detail.Slice.Title,
 		Sections: sections, Boundary: detail.Slice.Boundary,
 		Keys: keys, Missing: resolved.missing, Unreadable: resolved.unreadable,
-		ProposedDecided: resolved.proposedDecided,
+		ProposedDecided:     resolved.proposedDecided,
+		DependencyDecisions: resolved.dependencyLines(false),
 	}, nil
 }
 
@@ -334,7 +340,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 // label, and the cited-key lines. It skips a section with an empty body and a
 // boundary that holds only the label. There is no line cap.
 // S974 reports when every section is empty or the slice has no sections.
-func SpecText(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
+func SpecText(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error), reads ...SpecDependencyReads) (string, error) {
 	detail, err := specOne(raw)
 	if err != nil {
 		return "", err
@@ -371,7 +377,7 @@ func SpecText(root string, raw []byte, check func(string) (string, *adjcli.Recor
 		b.WriteString(strings.TrimSpace(detail.Slice.Boundary))
 		b.WriteByte('\n')
 	}
-	if cited := specTextCited(root, raw, check, show); cited != "" {
+	if cited := specTextCited(root, raw, check, show, reads...); cited != "" {
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
@@ -385,18 +391,19 @@ func SpecText(root string, raw []byte, check func(string) (string, *adjcli.Recor
 const specTextIntro = "Each line is an adj key or record this slice cites and its status when this command ran.\n"
 
 // specTextCited is the Cited decisions section of the ork api spec text view
-// (S835, adj 863). It opens with specTextIntro and never writes the advisory
-// sentence; check-incomplete lines stay. It returns "" when the slice cites
-// nothing and every read worked.
-func specTextCited(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) string {
+// (S835, adj 863). It opens with specTextIntro, and the advisory sentence
+// precedes only the dependency lines; check-incomplete lines stay. It returns ""
+// when the slice cites nothing, no dependency decision qualifies and every read
+// worked.
+func specTextCited(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error), reads ...SpecDependencyReads) string {
 	if check == nil && show == nil {
 		return specTextNoLog(root, raw)
 	}
-	resolved, _, err := resolveSpecCites(raw, check, show)
+	resolved, _, err := resolveSpecCites(raw, check, show, reads...)
 	if err != nil {
 		return "## Cited decisions\n\n" + specTextIntro + "\nCheck incomplete: slice text could not be read.\n"
 	}
-	if len(resolved.keys) == 0 && len(resolved.missing) == 0 && len(resolved.unreadable) == 0 {
+	if len(resolved.keys) == 0 && len(resolved.missing) == 0 && len(resolved.unreadable) == 0 && len(resolved.dependency) == 0 {
 		return ""
 	}
 	var b strings.Builder
@@ -407,6 +414,12 @@ func specTextCited(root string, raw []byte, check func(string) (string, *adjcli.
 	}
 	for _, item := range resolved.unreadable {
 		b.WriteString("\nCheck incomplete: " + item + ".\n")
+	}
+	if len(resolved.dependency) > 0 {
+		b.WriteString("\n" + dependencyDecisionIntro + "\n")
+		for _, line := range resolved.dependencyLines(false) {
+			b.WriteString("- " + line + "\n")
+		}
 	}
 	return b.String()
 }
@@ -501,13 +514,35 @@ func (r specResolved) lines(withDecision bool) []string {
 	return out
 }
 
+// dependencyLines returns the dependency-decision lines in order. withLabel
+// adds the decision's first line, which only the brief shows.
+func (r specResolved) dependencyLines(withLabel bool) []string {
+	var out []string
+	for _, d := range r.dependency {
+		out = append(out, d.line(withLabel))
+	}
+	return out
+}
+
 func (r specResolved) section() *BriefSection {
-	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 && len(r.proposedDecided) == 0 {
+	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 && len(r.proposedDecided) == 0 && len(r.dependency) == 0 {
 		return nil
 	}
 	hits := append([]string{specCiteIntro(r.plural)}, r.lines(true)...)
 	for _, line := range r.proposedDecided {
 		hits = append(hits, "- "+line)
+	}
+	if len(r.dependency) > 0 {
+		// A leading newline sets the sentence apart from the bullet above it;
+		// the intro line before the first bullet already ends with one.
+		sentence := dependencyDecisionIntro
+		if len(hits) > 1 {
+			sentence = "\n" + sentence
+		}
+		hits = append(hits, sentence)
+		for _, line := range r.dependencyLines(true) {
+			hits = append(hits, "- "+line)
+		}
 	}
 	return decisionKeysSection("Cited decisions", hits, r.unreadable)
 }
@@ -561,7 +596,7 @@ func specCitationText(details []slicercli.Detail) string {
 	return b.String()
 }
 
-func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (specResolved, []slicercli.Detail, error) {
+func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error), reads ...SpecDependencyReads) (specResolved, []slicercli.Detail, error) {
 	details, err := specDetails(raw)
 	if err != nil {
 		return specResolved{}, nil, err
@@ -711,5 +746,16 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	for _, cite := range heldCitedLines(lines) {
 		flagCite("Held", cite)
 	}
-	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable, proposedDecided: proposedDecided}, details, nil
+	var dependency []dependencyDecision
+	if len(reads) > 0 {
+		// A record the section lists, or cites and could not read, is not listed
+		// as uncited: a number cite is in seen, and a key cite is in cited.
+		listed := func(r adjcli.Record) bool {
+			return seen[r.ID] || (r.Key != "" && slices.Contains(cited, r.Key))
+		}
+		var depUnreadable []string
+		dependency, depUnreadable = dependencyDecisions(details, listed, reads[0])
+		unreadable = append(unreadable, depUnreadable...)
+	}
+	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable, proposedDecided: proposedDecided, dependency: dependency}, details, nil
 }

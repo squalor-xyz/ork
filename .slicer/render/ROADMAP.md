@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2080 items · — 464 · done 1122 · retired 494
+2080 items · — 463 · done 1123 · retired 494
 
 ## v1.6
 
@@ -83,7 +83,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 29 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | done |
 | 30 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | done |
 | 31 | [S1182](slices/S1182.md) | when the brief lists "Files changed after the spec", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read |  | - |  |  | done |
-| 32 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | — |
+| 32 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | done |
 | 33 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 34 | [S1193](slices/S1193.md) | allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader |  | - |  | Covered by S1130 and the temp-dir Python grant of adj 1268 (adj 1301). | retired |
 | 35 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  | adj 1304: the spec check brief already carries slicer's parsed paths of the Files section. | retired |

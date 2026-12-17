@@ -59272,7 +59272,7 @@
       "id": "S1184",
       "title": "under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written",
       "short_title": "under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59282,6 +59282,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T13:07:18Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "00357bb4-9ed8-4903-94da-958689de303c",
+          "kind": "",
+          "text": "**2026-12-17** — Uncited decided adj records that ref a direct dependency of a slice are listed in the spec draft and spec check briefs and in ork api spec (text and JSON), except a record whose own cited read failed; a failed read shows as one Check incomplete line and stops nothing.",
+          "created_at": "2026-12-17T15:50:37Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -59308,7 +59322,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
