@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2043,
+  "next_id": 2044,
   "preamble": "",
   "passes": [
     {
@@ -92186,6 +92186,49 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2043",
+      "title": "CI failed: CI on 5d740bb",
+      "short_title": "CI failed: CI on 5d740bb",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "271a2e76-f200-435b-b421-537193fb66c2",
+          "kind": "",
+          "text": "**2026-12-17** — CI run https://github.com/squalor-xyz/ork/actions/runs/49983825443 failed on 5d740bb8d038f5118e2ec04a2a37664d8abfd3f1.\n\n```\ntest\tRun go test -race -timeout 20m ./...\t﻿2026-12-17T05:27:56.4909228Z ##[group]Run go test -race -timeout 20m ./...\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4909605Z ^[[36;1mgo test -race -timeout 20m ./...^[[0m\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4946433Z shell: /usr/bin/bash -e {0}\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4946719Z ##[endgroup]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:58.6194019Z ok  \tgithub.com/squalor-xyz/ork/assets\t1.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1783988Z ok  \tgithub.com/squalor-xyz/ork/cmd/ork\t25.945s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1784565Z ok  \tgithub.com/squalor-xyz/ork/internal/adjcli\t2.977s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1785221Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/claude\t6.914s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1785765Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/codex\t2.393s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1786540Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/grok\t1.703s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1787118Z ok  \tgithub.com/squalor-xyz/ork/internal/brand\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1787755Z ok  \tgithub.com/squalor-xyz/ork/internal/cache\t3.898s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0872141Z ok  \tgithub.com/squalor-xyz/ork/internal/cli\t99.886s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0872778Z ok  \tgithub.com/squalor-xyz/ork/internal/clirun\t13.029s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0873433Z ok  \tgithub.com/squalor-xyz/ork/internal/clitest\t5.031s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0873997Z ?   \tgithub.com/squalor-xyz/ork/internal/clitest/fakecli\t[no test files]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0874681Z ok  \tgithub.com/squalor-xyz/ork/internal/codemap\t1.391s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:32:43.1076405Z ok  \tgithub.com/squalor-xyz/ork/internal/daemon\t236.218s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:32:43.1077036Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t4.813s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2525215Z ork: /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/001/slicer: pull before filing: /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/003/git -C /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/001/slicer pull --ff-only: exit 128: fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2529843Z --- FAIL: TestWakeJumpDoesNotKillASilentRole (0.92s)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2532068Z     watchdog_test.go:775: state \"paused\" (reason \"implementer round 1 hung: no output for 250ms; its process group 4000 was killed\", pending &{LedgerQuestion: Ask:<nil> Key: AdjID:0 Kind:lost State:implement Role:implementer Round:1 Reason:implementer round 1 hung: no output for 250ms; its process group 4000 was killed Question: Part: Answer: Note: Retry:<nil> AutomaticShapeRetry:false Asked:false ShapePauses:0 ShapeError: ShapeFinding: AcceptShape:false}), want \"awaiting-approval\"\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2535597Z ork: /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/a: pull before filing: /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/bin/git -C /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/a pull --ff-only: exit 128: From /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/origin 8fada50..b5bdba0 main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2538321Z ork: /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/001/ork: pull before filing: /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/002/git -C /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/001/ork pull --ff-only: exit 128: fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2540824Z ork: /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/a: pull before filing: /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/bin/git -C /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/a pull --ff-only: exit 128: From /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/origin 5878a56..51dd45e main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2544109Z ork: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a: pull before filing: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/bin/git -C /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a pull --ff-only: exit 128: From /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/origin 6c3406a..cc1242c main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2548091Z ork: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a: pull before filing: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/bin/git -C /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a pull --ff-only: exit 128: hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2549791Z ork: /tmp/TestPullBeforeFilingSkipsDuringLanding2400066332/001/a: pull before filing skipped: a landing is in progress\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550231Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550466Z FAIL\tgithub.com/squalor-xyz/ork/internal/engine\t494.148s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550800Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.039s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551102Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.800s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551397Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551743Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552075Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.172s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552384Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.162s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552693Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t6.437s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553013Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.062s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553308Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.345s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553727Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t2.141s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554033Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t3.999s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554327Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t2.059s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554615Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t103.243s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554914Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2555261Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.3349507Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-17T05:37:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-49983825443",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
