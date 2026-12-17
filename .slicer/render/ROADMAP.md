@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2043 items · — 472 · done 1103 · retired 468
+2043 items · — 468 · done 1103 · retired 472
 
 ## v1.6
 
@@ -62,15 +62,15 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 8 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 9 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
 | 10 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  | Delivered by S1487 (adj 1029, adj 1277): cited outside paths are granted and env-prefixed Check lines are admitted. Not rerun against the original slicer-go S06 line. Grants from owner answers stay with S1138. | retired |
-| 11 | [S1146](slices/S1146.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified |  | - |  |  | — |
+| 11 | [S1146](slices/S1146.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 12 | [S1148](slices/S1148.md) | list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer |  | - |  |  | — |
 | 13 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
 | 14 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | — |
 | 15 | [S1158](slices/S1158.md) | flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes |  | - |  | discovered from S1020 | — |
 | 16 | [S1160](slices/S1160.md) | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches |  | - |  |  | — |
 | 17 | [S1161](slices/S1161.md) | let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle |  | - |  |  | — |
-| 18 | [S1162](slices/S1162.md) | brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it |  | - |  |  | — |
-| 19 | [S1163](slices/S1163.md) | name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them |  | - |  |  | — |
+| 18 | [S1162](slices/S1162.md) | brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
+| 19 | [S1163](slices/S1163.md) | name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 20 | [S1165](slices/S1165.md) | name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says "Port X.py", so reading the reference does not conflict with the Workspace limit section |  | - |  |  | — |
 | 21 | [S1166](slices/S1166.md) | When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference |  | - |  |  | — |
 | 22 | [S1169](slices/S1169.md) | When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads |  | - |  |  | — |
@@ -252,7 +252,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 198 | [S1516](slices/S1516.md) | in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings |  | - |  | discovered from S1498 | — |
 | 199 | [S1517](slices/S1517.md) | ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index` |  | - |  | discovered from S1497 | — |
 | 200 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log |  | - |  |  | — |
-| 201 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  |  | — |
+| 201 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 202 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines |  | - |  |  | — |
 | 203 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte |  | - |  |  | — |
 | 204 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
