@@ -997,7 +997,12 @@ slice.
   command. When the round command is set and differs from the check command,
   the check command runs after a green round check, once, before review or
   the gate (a red result there sends a fix round, as a red round check does).
-  The landing re-check always runs the check command. With the key unset, or
+  The landing re-check always runs the check command. *Decided (adj 1281,
+  checks.round-full-fallback):* a round command that exits 2 and whose output
+  says run followed by the check command is replaced by one run of the check
+  command, and that result decides the round (`internal/engine/states.go`,
+  `runChecks`). The round command is not run again, and no second check
+  command run follows. With the key unset, or
   equal to the check command, the check command runs everywhere and no second
   run follows a round check. `projects set` refuses the key only while the
   project would have no check command, so `--round-check` alone is valid once

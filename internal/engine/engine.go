@@ -37,6 +37,9 @@ type CheckOutput struct {
 	// MissingTool is the command a check could not find (exit 127), S1641,
 	// *proposed*. A check with it set pauses; it does not spend a round.
 	MissingTool string
+	// ExitCode is the exit status of a command that exited non-zero, and 0
+	// otherwise (S1151). A round check with 2 may ask for the check command.
+	ExitCode int
 }
 
 // CheckFunc runs the project's check command in dir.

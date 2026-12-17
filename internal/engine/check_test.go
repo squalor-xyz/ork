@@ -442,6 +442,26 @@ func TestRunCheckNamesAMissingTool(t *testing.T) {
 	}
 }
 
+// S1151 (*proposed*): a check result carries the exit status of a red command,
+// so a round can tell an exit 2 that asks for the check command from any other.
+func TestRunCheckReportsTheExitCode(t *testing.T) {
+	dir := t.TempDir()
+	res, err := RunCheck(context.Background(), dir, "sh -c 'exit 2'", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.OK || res.ExitCode != 2 {
+		t.Errorf("an exit 2 check: OK %v, ExitCode %d", res.OK, res.ExitCode)
+	}
+	res, err = RunCheck(context.Background(), dir, "sh -c 'exit 0'", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.OK || res.ExitCode != 0 {
+		t.Errorf("an exit 0 check: OK %v, ExitCode %d", res.OK, res.ExitCode)
+	}
+}
+
 // adj 1113 (checks.missing-tool-scope): the pause shows the shell's "not found"
 // line, else the end of the output.
 func TestMissingToolDetail(t *testing.T) {

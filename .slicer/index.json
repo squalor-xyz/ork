@@ -57824,7 +57824,7 @@
       "id": "S1151",
       "title": "when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round",
       "short_title": "when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57834,6 +57834,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T06:39:37Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cdc0b1f9-a5ef-4946-9ad6-87f7ad9ecf28",
+          "kind": "",
+          "text": "**2026-12-17** — A round command that exits 2 and asks for the project check command now runs that command once, and its result decides the round with no fix round; the full suite passes (7270 tests) and vet, gofmt, slicer check and adj lint show no failures.",
+          "created_at": "2026-12-17T07:25:33Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -57860,7 +57874,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

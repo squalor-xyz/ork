@@ -36,7 +36,7 @@ func runCheckEnv(ctx context.Context, dir, command string, timeout time.Duration
 	case err == nil:
 		return CheckOutput{OK: true, Output: out}, nil
 	case errors.As(err, &exitErr):
-		co := CheckOutput{Output: out + fmt.Sprintf("\nexit %d\n", res.ExitCode)}
+		co := CheckOutput{Output: out + fmt.Sprintf("\nexit %d\n", res.ExitCode), ExitCode: res.ExitCode}
 		if res.ExitCode == 127 {
 			// adj 1113 (checks.missing-tool-scope): only a bare name is a
 			// tool the daemon's PATH could supply. A path stays a red result.

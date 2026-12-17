@@ -990,6 +990,118 @@ func TestFailingRoundCommandThenPassingFullCheck(t *testing.T) {
 	}
 }
 
+// S1151 (adj 1281): a round command that exits 2 and asks for the check command
+// is replaced by one run of the check command, and its result decides the round.
+func TestRoundCheckRunsTheCheckCommandWhenAsked(t *testing.T) {
+	h := roundCheckHarness(t)
+	asked := CheckOutput{OK: false, ExitCode: 2, Output: "affected: not a test module. run full\n"}
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	h.checks.outputs = []CheckOutput{asked, ok}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands(), []string{"fast", "full"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("commands %v, want %v", got, want)
+	}
+	if rec.Round != 1 {
+		t.Errorf("round %d, want 1: no fix round starts", rec.Round)
+	}
+	if len(rec.Checks) != 1 {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if c := rec.Checks[0]; c.Command != "full" || c.Log != "checks-1.log" || !c.OK {
+		t.Errorf("the round check row: %+v", c)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	fast, full := strings.Index(log, "$ fast\n"), strings.Index(log, "$ full\n")
+	if fast < 0 || full < fast {
+		t.Errorf("the log should hold the fast output then the full run:\n%s", log)
+	}
+}
+
+// S1151: the check command that runs in place of the round command fails the
+// run as the first run does: a missing tool pauses it (S1641), and so does a
+// run that cannot start.
+func TestRoundCheckFallbackRunFailurePausesTheRun(t *testing.T) {
+	asked := CheckOutput{OK: false, ExitCode: 2, Output: "run full\n"}
+	for _, tc := range []struct {
+		name   string
+		second CheckOutput
+		err    error
+		reason string
+	}{
+		{"missing tool", CheckOutput{Output: "sh: 1: full: not found\nexit 127\n", MissingTool: "full"}, nil, "check command: full was not found on the daemon's PATH"},
+		{"run error", CheckOutput{}, errors.New("cannot start"), "check command: cannot start"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := roundCheckHarness(t)
+			h.checks.outputs = []CheckOutput{asked, tc.second}
+			if tc.err != nil {
+				h.checks.errAt = map[int]error{1: tc.err}
+			}
+			rec := requireState(t, h.start(), runrec.StatePaused)
+			if rec.Pending == nil || !strings.HasPrefix(rec.Pending.Reason, tc.reason) {
+				t.Fatalf("pending: %+v, want a reason starting %q", rec.Pending, tc.reason)
+			}
+			if got, want := h.ranCommands(), []string{"fast", "full"}; !reflect.DeepEqual(got, want) {
+				t.Errorf("commands %v, want %v: the round command is not run again", got, want)
+			}
+		})
+	}
+}
+
+func TestRoundCheckRedFullFallbackSendsAFixRound(t *testing.T) {
+	h := roundCheckHarness(t)
+	asked := CheckOutput{OK: false, ExitCode: 2, Output: "run full\n"}
+	red := CheckOutput{OK: false, Output: "--- FAIL: TestFull\nFAIL\n"}
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	// Round 1: fast asks for full, full red twice (the S239 rerun). Round 2: green.
+	h.checks.outputs = []CheckOutput{asked, red, red, ok, ok}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands()[:3], []string{"fast", "full", "full"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("round 1 commands %v, want %v", got, want)
+	}
+	if len(rec.Checks) < 1 {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if c := rec.Checks[0]; c.Command != "full" || c.OK || c.Attempts != 2 || c.Round != 1 {
+		t.Errorf("the round 1 check row: %+v", c)
+	}
+	if fix := h.runner.requests()[1].Brief; !strings.Contains(fix, "--- FAIL: TestFull") {
+		t.Errorf("the full run's failure is not in the fix brief:\n%s", fix)
+	}
+}
+
+// ork:passes-on-base
+// S1151: a round command that exits 1, or exits 2 without asking for the check
+// command, or asks for a longer command, stays red: fast runs again and full
+// does not replace it.
+func TestRoundCheckWithoutTheRunMessageStaysRed(t *testing.T) {
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	for _, tc := range []struct {
+		name  string
+		asked CheckOutput
+	}{
+		{"exit 1 with the run message", CheckOutput{OK: false, ExitCode: 1, Output: "run full\n"}},
+		{"exit 2 without the message", CheckOutput{OK: false, ExitCode: 2, Output: "boom\n"}},
+		{"exit 2 asking for a longer command", CheckOutput{OK: false, ExitCode: 2, Output: "run full-other\n"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := roundCheckHarness(t)
+			red := tc.asked
+			h.checks.outputs = []CheckOutput{red, red, ok, ok}
+			e := h.start()
+			requireState(t, e, runrec.StateAwaitingApproval)
+			if got := h.ranCommands(); len(got) < 3 || got[0] != "fast" || got[1] != "fast" || got[2] != "fast" {
+				t.Errorf("commands %v, want fast twice in round 1 and fast again in round 2", got)
+			}
+			if got := h.runner.roles(); len(got) < 2 || got[1] != "implementer-2" {
+				t.Errorf("role rounds %v, want a fix round", got)
+			}
+		})
+	}
+}
+
 func TestRoundCommandWithoutAFullCommandRunsNoFullCheck(t *testing.T) {
 	toolsOnPath(t, "fast")
 	h := newHarness(t, func(o *harnessOpts) {

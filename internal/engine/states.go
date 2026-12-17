@@ -658,10 +658,11 @@ func (e *Engine) checks(ctx context.Context) error {
 	if !run.ok {
 		return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: run.log}, run.failure)
 	}
-	if e.needsFullCheck() {
+	if e.needsFullCheck() && !run.full {
 		// S285 (*proposed*): a green round check is not enough for review or the
 		// gate. The full command runs once, under its own log name, so noProgress
-		// still reads only the round checks' logs.
+		// still reads only the round checks' logs. S1151: a round check that ran
+		// the check command already has nothing more to run.
 		run, paused, err = e.runChecks(ctx, rec, runrec.StateChecks, "checks-full", e.proj.CheckCommand)
 		if paused || err != nil {
 			return err
@@ -711,6 +712,7 @@ type checkRun struct {
 	attempts  int      // 2 when the project command was run again (S239)
 	log       string   // the log's file name in the run directory
 	failure   string   // last meaningful output line from the first failed check
+	full      bool     // the check command ran in place of the round command, which asked for it (S1151)
 }
 
 // checkAttempts is how many times the project command ran for the check log
@@ -826,6 +828,27 @@ func (e *Engine) checkCommandFor(log string) string {
 // slicerCheckCommand is what a check row names when the project has no command.
 const slicerCheckCommand = "slicer check --json"
 
+// outputAsksFor says the check output asks the user to run command (S1151, adj
+// 1281): a line, with trailing spaces and a final period removed, ends with
+// "run " and the command, and "run" starts the line or follows a space. A
+// longer command that only begins with command does not match.
+func outputAsksFor(output, command string) bool {
+	if command == "" {
+		return false
+	}
+	ask := "run " + command
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimSuffix(strings.TrimRight(line, " "), ".")
+		if !strings.HasSuffix(line, ask) {
+			continue
+		}
+		if pre := strings.TrimSuffix(line, ask); pre == "" || strings.HasSuffix(pre, " ") {
+			return true
+		}
+	}
+	return false
+}
+
 // runChecks runs the command cmd (when it is not empty) and `slicer check` in
 // the worktree, writes their output to PREFIX-ROUND.log in the run directory
 // and records the result in checks[]. A tool that cannot run pauses the slice
@@ -851,6 +874,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	var baseRed []string
 	var baseCommit, baseLog string
 	var treeKey string
+	var fellBack bool // the round command asked for the check command, which ran instead (S1151)
 	var log strings.Builder
 	if cmd != "" {
 		// S293: the command runs in the project's own folder of the worktree.
@@ -880,6 +904,21 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			return pauseWith("check command: " + MissingToolReason(res.MissingTool, missingToolDetail(res.Output)))
 		}
 		fmt.Fprintf(&log, "$ %s\n%s%s\n", cmd, where, checkLogOutput(res.Output))
+		// S1151 (adj 1281, checks.round-full-fallback): a round command that exits
+		// 2 and asks for the project check command is replaced by one run of that
+		// command, and its result decides the round. The round command is not run
+		// again, and the S239 rerun below is of the check command.
+		if e.proj.CheckCommand != "" && cmd != e.proj.CheckCommand && res.ExitCode == 2 && outputAsksFor(res.Output, e.proj.CheckCommand) {
+			cmd, fellBack = e.proj.CheckCommand, true
+			res, err = check(ctx, dir, cmd, timeout)
+			if err != nil {
+				return pauseWith("check command: " + err.Error())
+			}
+			if res.MissingTool != "" {
+				return pauseWith("check command: " + MissingToolReason(res.MissingTool, missingToolDetail(res.Output)))
+			}
+			fmt.Fprintf(&log, "\n$ %s\n%s%s\n", cmd, where, checkLogOutput(res.Output))
+		}
 		// S239: an exit failure is run once more before a round is spent on
 		// it, because load or a flaky test can fail a run that is fine. A
 		// timeout is not run again. The rerun is of the project command only,
@@ -1017,7 +1056,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
 		}
 	})
-	return checkRun{ok: ok, cmdOK: cmdOK, staleOnly: staleOnly, problems: problems, attempts: attempts, log: logName, failure: failure}, false, err
+	return checkRun{ok: ok, cmdOK: cmdOK, staleOnly: staleOnly, problems: problems, attempts: attempts, log: logName, failure: failure, full: fellBack}, false, err
 }
 
 // rerunAlone is the focused rerun of S701 and S746. output is the second full
