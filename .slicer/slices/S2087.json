@@ -1,0 +1,39 @@
+{
+  "id": "S2087",
+  "title": "list rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-165626-3257c9bd, project ainal, item S23:\n\nlist rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool\n\nEvidence: Bash rg --files was denied (\"This command requires approval\"); Glob listed the same files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

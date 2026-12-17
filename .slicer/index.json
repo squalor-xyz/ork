@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2087,
+  "next_id": 2088,
   "preamble": "",
   "passes": [
     {
@@ -94166,6 +94166,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7358a88e",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2087",
+      "title": "list rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool",
+      "short_title": "list rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-33ceb075",
         "pass": "v1.6",
         "group": "",
         "reason": "",
