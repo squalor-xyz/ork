@@ -2060,7 +2060,7 @@ Adj 908 decided to file this need.
 `python3 -I -c` with a fixed program. It refuses a name outside the standard
 library, and a name with a `__main__` part, `antigravity` or `idlelib.idle`,
 whose import runs a program. It is how a role checks a stdlib claim (Jon,
-2026-12-11).
+2026-12-11). The spec draft and spec check briefs name it (S1189, adj 1300).
 
 *Proposed (S1228):* `ork api color` prints the HSL hue of each hex color (#RGB
 or #RRGGBB) and, with `--against HEX`, its WCAG 2 contrast ratio against that

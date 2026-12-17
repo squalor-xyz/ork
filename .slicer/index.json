@@ -59561,7 +59561,7 @@
       "id": "S1189",
       "title": "allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites",
       "short_title": "allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59571,6 +59571,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T14:12:25Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "44c8704b-6a70-44b8-88fc-7e530d280f26",
+          "kind": "",
+          "text": "**2026-12-17** — The spec draft and spec check briefs name `ork api pyinspect NAME` for Python standard library claims; the implementer, reviewer and carve briefs do not.",
+          "created_at": "2026-12-17T16:42:34Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -59597,7 +59611,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

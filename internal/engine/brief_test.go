@@ -4929,3 +4929,30 @@ func TestSpecRoleBriefsNameAPIConfig(t *testing.T) {
 		})
 	}
 }
+
+// S1189 (adj 1300): the spec draft and spec check briefs name `ork api pyinspect NAME`.
+func TestSpecRoleBriefsNamePyInspect(t *testing.T) {
+	for _, tc := range []struct {
+		name, role  string
+		carve, want bool
+	}{
+		{"spec draft", RoleSpecDraft, false, true},
+		{"spec check", RoleSpecCheck, false, true},
+		{"implementer", RoleImplementer, false, false},
+		{"reviewer", RoleReviewer, false, false},
+		{"carve", RoleSpecCheck, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Carve = tc.role, "claude", tc.role != RoleImplementer, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			has := strings.Contains(got, "Run `ork api pyinspect NAME`")
+			if has != tc.want {
+				t.Fatalf("ork api pyinspect NAME present = %v, want %v", has, tc.want)
+			}
+		})
+	}
+}
