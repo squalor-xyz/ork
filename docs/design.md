@@ -1285,8 +1285,8 @@ slice.
     `VIEW-80x24.txt` per view (*proposed*, S825). The role says in its report
     that the sizes are identical. The renders
     Done-when item stays. The reviewer's brief gets none of these sections.
-    A diff that cannot be read adds none, does not pause the review, and
-    any other diff leaves the brief as it is.
+    The TUI views note (S1172, *proposed*; adj 1290 decided that comments are ignored by token and that the render request stays as it is): a diff that changes no TUI render code under `internal/tui` (comments and tests aside, each Go source compared token by token with `sameGoTokens`) and no file under `internal/tui/testdata/golden` adds a "TUI views unchanged" section, which says the TUI renders should show unchanged views and that the render request stays as it is. The section is not added when the worktree has no `TestRenderTUIViews`, for a diff with one of the test-and-doc shapes above, for any other change under `internal/tui`, or when a source cannot be read. A diff that cannot be read adds none and does not pause the review, and
+    any other diff leaves the brief as it is, apart from that note.
 
     CLI render fixtures for the changed output (*proposed*, S678; adj 714,
     adj 729, `ui.cli-fixture-lookup`, declared table): when the slice's Files

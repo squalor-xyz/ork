@@ -1215,17 +1215,18 @@ func (e *Engine) review(ctx context.Context) error {
 		// A diff that changes only internal/engine files and docs (brief or prompt
 		// text) changes no screen, so no UI round runs (S987, adj 921). A diff
 		// that cannot be read keeps the UI round.
+		var mergeBase string
 		var paths []string
 		var pathsErr error
 		if ui {
-			paths, pathsErr = e.branchPaths(ctx, rec)
+			mergeBase, paths, pathsErr = e.branchChange(ctx, rec)
 			if pathsErr == nil && engineOnlyDiff(paths) {
 				ui = false
 			}
 		}
 		if ui {
 			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}
-			cliRender, _ := renderTestsIn(rec.Worktree)
+			cliRender, tuiRender := renderTestsIn(rec.Worktree)
 			// A diff that cannot be read adds no section and does not pause: the
 			// round is built as it was before S584.
 			if pathsErr == nil {
@@ -1243,6 +1244,11 @@ func (e *Engine) review(ctx context.Context) error {
 					}
 					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: body})
 				}
+			}
+			// S1172, adj 1290: a diff that changes no TUI render code or golden file
+			// keeps the TUI views as they were. The render request stays as it is.
+			if pathsErr == nil && tuiRender && !onlyTUITestFiles(paths) && !onlyCLITestAndDocFiles(paths) && !onlyTestAndDocFiles(paths) && e.tuiViewsUnchanged(ctx, rec, mergeBase, paths) {
+				sections = append(sections, BriefSection{Title: uiTUIUnchangedTitle, Body: uiTUIUnchangedBody})
 			}
 			// The slice's own CLI source files name the fixtures that print their
 			// output, whether or not the diff could be read (S678, adj 729). A diff

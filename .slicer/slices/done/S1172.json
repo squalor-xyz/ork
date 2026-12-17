@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/states.go:1192-1262`: `Engine.review` adds the note to the UI pass's sections.\n- `internal/engine/tuiunchanged.go` (new): the check that the diff changes no TUI render code or golden file, and the Go token comparison.\n- `internal/engine/tuiunchanged_test.go` (new)\n- `docs/design.md:1266-1289`: the paragraph on what the UI brief says about renders."
+      "body": "- `internal/engine/states.go:1192-1262`: `Engine.review` adds the note to the UI pass's sections.\n- `internal/engine/tuiunchanged.go` (new): the check that the diff changes no TUI render code or golden file, and the Go token comparison.\n- `internal/engine/tuiunchanged_test.go` (new)\n- `docs/design.md:1253-1289`: the paragraph on what the UI brief says about renders."
     },
     {
       "heading": "Failing tests",

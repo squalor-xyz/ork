@@ -58660,7 +58660,7 @@
       "id": "S1172",
       "title": "when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views",
       "short_title": "when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58670,6 +58670,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T09:55:55Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "064069ea-a189-4f2d-ab67-13d3a3a86cbe",
+          "kind": "",
+          "text": "**2026-12-17** — A UI pass brief holds a \"TUI views unchanged\" section when a slice diff changes no TUI render code or golden file (comments aside, compared token by token with go/scanner) and still asks for the renders; the design doc now names the no-TestRenderTUIViews case; the full suite passes (7294 tests).",
+          "created_at": "2026-12-17T11:22:28Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58696,7 +58710,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

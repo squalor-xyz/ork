@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2064 items · — 460 · done 1113 · retired 491
+2064 items · — 459 · done 1114 · retired 491
 
 ## v1.6
 
@@ -76,7 +76,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 22 | [S1169](slices/S1169.md) | When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads |  | - |  | Covered by cited reference paths (adj 1029, adj 1280, adj 1287). | retired |
 | 23 | [S1170](slices/S1170.md) | Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly |  | - |  |  | done |
 | 24 | [S1171](slices/S1171.md) | when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`) |  | - |  | discovered from S1099 | — |
-| 25 | [S1172](slices/S1172.md) | when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views |  | - |  | discovered from S1099 | — |
+| 25 | [S1172](slices/S1172.md) | when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views |  | - |  | discovered from S1099 | done |
 | 26 | [S1173](slices/S1173.md) | When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable |  | - |  | discovered from S1099 | done |
 | 27 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 28 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
