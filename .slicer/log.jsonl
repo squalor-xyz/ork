@@ -19206,3 +19206,4 @@
 {"when": "2026-12-17T11:39:48Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (deterministic-check) from spec-check i", "by": "Jon Robbins"}
 {"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "add", "from": "", "to": "open", "note": "name the spec section and bullet that gave a named test which no test file declares, not only the token"}
 {"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:07:16Z", "item": "S1176", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-17: reviewers can already run git archive from a Python script (adj 1293)."}

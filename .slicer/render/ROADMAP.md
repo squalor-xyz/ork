@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2066 items · — 460 · done 1115 · retired 491
+2066 items · — 459 · done 1115 · retired 492
 
 ## v1.6
 
@@ -78,7 +78,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 24 | [S1171](slices/S1171.md) | when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`) |  | - |  | discovered from S1099 | done |
 | 25 | [S1172](slices/S1172.md) | when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views |  | - |  | discovered from S1099 | done |
 | 26 | [S1173](slices/S1173.md) | When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable |  | - |  | discovered from S1099 | done |
-| 27 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
+| 27 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | Jon, 2026-12-17: reviewers can already run git archive from a Python script (adj 1293). · discovered from S1020 | retired |
 | 28 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
 | 29 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | — |
 | 30 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | — |
