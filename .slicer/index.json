@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2079,
+  "next_id": 2080,
   "preamble": "",
   "passes": [
     {
@@ -93827,6 +93827,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2079",
+      "title": "Raise the sub-second waits for an expected event in the daemon tests",
+      "short_title": "Raise the sub-second waits for an expected event in the daemon tests",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2075",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261217-131258-995a969a-later-1",
         "pass": "v1.5",
         "group": "",
         "reason": "",

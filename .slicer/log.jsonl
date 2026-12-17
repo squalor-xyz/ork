@@ -19304,3 +19304,6 @@
 {"when": "2026-12-17T13:13:35Z", "item": "S2078", "action": "add", "from": "", "to": "open", "note": "spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that"}
 {"when": "2026-12-17T13:13:36Z", "item": "S2078", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T13:13:36Z", "item": "S2078", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:38:01Z", "item": "S2079", "action": "add", "from": "", "to": "open", "note": "Raise the sub-second waits for an expected event in the daemon tests"}
+{"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "set", "from": "", "to": "", "note": "effort -→1"}
