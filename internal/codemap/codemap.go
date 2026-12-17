@@ -225,6 +225,10 @@ var (
 	bulletIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 	// bulletNamedText copies anchorNamedQuote in internal/engine/anchorquotes.go (S937).
 	bulletNamedText = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
+	// bulletNamedItem names a Markdown list item by its text (S1157, proposed).
+	bulletNamedItem = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) item\b`)
+	// listMarker is a Markdown list marker: its indent, then the marker (S1157).
+	listMarker = regexp.MustCompile(`^([ \t]*)([-*+]|[0-9]+[.)])([ \t]|$)`)
 )
 
 // ResolveFiles resolves a slice Files body against root. The text is at most
@@ -250,7 +254,7 @@ func ResolveFiles(root, id, filesBody string) (any, string, int) {
 	return capFiles(id, files, chunks, code)
 }
 
-// Target is a symbol, heading or paragraph that a Files bullet note names.
+// Target is a symbol, heading, paragraph or list item that a Files bullet note names.
 type Target struct {
 	Kind, Name string
 	Start, End int
@@ -281,8 +285,9 @@ func NamedTarget(root, path, note string) (kind, name string, start, end int, ok
 // NamedTargets resolves the targets named in a Files bullet note (S1492,
 // proposed). A Go note gives each backticked identifier that names one symbol,
 // in note order and without repeats. A Markdown note is read whole and gives at
-// most one heading or paragraph. Missing, outside and unsupported paths give
-// none.
+// most one heading, paragraph or list item; a note can name a list item by its
+// SNNN or adj NNN text (S1157, proposed). Missing, outside and unsupported paths
+// give none.
 func NamedTargets(root, path, note string) []Target {
 	abs, _, code, _ := locate(root, path)
 	if code != 0 {
@@ -315,10 +320,13 @@ func NamedTargets(root, path, note string) []Target {
 		}
 	case ".md":
 		items, _ := itemsOf(abs, src)
+		lines := splitLines(string(src))
 		if h, ok := namedHeading(items, note); ok {
 			out = append(out, Target{h.Kind, h.Name, h.Start, h.End})
-		} else if block, found := namedParagraph(splitLines(string(src)), note); found {
+		} else if block, found := namedParagraph(lines, note); found {
 			out = append(out, Target{"paragraph", blockText(block.first), block.start, block.end})
+		} else if block, found := namedListItem(lines, note); found {
+			out = append(out, Target{"item", blockText(block.first), block.start, block.end})
 		}
 	}
 	return out
@@ -608,6 +616,120 @@ func namedParagraph(lines []string, note string) (mdBlock, bool) {
 		}
 	}
 	return mdBlock{}, false
+}
+
+// namedListItem finds the list item a note names by its SNNN or adj NNN text
+// (S1157, proposed). The first item whose marker line holds the token wins.
+// Otherwise the innermost item that holds the first list line with the token
+// does. A fenced line never matches, and a paragraph gives nothing.
+func namedListItem(lines []string, note string) (mdBlock, bool) {
+	m := bulletNamedItem.FindStringSubmatch(note)
+	if m == nil {
+		return mdBlock{}, false
+	}
+	token := regexp.MustCompile(`(^|[^\pL\pN])` + regexp.QuoteMeta(m[1]) + `($|[^\pL\pN])`)
+	items, fenced := listItems(lines)
+	block := func(it listItem) mdBlock {
+		return mdBlock{start: it.start, end: it.end, first: strings.TrimLeft(lines[it.start-1], " \t")}
+	}
+	for _, it := range items {
+		if token.MatchString(lines[it.start-1]) {
+			return block(it), true
+		}
+	}
+	for i, line := range lines {
+		if fenced[i] || !token.MatchString(line) {
+			continue
+		}
+		n := i + 1
+		var best listItem
+		found := false
+		for _, it := range items {
+			if it.start <= n && n <= it.end && (!found || it.start > best.start) {
+				best, found = it, true
+			}
+		}
+		if found {
+			return block(best), true
+		}
+	}
+	return mdBlock{}, false
+}
+
+// listItem is a Markdown list item from its marker line (start) through its
+// last line (end). indent is the marker's indent (S1157).
+type listItem struct {
+	start, end, indent int
+}
+
+// listItems finds the list items of lines (S1157). A marker outside a fenced
+// block starts an item. A marker, a heading or a fence at the same or a
+// shallower indent than an open item ends it. Any other line after a blank line
+// ends the items it is not indented past. Other lines extend the open items, and
+// blank lines do not. fenced reports, for each line, whether it is a fence line
+// or inside one.
+func listItems(lines []string) (items []listItem, fenced []bool) {
+	fenced = make([]bool, len(lines))
+	var open []int
+	var fence byte
+	fenceLen := 0
+	blank := true
+	// keep returns the open items indented less than indent.
+	keep := func(indent int) {
+		var next []int
+		for _, k := range open {
+			if items[k].indent < indent {
+				next = append(next, k)
+			}
+		}
+		open = next
+	}
+	for i, line := range lines {
+		n := i + 1
+		if fence != 0 {
+			fenced[i] = true
+			if c, ch, rest, ok := fenceMark(line); ok && ch == fence && c >= fenceLen && rest == "" {
+				fence, fenceLen = 0, 0
+			}
+			for _, k := range open {
+				items[k].end = n
+			}
+			blank = false
+			continue
+		}
+		if strings.TrimLeft(line, " \t") == "" {
+			blank = true
+			continue
+		}
+		indent := len(line) - len(strings.TrimLeft(line, " \t"))
+		if sub := listMarker.FindStringSubmatch(line); sub != nil {
+			keep(len(sub[1]))
+			items = append(items, listItem{start: n, end: n, indent: len(sub[1])})
+			open = append(open, len(items)-1)
+			blank = false
+			continue
+		}
+		if c, ch, _, ok := fenceMark(line); ok {
+			keep(indent)
+			fence, fenceLen = ch, c
+			fenced[i] = true
+			blank = false
+			continue
+		}
+		if _, _, ok := atx(line); ok {
+			keep(indent)
+			blank = false
+			continue
+		}
+		if blank {
+			keep(indent)
+		}
+		for _, k := range open {
+			items[k].end = n
+		}
+		blank = false
+	}
+	return items, fenced
 }
 
 // tightestItem is the outline item that contains start-end with the smallest

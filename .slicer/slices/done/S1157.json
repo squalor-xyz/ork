@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/codemap/codemap.go:281-325` (`NamedTargets`; the new item lookup sits beside `namedParagraph`)\n- `internal/codemap/codemap_test.go:65-95` (`TestNamedTargetsListItem`, new test beside `TestNamedTargets`)\n- `internal/engine/anchordrift_test.go:117-140` (`TestAnchorDriftFindingsRefindsTheNamedItem`, new test)\n- `docs/design.md:4049-4053` (the S1042 paragraph)\n- `landed-changed/S1157.md` (new)"
+      "body": "- `internal/codemap/codemap.go:281-325` (`NamedTargets`; the new item lookup sits beside `namedParagraph`)\n- `internal/codemap/codemap_test.go:65-95` (`TestNamedTargetsListItem`, new test beside `TestNamedTargets`)\n- `internal/engine/anchordrift_test.go:117-140` (`TestAnchorDriftFindingsRefindsTheNamedItem`, new test)\n- `docs/design.md:4069-4073` (the S1042 paragraph)\n- `landed-changed/S1157.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -4070,7 +4070,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   (every one since S1492, *proposed*), a full heading or the SNNN paragraph,
   a moved or changed line also gives each such target's current range from the
   checkout, and a moved line says when the shifted range does not hold all of
-  it.
+  it. *Proposed (S1157):* "the SNNN item" or "the adj NNN item" names that list
+  item, found by its text, with its nested lines, and gives its current range
+  the same way.
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
@@ -4296,10 +4298,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   section, so a spec that enumerates a struct's fields or line kinds is
   checked against a field a later slice added; each path names every commit
   with its subject (S941, S1063), but since S1482 (*proposed*) a path whose
-  Files entry names a passage (a symbol, heading or paragraph, else a line
-  anchor) lists only the commits `git log -L` finds in it, any other path lists
-  its newest five and a count of the rest, and each label is cut to 80
-  characters. Its lineup row is the
+  Files entry names a passage (a symbol, heading, paragraph or list item, else
+  a line anchor) lists only the commits `git log -L` finds in it, any other
+  path lists its newest five and a count of the rest, and each label is cut to
+  80 characters. Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,

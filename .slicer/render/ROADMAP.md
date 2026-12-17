@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2049 items · — 470 · done 1106 · retired 473
+2049 items · — 469 · done 1107 · retired 473
 
 ## v1.6
 
@@ -65,7 +65,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 11 | [S1146](slices/S1146.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 12 | [S1148](slices/S1148.md) | list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer |  | - |  | Covered by cited reference paths (adj 1029, adj 1280): a port slice gets its Python file by citing its path. | retired |
 | 13 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | done |
-| 14 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | — |
+| 14 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | done |
 | 15 | [S1158](slices/S1158.md) | flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes |  | - |  | discovered from S1020 | — |
 | 16 | [S1160](slices/S1160.md) | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches |  | - |  |  | — |
 | 17 | [S1161](slices/S1161.md) | let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle |  | - |  |  | — |

@@ -139,6 +139,27 @@ func TestAnchorDriftFindingsNamesEveryTarget(t *testing.T) {
 	}
 }
 
+// S1157: a note that names a list item gives the item's current range when the
+// moved range does not hold all of it.
+func TestAnchorDriftFindingsRefindsTheNamedItem(t *testing.T) {
+	const moved = "- `docs/spec.md:50-55` is now `docs/spec.md:53-58` (moved down 3 lines since the Files section was written)."
+	root := t.TempDir()
+	// Line 70 starts the S814 item (70-72), outside the moved range 53-58.
+	body := strings.Repeat("filler\n", 68) + "\n- S814 opens the item\n  continues here.\n  and ends here.\n"
+	if err := os.MkdirAll(filepath.Join(root, "docs"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs/spec.md"), []byte(body), 0644); err != nil {
+		t.Fatal(err)
+	}
+	lookup := func(path, note string) []codemap.Target { return codemap.NamedTargets(root, path, note) }
+	got := anchorDriftFindings("- `docs/spec.md:50-55` (the S814 item)", map[string]string{"docs/spec.md": "@@ -10,0 +11,3 @@"}, lookup)
+	want := moved + " The bullet names item `- S814 opens the item`, now at `docs/spec.md:70-72`; the moved range does not hold all of it."
+	if !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("findings = %q; want %q", got, want)
+	}
+}
+
 // S1492: every symbol the bullet names is resolved in the checkout.
 func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
 	for _, tc := range []struct{ name, source, bullet, want string }{

@@ -94,6 +94,72 @@ func TestNamedTargets(t *testing.T) {
 	}
 }
 
+// S1157: a Markdown note can name a list item by its SNNN or adj NNN text.
+func TestNamedTargetsListItem(t *testing.T) {
+	root := t.TempDir()
+	// Lines: 1-5 the S814 item with a nested S815 item (2-3) and text after a
+	// blank line (5); 6 a sibling that only mentions S814; 8 a numbered item; 10-12
+	// a fenced block; 14 a plain paragraph; 16 an item whose marker holds S818,
+	// which line 3 also names; 18-21 an item with a fenced block; 22 a heading and
+	// 23 a line after it; 25-28 a parent with a child, then a sibling with a lazy
+	// line.
+	writeFile(t, filepath.Join(root, "items.md"), "- S814 opens the item (adj 869)\n"+
+		"  - S815 nests under it\n"+
+		"    Child text names S819 and S818.\n"+
+		"\n"+
+		"  Parent text after the blank line.\n"+
+		"- S816 sibling only mentions S814 here\n"+
+		"\n"+
+		"2. S820 numbered item\n"+
+		"\n"+
+		"```\n"+
+		"- S830 in a fence\n"+
+		"```\n"+
+		"\n"+
+		"A plain paragraph names S840.\n"+
+		"\n"+
+		"- S818 later item marker\n"+
+		"\n"+
+		"- S850 item holds a fence\n"+
+		"  ```\n"+
+		"  - S860 only in the fence\n"+
+		"  ```\n"+
+		"## Heading names S871\n"+
+		"Lazy text names S872.\n"+
+		"\n"+
+		"- S874 parent\n"+
+		"  - S875 child\n"+
+		"- S876 sibling\n"+
+		"  lazy names S877\n")
+	parent := Target{Kind: "item", Name: "- S814 opens the item (adj 869)", Start: 1, End: 5}
+	child := Target{Kind: "item", Name: "- S815 nests under it", Start: 2, End: 3}
+	for _, tc := range []struct {
+		label, note string
+		want        []Target
+	}{
+		{"the S814 item", "(the S814 item)", []Target{parent}},
+		{"the adj 869 item", "(the adj 869 item)", []Target{parent}},
+		{"nested marker line", "(the S815 item)", []Target{child}},
+		{"continuation line, innermost", "(the S819 item)", []Target{child}},
+		{"marker line before earlier mention", "(the S818 item)", []Target{{Kind: "item", Name: "- S818 later item marker", Start: 16, End: 16}}},
+		{"numbered marker line", "(the S820 item)", []Target{{Kind: "item", Name: "2. S820 numbered item", Start: 8, End: 8}}},
+		{"fenced block", "(the S830 item)", nil},
+		{"plain paragraph", "(the S840 item)", nil},
+		{"shorter token", "(the S81 item)", nil},
+		{"fence inside an item", "(the S850 item)", []Target{{Kind: "item", Name: "- S850 item holds a fence", Start: 18, End: 21}}},
+		{"fenced token inside an item", "(the S860 item)", nil},
+		{"line after a heading", "(the S872 item)", nil},
+		{"nested parent ends at its sibling", "(the S874 item)", []Target{{Kind: "item", Name: "- S874 parent", Start: 25, End: 25}}},
+		{"lazy line after a sibling", "(the S877 item)", []Target{{Kind: "item", Name: "- S876 sibling", Start: 27, End: 28}}},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			if got := NamedTargets(root, "items.md", tc.note); !slices.Equal(got, tc.want) {
+				t.Fatalf("targets = %+v; want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
 // S1492: NamedTarget does not go on to a later identifier of a Go note.
 //
 // ork:passes-on-base
