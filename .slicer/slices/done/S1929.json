@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/auto.go`\n- `internal/daemon/wire.go:1041-1065`\n- `internal/daemon/auto_test.go`\n- `internal/cli/auto.go:156-191`\n- `internal/cli/auto_test.go`\n- `docs/guide.md:1732-1780`\n- `docs/design.md:42-67`"
+      "body": "- `internal/daemon/auto.go`\n- `internal/daemon/wire.go:1043-1067`\n- `internal/daemon/auto_test.go`\n- `internal/cli/auto.go:156-191`\n- `internal/cli/auto_test.go`\n- `docs/guide.md:1733-1781`\n- `docs/design.md:42-67`"
     },
     {
       "heading": "Failing tests",

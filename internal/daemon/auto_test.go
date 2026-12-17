@@ -442,6 +442,113 @@ func autoEntry(t *testing.T, d *Daemon, name string) AutoProject {
 	return AutoProject{}
 }
 
+// S1929 (adj 1271): while a pass runs, every project it covers with no result from
+// it yet has PassStarted, the time the whole pass started, and not the time of its
+// own turn. A project's PassStarted goes when its own result is stored.
+func TestAutoStatusMarksPendingProjects(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[1].Auto = true })
+	scratch := t.TempDir()
+	inA, inB := filepath.Join(scratch, "in-a"), filepath.Join(scratch, "in-b")
+	releaseA, releaseB := filepath.Join(scratch, "release-a"), filepath.Join(scratch, "release-b")
+	pushHooks := map[string]string{
+		aPath: "#!/bin/sh\n: > '" + inA + "'\nwhile [ ! -f '" + releaseA + "' ]; do sleep 0.02; done\n",
+		bPath: "#!/bin/sh\n: > '" + inB + "'\nwhile [ ! -f '" + releaseB + "' ]; do sleep 0.02; done\n",
+	}
+	for path, script := range pushHooks {
+		trackingGit(t, path, "commit", "-q", "--allow-empty", "-m", "ahead")
+		hook := filepath.Join(path, ".git", "hooks", "pre-push")
+		trackingWrite(t, hook, script)
+		if err := os.Chmod(hook, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exists := func(p string) bool {
+		_, err := os.Stat(p)
+		return err == nil
+	}
+	const passStart = "2026-10-19T12:00:00Z"
+	done := make(chan struct{})
+	go func() { defer close(done); d.autoPass(context.Background()) }()
+	defer func() {
+		trackingWrite(t, releaseA, "x")
+		trackingWrite(t, releaseB, "x")
+		<-done
+	}()
+
+	waitFor(t, "a's push held", func() bool { return exists(inA) })
+	for _, name := range []string{"a", "b"} {
+		if e := autoEntry(t, d, name); e.PassStarted != passStart || e.LastPass != "" {
+			t.Errorf("%s while a is held = %+v, want PassStarted %s and no LastPass", name, e, passStart)
+		}
+	}
+
+	clock.Advance(time.Minute)
+	trackingWrite(t, releaseA, "x")
+	waitFor(t, "b's push held", func() bool { return exists(inB) })
+	if e := autoEntry(t, d, "a"); e.LastPass == "" || e.PassStarted != "" {
+		t.Errorf("a while b is held = %+v, want a LastPass and no PassStarted", e)
+	}
+	if e := autoEntry(t, d, "b"); e.PassStarted != passStart || e.LastPass != "" {
+		t.Errorf("b while it is held = %+v, want the pass start %s, not its own turn", e, passStart)
+	}
+
+	trackingWrite(t, releaseB, "x")
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the pass did not return after b was released")
+	}
+	for _, name := range []string{"a", "b"} {
+		if e := autoEntry(t, d, name); e.PassStarted != "" {
+			t.Errorf("%s after the pass = %+v, want no PassStarted", name, e)
+		}
+	}
+}
+
+// S1929 (adj 1271): a pass for one named project marks that project only, with
+// a switch that is off, and the mark goes when the pass returns.
+func TestAutoStatusMarksOnlyTheNamedProjectOfAPass(t *testing.T) {
+	d, _, bPath := autoNowRig(t)
+	scratch := t.TempDir()
+	inB, release := filepath.Join(scratch, "in-b"), filepath.Join(scratch, "release")
+	trackingGit(t, bPath, "commit", "-q", "--allow-empty", "-m", "ahead")
+	hook := filepath.Join(bPath, ".git", "hooks", "pre-push")
+	trackingWrite(t, hook, "#!/bin/sh\n: > '"+inB+"'\nwhile [ ! -f '"+release+"' ]; do sleep 0.02; done\n")
+	if err := os.Chmod(hook, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() { defer close(done); d.autoPassFor(context.Background(), "b") }()
+	defer func() {
+		trackingWrite(t, release, "x")
+		<-done
+	}()
+
+	waitFor(t, "b's push held", func() bool {
+		_, err := os.Stat(inB)
+		return err == nil
+	})
+	if e := autoEntry(t, d, "b"); e.PassStarted != "2026-10-19T12:00:00Z" {
+		t.Errorf("b while its pass is held = %+v, want PassStarted", e)
+	}
+	if e := autoEntry(t, d, "a"); e.PassStarted != "" {
+		t.Errorf("a, not in the pass, = %+v, want no PassStarted", e)
+	}
+
+	trackingWrite(t, release, "x")
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the pass did not return after b was released")
+	}
+	if e := autoEntry(t, d, "b"); e.PassStarted != "" {
+		t.Errorf("b after its pass = %+v, want no PassStarted", e)
+	}
+}
+
 // S1683: a client that leaves auto.pass after the loop took its request does not
 // cancel the pass, which still ends with its push. ork:passes-on-base
 func TestAutoPassNowClientLeavingDoesNotCancelThePass(t *testing.T) {

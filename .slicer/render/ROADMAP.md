@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2037 items · — 471 · done 1099 · parked 1 · retired 466
+2037 items · — 470 · done 1100 · parked 1 · retired 466
 
 ## v1.6
 
@@ -725,7 +725,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 664 | [S1904](slices/S1904.md) | Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch | S | 1 |  |  | done |
 | 665 | [S1922](slices/S1922.md) | ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag | S | 1 | internal/daemon |  | done |
 | 666 | [S1923](slices/S1923.md) | ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs | S | 1 | internal/daemon |  | done |
-| 667 | [S1929](slices/S1929.md) | Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?) | S | - |  |  | — |
+| 667 | [S1929](slices/S1929.md) | Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?) | S | - |  |  | done |
 | 668 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | done |
 | 669 | [S1933](slices/S1933.md) | Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud | S | 2 | internal/daemon |  | done |
 | 670 | [S1941](slices/S1941.md) | Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error | S | - | internal/slicercli |  | done |

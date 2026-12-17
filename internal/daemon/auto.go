@@ -42,6 +42,7 @@ type autoState struct {
 	stopped    chan struct{}         // closed when that loop ends (S1646)
 	stalled    bool                  // the last full pass found work stalled: a free cloud slot nothing ready can fill (S1985); false until a full pass
 	told       autoTold              // what the autopilot has told the owner, read from auto-questions.json at start (S1985)
+	pending    map[string]time.Time  // the start of the running pass, by project, while it has no result from that pass (S1929; adj 1271)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
@@ -122,6 +123,9 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
 		}
+		if at, ok := d.auto.pending[proj.Name]; ok {
+			item.PassStarted = at.UTC().Format(time.RFC3339)
+		}
 		out.Projects = append(out.Projects, item)
 	}
 	// A failed build keeps the last good build's time and count and carries its
@@ -165,6 +169,15 @@ func (d *Daemon) autoPass(ctx context.Context) {
 	d.autoPassFor(ctx, "")
 }
 
+// autoRuns reports whether a pass for only runs proj: the named project, whatever
+// its switch, or with only empty, a project with the switch on.
+func autoRuns(proj registry.Project, only string) bool {
+	if only != "" {
+		return proj.Name == only
+	}
+	return proj.Auto
+}
+
 // autoPassFor is autoPass for one project when only is a name (S1646,
 // *proposed*; adj 1111): that project runs whatever its switch, and no other
 // does. With only empty it runs the projects with the switch on. It reports
@@ -174,11 +187,24 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	if err != nil {
 		return false
 	}
+	// Every project the pass runs is pending from the pass's start until its own
+	// result is stored (S1929; adj 1271).
+	started := d.cfg.Clock.Now()
+	d.auto.mu.Lock()
+	if d.auto.pending == nil {
+		d.auto.pending = map[string]time.Time{}
+	}
+	for _, proj := range f.Projects {
+		if autoRuns(proj, only) {
+			d.auto.pending[proj.Name] = started
+		}
+	}
+	d.auto.mu.Unlock()
 	on := false
 	var autoProjects []registry.Project // the auto-on projects of a full pass (S1985)
 	draftedReady := false               // a slice this pass drafted has a ready spec check (S1985)
 	for _, proj := range f.Projects {
-		if only != "" && proj.Name != only || only == "" && !proj.Auto {
+		if !autoRuns(proj, only) {
 			continue
 		}
 		on = true
@@ -237,6 +263,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			d.auto.last = map[string]autoLast{}
 		}
 		d.auto.last[proj.Name] = last
+		delete(d.auto.pending, proj.Name)
 		d.auto.mu.Unlock()
 	}
 	if !on {

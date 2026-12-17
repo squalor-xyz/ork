@@ -153,6 +153,15 @@ func autoFreeText(f *daemon.AutoFree) string {
 	return head + " " + strings.Join(entries, ", ")
 }
 
+// autoClock is an RFC 3339 time of an autopilot pass as 15:04 UTC. Text that does
+// not parse is printed as it is, on one line.
+func autoClock(text string) string {
+	if t, err := time.Parse(time.RFC3339, text); err == nil {
+		return t.UTC().Format("15:04 UTC")
+	}
+	return plainLine(text)
+}
+
 // printAutoStatus prints one line per project, the pass interval, and the last
 // pass's failure to save the handoff. Text from the daemon stays on one line.
 func printAutoStatus(o *output, res daemon.AutoStatusResult) {
@@ -166,14 +175,19 @@ func printAutoStatus(o *output, res daemon.AutoStatusResult) {
 			state = "on"
 		}
 		line := plainLine(p.Name) + " " + state
+		if p.PassStarted != "" {
+			line += " pass in progress since " + autoClock(p.PassStarted)
+		}
 		if p.LastPass == "" {
-			line += " no pass yet"
-		} else {
-			at := plainLine(p.LastPass)
-			if t, err := time.Parse(time.RFC3339, p.LastPass); err == nil {
-				at = t.UTC().Format("15:04 UTC")
+			if p.PassStarted == "" {
+				line += " no pass yet"
 			}
-			line += " last pass " + at
+		} else {
+			sep := " "
+			if p.PassStarted != "" {
+				sep = "; "
+			}
+			line += sep + "last pass " + autoClock(p.LastPass)
 			if p.Tracking != "" || p.Push != "" {
 				line += " (tracking " + plainLine(p.Tracking) + ", push " + plainLine(p.Push) + ")"
 			}

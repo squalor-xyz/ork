@@ -68,7 +68,7 @@ ork (TUI)  ork status --json (CLI)
   none when the step returned an error), and an error of the step, or owner
   text the spec check leaves with no question, joins the
   project's error. A project's error is kept for
-  `auto.status` and the pass goes on with the next project. *Proposed (S1618):*
+  `auto.status` and the pass goes on with the next project. While a pass runs, each project it covers with no result from it yet is kept as pass in progress since the start time of the whole pass (adj 1271). *Proposed (S1618):*
   between the wake steps and the refill comes the recovery step
   (`internal/daemon/autorecover.go`, `autoRecover`). `recoverKind` names the
   runs it may retry: a stop on exit connection or unclassified, a pause of
@@ -247,7 +247,7 @@ ork (TUI)  ork status --json (CLI)
   | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","effective_global_cap","effective_daemon_idle_minutes","owner"?,"file_answers"}`; the first two are the stored values (0 is unset); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
   | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
   | `auto.set` (*proposed*, S1594) | `{"project","on"}` | `{"name","on"}`; stores the project's `auto` switch; `bad_params` for no project, `not_found` for an unknown one; not refused while runs are unfinished |
-  | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"tracking"?,"push"?,"error"?,"free"?}],"error"?}`; every registry project in its order; `free` (S1984; adj 1250) is `{"cloud","local","slices"?}` when the last pass's refill left a slot free and returned no error, and `slices` lists each slice that did not start with its reason, in walk order; `last_pass` is RFC 3339 UTC, `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
+  | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"pass_started"?,"tracking"?,"push"?,"error"?,"free"?}],"error"?}`; every registry project in its order; `free` (S1984; adj 1250) is `{"cloud","local","slices"?}` when the last pass's refill left a slot free and returned no error, and `slices` lists each slice that did not start with its reason, in walk order; `last_pass` is RFC 3339 UTC; `pass_started` (S1929; adj 1271) is the start of a running pass, RFC 3339 UTC, while the project has no result from it yet; `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
 
   Error codes the daemon adds: `unknown_method`, `bad_params`, `not_found`,
   `duplicate_name`, `invalid_path`, `registry`, *proposed* `project_busy`, *proposed*

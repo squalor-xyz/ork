@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2037 items · — 471 · done 1099 · parked 1 · retired 466</p>
+<p class="summary">2037 items · — 470 · done 1100 · parked 1 · retired 466</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1113</td><td>grant read access to the brief&#x27;s named read-only reference (../slicer) when the slice cites it</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -721,7 +721,7 @@
 <tr class="done"><td>664</td><td>S1904</td><td>Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>665</td><td>S1922</td><td>ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag</td><td>S</td><td>1</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>666</td><td>S1923</td><td>ork dismiss deletes the run&#x27;s worktree with no warning; say so, or keep uncommitted diffs</td><td>S</td><td>1</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>667</td><td>S1929</td><td>Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed &#x27;no pass yet&#x27; at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)</td><td>S</td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>667</td><td>S1929</td><td>Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed &#x27;no pass yet&#x27; at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>668</td><td>S1932</td><td>flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire</td><td></td><td>-</td><td></td><td>discovered from S1897</td><td class="status">done</td></tr>
 <tr class="done"><td>669</td><td>S1933</td><td>Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud</td><td>S</td><td>2</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>670</td><td>S1941</td><td>Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error</td><td>S</td><td>-</td><td>internal/slicercli</td><td></td><td class="status">done</td></tr>

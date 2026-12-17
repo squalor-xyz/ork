@@ -122,6 +122,25 @@ func TestAutoStatusShowsFreeSlotReasons(t *testing.T) {
 	}
 }
 
+// S1929 (adj 1271): a project in a pass that is running says so with the pass's
+// start time, before its last pass when it has one. A project with neither says no pass yet.
+func TestAutoStatusShowsPassInProgress(t *testing.T) {
+	var sent []daemon.AutoSetParams
+	status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
+		{Name: "a", On: true, PassStarted: "2026-12-08T12:00:00Z"},
+		{Name: "b", On: true, PassStarted: "2026-12-08T12:00:00Z", LastPass: "2026-12-08T11:50:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "c", On: true},
+	}}
+	code, stdout, stderr := run(t, autoApp(t, &sent, status), "auto", "status")
+	const want = "a on pass in progress since 12:00 UTC\n" +
+		"b on pass in progress since 12:00 UTC; last pass 11:50 UTC (tracking committed, push ok)\n" +
+		"c on no pass yet\n" +
+		"pass every 10 minutes\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("status: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
+	}
+}
+
 // S1680: ork auto pass says on stderr which pass it runs before it waits on the
 // daemon, and stays silent on stderr with --json.
 func TestAutoPassSaysWhatItRuns(t *testing.T) {

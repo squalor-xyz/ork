@@ -1051,19 +1051,23 @@ type AutoPublish struct {
 // applied a draft to (S1619, *proposed*; adj 1083). Free is what the last pass
 // left free and why the slices it did not start waited (S1984; adj 1250), nil
 // when the pass left no slot free or its refill step returned an error.
+// PassStarted is set while a running pass includes the project and has no result
+// for it yet, and it is the time that whole pass started, RFC 3339 UTC (S1929;
+// adj 1271). The last-pass fields keep the earlier pass's values meanwhile.
 type AutoProject struct {
-	Name     string     `json:"name"`
-	On       bool       `json:"on"`
-	LastPass string     `json:"last_pass,omitempty"`
-	Tracking string     `json:"tracking,omitempty"`
-	Push     string     `json:"push,omitempty"`
-	Error    string     `json:"error,omitempty"`
-	Started  []string   `json:"started,omitempty"`
-	Landed   []string   `json:"landed,omitempty"`
-	Skipped  []AutoSkip `json:"skipped,omitempty"`
-	Retried  []string   `json:"retried,omitempty"`
-	Drafted  []string   `json:"drafted,omitempty"`
-	Free     *AutoFree  `json:"free,omitempty"`
+	Name        string     `json:"name"`
+	On          bool       `json:"on"`
+	LastPass    string     `json:"last_pass,omitempty"`
+	PassStarted string     `json:"pass_started,omitempty"`
+	Tracking    string     `json:"tracking,omitempty"`
+	Push        string     `json:"push,omitempty"`
+	Error       string     `json:"error,omitempty"`
+	Started     []string   `json:"started,omitempty"`
+	Landed      []string   `json:"landed,omitempty"`
+	Skipped     []AutoSkip `json:"skipped,omitempty"`
+	Retried     []string   `json:"retried,omitempty"`
+	Drafted     []string   `json:"drafted,omitempty"`
+	Free        *AutoFree  `json:"free,omitempty"`
 }
 
 // AutoFree is a project's free cloud and local slots after the last autopilot
