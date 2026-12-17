@@ -94,6 +94,41 @@ func ReviewerGateReadOnlyAllowlist(worktree string) []string {
 	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
 }
 
+// ReviewerScripts admits each project script the owner named in the project
+// settings (reviewer_scripts; S1123, adj 1266, launch.reviewer-project-scripts).
+// Each script gets two entries, `Bash(python3 -I -B WORKTREE/SCRIPT)` and
+// `Bash(python3 -I -B WORKTREE/SCRIPT *)`, so the script runs alone or with any
+// arguments. -I isolates the interpreter from the environment and the working
+// directory, and -B writes no bytecode. Only a claude or claude-local reviewer or
+// gate gets these entries (the runner decides that). A worktree that is not
+// absolute or needs quoting, and an empty list, give no entry. Each call
+// returns its own slice.
+//
+// Residual risk: the script is worktree code the implementer can edit, and the
+// entries take any arguments, so the reviewer can do whatever the script does,
+// including writes. The owner accepted that when naming the script (adj 1266).
+func ReviewerScripts(worktree string, scripts []string) []string {
+	var out []string
+	for _, command := range reviewerScriptCommands(worktree, scripts) {
+		out = append(out, "Bash("+command+")", "Bash("+command+" *)")
+	}
+	return out
+}
+
+// reviewerScriptCommands returns the command of each script, python3 -I -B
+// WORKTREE/SCRIPT (S1123). It returns none when the worktree cannot be pinned,
+// so the brief names nothing the allowlist does not admit either.
+func reviewerScriptCommands(worktree string, scripts []string) []string {
+	if !filepath.IsAbs(worktree) || ShellWord(worktree) != worktree {
+		return nil
+	}
+	var out []string
+	for _, script := range scripts {
+		out = append(out, "python3 -I -B "+worktree+"/"+script)
+	}
+	return out
+}
+
 // ReviewerTempSlicerWrites permits the fixed slicer writes only when --root
 // ends the command and names the reviewer's process temp dir (S527, adj 634
 // and 639). The runner uses S510's reviewer-only temp-dir write condition.

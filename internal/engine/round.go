@@ -913,6 +913,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Finish:       r.finish,
 		Lead:         r.lead,
 		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered, r, entry.Vendor)...), sections...),
+		// The project's reviewer_scripts, which a claude reviewer or gate may run (S1123, adj 1266).
+		ReviewerScripts: e.proj.ReviewerScripts,
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles
@@ -1332,6 +1334,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir, CitedPaths: cited,
+			ReviewerScripts: e.proj.ReviewerScripts,
 			OnContext: func(tokens int) {
 				if entry.Vendor == "codex-local" {
 					// S1634, adj 1094: codex reports usage only at the end of its

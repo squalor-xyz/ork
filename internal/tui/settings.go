@@ -508,6 +508,7 @@ func (m *Model) settingsLines(r *daemon.ProjectsShowResult, w int) (out, heads [
 		{"help_command", settingsUnset(p.HelpCommand)},
 		{"ui_pass_skills", settingsList(p.UIPassSkills)}, {"spec_check_rows", settingsList(p.SpecCheckRows)},
 		{"ui_pass_rows", settingsList(p.UIPassRows)}, {"notify_command", settingsUnset(p.NotifyCommand)},
+		{"reviewer_scripts", settingsList(p.ReviewerScripts)},
 	}
 	if len(p.EnvironmentLines) == 0 {
 		rows = append(rows, [2]string{"environment_line", "unset"})

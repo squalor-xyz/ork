@@ -15,7 +15,7 @@
                    │  check_command        unset
                    │  round_check_command  unset
                    │  build_command        unset
-                   │[90m  +35 more lines[m
+                   │[90m  +36 more lines[m
                    │  Run: adj init
                    │  [y/N] (Enter is No)
                    │  [90mEdit a field with: ork projects set NAME --FIELD VALUE[m

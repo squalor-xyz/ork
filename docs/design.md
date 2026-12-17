@@ -2845,8 +2845,8 @@ claude-local reviewer or gate brief, an implementer-runnable command that the
 read-only allowlist does not admit is marked as denied in the role's sandbox;
 since S1041 (adj 919), a claude or claude-local reviewer or gate also gets
 read-only `git check-ignore`, plain and in the worktree-pinned `git -C` form,
-and `python3 -m unittest` (S1098, adj 917), and the other read-only roles do
-not.
+and `python3 -m unittest` (S1098, adj 917), and each project script that `reviewer_scripts` names, as `python3 -I -B WORKTREE/SCRIPT` alone or with any arguments (*proposed*, S1123, adj 1266), and the other read-only roles do
+not. The script is worktree code the implementer can edit, and the grant takes any arguments, so the reviewer can run whatever the script does (residual risk, adj 1266). On claude-local the approval hook still denies a token that is absolute or has `..` and names a path outside the worktree and its permitted directories, so such an argument is refused.
 A `;`, `|`, `&`, `<` or `>` inside quotes
 is an argument, so `go test -run 'A|B'` stays runnable; unquoted, it makes the
 command compound and not implementer-runnable unless an allowlist form names
@@ -6659,7 +6659,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
 - `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--wake-refile on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--ui-doc PATH]
-  [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
+  [--ui-pass-skills A,B] [--reviewer-scripts A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
   [--budget-minutes N] [--budget-tokens N] [--env-line LINE]... [--ref-bundle PATH]...
@@ -6677,7 +6677,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   calls and on registry load and save. Errors quote the bad name; for a
   blank name they give the item's position, counted from 1. Duplicate errors
   quote the name and give both positions. `a,,b` and `a,` report item 2.
-  Text uses `ui_pass_skills="a,b"` or `ui_pass_skills=unset`.
+  Text uses `ui_pass_skills="a,b"` or `ui_pass_skills=unset`. `--reviewer-scripts` (*proposed*, S1123, adj 1266) takes the same comma-separated form for `reviewer_scripts`, the project scripts a claude or claude-local reviewer or gate may run as `python3 -I -B`; its text is `reviewer_scripts="a.py,b/c.py"` or `reviewer_scripts=unset`.
   `--spec-check-rows` (*proposed*, S258) takes one comma-separated list of
   matrix row ids (`r16,r24`) and replaces the JSON array `spec_check_rows`;
   an empty value clears it. The CLI trims whitespace around each id; the
@@ -6802,7 +6802,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   flag is required, and an unknown flag, a bad `--push`, `--bell` or `--auto-land` value or a non-number is a usage error
   (exit 2) before the daemon starts. The daemon (`projects.set`) validates the
   values and refuses with `bad_params` (a `ui_doc` that is absolute or leaves
-  the project, an invalid `ui_pass_skills` name, an invalid `spec_check_rows` id, a pattern without `{id}` or
+  the project, an invalid `ui_pass_skills` name, an invalid `reviewer_scripts` item, an invalid `spec_check_rows` id, a pattern without `{id}` or
   `{id_lower}`, a negative number) or
   `project_busy` (while runs are unfinished, only for a call that sets a field
   other than `--cap`, `--bell`, `--mute` (S1204, *proposed*), `--file-later`, `--wake-commit`, `--wake-refile`, the budgets and the worktree and branch
