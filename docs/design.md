@@ -3735,6 +3735,21 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Added or removed words alone are not flagged (adj 1185). The check is
     advisory and does not block the run.
 
+  - *Proposed (S1139):* reviewer and gate briefs include `## Ported regexps`
+    when a changed Go regexp has fewer literal characters than the Python
+    regexp of the same name (`internal/engine/portedregex.go`,
+    `portedRegexSection`). Names pair after lowercasing, dropping underscores
+    and one trailing `re`; a name found in two Python files, or twice in one
+    file, is skipped, and so is one whose only definition the check cannot
+    read (adj 1275). The Python files are the `.py` files the slice
+    cites, the `.py` files directly in a cited directory, and the `.py` files
+    that a backticked word names in the worktree or under `.scratch/`. A slice
+    that cites no Python source gets no section (adj 1276). A dropped character
+    is a literal (an ordinary character, an escaped punctuation character or
+    space, a hex code or a single class member) that the Go pattern has fewer
+    times than the Python pattern; extra Go characters are not reported. The
+    check is advisory and does not block the run.
+
   - before the reviewer starts, a `## Timed events` section built from the
     `Timed event:` lines of the newest implementer report (S769, adj 800,
     `roles.reviewer-timed-events`). The implementer writes one line for each
