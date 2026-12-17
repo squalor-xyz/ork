@@ -91530,7 +91530,7 @@
       "id": "S2023",
       "title": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause",
       "short_title": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause",
-      "status": "parked",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -91576,7 +91576,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Closed under adj 1263: 31 completed CI runs on main contain S2018 (first 49899763507, last 49980319860), all successful, with no segmentation fault. The cause was not proven. Reopen if the crash recurs.",
         "importance": 3,
         "urgency": 2,
         "effort": 2,
