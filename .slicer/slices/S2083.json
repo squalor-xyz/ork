@@ -1,0 +1,39 @@
+{
+  "id": "S2083",
+  "title": "do not raise \"Proposed text cites decided\" when the step says not to mark the text proposed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S2077, project ork, item S2077:\n\ndo not raise \"Proposed text cites decided\" when the step says not to mark the text proposed\n\nEvidence: S2077 Implement step 8 says \"Do not mark these sentences *proposed*\" and was flagged for adj 1306 and adj 1307"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

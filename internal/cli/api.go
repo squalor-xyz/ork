@@ -432,17 +432,21 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 	}
 	// S1629 (*proposed*): no .adjudicate.json means no decision log, so no
 	// lookup runs. Any other stat error keeps the lookups.
+	var reads []engine.SpecDependencyReads
 	if _, err := os.Stat(filepath.Join(root, ".adjudicate.json")); errors.Is(err, os.ErrNotExist) {
 		check, show = nil, nil
+	} else {
+		// The dependency-decision reads (S1184, adj 1298) run only with the lookups.
+		reads = []engine.SpecDependencyReads{engine.NewSpecDependencyReads(ctx, adjcli.Client{Bin: a.Tools.Adj}, slicercli.Client{Bin: a.Tools.Slicer}, root)}
 	}
 	if o.json {
-		view, err := engine.SpecViewOf(raw, check, show)
+		view, err := engine.SpecViewOf(raw, check, show, reads...)
 		if err != nil {
 			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 		}
 		return o.printJSON(view)
 	}
-	text, err := engine.SpecText(root, raw, check, show)
+	text, err := engine.SpecText(root, raw, check, show, reads...)
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 	}

@@ -4,6 +4,9 @@
 
 ## v1.5.0 (2026-12-17)
 
+- Daemon tests now wait up to 60 seconds for an expected event instead of 2 to 10 seconds, so a slow CI runner no longer fails them
+- The spec check brief now has a section, Cited paths that do not exist, that lists each cited path that would make a slice launch refuse it (adj 1029), so a spec is fixed before the wave starts. The list uses the same path rules as the launch check. The spec check still runs when a path is missing.
+- Files anchors moved lines now give the current range of a Python, JavaScript or C# symbol the bullet names.
 - Tests: the cited-path api tests pass when the temp dir is a symlink, as on macOS.
 - Spec-ahead commits each slice it drafts on main right after the draft is applied when wake_commit is on, so a later landing no longer pauses on that slice tracking files. With wake_commit off nothing is committed (adj 1296).
 - The guide shows how to let a project reviewer and gate run its affected-test script, using ork projects set --reviewer-scripts with the slicer project as the example.

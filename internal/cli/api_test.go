@@ -1274,6 +1274,51 @@ func TestAPISpecJSONOmitsDecisionText(t *testing.T) {
 	golden(t, "cli-api-spec.json", stdout)
 }
 
+// TestAPISpecListsDependencyDecision is a wiring check (S1184, adj 1298): the
+// text and JSON views list an uncited decided record that refs a dependency,
+// without its decision text.
+func TestAPISpecListsDependencyDecision(t *testing.T) {
+	const line = "S10: adj 20 (key storage.one, decided 2026-12-05) refs S1: Uncited one"
+	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
+	raw := `{"id":"S10","title":"Spec view","depends_on":["S1"],"has_slice":true,"slice":{"id":"S10","title":"Spec view","boundary":"Stay inside.","sections":[{"heading":"Why","body":"Nothing cited."}]}}`
+	routes := []clitest.Route{
+		{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw},
+		{Tool: "slicer", Args: []string{"log", "--item", "S10", "--action", "edit", "--action", "promote", "--limit", "200", "--json", "--lean", "--root", root}, Stdout: `[{"when":"2026-12-05T09:30:00Z","item":"S10","action":"edit","note":"Implement"}]`},
+		{Tool: "adj", Args: []string{"list", "--json", "--status", "decided", "--root", root}, Stdout: `{"records":[{"id":20,"key":"storage.one","title":"Uncited one","status":"decided","refs":["S1"],"decided_at":"2026-12-05","decision":"Pick A"}]}`},
+	}
+	fake := clitest.Install(t, routes...)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if n := strings.Count(stdout, "- "+line); n != 1 || strings.Contains(stdout, "Pick A") {
+		t.Fatalf("text line count %d, or decision text printed:\n%s", n, stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S10", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("--json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		DependencyDecisions []string `json:"dependency_decisions"`
+	}
+	mustJSON(t, stdout, &doc)
+	if len(doc.DependencyDecisions) != 1 || doc.DependencyDecisions[0] != line {
+		t.Fatalf("dependency_decisions = %q, want [%q]\n%s", doc.DependencyDecisions, line, stdout)
+	}
+	if strings.Contains(stdout, "Pick A") {
+		t.Fatalf("JSON holds the decision text:\n%s", stdout)
+	}
+}
+
 func TestAPISpecKeepsSectionsWhenAKeyCannotBeRead(t *testing.T) {
 	root := t.TempDir()
 	apiSpecDecisionLog(t, root)

@@ -3181,6 +3181,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     waits on or blocked on and cites a decided record is listed the same
     way, as Held text cites decided adj N (key K) in ID Implement: LINE.
 
+    *Decided (S1184, adj 1298):* the spec draft and spec check Cited decisions section, and ork api spec, also list each uncited decided adj record that refs a direct dependency of the slice and was decided on or after the day of the slice's newest Implement write. The newest write is the last edit of the Implement section, and a promote counts. A line names the slice, the record's id, key, decision date, the dependencies it refs and its title. The brief line also names the decision's first line, which ork api spec leaves out; `--json` lists the same lines in `dependency_decisions`. The brief and the ork api spec text view put one advisory sentence before these lines; `--json` leaves it out. ork reads the decided adj records once, and the Implement write of each slice that has depends_on. A failed read adds one Check incomplete line and stops nothing.
+
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is

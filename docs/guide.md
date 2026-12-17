@@ -1995,7 +1995,12 @@ the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
 body and a boundary that holds only the label, and `--json` keeps both. *Proposed
 (S1629):* in a project with no `.adjudicate.json` it looks up no key and,
 when the slice cites a key or number, says so in one line (`--json` sets
-`no_decision_log` and lists no keys).
+`no_decision_log` and lists no keys). *Decided (S1184, adj 1298):* the spec
+draft and spec check briefs and `ork api spec` also list each uncited decided
+adj record that refs a direct dependency of the slice and was decided on or
+after the day of the slice's newest Implement write, where a promote counts as
+a write. `--json` lists them in `dependency_decisions`, without the decision
+text. A failed read prints one Check incomplete line and stops nothing.
 
 *Decided (S983, adj 983, `launch.spec-check-slicer-config`):* `ork api config
 KEY` runs `slicer config KEY --json` on the current directory's project and

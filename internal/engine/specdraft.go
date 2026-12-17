@@ -693,7 +693,7 @@ entries:
 			show := func(id int) (*adjcli.Record, error) {
 				return d.Adj.Show(ctx, root, id)
 			}
-			if s := SpecCitedDecisions(raw, check, show); s != nil {
+			if s := SpecCitedDecisions(raw, check, show, NewSpecDependencyReads(ctx, d.Adj, d.Slicer, root)); s != nil {
 				sections = append(sections, *s)
 			}
 		} else {
