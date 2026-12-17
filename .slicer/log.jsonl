@@ -19278,6 +19278,12 @@
 {"when": "2026-12-17T13:07:18Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T13:07:18Z", "item": "S1184", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T13:10:56Z", "item": "S2075", "action": "add", "from": "", "to": "open", "note": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "add", "from": "", "to": "open", "note": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2077", "action": "add", "from": "", "to": "open", "note": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2077", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:11:56Z", "item": "S2077", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-17T13:11:17Z", "item": "S2075", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T13:11:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-17T13:11:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Files"}
