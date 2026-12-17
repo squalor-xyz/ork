@@ -89,6 +89,10 @@ type SpecDraftApplyParams struct {
 	Project  string   `json:"project"`
 	Item     string   `json:"item"`
 	Sections []string `json:"sections"`
+	// specAhead marks the autopilot's apply: it writes the spec-ahead note and,
+	// when wake_commit is on, commits the item's tracking files, under specMu
+	// (S2057). It is not on the wire.
+	specAhead bool
 }
 
 // SpecDraftApplyResult names the sections that were replaced, in order.
@@ -381,6 +385,14 @@ func (d *Daemon) specDraftApply(ctx context.Context, p SpecDraftApplyParams) (*S
 		names = append(names, v.Name)
 	}
 	out := &SpecDraftApplyResult{Item: p.Item, Applied: []string{}}
+	// A section that was written stays written, so the spec-ahead note and commit
+	// follow it on every return, a partial apply included (S2057). The defer runs
+	// before specMu is released.
+	defer func() {
+		if p.specAhead && len(out.Applied) > 0 {
+			d.recordSpecAhead(ctx, deps, proj, p.Item)
+		}
+	}()
 	forget := func() {
 		d.runs.mu.Lock()
 		delete(d.runs.drafts, key)

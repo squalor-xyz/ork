@@ -173,7 +173,10 @@ change the contract by itself.
   nothing, when another path is staged, when the main checkout is not on the
   base branch (`--base`, default `main`; nothing is stored) or when there is
   nothing to commit. It never writes the files; filing and deciding stay with
-  `slicer` and `adj`.
+  `slicer` and `adj`. The autopilot's spec-ahead step (S2057, adj 1296) also
+  commits, when `wake_commit` is on: each slice it drafts is committed on main
+  right after the draft is applied, and with it off it commits nothing.
+  `ork wave spec-ahead` and an owner's draft approval do not commit.
   Confirmed cleanup may run `git worktree remove` then
   `git branch -d` for a merged run (`git.cleanup-key`).
 

@@ -1767,7 +1767,9 @@ after a daemon restart. A run stopped before a restart is retried after it.
 when fewer than the project's `spec_ahead_buffer` slices are ready (default 8), the pass drafts, applies and spec-checks the
 next 5 unspecced slices, as `ork wave spec-ahead` does (adj 1083, adj 857, adj
 972). It puts a slicer note on each slice it wrote to, and `ork auto status`
-lists them as drafted. A draft with an owner question is not applied: the pass
+lists them as drafted. When `wake_commit` is on, the pass also commits that
+slice's tracking files on main right after the apply, and with it off it commits
+nothing (S2057, adj 1296). A draft with an owner question is not applied: the pass
 files the question in adj as `autopilot.ITEM-draft`, or as `autopilot.ITEM-draft-2`
 and so on when that key is taken (adj 1235), and skips the slice. While the
 latest question is open or closed, every later pass skips the slice with no new

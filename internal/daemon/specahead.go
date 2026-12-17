@@ -30,6 +30,34 @@ import (
 // slices); slicer find does not search notes. *Proposed:* the text.
 const SpecAheadNote = "spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner"
 
+// recordSpecAhead runs when spec-ahead's apply has written a section of the
+// item's draft, also when a later section then fails. It runs under specMu
+// (S2057). It writes SpecAheadNote, then, when wake_commit is on,
+// commits the item's tracking files on main, so the landing finds no uncommitted
+// file of the draft (adj 1296). It checks the branch first and renders, because
+// slicer renders lazily. A failure is written to stderr and stops nothing: a later
+// wake step or the owner commits the files.
+func (d *Daemon) recordSpecAhead(ctx context.Context, deps engine.Deps, proj registry.Project, id string) {
+	if err := deps.Slicer.Note(ctx, runrec.Writer{}, proj.Path, id, SpecAheadNote); err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead note on %s failed: %v\n", id, err)
+	}
+	if !proj.WakeCommit {
+		return
+	}
+	if msg, bad := wakeBranch(ctx, deps, proj); bad {
+		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead commit of %s skipped: %s\n", id, msg)
+		return
+	}
+	if err := deps.Slicer.Render(ctx, runrec.Writer{}, proj.Path); err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead commit of %s skipped: slicer render: %v\n", id, err)
+		return
+	}
+	subject := "Tracking edits on main after spec-ahead of " + id
+	if err := engine.CommitItemTracking(context.WithoutCancel(ctx), deps, proj.Path, id, subject); err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead commit of %s failed: %v\n", id, err)
+	}
+}
+
 // SpecAheadPick counts the ready slices of a plan-parallel plan and picks the
 // slices to draft (S863, adj 972). *Proposed (S1457):* a ready slice is one the
 // plan places in a wave, counted once per id; an unplaced slice (for example one
@@ -287,8 +315,10 @@ func (d *Daemon) setAsked(k redraftKey, spec string) error {
 // 1083, adj 857, adj 972). When the project has fewer than buffer ready slices,
 // it drafts, applies and spec-checks the next batch unspecced slices as ork wave
 // spec-ahead does. It applies every section of a draft that has no problem and
-// is not unchanged, writes SpecAheadNote on a slice it applied a section to, and
-// runs the spec check for it. A draft with an Owner needed question is not
+// is not unchanged. The apply writes SpecAheadNote on the slice and, when
+// wake_commit is on, commits the slice's tracking files on main (S2057), and the
+// step then runs the spec check for it. A draft the owner approves is not
+// committed. A draft with an Owner needed question is not
 // applied: when the project has adj and file_answers is on, the question is
 // filed in adj under the first autopilot.ID-draft key that is not found, and the
 // slice is skipped (adj 1235). With no adj, or with file_answers off, nothing is
@@ -413,16 +443,13 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 			}
 		}
 		if len(sections) > 0 {
-			applied, err := d.specDraftApply(ctx, SpecDraftApplyParams{Project: proj.Name, Item: id, Sections: sections})
+			// A section is written, even when the check fails after it.
+			applied, err := d.specDraftApply(ctx, SpecDraftApplyParams{Project: proj.Name, Item: id, Sections: sections, specAhead: true})
 			if err != nil {
 				return drafted, skipped, err
 			}
 			if len(applied.Applied) > 0 {
 				drafted = append(drafted, id)
-				// A section is written, even when the check fails after it.
-				if err := deps.Slicer.Note(ctx, runrec.Writer{}, proj.Path, id, SpecAheadNote); err != nil {
-					fmt.Fprintf(os.Stderr, "autopilot: spec-ahead note on %s failed: %v\n", id, err)
-				}
 			}
 		}
 		if _, err := d.specCheck(ctx, SpecCheckParams{Project: proj.Name, Items: []string{id}, SpecAhead: true}); err != nil {

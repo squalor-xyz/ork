@@ -861,3 +861,240 @@ func TestSpecAheadFileAnswersOffFilesNothing(t *testing.T) {
 		}
 	}
 }
+
+// aheadRender is the slicer render route of an ahead rig; the tests that need a
+// render to fail use their own route.
+var aheadRender = clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true, Stdout: `{}`}
+
+// aheadNote is the slicer note route of an ahead rig.
+var aheadNote = clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`}
+
+// aheadGitRepo makes the project of an ahead rig a git repository on main, set up
+// as trackingDaemonWith does, and has the daemon run the real git.
+func aheadGitRepo(t *testing.T, rig *specRig, P string) {
+	t.Helper()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	for _, key := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
+		t.Setenv(key, "Test")
+	}
+	for _, key := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
+		t.Setenv(key, "test@example.invalid")
+	}
+	rig.d.runs.deps.GitBin = "git"
+	trackingWrite(t, filepath.Join(P, ".adjudicate.json"), "{\"store\":\"decisions\"}\n")
+	trackingWrite(t, filepath.Join(P, ".slicer", "index.json"), "{}\n")
+	trackingGit(t, P, "init", "-q", "-b", "main")
+	trackingGit(t, P, "add", "-A")
+	trackingGit(t, P, "commit", "-q", "-m", "init")
+}
+
+// aheadDirty writes the slice JSON and render of each item, as a spec edit leaves
+// them. The fake slicer's edit writes no file, so a test writes them itself.
+func aheadDirty(t *testing.T, P string, items ...string) {
+	t.Helper()
+	for _, id := range items {
+		trackingWrite(t, filepath.Join(P, ".slicer", "slices", id+".json"), "{}\n")
+		trackingWrite(t, filepath.Join(P, ".slicer", "render", "slices", id+".md"), "x\n")
+	}
+}
+
+// aheadUntracked is the sorted list of untracked files of the project at P.
+func aheadUntracked(t *testing.T, P string) string {
+	t.Helper()
+	return trackingGit(t, P, "ls-files", "--others", "--exclude-standard")
+}
+
+// Spec-ahead commits each slice it drafts on main right after the draft is
+// applied, before its spec check, and takes only that slice's files: S9 and a file
+// the owner staged stay as they were (S2057).
+func TestSpecAheadCommitsTheDraftedSliceFiles(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"), aheadRender)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1", "S2", "S9")
+	trackingWrite(t, filepath.Join(proj.Path, "internal", "owner.go"), "package internal\n")
+	trackingGit(t, proj.Path, "add", "internal/owner.go")
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1", "S2"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v; want [S1 S2] and none", drafted, skipped)
+	}
+	if subjects, want := trackingGit(t, proj.Path, "log", "--format=%s", before+"..HEAD"), "Tracking edits on main after spec-ahead of S2\nTracking edits on main after spec-ahead of S1"; subjects != want {
+		t.Errorf("commits %q, want %q", subjects, want)
+	}
+	for _, c := range []struct{ rev, files string }{
+		{"HEAD~1", ".slicer/render/slices/S1.md\n.slicer/slices/S1.json"},
+		{"HEAD", ".slicer/render/slices/S2.md\n.slicer/slices/S2.json"},
+	} {
+		if got := trackingGit(t, proj.Path, "show", "--name-only", "--format=", c.rev); got != c.files {
+			t.Errorf("%s holds %q, want %q", c.rev, got, c.files)
+		}
+	}
+	if staged := trackingGit(t, proj.Path, "diff", "--cached", "--name-only"); staged != "internal/owner.go" {
+		t.Errorf("staged %q, want the owner's file", staged)
+	}
+	if left := aheadUntracked(t, proj.Path); left != ".slicer/render/slices/S9.md\n.slicer/slices/S9.json" {
+		t.Errorf("untracked %q, want S9's files", left)
+	}
+	var renders [][]string
+	for _, c := range rig.fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "render" {
+			renders = append(renders, c.Args)
+		}
+	}
+	want := []string{"render", "--json", "--root", proj.Path}
+	if len(renders) != 2 || strings.Join(renders[0], " ") != strings.Join(want, " ") {
+		t.Errorf("slicer render calls %v, want one before each commit: %v", renders, want)
+	}
+}
+
+// Spec-ahead commits nothing when wake_commit is off, and nothing when the main
+// checkout is on another branch: the files stay dirty for the wake step or the
+// owner (adj 1296, follow-setting; the base-branch rule).
+// ork:passes-on-base
+func TestSpecAheadLeavesDraftFilesUncommitted(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		wakeCommit bool
+		branch     string
+	}{
+		{"wake_commit off", false, "main"},
+		{"wake_commit on, another branch", true, "other"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"), aheadRender)
+			autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = tc.wakeCommit })
+			aheadGitRepo(t, rig, proj.Path)
+			if tc.branch != "main" {
+				trackingGit(t, proj.Path, "checkout", "-q", "-b", tc.branch)
+			}
+			aheadDirty(t, proj.Path, "S1")
+			before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+			drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(drafted, []string{"S1"}) || len(skipped) != 0 {
+				t.Fatalf("drafted %v, skipped %v; want [S1] and none", drafted, skipped)
+			}
+			if after := trackingGit(t, proj.Path, "rev-parse", "HEAD"); after != before {
+				t.Errorf("HEAD moved from %s to %s", before, after)
+			}
+			if left := aheadUntracked(t, proj.Path); left != ".slicer/render/slices/S1.md\n.slicer/slices/S1.json" {
+				t.Errorf("untracked %q, want S1's files", left)
+			}
+		})
+	}
+}
+
+// A commit that fails does not stop spec-ahead: when the render before it exits 1,
+// both slices are still drafted and spec-checked and nothing is committed (S2057).
+// ork:passes-on-base
+func TestSpecAheadGoesOnWhenTheDraftCommitFails(t *testing.T) {
+	failing := clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true, Stderr: "render broke", Exit: 1}
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"), failing)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1", "S2")
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1", "S2"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v; want [S1 S2] and none", drafted, skipped)
+	}
+	if reqs := rig.requests(); len(reqs) != 2 || !reflect.DeepEqual(reqs[0].SpecItems, []string{"S1"}) || !reflect.DeepEqual(reqs[1].SpecItems, []string{"S2"}) {
+		t.Errorf("spec checks: %+v", reqs)
+	}
+	if after := trackingGit(t, proj.Path, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved from %s to %s", before, after)
+	}
+}
+
+// A commit that git refuses does not stop spec-ahead either: a pre-commit hook
+// that exits 1 makes both commits fail, and both slices are still drafted and
+// spec-checked (S2057).
+// ork:passes-on-base
+func TestSpecAheadGoesOnWhenTheCommitIsRefused(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"), aheadRender)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	if err := os.WriteFile(filepath.Join(proj.Path, ".git", "hooks", "pre-commit"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	aheadDirty(t, proj.Path, "S1", "S2")
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1", "S2"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v; want [S1 S2] and none", drafted, skipped)
+	}
+	if reqs := rig.requests(); len(reqs) != 2 {
+		t.Errorf("spec checks: %+v, want one for each slice", reqs)
+	}
+	if after := trackingGit(t, proj.Path, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved from %s to %s", before, after)
+	}
+}
+
+// A section that fails after an earlier one was written still leaves the note and
+// the commit for the slice: the first edit of S1 (Why) is written, the second
+// (Files) exits 1, and spec-ahead stops with that error (S2057).
+func TestSpecAheadCommitsAPartialApply(t *testing.T) {
+	partial := clitest.Route{Tool: "slicer", Args: []string{"edit", "S1"}, Prefix: true, Seq: []clitest.Reply{{Stdout: `{"id":"S1"}`}, {Stderr: "edit broke", Exit: 1}}}
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"), aheadRender, partial)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1")
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err == nil {
+		t.Fatal("spec-ahead went on after a failed edit")
+	}
+	if notes := rig.notes(); len(notes) != 1 || notes[0][1] != "S1" {
+		t.Errorf("notes %v, want one on S1", notes)
+	}
+	if subjects := trackingGit(t, proj.Path, "log", "--format=%s", before+"..HEAD"); subjects != "Tracking edits on main after spec-ahead of S1" {
+		t.Errorf("commits %q, want the one for S1", subjects)
+	}
+	if left := aheadUntracked(t, proj.Path); left != "" {
+		t.Errorf("untracked %q, want none", left)
+	}
+}
+
+// An approval by the owner is not spec-ahead: with wake_commit on it commits
+// nothing and writes no spec-ahead note (S2057).
+// ork:passes-on-base
+func TestSpecDraftApprovalIsNotCommitted(t *testing.T) {
+	rig := draftRig(t, aheadRender, aheadNote)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	P := reg.Projects[0].Path
+	aheadGitRepo(t, rig, P)
+	aheadDirty(t, P, "S1")
+	before := trackingGit(t, P, "rev-parse", "HEAD")
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraftApply("S1", "Why"); err != nil {
+		t.Fatal(err)
+	}
+	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved from %s to %s", before, after)
+	}
+	if notes := rig.notes(); len(notes) != 0 {
+		t.Errorf("notes %v, want none", notes)
+	}
+	if left := aheadUntracked(t, P); left != ".slicer/render/slices/S1.md\n.slicer/slices/S1.json" {
+		t.Errorf("untracked %q, want S1's files", left)
+	}
+}

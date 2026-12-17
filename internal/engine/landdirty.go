@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -208,8 +209,6 @@ func (e *Engine) launchTracking(ctx context.Context, item string) (string, error
 // commitLaunchTracking carries this item's tracking edits into a new worktree.
 // When it commits the index it also commits each moved item's slice-file move
 // and render, so the worktree has no index status without its file (S543).
-// When committing the index, include listed items' untracked slice files so
-// the committed index does not refer to files left only in the main checkout.
 func (e *Engine) commitLaunchTracking(ctx context.Context, item string) string {
 	P := e.proj.Path
 	files, err := e.changedPaths(ctx, P)
@@ -224,9 +223,30 @@ func (e *Engine) commitLaunchTracking(ctx context.Context, item string) string {
 		return oneLine("git rev-parse: " + err.Error())
 	}
 	tracking, _ := splitTracking(strings.TrimSpace(out), files)
-	listed, err := e.listedUntrackedSlices(ctx, P, tracking)
+	own, err := itemTrackingFiles(ctx, e.d, e.gitRead, P, item, tracking)
 	if err != nil {
 		return oneLine(err.Error())
+	}
+	if len(own) == 0 {
+		return ""
+	}
+	return e.commitTracking(ctx, P, own, "Tracking edits on main before starting "+item)
+}
+
+// gitReader runs `git -C dir ARGV...` as a read and returns what it printed.
+// Engine.gitRead and a PlainGit call both have this shape.
+type gitReader func(ctx context.Context, dir string, argv ...string) (string, error)
+
+// itemTrackingFiles selects the files of an item's tracking commit from tracking,
+// the changed paths that splitTracking gives relative to the project: the item's
+// slice JSON and render, and .slicer/index.json. When the index is selected it
+// also takes the listed untracked slice files and the moved items' files, so the
+// committed index does not refer to files left only in the checkout (S543). No
+// other item's files are taken (adj 483).
+func itemTrackingFiles(ctx context.Context, d Deps, read gitReader, P, item string, tracking []string) ([]string, error) {
+	listed, err := listedUntrackedSlices(ctx, d, read, P, tracking)
+	if err != nil {
+		return nil, err
 	}
 	include := map[string]bool{}
 	for _, rel := range listed {
@@ -245,24 +265,58 @@ func (e *Engine) commitLaunchTracking(ctx context.Context, item string) string {
 			own = append(own, rel)
 		}
 	}
-	if len(own) == 0 {
-		return ""
+	return own, nil
+}
+
+// CommitItemTracking commits one item's tracking files on the checkout at P, by
+// literal path: its slice JSON and render, and the index with the files it takes
+// along (itemTrackingFiles). Every other change stays where it is, staged or not,
+// and no other item's edit is taken (adj 483). With nothing to commit it returns
+// no error. It has no run to log on, so it takes no main-write lock.
+func CommitItemTracking(ctx context.Context, d Deps, P, item, msg string) error {
+	git := PlainGit(d)
+	read := func(ctx context.Context, dir string, argv ...string) (string, error) {
+		res, err := git(ctx, dir, argv...)
+		return string(res.Stdout), err
 	}
-	return e.commitTracking(ctx, P, own, "Tracking edits on main before starting "+item)
+	out, err := read(ctx, P, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+	if err != nil {
+		return fmt.Errorf("git status: %w", err)
+	}
+	files := parsePorcelainZ(out)
+	if len(files) == 0 {
+		return nil
+	}
+	prefix, err := read(ctx, P, "rev-parse", "--show-prefix")
+	if err != nil {
+		return fmt.Errorf("git rev-parse: %w", err)
+	}
+	tracking, _ := splitTracking(strings.TrimSpace(prefix), files)
+	own, err := itemTrackingFiles(ctx, d, read, P, item, tracking)
+	if err != nil {
+		return err
+	}
+	if len(own) == 0 {
+		return nil
+	}
+	if reason := commitLiteralPaths(ctx, git, P, own, msg); reason != "" {
+		return errors.New(reason)
+	}
+	return nil
 }
 
 // listedUntrackedSlices returns the untracked slice files and renders that
 // slicer lists, only when tracking includes the index that refers to them.
-func (e *Engine) listedUntrackedSlices(ctx context.Context, P string, tracking []string) ([]string, error) {
+func listedUntrackedSlices(ctx context.Context, d Deps, read gitReader, P string, tracking []string) ([]string, error) {
 	for _, rel := range tracking {
 		if rel != ".slicer/index.json" {
 			continue
 		}
-		items, err := e.d.Slicer.List(ctx, P)
+		items, err := d.Slicer.List(ctx, P)
 		if err != nil {
 			return nil, fmt.Errorf("slicer list: %w", err)
 		}
-		untracked, err := e.gitRead(ctx, P, "ls-files", "--others", "--exclude-standard", "-z")
+		untracked, err := read(ctx, P, "ls-files", "--others", "--exclude-standard", "-z")
 		if err != nil {
 			return nil, fmt.Errorf("git ls-files: %w", err)
 		}
@@ -355,7 +409,7 @@ func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, co
 	if !commit {
 		return false, dirtyReason(P, files), false
 	}
-	listed, err := e.listedUntrackedSlices(ctx, P, tracking)
+	listed, err := listedUntrackedSlices(ctx, e.d, e.gitRead, P, tracking)
 	if err != nil {
 		return false, oneLine(err.Error()), false
 	}

@@ -89,7 +89,7 @@ ork (TUI)  ork status --json (CLI)
   spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
   `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
   5 unspecced slices (`specDraft`), applies each section with no problem
-  (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
+  (`specDraftApply`), puts the spec-ahead note on the slice, commits the slice's tracking files on main when `wake_commit` is on (S2057, adj 1296; with it off nothing is committed), and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
   `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the
   slice is skipped. With no adj, or with `file_answers` off, nothing is filed, so

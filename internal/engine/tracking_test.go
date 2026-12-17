@@ -53,6 +53,23 @@ func requireTrackingError(t *testing.T, err error, code, message string) {
 	}
 }
 
+// CommitItemTracking with nothing of the item's to commit returns no error and
+// commits nothing, and it leaves another item's edit in place (adj 483; S2057).
+func TestCommitItemTrackingWithNothingToCommit(t *testing.T) {
+	P := trackingRepo(t)
+	writeFile(t, filepath.Join(P, ".slicer", "slices", "S9.json"), "{\"edit\":1}\n")
+	before := gitRun(t, P, "rev-parse", "HEAD")
+	if err := CommitItemTracking(context.Background(), Deps{}, P, "S8", "Tracking edits on main after spec-ahead of S8"); err != nil {
+		t.Fatal(err)
+	}
+	if after := gitRun(t, P, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved from %s to %s", before, after)
+	}
+	if left := gitRun(t, P, "ls-files", "--modified"); left != ".slicer/slices/S9.json" {
+		t.Errorf("modified %q, want S9's edit left in place", left)
+	}
+}
+
 func TestTrackingCommitTakesSlicerAndAdjFiles(t *testing.T) {
 	P := trackingRepo(t)
 	gitRun(t, P, "rm", "-q", ".slicer/slices/S9.json") // S9 is a new file in this test

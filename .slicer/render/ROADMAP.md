@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2065 items · — 459 · done 1115 · retired 491
+2065 items · — 458 · done 1116 · retired 491
 
 ## v1.6
 
@@ -543,7 +543,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 489 | [S2054](slices/S2054.md) | have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests |  | - |  | discovered from S1165 | — |
 | 490 | [S2055](slices/S2055.md) | Have the gate prompt report the "touches N of M files" line from Ork slice check results |  | 1 |  | discovered from S1160 | — |
 | 491 | [S2056](slices/S2056.md) | when applying a drafted spec, flag or rewrite a cited decision key that adj does not find, such as one named only in the answer to a draft question |  | - |  | discovered from S1173 | — |
-| 492 | [S2057](slices/S2057.md) | Landing: wait for or commit the autopilot spec drafts on main instead of pausing on "another item's tracking files" |  | 2 |  | discovered from S1165 | — |
+| 492 | [S2057](slices/S2057.md) | Landing: wait for or commit the autopilot spec drafts on main instead of pausing on "another item's tracking files" |  | 2 |  | discovered from S1165 | done |
 | 493 | [S2058](slices/S2058.md) | Follow symlinked subdirectories when looking for a ported file in a cited directory |  | 1 |  | discovered from S1165 | — |
 | 494 | [S2059](slices/S2059.md) | Let a spec check report mark a slice as waiting on open adj records without repeating their questions |  | 1 |  |  | — |
 | 495 | [S2060](slices/S2060.md) | skip paths in "Reference paths not found" when the Failing tests section says the fixture trees are written under t.TempDir() |  | - |  | discovered from S1170 | — |
