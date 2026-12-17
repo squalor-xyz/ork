@@ -111,7 +111,7 @@ func mutationSection(t *testing.T, h *harness, check string, changed ...string) 
 	t.Helper()
 	e := &Engine{d: h.deps, proj: h.proj}
 	tmp := t.TempDir()
-	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: changed}, check)
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: changed}, check, nil)
 	if section == nil {
 		t.Fatal("no Base overlays section")
 	}

@@ -92,7 +92,7 @@ func reportedSection(t *testing.T, h *harness, id, check string, reports []roleR
 	}
 	e := Load(h.deps, h.proj, run)
 	tmp := t.TempDir()
-	section := e.baseOverlaySection(context.Background(), run.Snapshot(), tmp, branchChangeResult{MergeBase: "base", Paths: changed}, check)
+	section := e.baseOverlaySection(context.Background(), run.Snapshot(), tmp, branchChangeResult{MergeBase: "base", Paths: changed}, check, nil)
 	if section == nil {
 		t.Fatal("no Base overlays section")
 	}

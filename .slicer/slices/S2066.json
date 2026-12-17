@@ -1,0 +1,39 @@
+{
+  "id": "S2066",
+  "title": "name the spec section and bullet that gave a named test which no test file declares, not only the token",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-113447-49b500bf, project ork, item S1180:\n\nname the spec section and bullet that gave a named test which no test file declares, not only the token\n\nEvidence: round check log said `Failing tests names TestOld, which no _test.go file in the worktree declares.` with no section or line, so the cause had to be found by searching the Failing tests text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

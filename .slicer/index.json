@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2066,
+  "next_id": 2068,
   "preamble": "",
   "passes": [
     {
@@ -57350,7 +57350,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ed4d26a0-ac61-49cb-9503-5a18633eb84f",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T12:25:44Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -58859,7 +58874,7 @@
       "id": "S1176",
       "title": "allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer",
       "short_title": "allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -58876,7 +58891,7 @@
         "key": "tool-feedback-ork-2064e009",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Jon, 2026-12-17: reviewers can already run git archive from a Python script (adj 1293).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -59001,7 +59016,7 @@
       "id": "S1180",
       "title": "in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests",
       "short_title": "in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59011,6 +59026,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T10:45:40Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0c2aee19-cf49-47db-9fde-73bc9a4855ee",
+          "kind": "",
+          "text": "**2026-12-17** — Base overlays narrows an entry to its added, named and changed tests and says how many other tests it left out; a fixture revert lists its named and changed existing tests too (adj 1294).",
+          "created_at": "2026-12-17T12:09:28Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -59037,7 +59066,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -93317,6 +93346,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d0e82cf7",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2066",
+      "title": "name the spec section and bullet that gave a named test which no test file declares, not only the token",
+      "short_title": "name the spec section and bullet that gave a named test which no test file declares, not only the token",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1180",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9d6da478",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2067",
+      "title": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note",
+      "short_title": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1180",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49a699bc",
         "pass": "v1.6",
         "group": "",
         "reason": "",
