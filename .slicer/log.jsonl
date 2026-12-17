@@ -19307,3 +19307,4 @@
 {"when": "2026-12-17T13:38:01Z", "item": "S2079", "action": "add", "from": "", "to": "open", "note": "Raise the sub-second waits for an expected event in the daemon tests"}
 {"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-17T13:38:09Z", "item": "S2079", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
