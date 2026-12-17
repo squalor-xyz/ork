@@ -477,6 +477,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
 	rewriteLines := map[string][]string{}
+	missingLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -529,6 +530,11 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
+		missing, err := missingCitedPaths(raw, root, worktreePath(cfg.Project, id), filepath.Dir(d.Store.Dir))
+		if err != nil {
+			return nil, err
+		}
+		missingLines[id] = missing
 	}
 	// The paths the items cite outside the checkout, one union for every row (adj 1240).
 	granted, err := roleCitedPaths(citedRaws, root, d)
@@ -587,6 +593,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := newFilesExistSection(newLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := missingCitedSection(missingLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := failingTestsOutsideFilesSection(testLines); s != nil {

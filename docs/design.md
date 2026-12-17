@@ -3260,6 +3260,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     anchor is stripped; an absolute path or a path that leaves the checkout is
     skipped. The list is advisory (`internal/engine/newfilesexist.go`, `newFilesThatExist`).
 
+    (S2074, *proposed*): the spec check brief lists under
+    `## Cited paths that do not exist` each path a slice cites that makes its
+    launch refuse the slice (adj 1029). The list comes from the same
+    `citedPaths` the launch uses, with the slice's launch worktree, so the
+    paths a launch skips are skipped here too. The spec check still runs when a
+    path is missing (`internal/engine/citedpaths.go`, `missingCitedPaths`,
+    `missingCitedSection`).
+
     (S1028, *proposed*): the spec check brief lists under
     `## Failing tests outside Files` each Failing tests entry of the form
     ``- `NAME` (`PATH` ...)`` whose PATH, with its line anchor stripped, is

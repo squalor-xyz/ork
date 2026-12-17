@@ -134,3 +134,55 @@ func citedUnionCase(t *testing.T) {
 		t.Errorf("CitedPaths %q, want %q", reqs[0].CitedPaths, want)
 	}
 }
+
+// TestSpecCheckBriefListsMissingCitedPaths: the spec check brief names, for each
+// slice, each cited path that makes its launch fail (adj 1029), and has no such
+// section when no slice cites a missing path. The check itself still runs.
+func TestSpecCheckBriefListsMissingCitedPaths(t *testing.T) {
+	serial(t)
+	t.Setenv("HOME", t.TempDir())
+	cited := citedFile(t, filepath.Join(t.TempDir(), "ref.md"))
+	gone := filepath.Join(t.TempDir(), "gone.md")
+	run := func(t *testing.T, pattern string, s10 ...string) string {
+		t.Helper()
+		h := specHarnessRoutes(t, []clitest.Route{
+			{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: citedWhySliceJSON("S10", s10...)},
+			{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: citedWhySliceJSON("S11", cited)},
+		}, nil)
+		if pattern != "" {
+			h.proj.WorktreePattern = pattern
+		}
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: specReport}, nil }
+		if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d requests, want one", len(reqs))
+		}
+		return reqs[0].Brief
+	}
+	const heading = "## Cited paths that do not exist\n\n"
+	brief := run(t, "", cited, gone)
+	_, section, found := strings.Cut(brief, heading)
+	if !found {
+		t.Fatalf("brief has no %q section for the missing path %s", heading, gone)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	if !strings.Contains(section, "- S10: ") || !strings.Contains(section, gone) {
+		t.Errorf("section %q does not name %s for S10", section, gone)
+	}
+	if strings.Contains(section, "S11") || strings.Contains(section, cited) {
+		t.Errorf("section %q names a slice or path with no missing cited path", section)
+	}
+	if has := strings.Contains(run(t, "", cited), heading); has {
+		t.Errorf("brief has the %q section with no missing cited path", heading)
+	}
+	// A missing path in the slice's own worktree has its own grant, and a launch
+	// skips it, so the check skips it too (S2074).
+	wt := filepath.Join(t.TempDir(), "wt")
+	inTree := filepath.Join(wt, "S10", "gone.md")
+	if has := strings.Contains(run(t, filepath.Join(wt, "{id}"), inTree), heading); has {
+		t.Errorf("brief has the %q section for a path in the slice's worktree", heading)
+	}
+}

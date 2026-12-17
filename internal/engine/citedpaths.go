@@ -57,6 +57,48 @@ func CheckCitedPaths(ctx context.Context, d Deps, projectRoot, item, worktree st
 	return err
 }
 
+// missingCitedPaths returns one finding line for each path a slice cites that
+// makes its launch refuse the slice (adj 1029). It takes the same citedPaths
+// with the slice's launch worktree and the run store root as CheckCitedPaths, so
+// it skips the paths a launch skips. A missing path does not stop the spec check
+// itself (S2074).
+func missingCitedPaths(raw []byte, projectRoot, worktree, storeRoot string) ([]string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	_, missing := citedPaths(raw, projectRoot, worktree, home, storeRoot)
+	findings := make([]string, 0, len(missing))
+	for _, path := range missing {
+		findings = append(findings, fmt.Sprintf("- `%s` is cited and does not exist.", path))
+	}
+	return findings, nil
+}
+
+// missingCitedSection is the spec-check brief's Cited paths that do not exist
+// section: one line per finding, by slice id. It is nil when no slice has a
+// finding.
+func missingCitedSection(findings map[string][]string) *BriefSection {
+	var ids []string
+	for id, list := range findings {
+		if len(list) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
+	var b strings.Builder
+	for _, id := range ids {
+		for _, finding := range findings[id] {
+			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
+		}
+	}
+	b.WriteString("\nA launch refuses a slice that cites any of these paths (adj 1029). For each path above, write a Finding: line after the slice's Ready with one fix: correct the path, create the file it names, mark a file the slice creates as (new) on its Files line, or remove the citation.")
+	return &BriefSection{Title: "Cited paths that do not exist", Body: b.String()}
+}
+
 // roleCitedPaths returns the sorted union, each path once, of the paths outside
 // projectRoot that the given slices cite (adj 1029, adj 1240). The spec check,
 // spec draft and carve roles read slices from the project checkout, so the
