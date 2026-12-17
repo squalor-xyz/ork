@@ -1,0 +1,39 @@
+{
+  "id": "S2033",
+  "title": "make `ork api outline` read .rs files, or print a clear message that Rust is unsupported",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-031152-27b4a73a, project ainal, item S28:\n\nmake `ork api outline` read .rs files, or print a clear message that Rust is unsupported\n\nEvidence: the brief says `ork api outline` reads only Go, C#, JavaScript, Python and Markdown files, so the outline step cannot cover proto/src/types.rs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

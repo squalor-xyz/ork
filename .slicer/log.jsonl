@@ -18907,3 +18907,5 @@
 {"when": "2026-12-17T03:26:48Z", "item": "S1130", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T03:26:52Z", "item": "S2032", "action": "add", "from": "", "to": "open", "note": "support Rust (.rs) in `ork api outline` and `ork api sym`, so the outline step works for proto/src/types.rs"}
 {"when": "2026-12-17T03:26:52Z", "item": "S2032", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:33:49Z", "item": "S2033", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` read .rs files, or print a clear message that Rust is unsupported"}
+{"when": "2026-12-17T03:33:50Z", "item": "S2033", "action": "promote", "from": "", "to": "", "note": ""}
