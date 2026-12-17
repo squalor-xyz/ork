@@ -19155,3 +19155,6 @@
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "add", "from": "", "to": "open", "note": "Let a spec check report mark a slice as waiting on open adj records without repeating their questions"}
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T10:10:03Z", "item": "S1173", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:18:15Z", "item": "S1173", "action": "note", "from": "", "to": "", "note": "The rename test TestBranchDecisionLinesSkipsDeletedPath now ", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:18:15Z", "item": "S1173", "action": "status", "from": "started", "to": "done", "note": "The rename test TestBranchDecisionLinesSkipsDeletedPath now covers the decision-key, proposed-text and friction-event checks; a renamed file gives no unreadable-path notice in any of them, with no non-test change.", "by": "Jon Robbins"}

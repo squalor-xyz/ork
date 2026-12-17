@@ -58689,7 +58689,7 @@
       "id": "S1173",
       "title": "When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable",
       "short_title": "When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58699,6 +58699,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T09:56:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "16f40d1e-a2a5-4805-8800-c4624d500f12",
+          "kind": "",
+          "text": "**2026-12-17** — The rename test TestBranchDecisionLinesSkipsDeletedPath now covers the decision-key, proposed-text and friction-event checks; a renamed file gives no unreadable-path notice in any of them, with no non-test change.",
+          "created_at": "2026-12-17T10:18:15Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58725,7 +58739,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -359,11 +359,14 @@ func TestUnfoundDecisionKeysUntrackedFile(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
+// TestBranchDecisionLinesSkipsDeletedPath guards the S1813 skip of a renamed-from path in all three checks.
 func TestBranchDecisionLinesSkipsDeletedPath(t *testing.T) {
 	// git mv a.cs b.cs under --no-renames: a.cs appears only as a deletion, and
-	// b.cs carries the added line. Neither may give a "could not be read" notice
-	// for a.cs, and b.cs's added citation must still be listed.
-	diff := "diff --git a/a.cs b/a.cs\n--- a/a.cs\n+++ /dev/null\n@@ -1 +0,0 @@\n-adj test.gone\n" + decisionDiff("b.cs", "+adj test.missing\n")
+	// b.cs carries the added lines. The decision-key, proposed-text and friction
+	// checks must give no "could not be read" notice for a.cs, and must still
+	// read b.cs's added lines.
+	diff := "diff --git a/a.cs b/a.cs\n--- a/a.cs\n+++ /dev/null\n@@ -1 +0,0 @@\n-adj test.gone\n" + decisionDiff("b.cs", "+adj test.missing\n+(*proposed*, adj 42)\n+r.OpenFriction(kind)\n")
 	h := decisionKeysHarness(t, diff, "", "a.cs\x00b.cs\x00", "", true, nil)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, role := range []string{RoleReviewer, RoleGate} {
@@ -374,6 +377,18 @@ func TestBranchDecisionLinesSkipsDeletedPath(t *testing.T) {
 		if !strings.Contains(body, "- `test.missing`") {
 			t.Errorf("%s lacks the added citation in b.cs: %s", role, body)
 		}
+	}
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		if strings.Contains(body, "a.cs could not be read") {
+			t.Errorf("%s proposed-text section reports the renamed-from path: %s", role, body)
+		}
+		if !strings.Contains(body, "`b.cs`") || !strings.Contains(body, "adj 42, key test.decided, decided)") {
+			t.Errorf("%s proposed-text section lacks the added line in b.cs: %s", role, body)
+		}
+	}
+	if body, found := frictionEventBody(baseOverlayReviewer(t, h).Brief); !found || body != "The diff opens a friction event.\n\n"+frictionExplanation {
+		t.Errorf("friction note: found=%v body=%q", found, body)
 	}
 }
 
