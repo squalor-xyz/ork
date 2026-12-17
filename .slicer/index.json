@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2085,
+  "next_id": 2086,
   "preamble": "",
   "passes": [
     {
@@ -94058,6 +94058,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2085",
+      "title": "Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live",
+      "short_title": "Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

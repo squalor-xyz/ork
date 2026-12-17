@@ -19346,3 +19346,9 @@
 {"when": "2026-12-17T15:57:00Z", "item": "S2084", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T15:57:00Z", "item": "S2084", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-17T15:57:01Z", "item": "S2084", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T15:57:16Z", "item": "S2076", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T15:57:16Z", "item": "S2077", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T16:01:49Z", "item": "S2085", "action": "add", "from": "", "to": "open", "note": "Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live"}
+{"when": "2026-12-17T16:01:59Z", "item": "S2085", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T16:01:59Z", "item": "S2085", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T16:01:59Z", "item": "S2085", "action": "set", "from": "", "to": "", "note": "effort -→1"}
