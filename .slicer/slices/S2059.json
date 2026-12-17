@@ -1,0 +1,39 @@
+{
+  "id": "S2059",
+  "title": "Let a spec check report mark a slice as waiting on open adj records without repeating their questions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 1292 (feature, ork), from the spec check of ainal S23 and S35: S23 waits on open ainal adj 55 and 56, but the prompt forbids asking an open question again and allows only Ready or question blocks. Proposal: give the report format a way to mark a slice as waiting on already-open adj records."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

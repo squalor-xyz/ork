@@ -19152,3 +19152,6 @@
 {"when": "2026-12-17T09:57:57Z", "item": "S2058", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T09:57:58Z", "item": "S2058", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-17T09:58:00Z", "item": "S2058", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "add", "from": "", "to": "open", "note": "Let a spec check report mark a slice as waiting on open adj records without repeating their questions"}
+{"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T10:00:07Z", "item": "S2059", "action": "edit", "from": "", "to": "", "note": "Why"}
