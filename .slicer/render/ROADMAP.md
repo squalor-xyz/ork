@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2043 items · — 473 · done 1103 · retired 467
+2043 items · — 472 · done 1103 · retired 468
 
 ## v1.6
 
@@ -61,7 +61,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 7 | [S1135](slices/S1135.md) | let `ork api outline` read the read-only reference checkout the brief and the slice cite |  | - |  |  | done |
 | 8 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 9 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
-| 10 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  |  | — |
+| 10 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  | Delivered by S1487 (adj 1029, adj 1277): cited outside paths are granted and env-prefixed Check lines are admitted. Not rerun against the original slicer-go S06 line. Grants from owner answers stay with S1138. | retired |
 | 11 | [S1146](slices/S1146.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified |  | - |  |  | — |
 | 12 | [S1148](slices/S1148.md) | list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer |  | - |  |  | — |
 | 13 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
