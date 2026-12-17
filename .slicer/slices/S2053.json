@@ -1,0 +1,39 @@
+{
+  "id": "S2053",
+  "title": "list open adj records whose Refs include a briefed slice in the brief, and say how the report should mark a slice that waits only on them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S23, project ainal, item S23:\n\nlist open adj records whose Refs include a briefed slice in the brief, and say how the report should mark a slice that waits only on them\n\nEvidence: adj 55 and 56 are open with Refs S23 but are absent from Cited decisions, and the report format has no way to say \"waiting on an open record\" without repeating the question"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
