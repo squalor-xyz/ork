@@ -18944,3 +18944,19 @@
 {"when": "2026-12-17T04:52:00Z", "item": "S2038", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T04:52:16Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-17T04:52:16Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T04:52:50Z", "item": "S2039", "action": "add", "from": "", "to": "open", "note": "Record a flaky-retry friction event when a landing slice row passes on its rerun"}
+{"when": "2026-12-17T04:52:50Z", "item": "S2039", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:51Z", "item": "S2039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T04:52:52Z", "item": "S2040", "action": "add", "from": "", "to": "open", "note": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites"}
+{"when": "2026-12-17T04:52:52Z", "item": "S2040", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:53Z", "item": "S2040", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-17T04:52:53Z", "item": "S2041", "action": "add", "from": "", "to": "open", "note": "Show `auto`, `slicer_check_command`, `feedback_for` and `ref_bundle` in the TUI settings pane"}
+{"when": "2026-12-17T04:52:54Z", "item": "S2041", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:54Z", "item": "S2041", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T04:52:55Z", "item": "S2042", "action": "add", "from": "", "to": "open", "note": "Let the claude-local hook accept a read-only reference path as a reviewer script argument"}
+{"when": "2026-12-17T04:52:56Z", "item": "S2042", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:56Z", "item": "S2042", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2039", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2041", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2042", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:58Z", "item": "S2040", "action": "set", "from": "", "to": "", "note": "pass_key v1.6→v1.5"}

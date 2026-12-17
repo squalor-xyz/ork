@@ -1,0 +1,39 @@
+{
+  "id": "S2041",
+  "title": "Show `auto`, `slicer_check_command`, `feedback_for` and `ref_bundle` in the TUI settings pane",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261217-034001-658a540b for S1123 (discovered from S1123):\n\nShow `auto`, `slicer_check_command`, `feedback_for` and `ref_bundle` in the TUI settings pane\n`docs/tui.md:2593` says the pane shows every setting, but `internal/tui/settings.go:500-537` has no row for these four. `ork projects show` prints all of them (`internal/cli/daemoncmds.go:493`, `:495`, `:502`, `:512-517`). CONFIRMED. The gap was there before this slice. S1612 is open for the artifact slugs only, so this could be folded into it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
