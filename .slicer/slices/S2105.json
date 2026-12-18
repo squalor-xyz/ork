@@ -1,0 +1,39 @@
+{
+  "id": "S2105",
+  "title": "list in Unreached changes which spec-named behaviours (by Implement step) have no test, not only line ranges",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261218-124708-886b426f, project ork, item S1221:\n\nlist in Unreached changes which spec-named behaviours (by Implement step) have no test, not only line ranges\n\nEvidence: portdeps.go:249-251 backslash joining (Implement step 3) shows only as a bare line range"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

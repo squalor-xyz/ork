@@ -19436,3 +19436,5 @@
 {"when": "2026-12-18T12:53:28Z", "item": "S2103", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T13:03:59Z", "item": "S2104", "action": "add", "from": "", "to": "open", "note": "when a slice has no changelog step, the brief should say so or give the text"}
 {"when": "2026-12-18T13:04:00Z", "item": "S2104", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T13:15:47Z", "item": "S2105", "action": "add", "from": "", "to": "open", "note": "list in Unreached changes which spec-named behaviours (by Implement step) have no test, not only line ranges"}
+{"when": "2026-12-18T13:15:48Z", "item": "S2105", "action": "promote", "from": "", "to": "", "note": ""}
