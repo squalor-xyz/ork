@@ -1,0 +1,39 @@
+{
+  "id": "S2103",
+  "title": "Put cargo on the PATH of the implementer's shell for Rust slices, or name where the toolchain is, so red runs and mutation checks can be done in the round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-165850-b7368a65, project ainal, item S29:\n\nPut cargo on the PATH of the implementer's shell for Rust slices, or name where the toolchain is, so red runs and mutation checks can be done in the round\n\nEvidence: Bash returned \"cargo: command not found\" in the S29 worktree; proto/target/.rustc_info.json shows the rustup toolchain outside the workspace"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
