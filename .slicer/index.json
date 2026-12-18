@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2104,
+  "next_id": 2105,
   "preamble": "",
   "passes": [
     {
@@ -94689,6 +94689,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-dfe9f9e9",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2104",
+      "title": "when a slice has no changelog step, the brief should say so or give the text",
+      "short_title": "when a slice has no changelog step, the brief should say so or give the text",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1221",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8dfe3741",
         "pass": "v1.6",
         "group": "",
         "reason": "",

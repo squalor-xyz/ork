@@ -19434,3 +19434,5 @@
 {"when": "2026-12-18T12:37:14Z", "item": "S2102", "action": "note", "from": "", "to": "", "note": "Cause found 2026-12-18: the block comes from slicer's relay ", "by": "Jon Robbins"}
 {"when": "2026-12-18T12:53:27Z", "item": "S2103", "action": "add", "from": "", "to": "open", "note": "Put cargo on the PATH of the implementer's shell for Rust slices, or name where the toolchain is, so red runs and mutation checks can be done in the round"}
 {"when": "2026-12-18T12:53:28Z", "item": "S2103", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T13:03:59Z", "item": "S2104", "action": "add", "from": "", "to": "open", "note": "when a slice has no changelog step, the brief should say so or give the text"}
+{"when": "2026-12-18T13:04:00Z", "item": "S2104", "action": "promote", "from": "", "to": "", "note": ""}

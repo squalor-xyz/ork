@@ -1,0 +1,39 @@
+{
+  "id": "S2104",
+  "title": "when a slice has no changelog step, the brief should say so or give the text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261218-124708-886b426f, project ork, item S1221:\n\nwhen a slice has no changelog step, the brief should say so or give the text\n\nEvidence: the brief says to use the text the spec's changelog step gives, but the slice sections have no changelog step"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
