@@ -1,0 +1,39 @@
+{
+  "id": "S2107",
+  "title": "flag a slice whose Files mark a path as created by another slice when that slice is not in its depends_on",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S53, project ainal, item S53:\n\nflag a slice whose Files mark a path as created by another slice when that slice is not in its depends_on\n\nEvidence: S53 Files say report.py is \"created by S23, not yet on main\", but S53 records no dependency on S23"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
