@@ -19431,3 +19431,4 @@
 {"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "add", "from": "", "to": "open", "note": "Daemon restart blocked by a phantom run that has no record"}
 {"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "edit", "from": "", "to": "", "note": "Problem"}
+{"when": "2026-12-18T12:37:14Z", "item": "S2102", "action": "note", "from": "", "to": "", "note": "Cause found 2026-12-18: the block comes from slicer's relay ", "by": "Jon Robbins"}
