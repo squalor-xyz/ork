@@ -78,8 +78,9 @@ func (m *matchFlags) Set(s string) error {
 // prints the HSL hue of hex colors and, with --against, each color's WCAG
 // contrast ratio; it is pure Go and read-only. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
-// that is not read-only. Outline, sym, refs, files, changed, moved and tests print at
-// most 150 lines. Spec prints the whole slice. Outline and refs accept --match
+// that is not read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
+// with TMPDIR set to a symlink that it makes and removes. Outline, sym, refs,
+// files, changed, moved and tests print at most 150 lines. Spec prints the whole slice. Outline and refs accept --match
 // to filter item names and enclosing names, respectively (S1076). Outline takes
 // --match more than once and keeps the items whose name contains any of the
 // texts; refs takes it once (S1348, *proposed*). Outline, sym, refs and files
@@ -98,7 +99,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	var match, testRun, colorAgainst string
 	var outlineMatch matchFlags
 	var testCount int
-	var testCIPath, pySource, guards bool
+	var testCIPath, testSymlinkTMPDIR, pySource, guards bool
 	if sub == "pyinspect" {
 		flags.BoolVar(&pySource, "source", false, "print the source instead of the doc")
 	}
@@ -114,6 +115,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
+		flags.BoolVar(&testSymlinkTMPDIR, "symlink-tmpdir", false, "run go test with TMPDIR set to a symlink")
 		flags.StringVar(&testRun, "run", "", "run only the tests that match RE")
 		flags.IntVar(&testCount, "count", 0, "run each test N times; 0 leaves -count out")
 	}
@@ -203,7 +205,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return a.apiConfig(ctx, o, root, pos[0])
 	}
 	if sub == "tests" {
-		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
+		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath, testSymlinkTMPDIR)
 	}
 	note := a.codemapStaleNote(ctx, root)
 	getenv := a.Getenv

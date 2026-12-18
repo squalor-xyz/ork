@@ -550,6 +550,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."
 		helpers += " Run `ork api tests --ci-path [PKG...]` to see what CI sees: PATH then holds only Go, git and system basics, with no claude, codex, grok, slicer or rg."
+		helpers += " Run `ork api tests --symlink-tmpdir [PKG...]` to reproduce a failure that needs a symlinked TMPDIR, as on macOS; ork makes the link and removes it."
 	}
 	// S1123 (adj 1266): a claude or claude-local reviewer or gate is told the
 	// project scripts it may run, each as the one command ReviewerScripts admits.

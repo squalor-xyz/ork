@@ -387,13 +387,13 @@ func TestAPITestsUsage(t *testing.T) {
 	if !strings.Contains(stderr, "flag provided but not defined: -bogus") {
 		t.Fatalf("stderr lacks the flag error:\n%s", stderr)
 	}
-	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]") {
+	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [--ci-path] [--symlink-tmpdir]") {
 		t.Fatalf("stderr lacks the api usage:\n%s", stderr)
 	}
 	// The entry describes what apiTestsText prints: a skipped count and the
-	// skipped names (S1233).
+	// skipped names (S1233), and what --symlink-tmpdir does (S2073).
 	words := strings.Join(strings.Fields(stderr), " ")
-	const desc = "ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count, the failed names and the skipped names; at most 150 lines; needs no daemon; --ci-path runs it with only Go, git and system basics on PATH"
+	const desc = "ork api tests [-run RE] [-count N] [--ci-path] [--symlink-tmpdir] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count, the failed names and the skipped names; at most 150 lines; needs no daemon; --ci-path runs it with only Go, git and system basics on PATH; --symlink-tmpdir runs it with TMPDIR set to a symlink, as on macOS"
 	if !strings.Contains(words, desc) {
 		t.Fatalf("usage entry does not say %q:\n%s", desc, stderr)
 	}
@@ -532,6 +532,145 @@ func TestAPITestsCIPathMissingGo(t *testing.T) {
 		t.Errorf("exit %d stdout %q", code, stdout)
 	}
 	entries, err := os.ReadDir(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Errorf("temporary files remain: %v", entries)
+	}
+}
+
+// fakeGoTMPDIR writes a go script that logs its TMPDIR, whether TMPDIR is a
+// symlink to a directory, whether GOTMPDIR is set, its PATH and its arguments,
+// then prints stdout. It uses only shell builtins and cat. It returns the
+// script and the log path.
+func fakeGoTMPDIR(t *testing.T, stdout string) (bin, log string) {
+	t.Helper()
+	dir := t.TempDir()
+	out := filepath.Join(dir, "stdout")
+	if err := os.WriteFile(out, []byte(stdout), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	log = filepath.Join(dir, "calls")
+	bin = filepath.Join(dir, "go")
+	script := fmt.Sprintf("#!/bin/sh\n{ printf 'TMPDIR=%%s\\n' \"$TMPDIR\"; if [ -L \"$TMPDIR\" ] && [ -d \"$TMPDIR\" ]; then printf 'SYMLINK=yes\\n'; else printf 'SYMLINK=no\\n'; fi; if [ -n \"${GOTMPDIR+set}\" ]; then printf 'GOTMPDIR=set\\n'; else printf 'GOTMPDIR=unset\\n'; fi; printf 'PATH=%%s\\n' \"$PATH\"; for a in \"$@\"; do printf '%%s\\n' \"$a\"; done; } > '%s'\ncat '%s'\n", log, out)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return bin, log
+}
+
+// tmpdirCall reads the log of fakeGoTMPDIR: the four KEY=value lines as a map,
+// then the arguments go was run with.
+func tmpdirCall(t *testing.T, log string) (env map[string]string, args []string) {
+	t.Helper()
+	data, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatalf("the fake go did not run: %v", err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	env = map[string]string{}
+	for _, line := range lines[:4] {
+		k, v, _ := strings.Cut(line, "=")
+		env[k] = v
+	}
+	return env, lines[4:]
+}
+
+// TestAPITestsSymlinkTMPDIR checks that --symlink-tmpdir runs go test with
+// TMPDIR set to a symlink to a directory under the caller's TMPDIR, with
+// GOTMPDIR unset, and removes both afterwards (S2073, adj 1299).
+func TestAPITestsSymlinkTMPDIR(t *testing.T) {
+	// Every t.TempDir call comes before the Setenv calls, so no test directory
+	// is made inside a caller TMPDIR that the test checks for leftovers.
+	callerTMP, gotmp, missingTMP := t.TempDir(), t.TempDir(), t.TempDir()
+	app := apiFixture(t)
+	bin, log := fakeGoTMPDIR(t, passingTestJSONStream)
+	app.Tools.Go = bin
+	missingApp := apiFixture(t)
+	missingApp.Tools.Go = filepath.Join(t.TempDir(), "nosuch-go")
+	t.Setenv("TMPDIR", callerTMP)
+	t.Setenv("GOTMPDIR", gotmp)
+	code, stdout, stderr := run(t, app, "api", "tests", "--symlink-tmpdir", "-run", "TestX", "./internal/a")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, stdout, stderr)
+	}
+	env, args := tmpdirCall(t, log)
+	if env["SYMLINK"] != "yes" || !strings.HasPrefix(env["TMPDIR"], callerTMP+string(os.PathSeparator)) {
+		t.Errorf("child TMPDIR %q, symlink %s; want a symlink under %q", env["TMPDIR"], env["SYMLINK"], callerTMP)
+	}
+	if env["GOTMPDIR"] != "unset" {
+		t.Errorf("child GOTMPDIR is %s, want unset", env["GOTMPDIR"])
+	}
+	if want := []string{"test", "-json", "-run", "TestX", "./internal/a"}; !reflect.DeepEqual(args, want) {
+		t.Errorf("go args = %q, want %q", args, want)
+	}
+	if want := "TMPDIR: symlink to a temporary directory\nTests: 2 passed, 0 failed\n"; stdout != want {
+		t.Errorf("stdout = %q, want %q", stdout, want)
+	}
+	entries, err := os.ReadDir(callerTMP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Errorf("temporary files remain: %v", entries)
+	}
+
+	t.Run("missing go", func(t *testing.T) {
+		t.Setenv("TMPDIR", missingTMP)
+		code, stdout, stderr := run(t, missingApp, "api", "tests", "--symlink-tmpdir")
+		if code != ExitFailure || !strings.HasPrefix(stdout, "go test: ") {
+			t.Errorf("exit %d stdout %q stderr %q", code, stdout, stderr)
+		}
+		entries, err := os.ReadDir(missingTMP)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(entries) != 0 {
+			t.Errorf("temporary files remain: %v", entries)
+		}
+	})
+}
+
+// TestAPITestsSymlinkTMPDIRJSON checks that --json reports symlink_tmpdir.
+func TestAPITestsSymlinkTMPDIRJSON(t *testing.T) {
+	app := apiFixture(t)
+	bin, _ := fakeGoTMPDIR(t, passingTestJSONStream)
+	app.Tools.Go = bin
+	code, stdout, stderr := run(t, app, "api", "tests", "--symlink-tmpdir", "--json")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, stdout, stderr)
+	}
+	var got map[string]json.RawMessage
+	mustJSON(t, stdout, &got)
+	if string(got["symlink_tmpdir"]) != "true" {
+		t.Fatalf("symlink_tmpdir = %s", got["symlink_tmpdir"])
+	}
+}
+
+// TestAPITestsSymlinkTMPDIRWithCIPath checks that --ci-path and --symlink-tmpdir
+// apply together: PATH is the one CI-like directory and TMPDIR is the symlink.
+func TestAPITestsSymlinkTMPDIRWithCIPath(t *testing.T) {
+	callerTMP := t.TempDir()
+	app := apiFixture(t)
+	bin, log := fakeGoTMPDIR(t, passingTestJSONStream)
+	app.Tools.Go = bin
+	t.Setenv("TMPDIR", callerTMP)
+	code, stdout, stderr := run(t, app, "api", "tests", "--ci-path", "--symlink-tmpdir")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, stdout, stderr)
+	}
+	env, _ := tmpdirCall(t, log)
+	if strings.Contains(env["PATH"], ":") || !strings.HasPrefix(filepath.Base(env["PATH"]), "ork-ci-path-") {
+		t.Errorf("PATH = %q, want one ork-ci-path- directory", env["PATH"])
+	}
+	if env["SYMLINK"] != "yes" || !strings.HasPrefix(env["TMPDIR"], callerTMP+string(os.PathSeparator)) {
+		t.Errorf("child TMPDIR %q, symlink %s; want a symlink under %q", env["TMPDIR"], env["SYMLINK"], callerTMP)
+	}
+	if want := "PATH: CI-like (Go, git and system basics only)\nTMPDIR: symlink to a temporary directory\nTests: 2 passed, 0 failed\n"; stdout != want {
+		t.Errorf("stdout = %q, want %q", stdout, want)
+	}
+	entries, err := os.ReadDir(callerTMP)
 	if err != nil {
 		t.Fatal(err)
 	}

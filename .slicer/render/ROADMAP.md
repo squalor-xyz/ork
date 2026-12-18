@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2103 items · — 483 · done 1126 · retired 494
+2103 items · — 482 · done 1127 · retired 494
 
 ## v1.6
 
@@ -558,7 +558,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 504 | [S2069](slices/S2069.md) | Base overlays should not say a left-out test's body matches the base when that base could not be read |  | 1 |  | discovered from S1180 | — |
 | 505 | [S2070](slices/S2070.md) | Guard the gate's use of the Failing tests names in Base overlays, and merge the duplicate reviewer test |  | 1 |  | discovered from S1180 | — |
 | 506 | [S2071](slices/S2071.md) | Commit the drafted slices of `ork wave spec-ahead` when wake_commit is on |  | 1 |  | discovered from S2057 | — |
-| 507 | [S2073](slices/S2073.md) | allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test |  | - |  | discovered from S2072 | — |
+| 507 | [S2073](slices/S2073.md) | allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test |  | - |  | discovered from S2072 | done |
 | 508 | [S2078](slices/S2078.md) | spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that |  | - |  | discovered from S1182 | — |
 | 509 | [S2076](slices/S2076.md) | Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project | M | 2 |  |  | — |
 | 510 | [S2077](slices/S2077.md) | The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders | S | 1 |  |  | done |

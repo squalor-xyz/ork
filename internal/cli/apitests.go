@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -72,7 +73,8 @@ func ciPathDir(goBin string) (dir string, err error) {
 // top-level tests that passed, failed and were skipped, the failed tests by
 // name, the packages that failed with no failed test (S851, adj 867) and the
 // skipped tests by name (S1233). StderrTail explains a non-zero exit with no
-// failed test or package (S938).
+// failed test or package (S938). CIPath and SymlinkTMPDIR say which run
+// options were set (S976, S2073).
 type testCounts struct {
 	Passed         int           `json:"passed"`
 	Failed         int           `json:"failed"`
@@ -83,6 +85,7 @@ type testCounts struct {
 	StderrTail     []string      `json:"stderr_tail,omitempty"`
 	ExitCode       int           `json:"-"`
 	CIPath         bool          `json:"ci_path,omitempty"`
+	SymlinkTMPDIR  bool          `json:"symlink_tmpdir,omitempty"`
 }
 
 // failedTest is one failed top-level test.
@@ -150,12 +153,16 @@ func countTestEvents(r io.Reader) testCounts {
 	return c
 }
 
-// apiTestsText is the text of `ork api tests`: the Tests line, the skipped
-// count, then the failed tests and the failed packages or an unexplained exit
-// and its stderr tail, then the skipped tests by name (S1233), cut at
-// apiTestsCap lines, so the skipped names are cut first.
+// apiTestsText is the text of `ork api tests`: the PATH line with --ci-path and
+// the TMPDIR line with --symlink-tmpdir (S2073), then the Tests line, the
+// skipped count, then the failed tests and the failed packages or an
+// unexplained exit and its stderr tail, then the skipped tests by name (S1233),
+// cut at apiTestsCap lines, so the skipped names are cut first.
 func apiTestsText(c testCounts) string {
 	lines := []string{fmt.Sprintf("Tests: %d passed, %d failed", c.Passed, c.Failed)}
+	if c.SymlinkTMPDIR {
+		lines = append([]string{"TMPDIR: symlink to a temporary directory"}, lines...)
+	}
 	if c.CIPath {
 		lines = append([]string{"PATH: CI-like (Go, git and system basics only)"}, lines...)
 	}
@@ -189,15 +196,53 @@ func apiTestsText(c testCounts) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
+// symlinkTMPDIR makes the TMPDIR of a go test run a symlink (S2073). It makes a
+// base directory under the caller's TMPDIR, a real directory in it and a symlink
+// to that directory. It returns the symlink and a function that removes the base.
+func symlinkTMPDIR() (link string, remove func(), err error) {
+	base, err := os.MkdirTemp("", "ork-symlink-tmp-")
+	if err != nil {
+		return "", nil, err
+	}
+	remove = func() { os.RemoveAll(base) }
+	target := filepath.Join(base, "real")
+	link = filepath.Join(base, "tmp")
+	if err = os.Mkdir(target, 0o700); err == nil {
+		err = os.Symlink(target, link)
+	}
+	if err != nil {
+		remove()
+		return "", nil, err
+	}
+	return link, remove, nil
+}
+
+// envWithout returns env without the entries whose name is in names.
+func envWithout(env []string, names ...string) []string {
+	var out []string
+	for _, entry := range env {
+		name, _, _ := strings.Cut(entry, "=")
+		if !slices.Contains(names, name) {
+			out = append(out, entry)
+		}
+	}
+	return out
+}
+
 // apiTests is `ork api tests`. It runs go test -json in root and prints the
 // counts of the top-level tests, not go test's output. It exits 1 when go test
-// does. It does not dial the daemon (S851, adj 867).
-func (a *App) apiTests(ctx context.Context, o *output, root, run string, count int, pkgs []string, ciPath bool) int {
+// does. It does not dial the daemon (S851, adj 867). With symlinkTMP it runs go
+// test with TMPDIR set to a symlink that it makes and removes, and GOTMPDIR
+// unset (S2073, adj 1299).
+func (a *App) apiTests(ctx context.Context, o *output, root, run string, count int, pkgs []string, ciPath, symlinkTMP bool) int {
 	goBin := a.Tools.Go
 	if goBin == "" {
 		goBin = "go"
 	}
 	var env []string
+	if ciPath || symlinkTMP {
+		env = os.Environ()
+	}
 	if ciPath {
 		dir, err := ciPathDir(goBin)
 		if err != nil {
@@ -206,12 +251,17 @@ func (a *App) apiTests(ctx context.Context, o *output, root, run string, count i
 		}
 		defer os.RemoveAll(dir)
 		goBin = filepath.Join(dir, "go")
-		for _, entry := range os.Environ() {
-			if !strings.HasPrefix(entry, "PATH=") {
-				env = append(env, entry)
-			}
+		env = append(envWithout(env, "PATH"), "PATH="+dir)
+	}
+	if symlinkTMP {
+		link, remove, err := symlinkTMPDIR()
+		if err != nil {
+			fmt.Fprintf(o.stdout, "go test: %s\n", err)
+			return ExitFailure
 		}
-		env = append(env, "PATH="+dir)
+		defer remove()
+		// GOTMPDIR is dropped too: t.TempDir would use it instead of the link.
+		env = append(envWithout(env, "TMPDIR", "GOTMPDIR"), "TMPDIR="+link)
 	}
 	args := []string{"test", "-json"}
 	if run != "" {
@@ -231,6 +281,7 @@ func (a *App) apiTests(ctx context.Context, o *output, root, run string, count i
 	}
 	c := countTestEvents(bytes.NewReader(res.Stdout))
 	c.CIPath = ciPath
+	c.SymlinkTMPDIR = symlinkTMP
 	code := ExitOK
 	if err != nil {
 		code = ExitFailure

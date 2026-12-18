@@ -1274,6 +1274,7 @@ func renderAPITests(t *testing.T) string {
 		renderStep{withGo(passingTestJSONStream, 2), []string{"api", "tests", "./internal/b"}},
 		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch", "--json"}},
 		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "--ci-path", "./internal/a"}},
+		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "--symlink-tmpdir", "./internal/a"}},
 	)
 }
 
@@ -2512,9 +2513,10 @@ func TestRenderAPIFixture(t *testing.T) {
 
 // ork api tests passing with a skipped count, with a failed test and a failed
 // package, exiting with no failure with and without a stderr tail, and the JSON
-// form with stderr_tail (S1011, adj 909), then the CI-like PATH (S976).
+// form with stderr_tail (S1011, adj 909), then the CI-like PATH (S976) and the
+// symlinked TMPDIR (S2073).
 func TestRenderAPITestsFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api-tests", 6)
+	steps := renderStepTexts(t, "api-tests", 7)
 	want := []struct{ header, body string }{
 		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\nSkipped test: pkg1 TestC\n"},
 		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\nSkipped test: pkg1 TestC\n"},
@@ -2546,6 +2548,10 @@ func TestRenderAPITestsFixture(t *testing.T) {
 	header, body, _ = strings.Cut(steps[5], "\n")
 	if header != "api tests --ci-path ./internal/a" || body != "PATH: CI-like (Go, git and system basics only)\nTests: 2 passed, 0 failed\nSkipped: 1\nSkipped test: pkg1 TestC\n" {
 		t.Errorf("step 6 = %q", steps[5])
+	}
+	header, body, _ = strings.Cut(steps[6], "\n")
+	if header != "api tests --symlink-tmpdir ./internal/a" || body != "TMPDIR: symlink to a temporary directory\nTests: 2 passed, 0 failed\nSkipped: 1\nSkipped test: pkg1 TestC\n" {
+		t.Errorf("step 7 = %q", steps[6])
 	}
 }
 

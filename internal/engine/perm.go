@@ -58,7 +58,9 @@ func SpecCheckHelpAllowlist(cmd string) []string {
 // show), adds no flag, and leaves the allowlist entry as it is (adj 838).
 // ork api tests --ci-path runs the same go test with PATH set to a temporary
 // directory of links to a fixed tool list, which it removes; it adds no
-// allowlist entry (S976).
+// allowlist entry (S976). `--symlink-tmpdir` runs the same go test with `TMPDIR`
+// set to a symlink that ork makes in a temporary directory and removes, and it
+// adds no allowlist entry (S2073).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -350,7 +352,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 // Each call returns its own slice.
 // ork api tests --ci-path runs the same go test with PATH set to a temporary
 // directory of links to a fixed tool list, which it removes; it adds no
-// allowlist entry (S976).
+// allowlist entry (S976). `--symlink-tmpdir` runs the same go test with `TMPDIR`
+// set to a symlink that ork makes in a temporary directory and removes, and it
+// adds no allowlist entry (S2073).
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",

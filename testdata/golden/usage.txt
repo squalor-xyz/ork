@@ -480,13 +480,16 @@ usage: ork COMMAND [ARGS] [--json]
   ork api moved [--json]      compares the removed and added lines of
                               the branch's diff and prints at most 150
                               lines, and needs no daemon
-  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+  ork api tests [-run RE] [-count N] [--ci-path] [--symlink-tmpdir]
+                              [PKG...] [--json]
                               run go test -json and print the Tests:
                               N passed, M failed line, the skipped
                               count, the failed names and the skipped
                               names; at most 150 lines; needs no
                               daemon; --ci-path runs it with only Go,
-                              git and system basics on PATH
+                              git and system basics on PATH;
+                              --symlink-tmpdir runs it with TMPDIR set
+                              to a symlink, as on macOS
   ork api pyinspect NAME [--source] [--json]
                               print the signature and doc, or with
                               --source the source, of one Python

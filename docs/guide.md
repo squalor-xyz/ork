@@ -1892,7 +1892,8 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api config KEY [--json]
     ork api changed [--json]
     ork api moved [--json]
-    ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+    ork api tests [-run RE] [-count N] [--ci-path] [--symlink-tmpdir]
+                  [PKG...] [--json]
     ork api pyinspect NAME [--source] [--json]
     ork api color HEX... [--against HEX] [--json]
 
@@ -2054,6 +2055,11 @@ directory of links to Go, git and system basics, without claude-local,
 claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
 line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
 Adj 908 decided to file this need.
+
+`--symlink-tmpdir` (S2073, adj 1299) runs go test with `TMPDIR` set to a
+symlink to a temporary directory and `GOTMPDIR` unset. It removes the link and
+its directory afterwards, prints a `TMPDIR: symlink to a temporary directory`
+line first (`symlink_tmpdir` in `--json`), and needs no new permission.
 
 *Proposed (S1187):* `ork api pyinspect` prints the signature and doc, or with
 `--source` the source, of one Python standard library name, through

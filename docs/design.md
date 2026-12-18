@@ -4218,6 +4218,11 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
   Adj 908 decided to file this need.
 
+  `--symlink-tmpdir` (S2073, adj 1299) runs go test with `TMPDIR` set to a
+  symlink to a temporary directory and `GOTMPDIR` unset. It removes the link and
+  its directory afterwards, prints a `TMPDIR: symlink to a temporary directory`
+  line first (`symlink_tmpdir` in `--json`), and needs no new permission.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and

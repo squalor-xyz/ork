@@ -3797,6 +3797,7 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 func TestBriefNamesAPITests(t *testing.T) {
 	for _, tc := range []struct{ name, phrase string }{
 		{"TestBriefNamesAPITestsCIPath", "ork api tests --ci-path"},
+		{"TestBriefNamesAPITestsSymlinkTMPDIR", "ork api tests --symlink-tmpdir"},
 		{"TestBriefNamesAPITestsForCountingRoles", "ork api tests"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
