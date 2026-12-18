@@ -19441,3 +19441,5 @@
 {"when": "2026-12-18T13:04:00Z", "item": "S2104", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T13:15:47Z", "item": "S2105", "action": "add", "from": "", "to": "open", "note": "list in Unreached changes which spec-named behaviours (by Implement step) have no test, not only line ranges"}
 {"when": "2026-12-18T13:15:48Z", "item": "S2105", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T13:36:25Z", "item": "S2106", "action": "add", "from": "", "to": "open", "note": "put cargo on the PATH of ork's check and test runs"}
+{"when": "2026-12-18T13:36:25Z", "item": "S2106", "action": "promote", "from": "", "to": "", "note": ""}
