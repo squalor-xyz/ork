@@ -1,0 +1,39 @@
+{
+  "id": "S2109",
+  "title": "allow the reviewer to run a narrow unittest -k filter for the changed test class",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261218-141847-abd184fd, project ainal, item S42:\n\nallow the reviewer to run a narrow unittest -k filter for the changed test class\n\nEvidence: `PYTHONPATH=eval python3 -m unittest discover -s eval/tests -k Resume -v` was denied, so the revert check could only be done by tracing"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -19453,3 +19453,5 @@
 {"when": "2026-12-18T14:07:26Z", "item": "S2107", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T14:07:28Z", "item": "S2108", "action": "add", "from": "", "to": "open", "note": "do not treat file names such as run.json as adj keys under Cited decisions"}
 {"when": "2026-12-18T14:07:28Z", "item": "S2108", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T14:25:23Z", "item": "S2109", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run a narrow unittest -k filter for the changed test class"}
+{"when": "2026-12-18T14:25:23Z", "item": "S2109", "action": "promote", "from": "", "to": "", "note": ""}
