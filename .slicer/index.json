@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2102,
+  "next_id": 2103,
   "preamble": "",
   "passes": [
     {
@@ -94603,6 +94603,34 @@
       "id": "S2101",
       "title": "Daemon startup temp cleanup fails on read-only Go module cache files",
       "short_title": "Daemon startup temp cleanup fails on read-only Go module cache files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2102",
+      "title": "Daemon restart blocked by a phantom run that has no record",
+      "short_title": "Daemon restart blocked by a phantom run that has no record",
       "status": "open",
       "has_slice": true,
       "depends_on": [],

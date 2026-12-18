@@ -19428,3 +19428,6 @@
 {"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "add", "from": "", "to": "open", "note": "Daemon startup temp cleanup fails on read-only Go module cache files"}
 {"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "edit", "from": "", "to": "", "note": "Problem"}
+{"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "add", "from": "", "to": "open", "note": "Daemon restart blocked by a phantom run that has no record"}
+{"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T12:19:03Z", "item": "S2102", "action": "edit", "from": "", "to": "", "note": "Problem"}

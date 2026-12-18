@@ -1,0 +1,43 @@
+{
+  "id": "S2102",
+  "title": "Daemon restart blocked by a phantom run that has no record",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Problem",
+      "body": "On 2026-12-18, `ork daemon restart --rebuild` refused twice with \"run run-20261217-165850-0395 has a role running\" while `ork daemon status` reported \"roles: idle\", `ork show run-20261217-165850-0395` said \"no run\", and no such dir existed under ~/.local/state/ork/runs. Only --force got past it. Restart must ignore runs with no record, or agree with daemon status on what counts as a running role. Also: --drain cannot combine with --rebuild, so there is no way to wait for roles and then rebuild."
+    }
+  ],
+  "notes": []
+}
