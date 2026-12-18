@@ -592,7 +592,7 @@ type SetProjectParams struct {
 	BudgetMinutes      *int                            `json:"budget_minutes,omitempty"`
 	BudgetTokens       *int                            `json:"budget_tokens,omitempty"`
 	EnvironmentLines   *[]string                       `json:"environment_lines,omitempty"`
-	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`        // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`        // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch and not again; a started run reads only its base names, for the Port modules not staged warning (S1221)
 	ReportArtifact     *string                         `json:"report_artifact,omitempty"`   // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
 	SpecAheadBuffer    *int                            `json:"spec_ahead_buffer,omitempty"` // S1898; adj 1175: the ready slices the autopilot keeps specced ahead; 0 clears it to 8; no run reads it
 	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`

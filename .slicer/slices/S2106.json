@@ -1,0 +1,39 @@
+{
+  "id": "S2106",
+  "title": "put cargo on the PATH of ork's check and test runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-165850-b7368a65, project ainal, item S29:\n\nput cargo on the PATH of ork's check and test runs\n\nEvidence: ork's check runs exit 127 with cargo not found, while cargo 1.100.1 resolves in the implementer shell"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

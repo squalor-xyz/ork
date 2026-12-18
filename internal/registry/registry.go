@@ -396,7 +396,8 @@ type Project struct {
 
 	// RefBundle lists absolute paths of reference files that ork copies
 	// read-only into every run's refs dir at launch (S1420; adj 1014,
-	// roles.reference-bundle). A started run is not changed by a later set.
+	// roles.reference-bundle). A started run does not copy it again: it reads only the
+	// base names, for the Port modules not staged warning (S1221).
 	RefBundle []string `json:"ref_bundle,omitempty"`
 
 	// ReportArtifact is the slug of the artifact that holds this project's

@@ -822,10 +822,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// The run's read-only reference copies (S1223, adj 959). A role gets the dir
 	// only when it holds files: the project's ref bundle that New copied there
 	// (S1420, adj 1014) or copies the orchestrator staged by hand.
-	refsDir := ""
+	refsDir, runRefs := "", ""
 	var refFiles []string
 	if refsBriefRole(r.role) {
 		dir := runrec.RunRefsDir(filepath.Dir(filepath.Dir(e.run.Dir())), rec.ID)
+		runRefs = dir
 		if refFiles = listRefFiles(dir); len(refFiles) > 0 {
 			refsDir = dir
 		}
@@ -838,6 +839,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	// The owner's read grants of every answer of the run (adj 1274) join the granted
 	// paths before the copies, the Claude grant and the admitted Check lines are made.
+	citedPaths := granted
 	readGrants := e.ownerReadPaths(rec)
 	granted = withReadGrants(granted, readGrants)
 	// Every role of every vendor gets a copy of each cited file in its temp dir;
@@ -930,6 +932,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles
+	}
+	// The Python modules the cited sources import that were neither cited nor
+	// staged (S1221, adj 1310, adj 1314). A warning only: nothing is copied or granted.
+	if refsBriefRole(r.role) {
+		if section := portDepsSection(e.proj.Path, runRefs, refFiles, citedPaths, e.proj.RefBundle); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 	}
 	// The merge base the spec-edits section compares with: the reviewer's and
 	// gate's own branch read (adj 937).
