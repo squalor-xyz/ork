@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2110,
+  "next_id": 2111,
   "preamble": "",
   "passes": [
     {
@@ -94901,6 +94901,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-848517b9",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2110",
+      "title": "ork api outline and ork api tests cover Rust (proto/) too, or the brief names them as Go-only",
+      "short_title": "ork api outline and ork api tests cover Rust (proto/) too, or the brief names them as Go-only",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fcbfe6ad",
         "pass": "v1.6",
         "group": "",
         "reason": "",

@@ -1,0 +1,39 @@
+{
+  "id": "S2110",
+  "title": "ork api outline and ork api tests cover Rust (proto/) too, or the brief names them as Go-only",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261218-143212-bfda70ef, project ainal, item S30:\n\nork api outline and ork api tests cover Rust (proto/) too, or the brief names them as Go-only\n\nEvidence: `ork api outline proto/src/eval.rs` exited 2 with \"outline reads a .go, .cs, .js, .py or .md file\"; `ork api tests proto` printed \"Package failed: proto (no test failed; run go test on it for the output)\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

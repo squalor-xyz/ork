@@ -19455,3 +19455,5 @@
 {"when": "2026-12-18T14:07:28Z", "item": "S2108", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-18T14:25:23Z", "item": "S2109", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run a narrow unittest -k filter for the changed test class"}
 {"when": "2026-12-18T14:25:23Z", "item": "S2109", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T14:36:11Z", "item": "S2110", "action": "add", "from": "", "to": "open", "note": "ork api outline and ork api tests cover Rust (proto/) too, or the brief names them as Go-only"}
+{"when": "2026-12-18T14:36:12Z", "item": "S2110", "action": "promote", "from": "", "to": "", "note": ""}
