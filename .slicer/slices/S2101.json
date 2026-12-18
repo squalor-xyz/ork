@@ -1,0 +1,43 @@
+{
+  "id": "S2101",
+  "title": "Daemon startup temp cleanup fails on read-only Go module cache files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Problem",
+      "body": "On daemon start, cleanup of old run temp dirs under ~/.local/state/ork/t/ logs \"unlinkat .../go/pkg/mod/...: permission denied\" for each cached module file (daemon.log, 2026-12-18 07:15), because Go writes the module cache read-only. Startup was slow enough that `ork status` timed out after 5s waiting for ork.sock. Fix: make the tree writable (or run go clean -modcache with that GOMODCACHE) before removing it, so the dirs are actually deleted."
+    }
+  ],
+  "notes": []
+}

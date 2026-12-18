@@ -19425,3 +19425,6 @@
 {"when": "2026-12-17T18:54:56Z", "item": "S2098", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-17T18:54:56Z", "item": "S2100", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-17T18:54:56Z", "item": "S2098", "action": "decide", "from": "", "to": "", "note": "Owner answers 2026-12-17: adj 1316-1321, 1322 and 1323; see ", "by": "Jon Robbins"}
+{"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "add", "from": "", "to": "open", "note": "Daemon startup temp cleanup fails on read-only Go module cache files"}
+{"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-18T12:17:51Z", "item": "S2101", "action": "edit", "from": "", "to": "", "note": "Problem"}
