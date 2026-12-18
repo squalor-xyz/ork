@@ -259,6 +259,70 @@ func TestLaunchFailsWhenARefBundleFileIsMissing(t *testing.T) {
 	}
 }
 
+// S1221 (adj 1310): a slice that cites a Python file outside the worktree gets a
+// section naming the modules that file imports from its folder, which are neither
+// cited nor staged. The implementer and reviewer briefs have it; the gate's does
+// not. The refs dir is empty, and ork never creates it.
+func TestRoundNamesUnstagedPortModules(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	h := newHarness(t, func(o *harnessOpts) {
+		o.serial = true
+		o.routesFor = func(P, W string) []clitest.Route {
+			beside := filepath.Dir(P)
+			portFile(t, filepath.Join(beside, "sib", "render.py"), "from . import model\n")
+			portFile(t, filepath.Join(beside, "sib", "model.py"), "x = 1\n")
+			raw := pathsSliceJSON(t, [2]string{"Why", spans("../sib/render.py")})
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: raw},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: raw},
+			}
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	const section = "## Port modules not staged"
+	seen := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		seen[req.Role] = true
+		want := req.Role == RoleImplementer || req.Role == RoleReviewer
+		if has := strings.Contains(req.Brief, section); has != want {
+			t.Errorf("%s brief has the section: %v, want %v", req.Role, has, want)
+		}
+		if want && !strings.Contains(req.Brief, "- sib/model.py: imported by sib/render.py") {
+			t.Errorf("%s brief does not name sib/model.py", req.Role)
+		}
+	}
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		if !seen[role] {
+			t.Errorf("%s did not run", role)
+		}
+	}
+}
+
+// S1221 (Implement step 9): a Python file that an owner answer grants is not a
+// cited source, so its imports are not named. The granted file still reaches a
+// later round, which proves the test ran over a granted round.
+func TestRoundIgnoresOwnerGrantedPortFiles(t *testing.T) {
+	sib := citedMkdir(t, filepath.Join(t.TempDir(), "sib"))
+	file := portFile(t, filepath.Join(sib, "render.py"), "from . import model\n")
+	portFile(t, filepath.Join(sib, "model.py"), "x = 1\n")
+	dir := citedMkdir(t, filepath.Join(sib, "parity"))
+	h, e := readGrantRun(t, "claude", dir, nil)
+	if err := e.Answer(context.Background(), "use the render module", dir, file); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	granted := false
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "## Port modules not staged") {
+			t.Errorf("%s brief names unstaged modules of an owner grant", req.Role)
+		}
+		granted = granted || slices.Contains(req.CitedPaths, file)
+	}
+	if !granted {
+		t.Fatal("no round had the owner grant")
+	}
+}
+
 func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	for _, tc := range []struct {
 		name                     string

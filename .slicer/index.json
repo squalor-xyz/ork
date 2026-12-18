@@ -60940,7 +60940,7 @@
       "id": "S1221",
       "title": "Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief",
       "short_title": "Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -60950,6 +60950,20 @@
           "text": "**2026-12-12** — Default taken 2026-12-11: missing reference files for a port slice give a warning in the brief (no preflight fail, no auto-stage).",
           "created_at": "2026-12-12T00:15:51Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8f4621a9-5f16-4a5b-9883-c2f71585dc95",
+          "kind": "",
+          "text": "**2026-12-18** — Corrected the wrong doc comment on portDepsIsFile, which follows links through os.Stat; the full suite stays green and vet and gofmt are clean.",
+          "created_at": "2026-12-18T13:22:19Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -60976,7 +60990,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

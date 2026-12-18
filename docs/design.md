@@ -2971,7 +2971,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`refs` under the run's role temp root, `internal/runrec/store.go`,
     `RunRefsDir`; ork copies the project's `ref_bundle` files there read-only at launch (S1420, adj 1014), and the orchestrator may stage more by hand) holds files, the implementer,
     reviewer and architect briefs name its absolute path and files in a
-    Reference copies section, and the workspace limit lets them read it;
+    Reference copies section, and the workspace limit lets them read it. S1221 (adj 1310, adj 1314): the same briefs also get a Port modules not staged section, a warning only, that lists each Python module a cited Python file outside the project root imports from its own folder (one level deep, or as `folder.module`, not a subpackage, a parent-relative import or a dunder name) and each sibling in that folder that imports the cited file, when the cited or staged files do not already hold it; a hand-staged copy with no cited original gets only the modules it imports, and a top-level bundle copy is not searched but counts as staged; the section grants no read and stages nothing;
     Claude roles get it as a read-only `--add-dir`, and Codex and Grok roles
     get no grant. *Decided (S1487, adj 1029):* this narrows the rule that the
     originals stay unread: ork also grants a Claude role read-only access to
