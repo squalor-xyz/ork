@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2106 items · — 484 · done 1128 · retired 494
+2106 items · — 483 · done 1129 · retired 494
 
 ## v1.6
 
@@ -568,7 +568,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 514 | [S2082](slices/S2082.md) | have the reply-sequence advisory also follow the git commands run by a Go function that Implement names, such as CheckDir running rev-parse --show-prefix |  | - |  | discovered from S2077 | — |
 | 515 | [S2083](slices/S2083.md) | do not raise "Proposed text cites decided" when the step says not to mark the text proposed |  | - |  | discovered from S2077 | — |
 | 516 | [S2084](slices/S2084.md) | Show an answer's read grants in the `ork answer` reply and in `ork show` |  | 1 |  | discovered from S1138 | — |
-| 517 | [S2085](slices/S2085.md) | Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live | S | 1 |  |  | — |
+| 517 | [S2085](slices/S2085.md) | Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live | S | 1 |  |  | done |
 | 518 | [S2086](slices/S2086.md) | state in the spec-check brief that `slicer refs` must be spelled `slicer` even where the project's AGENTS.md says to run `slicer-go` |  | - |  |  | — |
 | 519 | [S2087](slices/S2087.md) | list rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool |  | - |  |  | — |
 | 520 | [S2088](slices/S2088.md) | allow reading the implementer's own prior report path, or put the prior report in the resume brief |  | - |  |  | — |

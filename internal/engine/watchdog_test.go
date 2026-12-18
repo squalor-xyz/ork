@@ -24,6 +24,11 @@ const (
 	// testHungAfter is long enough for several 20ms events and short enough
 	// that a silent role is killed within a fraction of a second.
 	testHungAfter = 250 * time.Millisecond
+	// testWakeHungAfter is the limit for the wake tests. They need hundreds of
+	// milliseconds of margin under it, because a busy runner under -race can
+	// delay a role's timers by tens of milliseconds. The watchdog looks every
+	// quarter of the limit, so a check comes about every 250ms.
+	testWakeHungAfter = time.Second
 	// testEventEvery is how often a lively fake role emits.
 	testEventEvery = 20 * time.Millisecond
 	// safetyStop ends a fake role that nothing killed, so a missing watchdog
@@ -717,7 +722,7 @@ func newWakeRig(t *testing.T, withWake bool, script func(ctx context.Context, ri
 		}
 		return res, err
 	}
-	rig.h = hungHarness(t, testHungAfter, hr)
+	rig.h = hungHarness(t, testWakeHungAfter, hr)
 	rig.h.deps.Now = rig.clock.Now
 	if withWake {
 		w := newWake(rig.clock.Now, testWakeEvery, testWakeGap)
@@ -764,9 +769,11 @@ func TestWakeJumpDoesNotKillASilentRole(t *testing.T) {
 			return Result{}, ctx.Err()
 		}
 		rig.clock.jump(time.Hour)
-		// 200ms of real silence in all, under the 250ms limit. A watchdog that
-		// reads the jump as silence kills at its next tick, about 125ms in.
-		if !wait(ctx, 100*time.Millisecond) {
+		// 600ms of real silence in all, under the 1s limit, with 400ms to
+		// spare. A watchdog that reads the jump as silence kills at its next
+		// tick, at most a quarter of the limit after the jump, which is inside
+		// this wait.
+		if !wait(ctx, 500*time.Millisecond) {
 			return Result{}, ctx.Err()
 		}
 		return Result{}, nil
@@ -791,12 +798,13 @@ func TestSilenceAfterAWakeStillKills(t *testing.T) {
 	})
 	e := rig.h.start()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingLost || !strings.Contains(rec.Pending.Reason, "hung: no output for 250ms") {
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingLost || !strings.Contains(rec.Pending.Reason, "hung: no output for 1s") {
 		t.Fatalf("pending: %+v", rec.Pending)
 	}
-	// The 100ms before the jump count, so the kill comes 150ms or more after
-	// the jump; a watchdog that read the jump as silence would kill at once.
-	if gap := time.Duration(rig.killedAt.Load() - jumpedAt.Load()); gap < 100*time.Millisecond {
+	// The 100ms before the jump count, so the kill comes about 900ms after
+	// the jump. A watchdog that read the jump as silence would kill within a
+	// quarter of the limit, so the gap must be at least half the limit.
+	if gap := time.Duration(rig.killedAt.Load() - jumpedAt.Load()); gap < testWakeHungAfter/2 {
 		t.Errorf("killed %s after the jump", gap)
 	}
 }
@@ -804,7 +812,7 @@ func TestSilenceAfterAWakeStillKills(t *testing.T) {
 func TestSilenceBeforeAWakeIsStillCounted(t *testing.T) {
 	var jumpedAt atomic.Int64
 	rig := newWakeRig(t, true, func(ctx context.Context, rig *wakeRig) (Result, error) {
-		if !wait(ctx, 150*time.Millisecond) {
+		if !wait(ctx, 600*time.Millisecond) {
 			return Result{}, ctx.Err()
 		}
 		rig.clock.jump(time.Hour)
@@ -813,25 +821,25 @@ func TestSilenceBeforeAWakeIsStillCounted(t *testing.T) {
 	})
 	e := rig.h.start()
 	requireState(t, e, runrec.StatePaused)
-	// 150ms of silence came before the jump, so only about 100ms more is
+	// 600ms of silence came before the jump, so only about 400ms more is
 	// needed. A watchdog that forgot the earlier silence would wait for the
-	// whole 250ms after the jump.
-	if gap := time.Duration(rig.killedAt.Load() - jumpedAt.Load()); gap <= 0 || gap >= testHungAfter-20*time.Millisecond {
-		t.Errorf("killed %s after the jump, want under %s", gap, testHungAfter-20*time.Millisecond)
+	// whole 1s after the jump.
+	if gap := time.Duration(rig.killedAt.Load() - jumpedAt.Load()); gap <= 0 || gap >= testWakeHungAfter-20*time.Millisecond {
+		t.Errorf("killed %s after the jump, want under %s", gap, testWakeHungAfter-20*time.Millisecond)
 	}
 }
 
 func TestEventAfterAWakeResetsTheSilence(t *testing.T) {
 	rig := newWakeRig(t, true, func(ctx context.Context, rig *wakeRig) (Result, error) {
-		if !wait(ctx, 60*time.Millisecond) {
+		if !wait(ctx, 100*time.Millisecond) {
 			return Result{}, ctx.Err()
 		}
 		rig.clock.jump(time.Hour)
-		if !wait(ctx, 100*time.Millisecond) { // a watchdog that counts the jump kills here
+		if !wait(ctx, 600*time.Millisecond) { // a watchdog that counts the jump kills within a check step
 			return Result{}, ctx.Err()
 		}
 		rig.onEvent()
-		if !wait(ctx, 150*time.Millisecond) { // under the limit
+		if !wait(ctx, 700*time.Millisecond) { // under the limit from the event, but not from the start
 			return Result{}, ctx.Err()
 		}
 		return Result{}, nil
@@ -844,11 +852,11 @@ func TestEventAfterAWakeResetsTheSilence(t *testing.T) {
 func TestSilenceAfterAnEventAfterAWakeStillKills(t *testing.T) {
 	var eventAt atomic.Int64
 	rig := newWakeRig(t, true, func(ctx context.Context, rig *wakeRig) (Result, error) {
-		if !wait(ctx, 60*time.Millisecond) {
+		if !wait(ctx, 100*time.Millisecond) {
 			return Result{}, ctx.Err()
 		}
 		rig.clock.jump(time.Hour)
-		if !wait(ctx, 100*time.Millisecond) {
+		if !wait(ctx, 600*time.Millisecond) {
 			return Result{}, ctx.Err()
 		}
 		rig.onEvent()
@@ -859,8 +867,8 @@ func TestSilenceAfterAnEventAfterAWakeStillKills(t *testing.T) {
 	requireState(t, e, runrec.StatePaused)
 	// The silence counts from the event, not from before the jump: the kill
 	// comes a full limit after it.
-	if gap := time.Duration(rig.killedAt.Load() - eventAt.Load()); gap < testHungAfter-20*time.Millisecond {
-		t.Errorf("killed %s after the event, want about %s", gap, testHungAfter)
+	if gap := time.Duration(rig.killedAt.Load() - eventAt.Load()); gap < testWakeHungAfter-200*time.Millisecond {
+		t.Errorf("killed %s after the event, want about %s", gap, testWakeHungAfter)
 	}
 }
 
@@ -874,7 +882,7 @@ func TestSleepBeforeTheRoleStartedDoesNotHideAHang(t *testing.T) {
 	time.Sleep(3 * testWakeEvery)
 	e := rig.h.start()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || !strings.Contains(rec.Pending.Reason, "hung: no output for 250ms") {
+	if rec.Pending == nil || !strings.Contains(rec.Pending.Reason, "hung: no output for 1s") {
 		t.Fatalf("pending: %+v", rec.Pending)
 	}
 }
