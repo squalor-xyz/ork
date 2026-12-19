@@ -19487,3 +19487,5 @@
 {"when": "2026-12-19T04:49:50Z", "item": "S2115", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-19T14:05:23Z", "item": "S2116", "action": "add", "from": "", "to": "open", "note": "when an owner approves a fetch, the round brief should also name the allowed command form that performs it, or the fetch is blocked by the allowlist"}
 {"when": "2026-12-19T14:05:23Z", "item": "S2116", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-19T14:27:07Z", "item": "S2117", "action": "add", "from": "", "to": "open", "note": "adj: print one result line on success, such as \"lint: ok\", so an empty output is not the only sign of a clean lint"}
+{"when": "2026-12-19T14:27:08Z", "item": "S2117", "action": "promote", "from": "", "to": "", "note": ""}

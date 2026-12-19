@@ -1,0 +1,39 @@
+{
+  "id": "S2117",
+  "title": "adj: print one result line on success, such as \"lint: ok\", so an empty output is not the only sign of a clean lint",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on adj in ork run ork-20261219-142429-1495b2f9, project ainal, item S59:\n\nprint one result line on success, such as \"lint: ok\", so an empty output is not the only sign of a clean lint\n\nEvidence: `adj lint` printed no output; the exit status was inferred from the absence of an error, not seen"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
