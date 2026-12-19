@@ -19480,3 +19480,5 @@
 {"when": "2026-12-19T04:20:54Z", "item": "S1276", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-19T04:35:04Z", "item": "S1276", "action": "note", "from": "", "to": "", "note": "the spec-check brief lists each new Failing tests entry whos", "by": "Jon Robbins"}
 {"when": "2026-12-19T04:35:05Z", "item": "S1276", "action": "status", "from": "started", "to": "done", "note": "the spec-check brief lists each new Failing tests entry whose asserted brief section heading or Type.Field span the base already builds in the same package, under \"Failing tests the base may satisfy\"; full suite 7356 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-19T04:30:34Z", "item": "S2114", "action": "add", "from": "", "to": "open", "note": "grep: exclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note"}
+{"when": "2026-12-19T04:30:34Z", "item": "S2114", "action": "promote", "from": "", "to": "", "note": ""}

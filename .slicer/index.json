@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2114,
+  "next_id": 2115,
   "preamble": "",
   "passes": [
     {
@@ -95042,6 +95042,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d517ea06",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2114",
+      "title": "grep: exclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note",
+      "short_title": "grep: exclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1276",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-grep-107842da",
         "pass": "v1.6",
         "group": "",
         "reason": "",
