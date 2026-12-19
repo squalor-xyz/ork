@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1240, project ork, item S1240:\n\nflag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path\n\nEvidence: S1240's TestLocalRestartBriefUsesTheHandoff asserts a ## Handoff in the restart brief, which round.go:1114 (originalBrief + ...) already carries after S1244"
+      "body": "A slice can name a new failing test that the base code already satisfies, so the test cannot fail first and drives no change. The case that showed this is S1240: `TestLocalRestartBriefUsesTheHandoff` asserted a `## Handoff` section in the restart brief, which the base already built after S1244. The finished spec had to call that test a guard, with no code change.\n\nThe spec check should flag this before an implementer starts. ork's code does it, as an advisory list in the spec-check brief like the other spec lints. For each new test it looks up the brief section or struct field the entry asserts, and lists the ones the base already builds in the same package. The spec-check role then judges whether it is the same code path. This runs on the spec text. It does not replace the run of the tests against the base after implementation (`internal/engine/baseoverlay.go`)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/basesatisfied.go` (new)\n- `internal/engine/basesatisfied_test.go` (new)\n- `internal/engine/speccheck.go` (`runSpecCheckOnce`)\n- `docs/design.md`\n- `landed-changed/S1276.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All are in `internal/engine/basesatisfied_test.go`. The fixtures are a temporary Go project with a go.mod file.\n\n- `TestBaseSatisfiedFindsBuiltSection` (`internal/engine/basesatisfied_test.go`, new): a new test entry asserts `## Handoff`, and a non-test Go file that Files does not list, in the directory of a listed Go path, holds a string literal with that heading line. There is one finding, and it names the test, the span and the file with its line. A composite literal with the key Title and the value Handoff gives the same finding.\n- `TestBaseSatisfiedFindsBuiltStructField` (`internal/engine/basesatisfied_test.go`, new): a new test entry asserts a `Type.Field` span whose struct in that directory already declares the field, by Go name or by json tag name. There is one finding for each, naming the test, the span and the file.\n- `TestBaseSatisfiedSkipsUnbuiltAndOldTests` (`internal/engine/basesatisfied_test.go`, new): there is no finding in each of these cases:\n  - the heading is not built, or only a longer heading that starts with the same words is;\n  - the struct does not declare the field;\n  - a test file already declares the test name;\n  - the entry says `ork:passes-on-base`;\n  - the heading is only in a test file, or only in a directory that holds no Files Go path;\n  - the project has no go.mod file.\n- `TestSpecCheckBriefListsBaseSatisfiedTests` (`internal/engine/basesatisfied_test.go`, new): a spec check of a slice with a finding has exactly one section titled \"Failing tests the base may satisfy\" with a line that starts with the slice id. A slice with no finding gets no such section."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In the new `internal/engine/basesatisfied.go` (SPDX line first), add `baseSatisfiedFindings(root, raw string) []string`.\n2. Read the entries of the Failing tests section from `sliceChecklistSections`. An entry is a list item whose first token is a backticked Go test name (`testNameToken`), together with the indented lines under it.\n3. Keep only new tests: the names that `missingNamedTests(root, names)` returns, which no `_test.go` file declares. It returns nil without a go.mod file. Skip an entry that holds `ork:passes-on-base` (`baseOverlayGuardMarker`), since it is a declared guard.\n4. Search the non-test Go files in the directories of the Go paths of the Files section. Read the Files lines with `filesLine` and `lineAnchor` (local paths only), and take the directory of each local `.go` path even when that listed file is new or missing; unlike `structFieldFindings`, a directory counts without a listed file in it parsing. Skip a file in the directory that does not parse. The whole directory counts, not only the listed files: in the S1240 case the heading is in `brief.go`, and Files lists `round.go`.\n5. For each backticked span of a kept entry that starts with two hash marks and a space, the section is built when a string literal holds that exact heading as a whole line, or when a composite literal has the key Title with the heading's text as its value.\n6. For each backticked `Type.Field` span (`structFieldSpan`), the field is built when a struct of that name in those directories declares it by Go name or json tag name. Reuse `recordStructs`.\n7. Return one line for each test and built span, in the order of the Failing tests section, naming the test, the span and the `path:line` or path where it is built.\n8. Add `baseSatisfiedSection(findings map[string][]string) *BriefSection` with the title \"Failing tests the base may satisfy\", ordered by slice id, nil when there is nothing to list. Its closing text says:\n   - the base already builds what each line names, in the same package;\n   - the role reads whether it is on the path the test exercises, and whether the test asserts something new about it;\n   - when the base already satisfies the test, the role writes a `Finding:` line after the slice's `Ready` that says to restate what the test newly asserts, or to mark it a guard with `// ork:passes-on-base`;\n   - the list is advisory.\n9. In `runSpecCheckOnce` (`internal/engine/speccheck.go`), collect the findings for each item and append the section next to the `failingTestsOutsideFilesSection` one.\n10. In `docs/design.md`, add a new paragraph, with a blank line before and after it, after the paragraph on the Failing tests outside Files list. Mark it *proposed* with S1276, say what is listed and what is skipped, and cite (`internal/engine/basesatisfied.go`, `baseSatisfiedFindings`).\n11. Run `slicer changelog add S1276 --text 'The spec check lists a new failing test whose asserted brief section or struct field the base code already builds in the same package.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "The spec-check brief lists each new failing test whose asserted section or field the base already builds in the same package, and lists nothing for new behavior, existing tests or declared guards.\n\n- `go -C DIR test -run TestBaseSatisfiedFindsBuiltSection ./internal/engine` exits 0\n- `go -C DIR test -run TestBaseSatisfiedFindsBuiltStructField ./internal/engine` exits 0\n- `go -C DIR test -run TestBaseSatisfiedSkipsUnbuiltAndOldTests ./internal/engine` exits 0\n- `go -C DIR test -run TestSpecCheckBriefListsBaseSatisfiedTests ./internal/engine` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
     },
     {
       "heading": "Git",
