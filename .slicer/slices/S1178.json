@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixtures.go`\n- `internal/engine/clifixturefiles.go`\n- `internal/engine/clifixturefiles_test.go`\n- `internal/engine/speccheck.go`\n- `internal/cli/render_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",

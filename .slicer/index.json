@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2111,
+  "next_id": 2112,
   "preamble": "",
   "passes": [
     {
@@ -58965,7 +58965,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -58979,7 +58979,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -94929,6 +94929,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fcbfe6ad",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2111",
+      "title": "in the \"Reference paths not found\" advisory, skip paths named only in the Failing tests section, or label them as possible test inputs",
+      "short_title": "in the \"Reference paths not found\" advisory, skip paths named only in the Failing tests section, or label them as possible test inputs",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1178",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ebb0fc6d",
         "pass": "v1.6",
         "group": "",
         "reason": "",
