@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2115,
+  "next_id": 2116,
   "preamble": "",
   "passes": [
     {
@@ -87758,6 +87758,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "12273824-6186-4aad-9830-f094a693fd88",
+          "kind": "",
+          "text": "**2026-12-19** — repeat tool feedback (friction) from spec-check in spec check of S53, project ainal, item S53: allow read-only `slicer-go show` in the spec-check shell allowlist, or include folded-in slices in the brief. Evidence: `slicer-go show S58 --json --lean` was denied as requiring approval, while S53 folds in part of S58",
+          "created_at": "2026-12-19T04:46:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -95070,6 +95084,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-grep-107842da",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2115",
+      "title": "let the reviewer run one named unittest that the implementer added and that ork's check list does not cover",
+      "short_title": "let the reviewer run one named unittest that the implementer added and that ork's check list does not cover",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3115fa97",
         "pass": "v1.6",
         "group": "",
         "reason": "",

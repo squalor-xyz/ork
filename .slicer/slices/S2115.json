@@ -1,0 +1,39 @@
+{
+  "id": "S2115",
+  "title": "let the reviewer run one named unittest that the implementer added and that ork's check list does not cover",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261219-044623-8cef32cd, project ainal, item S53:\n\nlet the reviewer run one named unittest that the implementer added and that ork's check list does not cover\n\nEvidence: PYTHONPATH=eval python3 -m unittest eval.tests.test_report.Refusals.test_every_difference_is_reported -v was denied for lack of an approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
