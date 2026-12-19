@@ -1,0 +1,39 @@
+{
+  "id": "S2114",
+  "title": "grep: exclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Grep in ork run ork-20261219-042046-7ea066cc, project ork, item S1276:\n\nexclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note\n\nEvidence: a Grep with no glob over internal/ returned matches under .slicer/index.json and .slicer/log.jsonl before I narrowed it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

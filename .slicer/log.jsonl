@@ -19477,3 +19477,5 @@
 {"when": "2026-12-19T04:01:29Z", "item": "S1276", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
 {"when": "2026-12-19T04:01:38Z", "item": "S2076", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-19T04:08:19Z", "item": "S2076", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-19T04:30:34Z", "item": "S2114", "action": "add", "from": "", "to": "open", "note": "grep: exclude .slicer/ and decisions/ from whole-worktree Grep by default, or name them in the brief's allowed-search note"}
+{"when": "2026-12-19T04:30:34Z", "item": "S2114", "action": "promote", "from": "", "to": "", "note": ""}
