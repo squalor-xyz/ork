@@ -78,7 +78,9 @@ func TestCLIFixtureSection(t *testing.T) {
 	}
 }
 
-func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
+// cliFixtureBrief runs the spec check over S10, whose Implement is implement,
+// and S11, and returns the brief. The checkout holds the table file.
+func cliFixtureBrief(t *testing.T, implement string) string {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
@@ -88,7 +90,7 @@ func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
 				{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[]`},
 				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10",
 					[2]string{"Files", "- `internal/cli/render_test.go`"},
-					[2]string{"Implement", "8. internal/cli/render_test.go: add the `auto-status` fixture."})},
+					[2]string{"Implement", implement})},
 				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
 			}
 		}
@@ -102,6 +104,11 @@ func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
 	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
 		t.Fatal(err)
 	}
+	return brief
+}
+
+func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
+	brief := cliFixtureBrief(t, "8. internal/cli/render_test.go: add the `auto-status` fixture.")
 	const heading = "\n## New CLI render fixtures\n"
 	if n := strings.Count(brief, heading); n != 1 {
 		t.Fatalf("got %d CLI fixture sections, want 1:\n%s", n, brief)
@@ -112,6 +119,76 @@ func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
 		t.Fatalf("missing CLI fixture finding: %s", body)
 	}
 	if strings.Contains(body, "S11") {
+		t.Fatalf("S11 has a finding: %s", body)
+	}
+}
+
+func cliFixturePathWant(path string) string {
+	return "- `" + path + "` is listed for `cliRenderFixtureFiles`, but `TestCLIRenderFixtureFilesCoverEveryFixture` accepts only a non-test `.go` file directly under `internal/cli` or `internal/relayreport`."
+}
+
+func TestCLIFixturePathFindings(t *testing.T) {
+	const table = "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{{\"status\", []string{\"internal/cli/statusfmt.go\"}}}\n"
+	for _, tc := range []struct {
+		name, implement string
+		noFile          bool
+		want            []string
+	}{
+		{name: "table literal allowed", implement: "8. Add {\"auto\", []string{\"internal/cli/auto.go\"}} to cliRenderFixtureFiles."},
+		{name: "relayreport allowed", implement: "8. Add internal/relayreport/dashboard.go to cliRenderFixtureFiles."},
+		{name: "missing allowed file", implement: "8. Add internal/cli/missing.go to cliRenderFixtureFiles."},
+		{name: "rejected paths", implement: "8. Add `internal/relayreport/dashboard.html`, `internal/cli/render_test.go`, `internal/cli/testdata/x.go` and `internal/engine/status.go` to cliRenderFixtureFiles.",
+			want: []string{cliFixturePathWant("internal/relayreport/dashboard.html"), cliFixturePathWant("internal/cli/render_test.go"), cliFixturePathWant("internal/cli/testdata/x.go"), cliFixturePathWant("internal/engine/status.go")}},
+		{name: "table file", implement: "8. Add the entries to cliRenderFixtureFiles in internal/engine/clifixtures.go."},
+		{name: "rejected path in other sentence", implement: "8. Add the status entry to cliRenderFixtureFiles. Edit internal/cli/render_test.go; keep it."},
+		{name: "no table name", implement: "8. Edit internal/cli/render_test.go to add the status fixture."},
+		{name: "named twice in order", implement: "8. Add internal/cli/testdata/x.go to cliRenderFixtureFiles.\n9. Add internal/cli/testdata/x.go and internal/engine/status.go to cliRenderFixtureFiles.",
+			want: []string{cliFixturePathWant("internal/cli/testdata/x.go"), cliFixturePathWant("internal/engine/status.go")}},
+		{name: "no clifixtures file", implement: "8. Add internal/cli/render_test.go to cliRenderFixtureFiles.", noFile: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if !tc.noFile {
+				writeWireMethodFile(t, root, cliFixturesPath, table)
+			}
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", tc.implement})
+			if got := cliFixturePathFindings(root, raw); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCLIFixturePathSection(t *testing.T) {
+	for name, findings := range map[string]map[string][]string{"nil": nil, "empty lists": {"S1": nil}} {
+		t.Run(name, func(t *testing.T) {
+			if got := cliFixturePathSection(findings); got != nil {
+				t.Fatalf("empty findings: %+v", got)
+			}
+		})
+	}
+	got := cliFixturePathSection(map[string][]string{"S2": {"- z"}, "S1": {"- x", "- y"}, "S0": nil})
+	want := &BriefSection{
+		Title: "CLI render fixture paths the table test rejects",
+		Body:  "- S1: x\n- S1: y\n- S2: z\n\nFor each line above, write a Finding: line after the slice's Ready: correct the path in Implement to a non-test `.go` file directly under `internal/cli` or `internal/relayreport`. This list is advisory.",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v; want %+v", got, want)
+	}
+}
+
+func TestSpecCheckBriefListsRejectedCLIFixturePaths(t *testing.T) {
+	brief := cliFixtureBrief(t, "8. Add `internal/cli/render_test.go` to cliRenderFixtureFiles.")
+	const heading = "\n## CLI render fixture paths the table test rejects\n"
+	if n := strings.Count(brief, heading); n != 1 {
+		t.Fatalf("got %d sections, want 1:\n%s", n, brief)
+	}
+	_, body, _ := strings.Cut(brief, heading)
+	body, _, _ = strings.Cut(body, "\n## ")
+	if !strings.Contains(body, "- S10: `internal/cli/render_test.go` is listed for") {
+		t.Fatalf("missing S10 finding: %s", body)
+	}
+	if strings.Contains(body, "- S11") {
 		t.Fatalf("S11 has a finding: %s", body)
 	}
 }

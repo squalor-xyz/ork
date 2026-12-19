@@ -1874,7 +1874,7 @@ func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 		for _, file := range files {
 			dir, base := filepath.Split(file)
 			local := map[string]string{"internal/cli/": base, "internal/relayreport/": filepath.Join("..", "relayreport", base)}[dir]
-			if local == "" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
+			if !engine.CLIFixturePathAllowed(file) {
 				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli or internal/relayreport", view.name, file)
 				continue
 			}

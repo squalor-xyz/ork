@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"maps"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -153,6 +154,16 @@ func worktreeRenderFixtureNames(worktree string) []string {
 
 // cliFixturesPath is the file that holds cliRenderFixtureFiles.
 const cliFixturesPath = "internal/engine/clifixtures.go"
+
+// CLIFixturePathAllowed reports whether cliRenderFixtureFiles may list file: a
+// non-test .go file directly under internal/cli or internal/relayreport (S1178,
+// *proposed*). It does not check that the file exists, because a slice may
+// create it. TestCLIRenderFixtureFilesCoverEveryFixture and the spec check share
+// this rule.
+func CLIFixturePathAllowed(file string) bool {
+	dir, base := path.Split(file)
+	return (dir == "internal/cli/" || dir == "internal/relayreport/") && strings.HasSuffix(base, ".go") && !strings.HasSuffix(base, "_test.go")
+}
 
 // worktreeCLIFixtureFiles returns the cliRenderFixtureFiles table of the
 // worktree's cliFixturesPath, in order, so the UI brief maps a changed file to

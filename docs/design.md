@@ -3348,6 +3348,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
     advisory.
 
+    (S1178, *proposed*): when a slice's Implement sentence names
+    `cliRenderFixtureFiles` and lists a path that
+    `TestCLIRenderFixtureFilesCoverEveryFixture` would reject, the spec check
+    brief lists it under `## CLI render fixture paths the table test rejects`.
+    The rule is a non-test `.go` file directly under `internal/cli` or
+    `internal/relayreport`, the same rule the test uses. Only the sentences
+    that name the table are read, and the table's own file is skipped
+    (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
+    is advisory.
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`

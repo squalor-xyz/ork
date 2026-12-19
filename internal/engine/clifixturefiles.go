@@ -16,6 +16,11 @@ var (
 	cliFixtureName  = regexp.MustCompile(`^[a-z][a-z0-9]*(-[a-z0-9]+)+$`)
 	cliFixtureWord  = regexp.MustCompile(`^[a-z][a-z0-9]+$`)
 	fixtureWordText = regexp.MustCompile(`\bfixture`)
+	// cliFixturePathToken is a relative file path with a slash and an extension
+	// (S1178, *proposed*).
+	cliFixturePathToken = regexp.MustCompile(`(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.[A-Za-z0-9]+`)
+	// cliFixtureSentenceEnd is a period or semicolon followed by white space.
+	cliFixtureSentenceEnd = regexp.MustCompile(`[.;]\s+`)
 )
 
 // cliFixtureFindings lists the backticked names that an Implement line about
@@ -78,4 +83,55 @@ func cliFixtureSection(findings map[string][]string) *BriefSection {
 	}
 	b.WriteString("\nFor each line above, write a Finding: line after the slice's Ready: add `" + cliFixturesPath + "` to Files and an Implement step that adds the fixture and the files that print it. This list is advisory.")
 	return &BriefSection{Title: "New CLI render fixtures", Body: b.String()}
+}
+
+// cliFixturePathFindings lists each path that an Implement sentence naming
+// cliRenderFixtureFiles adds and that CLIFixturePathAllowed rejects, once, in
+// first-seen order (S1178, *proposed*). Other sentences and the table's own
+// file are skipped. It returns nil for a checkout without that file.
+func cliFixturePathFindings(root, raw string) []string {
+	if info, err := os.Stat(filepath.Join(root, cliFixturesPath)); err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	var findings []string
+	var seen []string
+	for _, line := range strings.Split(ImplementBody(raw), "\n") {
+		for _, sentence := range cliFixtureSentenceEnd.Split(line, -1) {
+			if !strings.Contains(sentence, "cliRenderFixtureFiles") {
+				continue
+			}
+			for _, file := range cliFixturePathToken.FindAllString(sentence, -1) {
+				if file == cliFixturesPath || CLIFixturePathAllowed(file) || slices.Contains(seen, file) {
+					continue
+				}
+				seen = append(seen, file)
+				findings = append(findings, "- `"+file+"` is listed for `cliRenderFixtureFiles`, but `TestCLIRenderFixtureFilesCoverEveryFixture` accepts only a non-test `.go` file directly under `internal/cli` or `internal/relayreport`.")
+			}
+		}
+	}
+	return findings
+}
+
+// cliFixturePathSection builds the advisory section of the rejected fixture
+// paths in slice id order (S1178, *proposed*), or returns nil when no slice has
+// a finding.
+func cliFixturePathSection(findings map[string][]string) *BriefSection {
+	var ids []string
+	for id, list := range findings {
+		if len(list) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
+	var b strings.Builder
+	for _, id := range ids {
+		for _, finding := range findings[id] {
+			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
+		}
+	}
+	b.WriteString("\nFor each line above, write a Finding: line after the slice's Ready: correct the path in Implement to a non-test `.go` file directly under `internal/cli` or `internal/relayreport`. This list is advisory.")
+	return &BriefSection{Title: "CLI render fixture paths the table test rejects", Body: b.String()}
 }

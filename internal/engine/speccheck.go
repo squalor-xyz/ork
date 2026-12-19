@@ -474,6 +474,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	stateLines := map[string][]string{}
 	bareLines := map[string][]string{}
 	fixtureLines := map[string][]string{}
+	fixturePathLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
 	rewriteLines := map[string][]string{}
@@ -528,6 +529,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		}
 		bareLines[id] = append(bareLines[id], portedNameFindings(root, string(raw), ownGranted)...)
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
+		fixturePathLines[id] = cliFixturePathFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
 		missing, err := missingCitedPaths(raw, root, worktreePath(cfg.Project, id), filepath.Dir(d.Store.Dir))
@@ -629,6 +631,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := cliFixtureSection(fixtureLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := cliFixturePathSection(fixturePathLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := reportSuffixSection(suffixLines); s != nil {
