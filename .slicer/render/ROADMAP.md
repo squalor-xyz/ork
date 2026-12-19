@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2113 items · — 489 · done 1130 · retired 494
+2113 items · — 488 · done 1131 · retired 494
 
 ## v1.6
 
@@ -99,7 +99,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 45 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 46 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
 | 47 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
-| 48 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path | M | 2 |  | discovered from S1240 | — |
+| 48 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path | M | 2 |  | discovered from S1240 | done |
 | 49 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
 | 50 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | discovered from S1210 | — |
 | 51 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |

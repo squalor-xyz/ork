@@ -464,6 +464,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	driftLines := map[string][]string{}
 	newLines := map[string][]string{}
 	testLines := map[string][]string{}
+	baseLines := map[string][]string{}
 	promptLines := map[string][]string{}
 	seqLines := map[string][]string{}
 	callLines := map[string][]string{}
@@ -514,6 +515,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		driftLines[id] = fileAnchorDrift(ctx, d, root, root, id, sliceChecklistSections(string(raw))["Files"])
 		newLines[id] = newFilesThatExist(root, string(raw))
 		testLines[id] = failingTestsOutsideFiles(string(raw))
+		baseLines[id] = baseSatisfiedFindings(root, string(raw))
 		promptLines[id] = promptHelperFindings(root, string(raw))
 		seqLines[id] = replySequenceFindings(root, string(raw))
 		callLines[id] = callCountFindings(root, string(raw))
@@ -598,6 +600,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := missingCitedSection(missingLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := baseSatisfiedSection(baseLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := failingTestsOutsideFilesSection(testLines); s != nil {

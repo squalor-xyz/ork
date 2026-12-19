@@ -3277,6 +3277,18 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1276, *proposed*): the spec check brief lists under
+    `## Failing tests the base may satisfy` each new test of a Failing tests
+    entry that asserts a brief section heading (`## TEXT`) or a `Type.Field`
+    span the base already builds in the same package. A heading is built by a
+    string literal that holds it as a whole line, or by a key Title whose value
+    is its text, in a non-test Go file of a directory that holds a Files Go path.
+    A field is built by a struct of that name in such a directory that declares
+    it by Go name or json tag name. Each line names the test, the span and the
+    place it is built. A test whose entry says `ork:passes-on-base` is skipped,
+    and so is a project with no go.mod file. The list is advisory
+    (`internal/engine/basesatisfied.go`, `baseSatisfiedFindings`).
+
     (S1227, *proposed*): the spec check brief lists under
     `## Tests on changed templates` each `_test.go` file outside a slice's
     Files section that holds a backticked span of its Implement section, at

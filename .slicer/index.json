@@ -63290,10 +63290,25 @@
       "id": "S1276",
       "title": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path",
       "short_title": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f054e998-4616-4d5f-8dcf-fba655142b20",
+          "kind": "",
+          "text": "**2026-12-19** — the spec-check brief lists each new Failing tests entry whose asserted brief section heading or Type.Field span the base already builds in the same package, under \"Failing tests the base may satisfy\"; full suite 7356 passed, 0 failed.",
+          "created_at": "2026-12-19T04:35:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -63311,7 +63326,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
