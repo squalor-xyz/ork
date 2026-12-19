@@ -1,0 +1,39 @@
+{
+  "id": "S2116",
+  "title": "when an owner approves a fetch, the round brief should also name the allowed command form that performs it, or the fetch is blocked by the allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261219-035845-e9e866b0, project ainal, item S56:\n\nwhen an owner approves a fetch, the round brief should also name the allowed command form that performs it, or the fetch is blocked by the allowlist\n\nEvidence: owner answer \"Fetch it\" allowed one fetch, but the allowed Bash forms have no fetch command and ToolSearch finds no WebFetch"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

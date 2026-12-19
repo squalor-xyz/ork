@@ -19485,3 +19485,5 @@
 {"when": "2026-12-19T04:46:22Z", "item": "S1896", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
 {"when": "2026-12-19T04:49:49Z", "item": "S2115", "action": "add", "from": "", "to": "open", "note": "let the reviewer run one named unittest that the implementer added and that ork's check list does not cover"}
 {"when": "2026-12-19T04:49:50Z", "item": "S2115", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-19T14:05:23Z", "item": "S2116", "action": "add", "from": "", "to": "open", "note": "when an owner approves a fetch, the round brief should also name the allowed command form that performs it, or the fetch is blocked by the allowlist"}
+{"when": "2026-12-19T14:05:23Z", "item": "S2116", "action": "promote", "from": "", "to": "", "note": ""}
