@@ -1,0 +1,39 @@
+{
+  "id": "S2113",
+  "title": "state in the brief that scripts/check.sh must be run as the relative form, since the absolute-path form is denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261219-035845-e9e866b0, project ainal, item S56:\n\nstate in the brief that scripts/check.sh must be run as the relative form, since the absolute-path form is denied\n\nEvidence: bash /home/jon/code/squalor-xyz/ainal/.worktrees/S56/scripts/check.sh was denied; bash scripts/check.sh from the worktree ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

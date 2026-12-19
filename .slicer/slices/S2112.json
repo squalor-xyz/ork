@@ -1,0 +1,39 @@
+{
+  "id": "S2112",
+  "title": "flag or handle a `grep -c` Check whose expected output is 0, so that its exit status is not read as a failure",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S56, project ainal, item S56:\n\nflag or handle a `grep -c` Check whose expected output is 0, so that its exit status is not read as a failure\n\nEvidence: S56 Check `grep -c \"not added yet\" README.md` expects output 0, and grep exits 1 when the count is 0; I did not verify whether ork judges this line by output or by exit status"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
