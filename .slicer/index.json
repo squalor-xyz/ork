@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2142,
+  "next_id": 2143,
   "preamble": "",
   "passes": [
     {
@@ -96520,6 +96520,49 @@
           "kind": "",
           "text": "**2026-12-20** — adj 1344 (A/B qwen3.6-35b-a3b vs Muse Glimmer 1.5) and adj 1345 (eval set: S364-style micro-task plus ~6 recent local-fit slices incl. S1791). Start each from its recorded base commit with the same brief, 1 or N concurrent; table: gate pass, stalls, no-output exits, turns, tokens, time to first token, tok/s, wall time. Uses S2136 metrics; turns S364's hand measurement into code. Needs owner design of output if unclear. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20).",
           "created_at": "2026-12-20T21:14:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2142",
+      "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
+      "short_title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "6b6f4925-6664-4b7e-98ca-cbfe71a405a6",
+          "kind": "",
+          "text": "**2026-12-20** — Jon 2026-12-20 chat ('Yes'): spec-draft and run questions sat 9 h unanswered because only the outer session answers them by hand. Standing delegation: take the recommendation for routine questions (wording, test shape, check semantics, filing or merging feedback); only major calls wait (new dependency, reversing a decided adj record, release/tag/vendor timing, destructive or external actions, project direction, widening an allowlist). Needs owner design: how a question is classed routine vs major, a per-project setting, and the adj record shape. Related: S1759 (ork ai tick guide).",
+          "created_at": "2026-12-20T21:19:57Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

@@ -19667,3 +19667,5 @@
 {"when": "2026-12-20T21:14:27Z", "item": "S2140", "action": "note", "from": "", "to": "", "note": "Needs S2136. Rounds before and after a model swap must be to", "by": "Jon Robbins"}
 {"when": "2026-12-20T21:14:28Z", "item": "S2141", "action": "add", "from": "", "to": "open", "note": "Replay a fixed local eval set against a chosen local row and print a comparison table"}
 {"when": "2026-12-20T21:14:28Z", "item": "S2141", "action": "note", "from": "", "to": "", "note": "adj 1344 (A/B qwen3.6-35b-a3b vs Muse Glimmer 1.5) and adj 1", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:19:57Z", "item": "S2142", "action": "add", "from": "", "to": "open", "note": "Autopilot answers routine owner questions with the recommendation under a standing delegation"}
+{"when": "2026-12-20T21:19:57Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-20 chat ('Yes'): spec-draft and run questions sa", "by": "Jon Robbins"}
