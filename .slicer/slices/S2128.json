@@ -1,6 +1,6 @@
 {
-  "id": "S1262",
-  "title": "allow listing the staged python-ref directory with ls or Glob",
+  "id": "S2128",
+  "title": "flag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-015149-e228a5f9, project slicer-go, item S14:\n\nallow listing the staged python-ref directory with ls or Glob\n\nEvidence: `ls /home/jon/.local/state/ork/t/32d23b63f504a404/1e47cdaaaf5efcd7/python-ref` was denied as outside the allowed directories, though Grep and Read work on it."
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261220-053312-d2547eb7, project ork, item S1206:\n\nflag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout\n\nEvidence: states.go:2095 cites adj 1339; adj show 1339 prints record not found; Cited decisions in the brief omitted it silently"
     },
     {
       "heading": "Files",

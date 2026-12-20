@@ -2062,6 +2062,15 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		return pause(err)
 	}
 	rows := sliceChecks(string(raw), rec.Worktree, dir)
+	// S1206 (adj 1309): a refused row may take a path the slice cites outside the
+	// worktree. The paths are read only when a row is refused.
+	if slices.ContainsFunc(rows, func(r sliceCheck) bool { return r.notRun != "" }) {
+		paths, err := e.checkRowPaths(ctx, rec)
+		if err != nil {
+			return pause(err)
+		}
+		rows = sliceChecks(string(raw), rec.Worktree, dir, paths...)
+	}
 	if len(rows) == 0 {
 		return checkRun{ok: true}, false, nil
 	}
@@ -2083,9 +2092,11 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		}
 		if len(previous) >= len(rows) {
 			previous = previous[len(previous)-len(rows):]
+			// S1206 (adj 1309; adj 1339, checks.cited-batch-reuse): a batch with a cited row is never
+			// reused whole, since the product fingerprint does not cover the reference tree.
 			match := true
 			for i, c := range previous {
-				match = match && c.Command == rows[i].command && c.ProductSHA256 == fingerprint
+				match = match && !rows[i].cited && c.Command == rows[i].command && c.ProductSHA256 == fingerprint
 			}
 			if match {
 				red := ""
@@ -2131,8 +2142,9 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		// S1555: only a plain row that expects exit 0 reuses a green result.
 		var source runrec.CheckRecord
 		reused := false
-		// S1642: a row that runs in a subfolder never reuses the root tree key.
-		if notRun == "" && dir == rec.Worktree && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" {
+		// S1642: a row that runs in a subfolder never reuses the root tree key. S1206:
+		// nor does a row that takes a cited path, which the tree key does not cover.
+		if notRun == "" && dir == rec.Worktree && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" && !row.cited {
 			if stale {
 				treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
 				stale = false

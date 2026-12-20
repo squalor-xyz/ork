@@ -2,7 +2,7 @@
 {
   "id": 242,
   "title": "S301: how parallel local roles use a local run whole-run reservation",
-  "status": "decided",
+  "status": "superseded",
   "key": "roles.local-model.pool-accounting",
   "decided_by": "Jon",
   "via": "interactive question, relay session 8d711f67, 2026-11-09",
@@ -25,6 +25,7 @@
   },
   "decision": "1",
   "rationale": "Owner picked the recommended option for S301 on 2026-11-09.",
+  "superseded_by": 1341,
   "refs": [
     "S301"
   ],
@@ -36,6 +37,11 @@
     {
       "date": "2026-11-09",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "by 1341"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "id": "S1294",
-  "title": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section",
+  "id": "S2132",
+  "title": "Match the allowlist for scripts run from an absolute path, or name the relative form in the brief",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1279, project ork, item S1279:\n\ndo not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section\n\nEvidence: brief lists \"state.from: not found\" and \"state.to: not found\"; these are code identifiers in S1279's Implement (dashboard.js:706-707), not decision keys"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261220-121412-83f3bf9a, project ainal, item S20:\n\nMatch the allowlist for scripts run from an absolute path, or name the relative form in the brief\n\nEvidence: bash with the absolute path to scripts/fetch-tools.sh was denied as needing approval; the allowed relative form bash scripts/fetch-tools.sh ran"
     },
     {
       "heading": "Files",

@@ -1,0 +1,39 @@
+{
+  "id": "S1242",
+  "title": "allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer of ork run ork-20261205-011035-014ff3b4 (project slicer-go, item S17) reported that `go build ./...`, listed in that project's AGENTS.md commands, was denied as requiring approval. S1627, now absorbed into this slice, reported the same denial for a Check line that names go build.\n\nThe owner decided plain-and-c (adj 1312, `launch.implementer-go-build`): the go preset allows exactly `go build ./...` and exactly `go -C WORKTREE build ./...`, the second pinned to the run's worktree at launch. Neither entry admits another flag or package. The accepted consequence is that in a module whose only package is main, the command writes the binary into the module directory. This changes the \"go build stays out\" reasoning recorded with the go run entry (adj 1010) for these two exact forms only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go`\n- `internal/engine/perm_test.go`\n- `internal/engine/engine_test.go`\n- `docs/design.md`\n- `landed-changed/S1242.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestImplementerPresetGoAllowsGoBuild (new, in `internal/engine/perm_test.go`): with an empty check command, the go preset holds the two entries `Bash(go build ./...)` and `Bash(go -C * build ./...)`. After `PinGitC` with worktree /w, some entry matches `go build ./...` and some entry matches `go -C /w build ./...`. No entry matches `go build`, `go build ./cmd/ork`, `go build -o bin ./...`, `go build ./... -o bin`, `go -C /x build ./...`, `go -C /w/sub build ./...` or `go -C /w build -o /w/bin ./...`. The python preset holds no entry that matches either allowed command.\n- TestDefaultImplementerAllowlistIsExactlyTheDecidedOne (existing, updated): the expected list holds the two new entries directly after `Bash(go -C * doc*)` and before `Bash(gofmt *)`.\n- TestChecksWithoutACheckCommandRunOnlySlicerCheck (existing, updated, in `internal/engine/engine_test.go`): the implementer's allowlist has 36 entries (the go preset's 35 and the go run entry), up from 34."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/perm.go`, `ImplementerPreset`, case \"go\": add `Bash(go build ./...)` and `Bash(go -C * build ./...)` directly after `Bash(go -C * doc*)`. Neither ends in `*` after `./...`, so each matches that command only. `PinGitC` already pins the `go -C *` template at launch and drops it for a worktree it cannot pin, so it needs no change. Add nothing to `LocalReadOnlyAllowlist`, `ImplementerGoRun` or the python preset. A part gets both entries through `partAllowlist`.\n2. In the same file, extend the `ImplementerPreset` comment: the two go build entries are S1242, adj 1312. State the residual risk: in a module whose only package is main, go build writes the binary into the module directory, where it shows as an untracked file. The `*` of the template stands for the worktree only.\n3. In the `ImplementerGoRun` comment, rewrite the \"go build stays out\" sentences. They must say that the go run entry admits no go build form, and that the only go build entries are the two exact ones in the go preset (adj 1312).\n4. Add the new test and update the two existing tests named in Failing tests. The comment above `TestImplementerGoRunMatchesOnlyTheRunForm` stays, because it speaks of the go run entry alone.\n5. In `docs/design.md`, in the implementer allowlist text: add the two entries to the list of default entries, citing S1242 and adj 1312. Change \"seven Go entries\" to \"nine Go entries\" and add both to that list. Replace \"no go build form is allowed, because each writes a file\" with a statement that the go run entry admits no build form and that the go preset allows only the two exact go build commands, which may write a binary as described above. Say there that this is (`internal/engine/perm.go`, `ImplementerPreset`). Change existing lines and do not insert a bare line into a paragraph. A stored list gets the entries only when `ork projects set NAME --preset go` is run again, which the text there already says.\n6. Write the changelog entry with `slicer changelog add S1242 --text 'The go preset lets an implementer run go build ./... and go -C WORKTREE build ./..., and no other go build form.'`\n\nRemoved phrases: \"go build stays out\", \"no go build form is allowed\", \"seven Go entries\""
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an implementer of a go-preset project can run go build over all packages, plain or with -C on its own worktree, without a denial, and every other go build form is still refused.\n\n- `go -C DIR test -run TestImplementerPresetGoAllowsGoBuild ./internal/engine` passes.\n- `go -C DIR test -run TestDefaultImplementerAllowlistIsExactlyTheDecidedOne ./internal/engine` passes.\n- `go -C DIR test -run TestChecksWithoutACheckCommandRunOnlySlicerCheck ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

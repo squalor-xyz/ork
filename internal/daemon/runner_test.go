@@ -930,6 +930,81 @@ func TestClaudeRunnerGivesTheReviewerTheRefsCompare(t *testing.T) {
 	}
 }
 
+// TestClaudeRunnerListsRefsDirs (S1262, adj 1328): a Claude round with a refs
+// dir gets exact ls entries for the dir and each directory directly under it, on
+// claude and claude-local, for a read-only reviewer and a write implementer. A
+// file, a deeper directory and a directory whose name holds a comma get none, and
+// a round without a refs dir gets none. The hook allowlist holds them wherever
+// the round has a hook.
+func TestClaudeRunnerListsRefsDirs(t *testing.T) {
+	refs := t.TempDir()
+	for _, rel := range []string{"python-ref/src/ids.py", "top.txt", "a,b/x.txt"} {
+		path := filepath.Join(refs, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const worktree = "/work/tree"
+	entries := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")"}
+	lsEntries := func(list []string) []string {
+		var out []string
+		for _, entry := range list {
+			if strings.HasPrefix(entry, "Bash(ls ") {
+				out = append(out, entry)
+			}
+		}
+		return out
+	}
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, tc := range []struct {
+			name, role string
+			refsDir    string
+			readOnly   bool
+			want       bool
+		}{
+			{"reviewer", engine.RoleReviewer, refs, true, true},
+			{"write implementer", engine.RoleImplementer, refs, false, true},
+			{"without RefsDir", engine.RoleImplementer, "", false, false},
+		} {
+			t.Run(vendor+"/"+tc.name, func(t *testing.T) {
+				var spec claude.Spec
+				var hook []string
+				r := claudeRunner{
+					approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+						hook = lsEntries(allow)
+						return "hook", func() []runrec.DeniedCommand { return nil }, nil
+					},
+					round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+						spec = s
+						return claude.Round{Class: claude.ClassOK}, nil
+					},
+				}
+				req := engine.Request{Vendor: vendor, Role: tc.role, ReadOnly: tc.readOnly, Worktree: worktree, TempDir: t.TempDir(), RefsDir: tc.refsDir, Brief: "brief"}
+				if _, err := r.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+				var want []string
+				if tc.want {
+					want = entries
+				}
+				if got := lsEntries(spec.Allowlist); !slices.Equal(got, want) {
+					t.Errorf("Spec ls entries = %q, want %q", got, want)
+				}
+				var hookWant []string
+				if tc.want && (vendor == "claude-local" || !tc.readOnly) {
+					hookWant = entries
+				}
+				if !slices.Equal(hook, hookWant) {
+					t.Errorf("hook ls entries = %q, want %q", hook, hookWant)
+				}
+			})
+		}
+	}
+}
+
 // cloudLauncher installs a fake cloud claude that records its argv, waits for
 // the release file when one is named, then prints one result. It uses shell
 // builtins only, because PATH holds nothing but its directory.

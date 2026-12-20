@@ -401,6 +401,24 @@ func (e *Engine) ownerReadPaths(rec runrec.Record) []string {
 	return slices.Compact(out)
 }
 
+// checkRowPaths returns the paths outside the worktree that a Check row may take
+// (S1206, adj 1309): the cited paths that exist, and the owner's read grants (adj
+// 1274). It reads the slice from the project root, so a role's slicer edit on its
+// branch cannot widen the set (adj 1029). A missing path is left out, so its row
+// stays not run and the run does not pause.
+func (e *Engine) checkRowPaths(ctx context.Context, rec runrec.Record) ([]string, error) {
+	raw, err := e.d.Slicer.ShowRaw(ctx, e.proj.Path, rec.Item)
+	if err != nil {
+		return nil, err
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	granted, _ := citedPaths(raw, e.proj.Path, rec.Worktree, home, filepath.Dir(filepath.Dir(e.run.Dir())))
+	return withReadGrants(granted, e.ownerReadPaths(rec)), nil
+}
+
 // citedOnly returns the paths of cited that the owner did not grant (adj 1274), so
 // the brief names the slice's own cited paths apart from the grants.
 func citedOnly(cited, owner []string) []string {

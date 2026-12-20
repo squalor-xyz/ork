@@ -46,7 +46,9 @@ type ApprovalPolicy struct {
 	PathsOnly bool
 	// RefsDir is the run's read-only reference copies dir (S1223, adj 959).
 	// Read, Grep and Glob may name a path under it; every other use of such a
-	// path is still outside the worktree.
+	// path is still outside the worktree. An exact `ls` Allowlist entry may name
+	// it too (S1262, adj 1328): the runner adds one for the dir and each directory
+	// directly under it, and no flag or deeper path matches.
 	RefsDir string
 	// CitedPaths are the files and dirs outside the worktree the slice cites
 	// (adj 1029). Read, Grep and Glob may name them and, for a cited file, its
@@ -171,12 +173,14 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		// S1111, adj 988: one `ork api outline|sym|refs` command may name a
 		// path under the run's refs dir. S1135, adj 1273: it may also name a
 		// cited file or a path under a cited dir. No other command or subcommand
-		// may.
+		// may, except an exact `ls` entry for the refs dir (S1262, adj 1328, below).
 		apiRead := operators == "" && len(tokens) >= 3 && tokens[0].text == "ork" && tokens[1].text == "api" &&
 			(tokens[2].text == "outline" || tokens[2].text == "sym" || tokens[2].text == "refs")
 		// adj 1029: only a command the allowlist holds word for word, such as an
-		// admitted Check line, may name a cited path.
+		// admitted Check line, may name a cited path. S1262 (adj 1328): an exact
+		// `ls` entry, the refs dir listing, may name a path under the refs dir.
 		exact := slices.Contains(p.Allowlist, "Bash("+in.Command+")")
+		lsRefs := exact && len(tokens) > 0 && tokens[0].text == "ls"
 		// adj 1268, S1130: the reviewer's own script may name a refs or cited path.
 		tempPy := p.tempPythonRun(tokens, operators)
 		// The grant's command may hold no `..` (adj 1268). The cloud deny rule
@@ -195,7 +199,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
+				if !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(lsRefs && p.inRefs(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
 					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
 				}
 			}

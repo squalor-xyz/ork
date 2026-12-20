@@ -1,0 +1,39 @@
+{
+  "id": "S2135",
+  "title": "compare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261220-051425-7c1c0bea, project ork, item S2098:\n\ncompare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches\n\nEvidence: step 16 lists `KEY is already dropped` and others, and feedback.go:76-84 prints different text that went unnoticed for four rounds"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

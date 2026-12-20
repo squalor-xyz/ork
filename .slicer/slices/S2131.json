@@ -1,0 +1,39 @@
+{
+  "id": "S2131",
+  "title": "allow python3 -I -c for read-only one-liners under the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261220-115713-0ae9407c, project ainal, item S19:\n\nallow python3 -I -c for read-only one-liners under the worktree\n\nEvidence: a python3 -I -c command that dumped the task.json files was denied for needing approval; I had to write a script to the temp dir instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

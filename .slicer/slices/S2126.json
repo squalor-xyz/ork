@@ -1,0 +1,39 @@
+{
+  "id": "S2126",
+  "title": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261220-064639-95c7a9ca, project ork, item S1294:\n\nwhen a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key\n\nEvidence: adj 1333 key autopilot.s1294-draft; S1294 step 5 and docs/design.md:3201 cite spec.cited-js-name, which adj check reports not found"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

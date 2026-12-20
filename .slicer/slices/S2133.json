@@ -1,0 +1,39 @@
+{
+  "id": "S2133",
+  "title": "give the reviewer a read-only way to run an existing cargo test by name, the way .NET slices get one",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261220-124307-662dd925, project ainal, item S49:\n\ngive the reviewer a read-only way to run an existing cargo test by name, the way .NET slices get one\n\nEvidence: cargo test was denied to the reviewer, so I could not check a revert for the Rust fixtures myself"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

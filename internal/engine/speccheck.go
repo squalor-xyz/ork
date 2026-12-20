@@ -674,7 +674,7 @@ entries:
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
 			Sections:   sections,
-			CitedPaths: cited, CitedCopies: copies,
+			CitedPaths: cited, CitedCopies: copies, CheckPaths: granted,
 		})
 		if err != nil {
 			return nil, err

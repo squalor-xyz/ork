@@ -1,0 +1,39 @@
+{
+  "id": "S2143",
+  "title": "For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1334 was decided to file it:\n\nProposal: For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments\nRole: reviewer\nRun: ork-20261220-044747-c5bb303f\nProject: slicer-go\nItem: S123\nEvidence: all four overlays for texts.go, commands.go, doc.go and parser.go were comment or string edits, and each package passed in full, as expected"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
