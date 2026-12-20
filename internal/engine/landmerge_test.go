@@ -825,6 +825,10 @@ func TestLandTrackingPathsAreUnderTheProjectRoot(t *testing.T) {
 		t.Run(path, func(t *testing.T) {
 			env := insertionConflict(t, path, "a\nbranch\nc\n", "a\nbase\nc\n")
 			writeFile(t, filepath.Join(env.P, "sub", "placeholder"), "project\n")
+			// The project's folder is in the worktree too, as a real checkout has it (S2076).
+			if err := os.MkdirAll(filepath.Join(env.W, "sub"), 0o755); err != nil {
+				t.Fatal(err)
+			}
 			env.e.proj.Path = filepath.Join(env.P, "sub")
 			env.approve()
 			rec := requireConflictPause(t, env)

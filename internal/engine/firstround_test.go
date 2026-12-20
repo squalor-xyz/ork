@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -80,12 +81,13 @@ func TestFirstRoundLeftoverReadFailures(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) {
 				o.routesFor = func(P, W string) []clitest.Route {
 					return []clitest.Route{
+						{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}}, // the project is the repository root (S2076)
 						{Tool: "git", Args: []string{"-C", W, "status", "--untracked-files=normal", "--porcelain=v1", "-z"}, Stdout: " M internal/x.go\x00", Exit: tc.gitExit},
 						{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: tc.raw, Exit: tc.showExit},
 					}
 				}
 			})
-			e := &Engine{d: h.deps}
+			e := &Engine{d: h.deps, proj: registry.Project{Path: h.P}}
 			status, paths := e.leftoverChanges(context.Background(), runrec.Record{Worktree: h.W, Item: item})
 			if status != tc.status || !reflect.DeepEqual(paths, tc.want) {
 				t.Fatalf("leftovers = %q %v, want %q %v", status, paths, tc.status, tc.want)

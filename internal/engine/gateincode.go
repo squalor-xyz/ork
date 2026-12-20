@@ -62,7 +62,11 @@ func (e *Engine) cleanFirstRound(ctx context.Context, rec runrec.Record) bool {
 	if deferredSection(rec.Checks, false) != nil {
 		return false
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return false
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return false
 	}

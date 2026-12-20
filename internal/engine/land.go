@@ -367,7 +367,11 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 			// fast-forward), so the render output goes into the merge commit and
 			// no separate render commit follows. A crash before the commit leaves
 			// a merge in progress with no unmerged files, which the retry settles.
-			if err := e.d.Slicer.Render(ctx, e.wr, W); err != nil {
+			root, err := e.slicerRoot(ctx, rec)
+			if err != nil {
+				return pauseWith("check directory: " + err.Error())
+			}
+			if err := e.d.Slicer.Render(ctx, e.wr, root); err != nil {
 				return pauseWith("slicer render: " + err.Error())
 			}
 			if _, err := e.gitWrite(ctx, W, "add", "-A"); err != nil {
@@ -380,7 +384,11 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 		}
 	}
 	if !rendered {
-		if err := e.d.Slicer.Render(ctx, e.wr, W); err != nil {
+		root, err := e.slicerRoot(ctx, rec)
+		if err != nil {
+			return pauseWith("check directory: " + err.Error())
+		}
+		if err := e.d.Slicer.Render(ctx, e.wr, root); err != nil {
 			return pauseWith("slicer render: " + err.Error())
 		}
 		status, err := e.treeStatus(ctx, W)

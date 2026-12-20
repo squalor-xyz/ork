@@ -30,7 +30,11 @@ func (e *Engine) resyncFiles(ctx context.Context, rec runrec.Record) {
 	if err != nil {
 		return
 	}
-	workRaw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return
+	}
+	workRaw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return
 	}
@@ -54,7 +58,7 @@ func (e *Engine) resyncFiles(ctx context.Context, rec runrec.Record) {
 	if workFiles != baseFiles && filesSum(workFiles) != rec.FilesResynced {
 		return
 	}
-	if err := e.d.Slicer.EditReplace(ctx, e.wr, rec.Worktree, rec.Item, "Files", mainFiles); err != nil {
+	if err := e.d.Slicer.EditReplace(ctx, e.wr, root, rec.Item, "Files", mainFiles); err != nil {
 		return
 	}
 	_ = e.run.Update(func(r *runrec.Record) { r.FilesResynced = filesSum(mainFiles) })

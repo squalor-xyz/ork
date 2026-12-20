@@ -3,14 +3,15 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -97,12 +98,22 @@ func filesScopeHarnessWith(t *testing.T, paths []string, status string, failure 
 				git.Stderr = "status unavailable"
 			}
 			routes := []clitest.Route{show, git}
+			// A subfolder project reads slicer in its folder of the worktree (S2076).
+			cd := subfolderOf(W)
+			routes = append(routes,
+				clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", cd}, Stdout: raw},
+				clitest.Route{Tool: "slicer", Args: []string{"check", "--json", "--root", cd}, Stdout: `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`},
+			)
+			if len(config) == 0 {
+				routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", cd}, Stdout: `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`})
+			}
 			if extra != nil {
 				routes = append(routes, extra(P, W)...)
 			}
 			for _, c := range config {
 				routes = append(routes, existingWorktreeRoutes(P, W)...)
 				routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", W}, Stdout: c})
+				routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", cd}, Stdout: c})
 			}
 			return routes
 		}
@@ -323,9 +334,7 @@ func TestGateBriefScopeResolvesProjectPrefix(t *testing.T) {
 		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
 	})
 	// The check directory is the project folder in the worktree, which a real checkout has.
-	h.runner.script = func(req Request, n int) (Result, error) {
-		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
-	}
+	h.deps.GitBin = worktreeAddMakesFolder(t, h.deps.GitBin) // the worktree add checks the project folder out (S2076)
 	brief, _ := scopeGateBrief(t, h)
 	body := scopeBody(t, brief)
 	if strings.Contains(body, "libraries/p/src/a.cs") {
@@ -337,22 +346,21 @@ func TestGateBriefScopeResolvesProjectPrefix(t *testing.T) {
 }
 
 // S1643: a failed prefix read leaves the Files list as it is, so the file is still reported.
-// ork:passes-on-base
-func TestGateBriefScopeKeepsTheListWhenPrefixReadFails(t *testing.T) {
+func TestScopeSectionKeepsTheListWhenPrefixReadFails(t *testing.T) {
+	ok := clitest.Reply{Stdout: "libraries/p/\n"}
+	bad := clitest.Reply{Exit: 128, Stderr: "fatal: not a git repository\n"}
 	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00", "", func(P, W string) []clitest.Route {
-		// The sixth prefix read is the scope read. The five reads before it belong to setup's
-		// render (S2077) and the checks that run before the gate, and must succeed; the reads after it succeed too.
-		ok := clitest.Reply{Stdout: "libraries/p/\n"}
-		bad := clitest.Reply{Exit: 128, Stderr: "fatal: not a git repository\n"}
-		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Seq: []clitest.Reply{ok, ok, ok, ok, ok, bad, ok}}}
+		// scopeSection reads the project folder (slicerRoot), then the changelog entry's
+		// folder (changelogEntry, S332), then the prefix that maps the Files list to the
+		// repository (projectPrefixWith). Only the third read fails.
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Seq: []clitest.Reply{ok, ok, bad, ok}}}
 	})
-	h.runner.script = func(req Request, n int) (Result, error) {
-		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
-	}
-	brief, _ := scopeGateBrief(t, h)
-	body := scopeBody(t, brief)
-	if !strings.Contains(body, "- libraries/p/src/a.cs") {
-		t.Errorf("scope section lacks the file after a failed prefix read: %s", body)
+	// The worktree exists already, so no worktree add runs: the project folder is made here (S2076).
+	writeFile(t, filepath.Join(subfolderOf(h.W), "README.md"), "p\n")
+	e := &Engine{d: h.deps, proj: registry.Project{Path: h.P}}
+	section := e.scopeSection(context.Background(), runrec.Record{Item: item, Worktree: h.W})
+	if section == nil || !strings.Contains(section.Body, "- libraries/p/src/a.cs") {
+		t.Errorf("scope section lacks the file after a failed prefix read: %+v", section)
 	}
 }
 
@@ -361,11 +369,10 @@ func TestGateBriefScopeResolvesProjectPrefixForTheChangelogEntry(t *testing.T) {
 	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00?? libraries/p/landed-changed/S04.md\x00?? libraries/p/landed-changed/S05.md\x00", "", func(P, W string) []clitest.Route {
 		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
 	}, entryFolderOn)
-	h.runner.script = func(req Request, n int) (Result, error) {
-		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
-	}
 	// The gate's existence check reads the entry from the worktree root (states.go), so the file goes there.
 	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	// The worktree exists already, so no worktree add runs: the project folder is made here (S2076).
+	writeFile(t, filepath.Join(subfolderOf(h.W), "README.md"), "p\n")
 	brief, _ := scopeGateBrief(t, h)
 	body := scopeBody(t, brief)
 	if strings.Contains(body, "libraries/p/landed-changed/S04.md") {

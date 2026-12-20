@@ -1193,7 +1193,9 @@ func TestDirtyReasonFoldsToOneLine(t *testing.T) {
 // A failing read while the main checkout is looked at pauses the landing with
 // one line that starts with the failing command, and nothing is merged.
 func TestLandDirtyCheckReadErrorsPause(t *testing.T) {
-	for _, tc := range []struct{ op, want string }{{"diff", "git diff: "}, {"rev-parse", "git rev-parse: "}} {
+	// The rev-parse of the main checkout's prefix is first read by the finish step's
+	// slicer call, which names the project folder (S2076), so its reason is that pause.
+	for _, tc := range []struct{ op, want string }{{"diff", "git diff: "}, {"rev-parse", "check directory: "}} {
 		t.Run(tc.op, func(t *testing.T) {
 			env := newLandEnv(t)
 			if tc.op == "rev-parse" {

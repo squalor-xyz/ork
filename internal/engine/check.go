@@ -16,6 +16,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // RunCheck runs the command with `sh -c` in dir, with a deadline. A command
@@ -550,6 +551,15 @@ func (e *Engine) CheckDir(ctx context.Context, projectPath, worktree string) (st
 		return "", fmt.Errorf("the project folder %s is not a directory in the worktree", dir)
 	}
 	return dir, nil
+}
+
+// slicerRoot is the folder the slicer calls for the branch's tracking run with
+// --root (S2076): the worktree root for a project at the repository root, and
+// the project's folder in the worktree for a subfolder project. A subfolder
+// project's worktree root has no .slicer, so slicer there finds the main
+// checkout's. The relay-run ledger calls keep their root (adj 1330).
+func (e *Engine) slicerRoot(ctx context.Context, rec runrec.Record) (string, error) {
+	return e.CheckDir(ctx, e.proj.Path, rec.Worktree)
 }
 
 // tail keeps the last n bytes of s, so a huge test log does not fill a brief.

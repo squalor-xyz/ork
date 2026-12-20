@@ -260,7 +260,11 @@ func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) 
 			marks[c.Text] = c.State
 		}
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	var raw []byte
+	if err == nil {
+		raw, err = e.d.Slicer.ShowRaw(ctx, root, rec.Item)
+	}
 	var detail slicercli.Detail
 	if err == nil {
 		err = json.Unmarshal(raw, &detail)
@@ -335,7 +339,10 @@ func (e *Engine) writeChecksNote(ctx context.Context, rec runrec.Record, note st
 	var log writeLog
 	w := e.wr
 	w.Sink = &log
-	err := e.d.Slicer.Note(ctx, w, rec.Worktree, rec.Item, note)
+	root, err := e.slicerRoot(ctx, rec)
+	if err == nil {
+		err = e.d.Slicer.Note(ctx, w, root, rec.Item, note)
+	}
 	var saveErr error
 	for _, entry := range log.writes {
 		saveErr = errors.Join(saveErr, e.run.AddWrite(entry))

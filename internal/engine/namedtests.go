@@ -49,7 +49,11 @@ func (e *Engine) dropStaleNamedTestLines(ctx context.Context, log string) (strin
 		return log, 0
 	}
 	rec := e.run.Snapshot()
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return log, 0
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return log, 0
 	}

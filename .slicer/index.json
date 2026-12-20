@@ -94540,10 +94540,25 @@
       "id": "S2076",
       "title": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project",
       "short_title": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "facaa30f-305e-4e5a-85f7-a8a57c6bd004",
+          "kind": "",
+          "text": "**2026-12-20** — Slicer calls in a subfolder project read the project folder of the worktree, not the worktree root; ork api spec and ork api config take --root DIR inside the worktree; the finish step ork prints names the project folder (S2076, adj 1330, adj 1305).",
+          "created_at": "2026-12-20T23:25:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -94561,7 +94576,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

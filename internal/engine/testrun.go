@@ -107,7 +107,11 @@ func (e *Engine) runTestRequests(ctx context.Context, rec runrec.Record, report 
 		}
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Reason: "test run: " + err.Error()})
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return pause(err)
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return pause(err)
 	}

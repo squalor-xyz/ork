@@ -587,7 +587,11 @@ const trackingOnlyFlag = "tracking-only"
 // trackingOnly reports whether the slice has the tracking-only flag. A failed
 // read reports false, so the round keeps the empty-round path (S1786).
 func (e *Engine) trackingOnly(ctx context.Context, rec runrec.Record) bool {
-	current, err := e.d.Slicer.Show(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return false
+	}
+	current, err := e.d.Slicer.Show(ctx, root, rec.Item)
 	if err != nil {
 		return false
 	}
@@ -657,7 +661,11 @@ func (e *Engine) checks(ctx context.Context) error {
 		// S1812 (*proposed*): the only red is stale renders, which the implementer
 		// cannot clear from its sandbox. ork renders once and checks again; a
 		// red result still goes on to the replay branch and a fix round.
-		if err := e.d.Slicer.Render(ctx, e.wr, rec.Worktree); err != nil {
+		root, err := e.slicerRoot(ctx, rec)
+		if err != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "check directory: " + err.Error()})
+		}
+		if err := e.d.Slicer.Render(ctx, e.wr, root); err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "slicer render: " + err.Error()})
 		}
 		run, paused, err = e.runChecks(ctx, rec, runrec.StateChecks, renderPrefix, e.roundCommand())
@@ -982,7 +990,11 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	}
 	cmdOK := ok
 	var problems []string
-	sres, err := e.d.Slicer.Check(ctx, rec.Worktree)
+	root, rootErr := e.slicerRoot(ctx, rec)
+	if rootErr != nil {
+		return pauseWith("check directory: " + rootErr.Error())
+	}
+	sres, err := e.d.Slicer.Check(ctx, root)
 	if err != nil {
 		return pauseWith("slicer check: " + err.Error())
 	}
@@ -1043,14 +1055,16 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	// re-check, a worktree without a go.mod (the slice is not even read) and a
 	// slice that cannot be read are not asked.
 	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) && isGoWorktree(rec.Worktree) {
-		if raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item); err == nil {
-			for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
-				line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
-				fmt.Fprintf(&log, "\n%s\n", line)
-				ok = false
-				staleOnly = false
-				if failure == "" {
-					failure = line
+		if root, err := e.slicerRoot(ctx, rec); err == nil {
+			if raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item); err == nil {
+				for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
+					line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
+					fmt.Fprintf(&log, "\n%s\n", line)
+					ok = false
+					staleOnly = false
+					if failure == "" {
+						failure = line
+					}
 				}
 			}
 		}
@@ -1571,9 +1585,13 @@ func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, []stri
 			ids = append(ids, i.ID)
 		}
 	}
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return false, nil, err
+	}
 	var sections []slicercli.Section
 	for _, id := range append(ids, rec.Item) {
-		raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, id)
+		raw, err := e.d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
 			return false, nil, err
 		}
@@ -1900,7 +1918,9 @@ func (e *Engine) gate(ctx context.Context) error {
 	if out.triage != nil && out.triage.Tagged {
 		summary = out.triage.Fix
 	}
-	e.d.Slicer.Note(ctx, e.wr, rec.Worktree, rec.Item, "Review FAIL: "+failSummary(summary))
+	if root, err := e.slicerRoot(ctx, rec); err == nil {
+		e.d.Slicer.Note(ctx, e.wr, root, rec.Item, "Review FAIL: "+failSummary(summary))
+	}
 	// Each implementer row gets two FAILs; the run stops when no row is left
 	// (S1530, adj 1058).
 	if currentEntry(rec, RoleImplementer, r.n) >= len(rec.Lineup[RoleImplementer]) {
@@ -2046,7 +2066,11 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		}
 		return checkRun{}, true, e.pause(runrec.Pending{Kind: runrec.PendingError, State: state, Reason: "slice checks: " + err.Error()})
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return pause(err)
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return pause(err)
 	}
@@ -2464,7 +2488,11 @@ func (e *Engine) commit(ctx context.Context) error {
 	pauseWith := func(reason string) error {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateCommit, Reason: reason})
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return pauseWith("check directory: " + err.Error())
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return pauseWith("slicer show: " + err.Error())
 	}
@@ -2519,16 +2547,26 @@ func (e *Engine) finish(ctx context.Context) error {
 	// the closing note and the finish step (S223, proposed).
 	e.syncLedgerAnswers(ctx)
 	rec := e.run.Snapshot()
-	mode, err := e.d.Slicer.Config(ctx, rec.Worktree, "implement_finish")
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: "check directory: " + err.Error()})
+	}
+	mode, err := e.d.Slicer.Config(ctx, root, "implement_finish")
 	if err != nil {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: "slicer config implement_finish: " + err.Error()})
+	}
+	// S2076 (adj 1305): in a subfolder project the printed commands name the project
+	// folder, because the role runs them at the worktree root.
+	rootFlag := ""
+	if root != rec.Worktree {
+		rootFlag = " --root " + root
 	}
 	var step string
 	switch mode {
 	case "done":
-		step = fmt.Sprintf("`slicer done %s --note \"Describe the verified outcome\" --render --check`", rec.Item)
+		step = fmt.Sprintf("`slicer done %s%s --note \"Describe the verified outcome\" --render --check`", rec.Item, rootFlag)
 	case "handoff":
-		step = fmt.Sprintf("`slicer handoff %s --render --check`", rec.Item)
+		step = fmt.Sprintf("`slicer handoff %s%s --render --check`", rec.Item, rootFlag)
 	default:
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: fmt.Sprintf("implement_finish is %q; ork knows done and handoff", mode)})
 	}
@@ -2544,10 +2582,10 @@ func (e *Engine) finish(ctx context.Context) error {
 	}
 	body := fmt.Sprintf("The gate returned `VERDICT: PASS`, "+approved+", and the finish step must precede ork's commit (adj #81). The slice is final. "+
 		"Run the closing note, then the finish step, and nothing else:\n\n"+
-		"1. `slicer note %s --text \"Describe the verified outcome\" --render`\n"+
+		"1. `slicer note %s%s --text \"Describe the verified outcome\" --render`\n"+
 		"2. %s\n\n"+
 		"Replace \"Describe the verified outcome\" with the outcome you verified. Do not commit. "+
-		"Your report needs no Tests line; end it with `## Owner needed`.", rec.Item, step)
+		"Your report needs no Tests line; end it with `## Owner needed`.", rec.Item, rootFlag, step)
 	who := "implementer"
 	if rec.Split {
 		who = "lead"
@@ -2577,7 +2615,11 @@ func (e *Engine) finishInOrk(ctx context.Context, rec runrec.Record, mode, outco
 	pauseWith := func(reason string) error {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: reason})
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return pauseWith("check directory: " + err.Error())
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return pauseWith("slicer show: " + err.Error())
 	}
@@ -2591,12 +2633,12 @@ func (e *Engine) finishInOrk(ctx context.Context, rec runrec.Record, mode, outco
 	}
 	noted := slices.ContainsFunc(detail.Notes, func(n string) bool { return strings.Contains(n, outcome) })
 	if !noted {
-		if err := e.d.Slicer.NoteBy(ctx, e.wr, rec.Worktree, rec.Item, outcome, owner); err != nil {
+		if err := e.d.Slicer.NoteBy(ctx, e.wr, root, rec.Item, outcome, owner); err != nil {
 			return pauseWith("slicer note: " + err.Error())
 		}
 	}
 	if detail.Status == finishedStatus(mode) {
-		res, err := e.d.Slicer.Check(ctx, rec.Worktree)
+		res, err := e.d.Slicer.Check(ctx, root)
 		if err != nil {
 			return pauseWith("slicer check: " + err.Error())
 		}
@@ -2607,9 +2649,9 @@ func (e *Engine) finishInOrk(ctx context.Context, rec runrec.Record, mode, outco
 	}
 	switch mode {
 	case "done":
-		err = e.d.Slicer.Done(ctx, e.wr, rec.Worktree, rec.Item, outcome, owner)
+		err = e.d.Slicer.Done(ctx, e.wr, root, rec.Item, outcome, owner)
 	case "handoff":
-		err = e.d.Slicer.Handoff(ctx, e.wr, rec.Worktree, rec.Item, owner)
+		err = e.d.Slicer.Handoff(ctx, e.wr, root, rec.Item, owner)
 	}
 	if err != nil {
 		return pauseWith("slicer " + mode + ": " + err.Error())

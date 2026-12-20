@@ -51,6 +51,8 @@ func sliceChecksHarnessRoots(t *testing.T, body string, projectRoute func(P stri
 			}
 			return append(routes,
 				clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec(body)},
+				// The round check of a subfolder project reads its folder in the worktree (S2076).
+				clitest.Route{Tool: "slicer", Args: []string{"check", "--json", "--root", filepath.Join(W, "sub")}, Stdout: `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`},
 				clitest.Route{Tool: "git", Args: []string{"-C", W, "ls-files", "--cached", "--others", "--exclude-standard", "-z"}, Stdout: "go\u0000gofmt\u0000"},
 				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
 				clitest.Route{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},

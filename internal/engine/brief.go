@@ -435,7 +435,9 @@ func BuildBrief(in BriefInput) (string, error) {
 	// folder outside it, such as the main checkout that SliceCheckDir falls back
 	// to, is not named, because the role may not reach it.
 	if strings.HasPrefix(in.CheckDir, in.Worktree+string(filepath.Separator)) {
-		fmt.Fprintf(&b, "## Check folder\n\nThe slice's Check commands resolve project-relative paths from `%s`, the project folder. Your session stays at the worktree root, `%s`. Do not change directory. Reach a project file by its absolute path under this folder, or pass the folder to a tool with the tool's own directory flag, such as `go -C` or `git -C`.\n\n", in.CheckDir, in.Worktree)
+		// S2076: slicer finds no .slicer at the worktree root, so the role passes
+		// the folder to every slicer command as its --root.
+		fmt.Fprintf(&b, "## Check folder\n\nThe slice's Check commands resolve project-relative paths from `%s`, the project folder. Your session stays at the worktree root, `%s`. Do not change directory. Reach a project file by its absolute path under this folder, or pass the folder to a tool with the tool's own directory flag, such as `go -C` or `git -C`. The project's own .slicer is in this folder, so put `--root %s` after the subcommand of every slicer command, for example `slicer show ID --root %s`. The ork api spec and ork api config commands take the same flag: `ork api spec ID --root %s` and `ork api config KEY --root %s`.\n\n", in.CheckDir, in.Worktree, in.CheckDir, in.CheckDir, in.CheckDir, in.CheckDir)
 	}
 	if localImplementer && strings.TrimSpace(in.Orientation) != "" {
 		fmt.Fprintf(&b, "## Orientation\n\n%s\n\n", strings.TrimSpace(in.Orientation))
@@ -526,7 +528,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	// It says outline reads only Go, C#, JavaScript, Python and Markdown files (S1649, S1798).
 	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe. Each command prints at most 150 lines. ork api outline reads only Go, C#, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
 	helpers += " `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
-	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
+	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs."
 	// S1135 (adj 1273): with cited paths, outline, sym and refs also read them.
 	// The role overrides below replace the whole helpers text, so they drop it.
 	if len(in.CitedPaths) > 0 {
@@ -1096,11 +1098,15 @@ type directionEntry struct {
 }
 
 func (e *Engine) directionDigest(ctx context.Context, rec runrec.Record) (string, error) {
-	goals, err := e.d.Slicer.GoalsLean(ctx, rec.Worktree)
+	root, err := e.slicerRoot(ctx, rec)
 	if err != nil {
 		return "", err
 	}
-	items, err := e.d.Slicer.List(ctx, rec.Worktree)
+	goals, err := e.d.Slicer.GoalsLean(ctx, root)
+	if err != nil {
+		return "", err
+	}
+	items, err := e.d.Slicer.List(ctx, root)
 	if err != nil {
 		return "", err
 	}
@@ -1108,7 +1114,7 @@ func (e *Engine) directionDigest(ctx context.Context, rec runrec.Record) (string
 	if err != nil {
 		return "", err
 	}
-	current, err := e.d.Slicer.Show(ctx, rec.Worktree, rec.Item)
+	current, err := e.d.Slicer.Show(ctx, root, rec.Item)
 	if err != nil {
 		return "", err
 	}
@@ -1142,7 +1148,7 @@ func (e *Engine) directionDigest(ctx context.Context, rec runrec.Record) (string
 		slots <- struct{}{}
 		go func() {
 			defer func() { <-slots; wg.Done() }()
-			detail, err := e.d.Slicer.Show(ctx, rec.Worktree, open[i].item.ID)
+			detail, err := e.d.Slicer.Show(ctx, root, open[i].item.ID)
 			if err != nil {
 				unread[i] = true
 				return

@@ -84,7 +84,11 @@ func (e *Engine) leftoverChanges(ctx context.Context, rec runrec.Record) (string
 	if len(paths) == 0 {
 		return "", nil
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return "", paths
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return "", paths
 	}

@@ -23,7 +23,11 @@ const defaultEntriesDir = "landed-changed"
 // slashes. A missing key reads as empty, so a slicer older than 1.22 is off.
 // The resolver above stays the fallback for a project that is off (adj 403).
 func (e *Engine) changelogEntry(ctx context.Context, rec runrec.Record) (path string, on bool, err error) {
-	raw, err := e.d.Slicer.ConfigAll(ctx, rec.Worktree)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return "", false, err
+	}
+	raw, err := e.d.Slicer.ConfigAll(ctx, root)
 	if err != nil {
 		return "", false, err
 	}

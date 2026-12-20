@@ -2389,3 +2389,36 @@ func TestAPIConfigSlicerFails(t *testing.T) {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 }
+
+// S2076: ork api spec and config take --root DIR. DIR must be the worktree or a
+// folder inside it, and then slicer is read with that root; any other DIR is a
+// usage error that calls no slicer.
+func TestApiSpecAndConfigTakeARootInsideTheWorktree(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "libraries", "p")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const raw = `{"id":"S10","title":"Spec view","has_slice":true,"slice":{"id":"S10","title":"Spec view","sections":[{"heading":"Why","body":"why body."}]}}`
+	app := apiFilesApp(t, worktree,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", sub}, Stdout: raw},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", sub}, Stdout: `{"key": "changelog_categories", "value": ["Added"]}`},
+	)
+	// A path that goes up and back down names the same folder.
+	code, _, stderr := run(t, app, "api", "spec", "S10", "--root", filepath.Join(sub, "..", "p"))
+	if code != 0 || stderr != "" {
+		t.Fatalf("spec with --root inside the worktree: exit %d, stderr %q", code, stderr)
+	}
+	code, stdout, stderr := run(t, app, "api", "config", "changelog_categories", "--root", sub)
+	if code != 0 || stderr != "" || stdout != "[\"Added\"]\n" {
+		t.Fatalf("config with --root inside the worktree: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	for _, outside := range []string{filepath.Dir(worktree), t.TempDir()} {
+		for _, args := range [][]string{{"api", "spec", "S10", "--root", outside}, {"api", "config", "changelog_categories", "--root", outside}} {
+			code, stdout, stderr := run(t, app, args...)
+			if code != ExitUsage || stdout != "" || !strings.HasPrefix(stderr, "ork: ") {
+				t.Errorf("%v: exit %d, stdout %q, stderr %q; want a usage error", args, code, stdout, stderr)
+			}
+		}
+	}
+}

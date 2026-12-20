@@ -1354,6 +1354,32 @@ func TestBriefNamesTheCheckFolderWhenItIsNotTheWorktree(t *testing.T) {
 	}
 }
 
+// S2076: in a subfolder project the Check folder section tells the role to pass
+// --root with that folder after the subcommand of every slicer command.
+func TestBriefTellsTheRoleToPassRootToSlicerInASubfolderProject(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "libraries", "p")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Worktree = worktree
+	in.CheckDir = sub
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"put `--root " + sub + "` after the subcommand of every slicer command",
+		"`slicer show ID --root " + sub + "`",
+		"`ork api spec ID --root " + sub + "` and `ork api config KEY --root " + sub + "`",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("brief lacks %q", want)
+		}
+	}
+}
+
 // S1800: with no Check folder, or one equal to the worktree, the brief has no
 // Check folder section. ork:passes-on-base
 func TestBriefOmitsTheCheckFolderWhenItIsTheWorktree(t *testing.T) {
@@ -3489,6 +3515,7 @@ func directionFixture(t *testing.T, items []directionItem, changed []string, lis
 	}
 	routes = append(routes, list,
 		clitest.Route{Tool: "slicer", Args: []string{"goals", "--json", "--lean", "--root", W}, Stdout: directionGoals},
+		clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}}, // the project is the repository root (S2076)
 		clitest.Route{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "abc123\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "abc123"}, Stdout: strings.Join(changed, "\x00") + "\x00"},
@@ -3920,7 +3947,7 @@ func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
 // (S1348), and which files ork api outline reads (S1649).
 func TestBriefHelpersSayPhrases(t *testing.T) {
 	phrases := []struct{ name, phrase string }{
-		{"TestBriefHelpersSayNoRoot", "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."},
+		{"TestBriefHelpersSayNoRoot", "The ork api commands read the current directory, which is the worktree, and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs."},
 		{"TestBriefHelpersSayNoRoot match help", "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."},
 		{"TestBriefHelpersSayRepeatMatch", "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."},
 		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, C#, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},

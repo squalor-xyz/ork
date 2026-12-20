@@ -541,11 +541,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print each Files path, its line count,
                               and the symbol each cited range sits in;
                               at most 150 lines; needs no daemon
-  ork api spec ID [--json]
+  ork api spec ID [--root DIR] [--json]
                               print that slice's sections and the
                               status of every adj key they cite; no
                               line cap; needs no daemon
-  ork api config KEY [--json]
+  ork api config KEY [--root DIR] [--json]
                               print one slicer config value of this
                               project; read-only; needs no daemon
   ork api changed [--json]    prints the branch's changed files and

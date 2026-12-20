@@ -19714,3 +19714,6 @@
 {"when": "2026-12-20T21:41:01Z", "item": "S2148", "action": "add", "from": "", "to": "open", "note": "A run entry that staging reports as dropped shows no state in `ork show` (`internal/engine/toolfeedback.go:666-676`)"}
 {"when": "2026-12-20T21:41:02Z", "item": "S2148", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T21:41:02Z", "item": "S2148", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-20T21:57:40Z", "item": "S2076", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:25:47Z", "item": "S2076", "action": "note", "from": "", "to": "", "note": "Slicer calls in a subfolder project read the project folder ", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:25:47Z", "item": "S2076", "action": "status", "from": "started", "to": "done", "note": "Slicer calls in a subfolder project read the project folder of the worktree, not the worktree root; ork api spec and ork api config take --root DIR inside the worktree; the finish step ork prints names the project folder (S2076, adj 1330, adj 1305).", "by": "Jon Robbins"}

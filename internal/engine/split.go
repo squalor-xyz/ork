@@ -269,7 +269,11 @@ func (e *Engine) planParts(ctx context.Context, rec runrec.Record, leadReport st
 	if err != nil || len(parts) == 0 {
 		return nil, err
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return nil, fmt.Errorf("check directory: %w", err)
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return nil, fmt.Errorf("slicer show: %w", err)
 	}

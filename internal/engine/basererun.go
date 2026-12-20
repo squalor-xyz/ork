@@ -81,7 +81,11 @@ func (e *Engine) baseRerun(ctx context.Context, rec runrec.Record, check CheckFu
 	if !ok {
 		return nil, "", ""
 	}
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return nil, "", ""
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return nil, "", ""
 	}

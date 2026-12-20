@@ -38,7 +38,11 @@ func diffBaseSection(mergeBase string) *BriefSection {
 // earlierSlivers lists the slivers of rec's chain before its own: the parent's
 // children, done ones too, except rec's item and the retired ones.
 func (e *Engine) earlierSlivers(ctx context.Context, rec runrec.Record) ([]slicercli.Item, error) {
-	items, err := e.d.Slicer.ListAllChildren(ctx, rec.Worktree, rec.Parent)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return nil, err
+	}
+	items, err := e.d.Slicer.ListAllChildren(ctx, root, rec.Parent)
 	if err != nil {
 		return nil, err
 	}
@@ -899,7 +903,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		e.resyncFiles(ctx, rec)
 	}
 	rec = e.run.Snapshot()
-	sliceJSON, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return fail("check directory", err)
+	}
+	sliceJSON, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return fail("slicer show", err)
 	}

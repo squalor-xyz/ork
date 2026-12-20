@@ -43,7 +43,11 @@ func (e *Engine) changedPaths(ctx context.Context, worktree string) ([]string, e
 
 // scopeSection is advisory: unavailable scope or status never blocks a gate.
 func (e *Engine) scopeSection(ctx context.Context, rec runrec.Record) *BriefSection {
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return nil
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
 	if err != nil {
 		return nil
 	}

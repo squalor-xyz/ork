@@ -1274,6 +1274,7 @@ func renderAPI(t *testing.T) string {
 		renderStep{app, []string{"api", "config", "changelog_categories"}},
 		renderStep{app, []string{"api", "config", "changelog_categories", "--json"}},
 		renderStep{app, []string{"api", "config", "nosuch"}},
+		renderStep{app, []string{"api", "spec", "S10", "--root", "/outside"}},
 	)
 }
 
@@ -2501,10 +2502,11 @@ func TestRenderStatsUsageFixture(t *testing.T) {
 // of a real-shaped slice. Then ork api config (S983, adj 983; S1375) prints a
 // string, a list, the --json form and a key slicer refuses.
 func TestRenderAPIFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api", 8)
+	steps := renderStepTexts(t, "api", 9)
 	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10",
 		"api config done_dir", "api config changelog_categories",
-		"api config changelog_categories --json", "api config nosuch (exit 1)"}
+		"api config changelog_categories --json", "api config nosuch (exit 1)",
+		"api spec S10 --root /outside (exit 2)"}
 	bodies := make([]string, len(steps))
 	for i, step := range steps {
 		header, body, _ := strings.Cut(step, "\n")
@@ -2526,6 +2528,8 @@ func TestRenderAPIFixture(t *testing.T) {
 		"## Why", "## Files", "## Cited decisions",
 		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
 	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
+	// S2076: a --root outside the worktree is a usage error that names the flag (adj 1330).
+	requireRender(t, "usage step", bodies[8], false, ": --root /outside", "is not the worktree or a folder inside it")
 	if want := "landed\n"; bodies[4] != want {
 		t.Errorf("config done_dir step prints %q, want %q", bodies[4], want)
 	}

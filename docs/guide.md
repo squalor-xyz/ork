@@ -1888,14 +1888,18 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api sym NAME [PATH...] [--json]
     ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]
     ork api files ID [--json]
-    ork api spec ID [--json]
-    ork api config KEY [--json]
+    ork api spec ID [--root DIR] [--json]
+    ork api config KEY [--root DIR] [--json]
     ork api changed [--json]
     ork api moved [--json]
     ork api tests [-run RE] [-count N] [--ci-path] [--symlink-tmpdir]
                   [PKG...] [--json]
     ork api pyinspect NAME [--source] [--json]
     ork api color HEX... [--against HEX] [--json]
+
+*Proposed (S2076):* `ork api spec` and `ork api config` take `--root DIR`, which
+must be the worktree or a folder inside it, and read slicer from that folder.
+Any other DIR is a usage error.
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.

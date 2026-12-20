@@ -96,7 +96,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
-	var match, testRun, colorAgainst string
+	var match, testRun, colorAgainst, rootDir string
 	var outlineMatch matchFlags
 	var testCount int
 	var testCIPath, testSymlinkTMPDIR, pySource, guards bool
@@ -112,6 +112,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if sub == "refs" {
 		flags.StringVar(&match, "match", "", "keep uses whose enclosing name contains TEXT")
 		flags.BoolVar(&guards, "guards", false, "list the if, case, for and range conditions that enclose each use")
+	}
+	if sub == "spec" || sub == "config" {
+		flags.StringVar(&rootDir, "root", "", "read slicer from DIR, the worktree or a folder inside it (S2076)")
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
@@ -188,6 +191,13 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if rootDir != "" {
+		dir, ok := worktreeFolder(root, rootDir)
+		if !ok {
+			return apiUsage(o, fmt.Sprintf("api %s: --root %s is not the worktree or a folder inside it", sub, rootDir))
+		}
+		root = dir
 	}
 	if sub == "pyinspect" {
 		return a.apiPyInspect(ctx, o, root, pos[0], pySource)
@@ -419,7 +429,7 @@ func filesBody(raw []byte) string {
 	return body
 }
 
-// apiSpec is `ork api spec ID`. It reads the slice and the status of every
+// apiSpec is `ork api spec ID [--root DIR]`. It reads the slice and the status of every
 // adj key it cites, and it does not dial the daemon (S805, adj 822).
 func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 	raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, id)
@@ -550,6 +560,29 @@ func mainCheckoutBranch(porcelain string) (string, bool) {
 	return "", false
 }
 
+// worktreeFolder is dir as an absolute path when it is the worktree or a folder
+// inside it (S2076). Symlinks are resolved before the check, so a link out of
+// the worktree and a path with .. that leaves it are both refused.
+func worktreeFolder(worktree, dir string) (string, bool) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", false
+	}
+	resolved, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		return "", false
+	}
+	wt, err := filepath.EvalSymlinks(worktree)
+	if err != nil {
+		return "", false
+	}
+	rel, err := filepath.Rel(wt, resolved)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return abs, true
+}
+
 func splitNUL(s string) []string {
 	if s == "" {
 		return nil
@@ -577,7 +610,7 @@ func apiUsage(o *output, msg string) int {
 	return ExitUsage
 }
 
-// apiConfig is `ork api config KEY [--json]`. It reads one slicer config value
+// apiConfig is `ork api config KEY [--root DIR]`. It reads one slicer config value
 // and prints it (S983, adj 983).
 func (a *App) apiConfig(ctx context.Context, o *output, root, key string) int {
 	val, err := (slicercli.Client{Bin: a.Tools.Slicer}).ConfigValue(ctx, root, key)

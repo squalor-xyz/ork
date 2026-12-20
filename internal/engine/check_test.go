@@ -76,9 +76,31 @@ func TestCheckDirIsTheWorktreeRootWhenTheProjectIsTheRepoRoot(t *testing.T) {
 // makes the project's folder there, as a real checkout has it.
 func monorepoHarness(t *testing.T, mkdir bool, opts ...func(*harnessOpts)) *harness {
 	t.Helper()
+	return monorepoHarnessRoutes(t, mkdir, nil, opts...)
+}
+
+// subfolderOf is the project's folder in the worktree W (CheckDir, S2076).
+func subfolderOf(W string) string { return filepath.Join(W, filepath.FromSlash(monorepoSub)) }
+
+// monorepoHarnessRoutes is monorepoHarness with extra routes answered before the
+// defaults. The defaults answer the slicer reads that a subfolder project sends
+// to its folder in the worktree (S2076), as the worktree root answers them in
+// newHarness.
+func monorepoHarnessRoutes(t *testing.T, mkdir bool, extra func(P, W string) []clitest.Route, opts ...func(*harnessOpts)) *harness {
+	t.Helper()
 	all := append([]func(*harnessOpts){func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: monorepoSub + "/\n"}}
+			routes := []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: monorepoSub + "/\n"}}
+			if extra != nil {
+				routes = append(routes, extra(P, W)...)
+			}
+			cd := subfolderOf(W)
+			return append(routes,
+				clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", cd}, Stdout: sliceJSON()},
+				clitest.Route{Tool: "slicer", Args: []string{"config", "implement_finish", "--json", "--root", cd}, Stdout: `{"key":"implement_finish","value":"done"}`},
+				clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", cd}, Stdout: `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`},
+				clitest.Route{Tool: "slicer", Args: []string{"check", "--json", "--root", cd}, Stdout: `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`},
+			)
 		}
 	}}, opts...)
 	h := newHarness(t, all...)
@@ -89,8 +111,20 @@ func monorepoHarness(t *testing.T, mkdir bool, opts ...func(*harnessOpts)) *harn
 			}
 			return Result{}, nil
 		}
+		// A real `git worktree add` checks the project's folder out too, and a
+		// round reads slicer there before its role runs (S2076).
+		h.deps.GitBin = worktreeAddMakesFolder(t, h.fake.Bin("git"))
 	}
 	return h
+}
+
+// worktreeAddMakesFolder is a git script that makes the project's folder when it
+// runs `git -C P worktree add W ...`, then runs the fake git with the same arguments.
+func worktreeAddMakesFolder(t *testing.T, fakeGit string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "git")
+	replaceFake(t, path, "#!/bin/sh\nif [ \"$3\" = worktree ] && [ \"$4\" = add ]; then mkdir -p \"$5/"+monorepoSub+"\" || exit 1; fi\nexec '"+fakeGit+"' \"$@\"\n")
+	return path
 }
 
 // pwdCheck is a check command that records its directory in log and is red
@@ -153,13 +187,18 @@ func TestRunChecksRunsTheCommandInTheProjectFolder(t *testing.T) {
 	})
 }
 
-// requireChecksPause checks the run paused in the checks with an error whose
-// reason holds every part, and that the project command did not run.
+// requireChecksPause checks the run paused on an error, before round 1, whose
+// reason holds every part, and that neither a role nor the project command ran.
+// The first round reads the slice in the project folder before its role starts
+// (S2076), so a missing or unreadable folder pauses at implement.
 func requireChecksPause(t *testing.T, h *harness, e *Engine, parts ...string) {
 	t.Helper()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateChecks {
-		t.Errorf("pending %+v, want an error pause in the checks", rec.Pending)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateImplement {
+		t.Errorf("pending %+v, want an error pause at implement", rec.Pending)
+	}
+	if got := h.runner.roles(); len(got) != 0 {
+		t.Errorf("roles %v ran, want none", got)
 	}
 	for _, part := range parts {
 		if !strings.Contains(rec.Reason, part) {
