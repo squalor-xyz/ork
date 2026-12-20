@@ -240,6 +240,10 @@ type BriefInput struct {
 	// this run (adj 1274). They are also in CitedPaths for a Claude role; the brief
 	// names them as owner grants, not as paths the slice cites.
 	ReadGrants []string
+	// CheckPaths are the paths outside the worktree that a Check row may take
+	// (S1206, adj 1309). They only classify Check commands: they grant no read,
+	// and the brief does not name them.
+	CheckPaths []string
 	// CitedCopies are the cited files ork copied into the role's process temp
 	// dir for this round, sorted by original, for every vendor (adj 1079).
 	CitedCopies []citedCopy
@@ -1437,7 +1441,7 @@ func checkCommandSections(in BriefInput) string {
 					command += " (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)"
 				}
 				runnable = append(runnable, command)
-			case checkRunByOrk(entry.command, in.Worktree, in.checkDir()):
+			case checkRunByOrk(entry.command, in.Worktree, in.checkDir(), in.CheckPaths...):
 				byOrk = append(byOrk, command)
 			default:
 				orchestrator = append(orchestrator, command)
@@ -1480,7 +1484,7 @@ func onlyOrkRunsCheckEntry(entry string, in BriefInput) bool {
 	}
 	for _, command := range commands {
 		text := substituteWorktreeDir(command.command, in.Worktree)
-		if checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) || !checkRunByOrk(text, in.Worktree, in.checkDir()) {
+		if checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) || !checkRunByOrk(text, in.Worktree, in.checkDir(), in.CheckPaths...) {
 			return false
 		}
 	}
@@ -2070,6 +2074,9 @@ type sliceCheck struct {
 	pipe      [][]string // stages after argv, executed without a shell (S524)
 	notRun    string
 	chain     int // nonzero for a part of an && chain: the parts of one line share it (S406)
+	// cited is set when the row takes a path outside the worktree that the slice
+	// cites (S1206, adj 1309). Such a row never reuses a project check by tree key.
+	cited bool
 	// runPattern is the -run pattern of a go test row that must have run a
 	// matching test (S1481); empty for every other row.
 	runPattern string
@@ -2127,11 +2134,11 @@ const notRunChainFailed = "not run by ork: an earlier part of the chain failed"
 // sliceChecks is the rows for a slice's Check section. dir is the folder the
 // rows run in (S1685): relative paths are read from it and must stay inside
 // worktree. DIR still stands for worktree (adj 724).
-func sliceChecks(raw, worktree, dir string) []sliceCheck {
+func sliceChecks(raw, worktree, dir string, cited ...string) []sliceCheck {
 	var rows []sliceCheck
 	for i, command := range sliceCheckCommands(raw) {
 		command.command = substituteWorktreeDir(command.command, worktree)
-		rows = append(rows, checkRows(command, worktree, dir, i+1)...)
+		rows = append(rows, checkRows(command, worktree, dir, i+1, cited...)...)
 	}
 	return rows
 }
@@ -2186,7 +2193,7 @@ func substituteWorktreeDir(command, worktree string) string {
 // chain of plain commands joined by && outside quotes is one row for each part,
 // all with the chain number chain. When any part is not a plain command ork
 // would run, the line stays one row marked not run (S406, adj 454).
-func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sliceCheck {
+func checkRows(command sliceCheckCommand, worktree, dir string, chain int, cited ...string) []sliceCheck {
 	// A test -z "$(gofmt -l DIRS)" line runs as gofmt -l DIRS that must print nothing (S1775).
 	if m := gofmtTestZ.FindStringSubmatch(command.command); m != nil {
 		if dirs := strings.TrimSpace(m[1]); dirs != "" && plainCheckSyntax(dirs) {
@@ -2198,7 +2205,7 @@ func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sli
 		for _, part := range parts {
 			// The line's "must print nothing" binds every part, as it does for a
 			// shell run of the whole line.
-			row := plainCheckRow(sliceCheckCommand{command: part, empty: command.empty}, worktree, dir)
+			row := plainCheckRow(sliceCheckCommand{command: part, empty: command.empty}, worktree, dir, cited...)
 			if row.notRun != "" {
 				rows = nil
 				break
@@ -2210,15 +2217,15 @@ func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sli
 			return rows
 		}
 	}
-	return []sliceCheck{plainCheckRow(command, worktree, dir)}
+	return []sliceCheck{plainCheckRow(command, worktree, dir, cited...)}
 }
 
 // checkRunByOrk reports whether ork runs the Check line itself: a plain
 // command, a read-only pipeline, or an && chain of those (S406, S524). dir is
 // the folder the rows run in; relative paths are read from it and must stay
 // inside worktree (S1750).
-func checkRunByOrk(command, worktree, dir string) bool {
-	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, dir, 1) {
+func checkRunByOrk(command, worktree, dir string, cited ...string) bool {
+	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, dir, 1, cited...) {
 		if row.notRun != "" {
 			return false
 		}
@@ -2253,9 +2260,9 @@ func splitAndChain(command string) []string {
 }
 
 // plainCheckRow is the row for one command with no && in it.
-func plainCheckRow(command sliceCheckCommand, worktree, dir string) sliceCheck {
+func plainCheckRow(command sliceCheckCommand, worktree, dir string, cited ...string) sliceCheck {
 	parts := splitPipeline(command.command)
-	row := checkStage(parts[0], worktree, dir)
+	row := checkStage(parts[0], worktree, dir, cited...)
 	row.sliceCheckCommand = command
 	if len(parts) == 1 {
 		// S1481: only a row that expects exit 0 must have run a matching test.
@@ -2268,7 +2275,7 @@ func plainCheckRow(command sliceCheckCommand, worktree, dir string) sliceCheck {
 		return row
 	}
 	for i, part := range parts {
-		stage := checkStage(part, worktree, dir)
+		stage := checkStage(part, worktree, dir, cited...)
 		if stage.notRun != "" || len(stage.env) != 0 || len(stage.argv) == 0 || (stage.argv[0] != "ls" && stage.argv[0] != "rg") {
 			row.notRun = "not run by ork: orchestrator"
 			return row
@@ -2313,8 +2320,9 @@ func splitPipeline(command string) []string {
 
 // checkStage parses one stage; plain commands retain their existing rules. A
 // relative path word is read from dir, the folder the row runs in, and the
-// result must stay inside worktree (S1685).
-func checkStage(text, worktree, dir string) sliceCheck {
+// result must stay inside worktree (S1685), unless the row is a go run of a
+// worktree package over cited paths (S1206, adj 1309; goRunCitedPaths).
+func checkStage(text, worktree, dir string, cited ...string) sliceCheck {
 	command := sliceCheckCommand{command: text}
 	row := sliceCheck{sliceCheckCommand: command}
 	// No shell runs these commands. Reject shell syntax rather than changing
@@ -2323,6 +2331,10 @@ func checkStage(text, worktree, dir string) sliceCheck {
 		row.notRun = "not run by ork: orchestrator"
 		return row
 	}
+	// leaving holds the argv index of each word that leaves the worktree, and
+	// escaped says that a word did, an env word included (S1206).
+	var leaving []int
+	escaped := false
 	for i := 0; i < len(command.command); {
 		if command.command[i] == ' ' || command.command[i] == '\t' {
 			i++
@@ -2343,13 +2355,24 @@ func checkStage(text, worktree, dir string) sliceCheck {
 			path = filepath.Join(dir, path)
 		}
 		rel, err := filepath.Rel(worktree, filepath.Clean(path))
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			row.notRun = "not run by ork: orchestrator"
-		}
+		outside := err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator))
+		escaped = escaped || outside
 		if len(row.argv) == 0 && envAssignment.MatchString(word.text) {
 			row.env = append(row.env, word.text)
 		} else {
+			if outside {
+				leaving = append(leaving, len(row.argv))
+			}
 			row.argv = append(row.argv, word.text)
+		}
+	}
+	// A word outside the worktree is judged only for a go run of a worktree
+	// package over cited paths (S1206, adj 1309). Any other row stays not run.
+	if escaped && row.notRun == "" {
+		if !goRunCitedPaths(row.argv, row.env, leaving, cited, worktree, dir) {
+			row.notRun = "not run by ork: orchestrator"
+		} else {
+			row.cited = true
 		}
 	}
 	if len(row.argv) == 0 {
@@ -2360,6 +2383,52 @@ func checkStage(text, worktree, dir string) sliceCheck {
 		row.notRun = "not run by ork: not a command (starts with -): " + row.argv[0]
 	}
 	return row
+}
+
+// goRunCitedPaths reports whether a row with words outside the worktree is a go
+// run of a package in the worktree over cited paths (S1206, adj 1309). The argv
+// is `go run PKG ARGS...` or `go -C DIR run PKG ARGS...`, with no env word. PKG
+// is ., ./ or ../ relative, or absolute; it does not end in .go and holds no @;
+// and it resolves inside the worktree from DIR. Each word outside the worktree
+// is one of ARGS, and is or holds after its = an absolute path that a cited path
+// holds. leaving is the argv index of each such word.
+func goRunCitedPaths(argv, env []string, leaving []int, cited []string, worktree, dir string) bool {
+	if len(env) > 0 || len(argv) < 3 || argv[0] != "go" {
+		return false
+	}
+	base, run := dir, 1
+	if argv[1] == "-C" {
+		base, run = folderPath(dir, argv[2]), 3
+	}
+	if len(argv) <= run+1 || argv[run] != "run" {
+		return false
+	}
+	pkg := argv[run+1]
+	if !(pkg == "." || strings.HasPrefix(pkg, "./") || strings.HasPrefix(pkg, "../") || filepath.IsAbs(pkg)) || strings.HasSuffix(pkg, ".go") || strings.Contains(pkg, "@") {
+		return false
+	}
+	if !pathUnder(worktree, base) || !pathUnder(worktree, folderPath(base, pkg)) {
+		return false
+	}
+	for _, i := range leaving {
+		value := argv[i]
+		if _, v, ok := strings.Cut(value, "="); ok {
+			value = v
+		}
+		if i <= run+1 || !filepath.IsAbs(value) || !slices.ContainsFunc(cited, func(c string) bool { return pathUnder(c, value) }) {
+			return false
+		}
+	}
+	return true
+}
+
+// folderPath is word as a clean path: word itself when absolute, else word
+// joined to folder.
+func folderPath(folder, word string) string {
+	if filepath.IsAbs(word) {
+		return filepath.Clean(word)
+	}
+	return filepath.Join(folder, word)
 }
 
 func plainCheckSyntax(command string) bool {

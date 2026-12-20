@@ -2735,7 +2735,8 @@ it records no wait.
 the slice's Check section through `slicer show --json` and runs its backticked
 plain commands in the worktree. Leading `VAR=value` words become environment
 entries. Quoted literal arguments are supported; shell operators, expansions
-and paths outside the worktree are left as "not run by ork: orchestrator".
+and paths outside the worktree are left as "not run by ork: orchestrator", except
+for a `go run` row that takes a cited path (*Decided (adj 1309)*, below).
 Relative arguments are resolved against the worktree and cleaned before this
 containment check.
 
@@ -2814,6 +2815,20 @@ row is read from the project folder and must stay inside the worktree (S1685).
 an empty-output check that passes when gofmt lists no file (`internal/engine/brief.go`,
 `checkRows`). Shell syntax in DIRS, a path outside the worktree or an empty
 DIRS keeps the line "not run by ork: orchestrator".
+
+*Decided (adj 1309):* a row that runs `go run PKG ARGS...` or
+`go -C DIR run PKG ARGS...` may take a path outside the worktree when every such
+word is one of ARGS and is, or holds after its `=`, an absolute path that the
+slice cites or the owner granted read access to (`internal/engine/brief.go`,
+`checkStage`). PKG must be `.`, a `./` or `../` path, or absolute; it must not
+end in `.go` or hold `@`; and it must resolve inside the worktree from DIR. The
+paths are read from the slice in the project root, and the row runs for every
+vendor with no change to any role allowlist. A `../` argument, an env word, a
+pipeline or any other command keeps the line "not run by ork: orchestrator". A
+row that takes such a path never reuses a project check by tree key, and a
+batch that holds one is not reused whole (*Decided (adj 1339)*, key
+`checks.cited-batch-reuse`), so its rows run again on an unchanged product. A
+`Test run:` request for it runs.
 
 Each command has the project's check timeout (ten minutes when unset), an exit
 status and its own log and check row. An exit other than the one the line

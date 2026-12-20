@@ -72,17 +72,18 @@ func unwrapCommand(command string) string {
 // requestableCommands is the commands a Test run request may name (adj 1213): each
 // Check row that ork runs, and each whole Check line that ork runs as written. Both
 // have DIR replaced with the worktree path. A line copied from the slice matches
-// even where ork splits or rewrites it into rows.
-func requestableCommands(raw, worktree, dir string) map[string]bool {
+// even where ork splits or rewrites it into rows. cited are the paths a row may
+// take outside the worktree (S1206).
+func requestableCommands(raw, worktree, dir string, cited ...string) map[string]bool {
 	ok := map[string]bool{}
-	for _, row := range sliceChecks(raw, worktree, dir) {
+	for _, row := range sliceChecks(raw, worktree, dir, cited...) {
 		if row.notRun == "" {
 			ok[row.command] = true
 		}
 	}
 	for _, line := range sliceCheckCommands(raw) {
 		command := substituteWorktreeDir(line.command, worktree)
-		if checkRunByOrk(command, worktree, dir) {
+		if checkRunByOrk(command, worktree, dir, cited...) {
 			ok[command] = true
 		}
 	}
@@ -117,7 +118,11 @@ func (e *Engine) runTestRequests(ctx context.Context, rec runrec.Record, report 
 	if err != nil {
 		return pause(err)
 	}
-	requestable := requestableCommands(string(raw), rec.Worktree, dir)
+	paths, err := e.checkRowPaths(ctx, rec)
+	if err != nil {
+		return pause(err)
+	}
+	requestable := requestableCommands(string(raw), rec.Worktree, dir, paths...)
 	defer e.beginWork("test-run", nil)()
 	timeout := time.Duration(e.proj.CheckMinutes) * sliceCheckMinute
 	if timeout <= 0 {

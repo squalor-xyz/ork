@@ -920,6 +920,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Allow:        perm.Allow,
 		CitedPaths:   cited,
 		ReadGrants:   readGrants,
+		CheckPaths:   granted,
 		CitedCopies:  citedCopies,
 		UIDoc:        e.proj.UIDoc,
 		Vendor:       entry.Vendor,

@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -108,6 +109,37 @@ func TestSpecRolesNameCitedPaths(t *testing.T) {
 		}
 	}
 	t.Run("spec check of two slices", citedUnionCase)
+}
+
+// S1206 (adj 1309): the spec check brief lists a Check line that runs go run of
+// a worktree package over a cited directory under the commands ork runs.
+func TestSpecCheckBriefListsCitedGoRunAsOrkRun(t *testing.T) {
+	serial(t)
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	drift := "go run ./parity/drift --py-src " + ref
+	slice := func(id string) string {
+		raw, _ := json.Marshal(map[string]any{"id": id, "title": "T" + id, "status": "ready", "slice": map[string]any{"id": id, "title": "T" + id, "size": "M", "sections": []map[string]string{
+			{"heading": "Why", "body": "Reads `" + ref + "`."},
+			{"heading": "Check", "body": "- `" + drift + "`"},
+		}}})
+		return string(raw)
+	}
+	h := specHarnessRoutes(t, []clitest.Route{
+		{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: slice("S10")},
+		{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: slice("S11")},
+	}, nil)
+	h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: specReport}, nil }
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 {
+		t.Fatalf("%d requests, want one", len(reqs))
+	}
+	if want := "## Check commands ork runs\n\n- " + drift + "\n"; !strings.Contains(reqs[0].Brief, want) {
+		t.Errorf("spec check brief lacks %q", want)
+	}
 }
 
 // citedUnionCase is a spec check of two slices that cite different files and

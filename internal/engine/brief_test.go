@@ -1257,6 +1257,40 @@ func TestCheckSectionsListAPipelineAmongTheCommandsOrkRuns(t *testing.T) {
 	}
 }
 
+// S1206 (adj 1309): a Check line that runs go run of a worktree package over a
+// path in CheckPaths is run by ork for every vendor. The path is classified,
+// not granted: the brief names no read for it.
+func TestBriefListsCitedGoRunAsOrkRun(t *testing.T) {
+	const drift = "go run ./parity/drift --py-src /ref/tree"
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `" + drift + "`"}}}})
+	gate := baseBrief()
+	gate.Role, gate.Vendor, gate.SliceJSON, gate.CheckPaths = RoleGate, "codex", string(raw), []string{"/ref/tree"}
+	got, err := BuildBrief(gate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "## Check commands ork runs\n\n- " + drift + "\n"; !strings.Contains(got, want) {
+		t.Errorf("gate brief lacks %q", want)
+	}
+	impl := baseBrief()
+	impl.Vendor, impl.SliceJSON, impl.Allow = "codex", string(raw), []string{"Bash(go vet *)"}
+	control, err := BuildBrief(impl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(control, "do not run it: `"+drift+"`") {
+		t.Errorf("a line with no CheckPaths is run by ork")
+	}
+	impl.CheckPaths = []string{"/ref/tree"}
+	got, err = BuildBrief(impl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "do not run it: `"+drift+"`") {
+		t.Errorf("implementer brief does not leave the line to ork")
+	}
+}
+
 // S1750: a subfolder project judges a Check row's relative paths from the
 // project folder, as runSliceChecks runs it. A ../ path that stays inside the
 // worktree is a command ork runs; one that leaves the worktree is not.

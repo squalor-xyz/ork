@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,17 +28,35 @@ func checksSpec(body string) string {
 }
 
 func sliceChecksHarness(t *testing.T, body string) *harness {
+	return sliceChecksHarnessRoots(t, body, nil)
+}
+
+// projectSlice answers the project root's read of the slice with body (S1206).
+func projectSlice(body string) func(P string) clitest.Route {
+	return func(P string) clitest.Route {
+		return clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: checksSpec(body)}
+	}
+}
+
+// sliceChecksHarnessRoots is sliceChecksHarness with the project root's own read
+// of the slice built by projectRoute (S1206). A nil projectRoute reads body there
+// too.
+func sliceChecksHarnessRoots(t *testing.T, body string, projectRoute func(P string) clitest.Route) *harness {
 	t.Helper()
 	h := newHarness(t, serialHarness, func(o *harnessOpts) {
-		o.routes = []clitest.Route{{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec(body)}}
 		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{
-				{Tool: "git", Args: []string{"-C", W, "ls-files", "--cached", "--others", "--exclude-standard", "-z"}, Stdout: "go\u0000gofmt\u0000"},
-				{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
-				{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},
-				{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
-				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+			routes := []clitest.Route{}
+			if projectRoute != nil {
+				routes = append(routes, projectRoute(P))
 			}
+			return append(routes,
+				clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec(body)},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "ls-files", "--cached", "--others", "--exclude-standard", "-z"}, Stdout: "go\u0000gofmt\u0000"},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+				clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+			)
 		}
 	})
 	for _, name := range []string{"go", "gofmt"} {
@@ -474,6 +493,49 @@ func TestCheckStageJudgesPathsFromTheRowFolder(t *testing.T) {
 		if got := checkStage(tc.command, w, tc.dir).notRun; got != tc.notRun {
 			t.Errorf("%s: notRun = %q, want %q", tc.name, got, tc.notRun)
 		}
+	}
+}
+
+// S1206 (adj 1309): a go run of a package in the worktree may take a cited path
+// outside it. Every other row with an outside word stays not run.
+func TestCheckStageAdmitsGoRunCitedPaths(t *testing.T) {
+	const worktree, ref, refused = "/p/.worktrees/S04", "/ref/tree", "not run by ork: orchestrator"
+	const drift = "go run ./parity/drift --py-src " + ref
+	for _, tc := range []struct {
+		name, command string
+		cited         []string
+		notRun        string
+	}{
+		{"the flag takes the path", drift, []string{ref}, ""},
+		{"the equals form", "go run ./parity/drift --py-src=" + ref, []string{ref}, ""},
+		{"a path below the cited directory", "go run ./parity/drift --py-src " + ref + "/sub", []string{ref}, ""},
+		{"go -C names the worktree", "go -C " + worktree + " run ./parity/drift --py-src " + ref, []string{ref}, ""},
+		{"no cited paths", drift, nil, refused},
+		{"an outside path that is not cited", "go run ./parity/drift --py-src /other", []string{ref}, refused},
+		{"a ../ argument that leaves the worktree", "go run ./parity/drift --py-src ../../../ref/tree", []string{ref}, refused},
+		{"a package outside the worktree", "go run " + ref + "/parity/drift --py-src " + ref, []string{ref}, refused},
+		{"a .go file as the package word", "go run ./main.go " + ref + "/x.go", []string{ref}, refused},
+		{"a flag between run and the package", "go run -exec true ./parity/drift --py-src " + ref, []string{ref}, refused},
+		{"a package word with @", "go run ./parity/drift@v1 --py-src " + ref, []string{ref}, refused},
+		{"an env word with the path", "PY_SRC=" + ref + " go run ./parity/drift --py-src " + ref, []string{ref}, refused},
+		{"cat", "cat " + ref, []string{ref}, refused},
+		{"rm", "rm " + ref, []string{ref}, refused},
+		{"go test", "go test ./x " + ref, []string{ref}, refused},
+		{"a pipeline that holds the drift command", drift + " | cat", []string{ref}, refused},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := checkStage(tc.command, worktree, worktree, tc.cited...).notRun; got != tc.notRun {
+				t.Errorf("notRun = %q, want %q", got, tc.notRun)
+			}
+		})
+	}
+	// From a subfolder, -C .. is the worktree, but ../z from there is not in it.
+	if got := checkStage("go -C .. run ../z --py-src "+ref, worktree, worktree+"/sub", ref).notRun; got != refused {
+		t.Errorf("from a subfolder: notRun = %q, want %q", got, refused)
+	}
+	// Each part of an && chain is judged with the cited paths.
+	if rows := checkRows(sliceCheckCommand{command: drift + " && go vet ./x"}, worktree, worktree, 1, ref); len(rows) != 2 || rows[0].notRun != "" || rows[1].notRun != "" {
+		t.Errorf("chain rows = %+v, want two rows that run", rows)
 	}
 }
 
@@ -1577,6 +1639,185 @@ func TestSliceChecksSubstituteDIRInChain(t *testing.T) {
 		if row.Command != want[i] || !row.OK || row.NotRun != "" {
 			t.Errorf("row %d = %+v, want command %q and OK", i, row, want[i])
 		}
+	}
+}
+
+// S1206 (adj 1309): a Check line that runs go run of a worktree package over a
+// cited directory is an ork row. The row runs, its log holds the go arguments,
+// the gate brief lists the line under the commands ork runs, and a Test run
+// request for the line runs it.
+func TestSliceChecksRunGoRunOverCitedPath(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	drift := "go run ./parity/drift --py-src " + ref
+	r := newReuseRun(t, reuseProject, "- `"+drift+"`", reuseSetup{})
+	if err := r.e.gate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rows := sliceCheckRows(r.e)
+	if len(rows) != 1 || !rows[0].OK || rows[0].NotRun != "" || rows[0].Command != drift {
+		t.Fatalf("slice rows = %+v, want one OK row for %q with no NotRun", rows, drift)
+	}
+	if b, err := os.ReadFile(filepath.Join(r.e.run.Dir(), rows[0].Log)); err != nil || !strings.Contains(string(b), "run ./parity/drift --py-src "+ref) {
+		t.Errorf("log = %q, %v; want the go arguments", b, err)
+	}
+	gateBriefs := 0
+	for _, req := range r.h.runner.requests() {
+		if req.Role == RoleGate {
+			gateBriefs++
+			if !strings.Contains(req.Brief, "## Check commands ork runs\n\n- "+drift+"\n") {
+				t.Errorf("gate brief does not list the line under the commands ork runs")
+			}
+		}
+	}
+	if gateBriefs == 0 {
+		t.Fatal("no gate brief was sent")
+	}
+	if err := r.e.runTestRequests(context.Background(), r.e.Snapshot(), "Test run: "+drift); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(r.e.run.Dir(), fmt.Sprintf("testruns-%d.md", r.e.Snapshot().Round)))
+	if err != nil || !strings.Contains(string(b), "Command: "+drift+"\nResult: exit 0\n") {
+		t.Errorf("test run result = %q, %v; want exit 0 for the line", b, err)
+	}
+}
+
+// S1206 (adj 1309): a cited path counts only when the project root's slice cites
+// it. The worktree's slice cannot grant one, and a cited path that is missing
+// leaves its row not run without a pause.
+// ork:passes-on-base
+func TestSliceChecksIgnoreWorktreeOnlyCitedPath(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	gone := filepath.Join(t.TempDir(), "gone")
+	for _, tc := range []struct{ name, line, projectBody string }{
+		{"the project root does not cite it", "go run ./parity/drift --py-src " + ref, "go test ./pkg"},
+		{"the cited path is missing", "go run ./parity/drift --py-src " + gone, "go run ./parity/drift --py-src " + gone},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := sliceChecksHarnessRoots(t, "- `"+tc.line+"`", projectSlice(tc.projectBody))
+			trace := filepath.Join(t.TempDir(), "drift-runs")
+			t.Setenv("DRIFT_TRACE", trace)
+			writeCheckTool(t, h.W, "go", "printf '%s\\n' \"$*\" >> \"$DRIFT_TRACE\"")
+			_, rows := runSliceCheckRows(t, h)
+			if len(rows) != 1 || rows[0].NotRun != "not run by ork: orchestrator" || rows[0].OK {
+				t.Errorf("rows = %+v, want one row not run by ork", rows)
+			}
+			if got := traceLines(t, trace); got != nil {
+				t.Errorf("the drift line ran: %q", got)
+			}
+		})
+	}
+}
+
+// S1206: a row that takes a cited path is not reused from a project check of the
+// same tree, because the tree key does not cover the reference tree (adj 1309).
+func TestSliceRowWithCitedPathNotReusedByTreeKey(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	drift := "go run ./parity/drift --py-src " + ref
+	r := newReuseRun(t, drift, "- `"+drift+"`", reuseSetup{})
+	if err := r.e.gate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rows := sliceCheckRows(r.e)
+	if len(rows) != 1 || rows[0].ReusedLog != "" || !rows[0].OK {
+		t.Fatalf("rows = %+v, want one OK row that ran and reused nothing", rows)
+	}
+	if got := r.ran(t); len(got) != 1 {
+		t.Errorf("slice row tool runs = %q, want the drift line to run once", got)
+	}
+}
+
+// S1206 (adj 1309; adj 1339, checks.cited-batch-reuse): a batch that holds a cited row is not
+// reused whole on an unchanged product, because the product fingerprint does not
+// cover the reference tree. A batch of plain rows is still reused.
+func TestSliceChecksBatchWithCitedRowNotReused(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	drift := "go run ./parity/drift --py-src " + ref
+	for _, tc := range []struct {
+		name, body string
+		runs       int
+	}{
+		{"plain rows reuse the batch", "- `go test ./pkg`", 1},
+		{"a cited row runs again", "- `go test ./pkg`\n- `" + drift + "`", 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := sliceChecksHarnessRoots(t, tc.body, projectSlice("- `"+drift+"`"))
+			trace := filepath.Join(t.TempDir(), "runs")
+			t.Setenv("CHECK_TRACE", trace)
+			writeCheckTool(t, h.W, "go", "printf '%s\\n' \"$*\" >> \"$CHECK_TRACE\"")
+			gitRun(t, h.P, "init", "-q", "-b", "main")
+			gitRun(t, h.W, "init", "-q", "-b", "main")
+			gitRun(t, h.W, "add", "-A")
+			gitRun(t, h.W, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "seed")
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e.d.GitBin = "git"
+			for i := 0; i < 2; i++ {
+				if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+					t.Fatalf("run %d: paused=%v err=%v", i+1, paused, err)
+				}
+			}
+			if got := traceLines(t, trace); len(got) != tc.runs {
+				t.Errorf("tool runs = %q, want %d", got, tc.runs)
+			}
+		})
+	}
+}
+
+// S1206: the project root's read of the slice is made only when a row is refused.
+// A read error then pauses the run, as the other slice read errors do; a slice
+// with no refused row never makes the read.
+func TestSliceChecksCitedPathReadErrorPauses(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	ref := citedMkdir(t, filepath.Join(t.TempDir(), "ref"))
+	for _, tc := range []struct {
+		name, command string
+		paused        bool
+	}{
+		{"a refused row", "go run ./parity/drift --py-src " + ref, true},
+		{"no refused row", "go test ./pkg", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			line := "- `" + tc.command + "`"
+			// New reads the project root's slice once; the read after it fails.
+			h := sliceChecksHarnessRoots(t, line, func(P string) clitest.Route {
+				return clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Seq: []clitest.Reply{{Stdout: checksSpec(line)}, {Exit: 1}}}
+			})
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); paused != tc.paused || err != nil {
+				t.Errorf("runSliceChecks paused=%v err=%v, want paused %v", paused, err, tc.paused)
+			}
+		})
+	}
+}
+
+// S1206 (adj 1274): the paths a row may take include the owner's read grants as
+// well as the cited ones, so an owner-granted path that a go run row names is
+// judged like a cited one.
+func TestCheckRowPathsIncludeOwnerGrants(t *testing.T) {
+	sib := citedMkdir(t, filepath.Join(t.TempDir(), "sib"))
+	dir := citedMkdir(t, filepath.Join(sib, "parity"))
+	file := citedFile(t, filepath.Join(sib, "docs", "tui.md"))
+	_, e := readGrantRun(t, "codex", dir, nil)
+	if err := e.Answer(context.Background(), "use the parity fixtures", dir, file); err != nil {
+		t.Fatal(err)
+	}
+	paths, err := e.checkRowPaths(context.Background(), e.Snapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{dir, file}
+	slices.Sort(want)
+	if !slices.Equal(paths, want) {
+		t.Errorf("checkRowPaths = %q, want %q", paths, want)
 	}
 }
 
