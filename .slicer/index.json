@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2124,
+  "next_id": 2125,
   "preamble": "",
   "passes": [
     {
@@ -95807,6 +95807,34 @@
         "parent": "",
         "cites": [],
         "key": "ci-50584867370",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2124",
+      "title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "short_title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1242",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a4c88d59",
         "pass": "v1.6",
         "group": "",
         "reason": "",
