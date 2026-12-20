@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #970 was decided to file it:\n\nProposal: let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source\nRole: ui\nRun: ork-20261205-090122-db6e561c\nProject: ork\nItem: S1210\nEvidence: the dashboard-html and dashboard-live renders are 61 KB of HTML source each; chart drawing is done by script, and no fixture shows it"
+      "body": "A role proposed this as tool feedback, and adj #970 was decided to file it:\n\nProposal: let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source\nRole: ui\nRun: ork-20261205-090122-db6e561c\nProject: ork\nItem: S1210\nEvidence: the dashboard-html and dashboard-live renders are 61 KB of HTML source each; chart drawing is done by script, and no fixture shows it\n\nThe owner decided to retire this slice as a duplicate (`ui.pass-dashboard-render-residual`, adj 1336, option 1, retire-duplicate). S1284 already delivered the text render, and adj 977 accepts that charts are not shown. No code changes are made under this slice."
     },
     {
       "heading": "Files",
