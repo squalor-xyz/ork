@@ -19648,3 +19648,6 @@
 {"when": "2026-12-20T12:14:11Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
 {"when": "2026-12-20T12:30:13Z", "item": "S2132", "action": "add", "from": "", "to": "open", "note": "Match the allowlist for scripts run from an absolute path, or name the relative form in the brief"}
 {"when": "2026-12-20T12:30:14Z", "item": "S2132", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T12:41:54Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (feature) from spec-check in spec check", "by": "Jon Robbins"}
+{"when": "2026-12-20T12:50:36Z", "item": "S2133", "action": "add", "from": "", "to": "open", "note": "give the reviewer a read-only way to run an existing cargo test by name, the way .NET slices get one"}
+{"when": "2026-12-20T12:50:36Z", "item": "S2133", "action": "promote", "from": "", "to": "", "note": ""}
