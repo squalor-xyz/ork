@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-125602-7370bfc7, project ork, item S1233:\n\nname hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render\n\nEvidence: TestRenderAPITestsFixture in internal/cli/render_test.go hardcodes the ork api tests bodies and failed on the new Skipped test lines, but the slice's Files did not list it"
+      "body": "\nThe implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-125602-7370bfc7, project ork, item S1233:\n\nname hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render\n\nEvidence: TestRenderAPITestsFixture in internal/cli/render_test.go hardcodes the ork api tests bodies and failed on the new Skipped test lines, but the slice's Files did not list it\n\nDecided (adj 1355, 2026-12-20): flag a TestRender*Fixture function outside Files whose body contains a backticked Implement span of at least 6 bytes, reusing the S1227 span logic for any Files path. Do not ask this again."
     },
     {
       "heading": "Files",

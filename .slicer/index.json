@@ -65175,7 +65175,7 @@
       "id": "S1321",
       "title": "Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files",
       "short_title": "Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65235,7 +65235,7 @@
         "key": "tool-feedback-ork-0591c5c4",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of done S1111 (adj 1356).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
