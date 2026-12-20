@@ -214,7 +214,7 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 		"Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)",
-		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)",
+		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(go build ./...)", "Bash(go -C * build ./...)", "Bash(gofmt *)",
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(git -C * grep*)",
@@ -1272,6 +1272,44 @@ func TestImplementerPresetGoAllowsGoDoc(t *testing.T) {
 	for _, entry := range pyList {
 		if strings.HasPrefix(entry, "Bash(go") {
 			t.Errorf("python preset holds %s", entry)
+		}
+	}
+}
+
+// S1242 (adj 1312): the go preset admits exactly
+// `go build ./...` and exactly `go -C WORKTREE build ./...`, and no other go
+// build form.
+func TestImplementerPresetGoAllowsGoBuild(t *testing.T) {
+	list, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []string{"Bash(go build ./...)", "Bash(go -C * build ./...)"} {
+		if !slices.Contains(list, entry) {
+			t.Errorf("go preset missing %s", entry)
+		}
+	}
+	pinned := PinGitC(list, "/w")
+	for _, command := range []string{"go build ./...", "go -C /w build ./..."} {
+		if len(matchingEntries(pinned, command)) == 0 {
+			t.Errorf("no entry matches %q", command)
+		}
+	}
+	for _, command := range []string{
+		"go build", "go build ./cmd/ork", "go build -o bin ./...", "go build ./... -o bin",
+		"go -C /x build ./...", "go -C /w/sub build ./...", "go -C /w build -o /w/bin ./...",
+	} {
+		if got := matchingEntries(pinned, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+	pyList, err := ImplementerPreset("python", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []string{"go build ./...", "go -C /w build ./..."} {
+		if got := matchingEntries(pyList, command); len(got) != 0 {
+			t.Errorf("python preset entries %q match %q", got, command)
 		}
 	}
 }
