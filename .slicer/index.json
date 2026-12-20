@@ -64721,10 +64721,25 @@
       "id": "S1306",
       "title": "Do not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id",
       "short_title": "Do not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b8ac7fe5-a7a8-483e-8ada-6afa7f2ad045",
+          "kind": "",
+          "text": "**2026-12-20** — Both new tests pass on the unchanged code, so \"decided record 12\" was never read as an adj citation; both are kept as guards and no product code changed.",
+          "created_at": "2026-12-20T23:58:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -64742,7 +64757,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
