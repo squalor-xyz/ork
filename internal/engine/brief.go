@@ -875,6 +875,12 @@ const uiNoRendersTitle = "No renders expected"
 
 const uiNoRendersCLITitle = "No renders expected for CLI tests and docs"
 
+// uiWebDashboardTitle titles the UI round's section for a diff that changes only
+// the web dashboard (internal/relayreport and direct docs), where no TUI view
+// changed (S1300).
+const uiWebDashboardTitle = "Web dashboard only: no TUI renders"
+const uiWebDashboardBody = "The diff changes only the web dashboard (`internal/relayreport` and docs), so no TUI view changed and no TUI renders are expected.\n\nWrite none of the `NAME-80x24.txt`, `NAME-120x40.txt` or `NAME-ascii.txt` files. To look at the page, run the CLI render command with `-render-fixture dashboard-html` (`go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture dashboard-html`, with DIR the renders directory); `dashboard-text` gives the page as text.\n\nSay so in your report."
+
 // uiNoRendersTestsTitle titles the section for a diff of only CLI and TUI test
 // files and docs that matches neither shape above (S774).
 const uiNoRendersTestsTitle = "No renders expected for tests and docs"

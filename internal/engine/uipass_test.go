@@ -1124,6 +1124,90 @@ func TestUIPassBriefSaysNoRendersWhenOnlyCLITestsAndDocsChanged(t *testing.T) {
 	}
 }
 
+// TestUIPassBriefSaysNoTUIRendersWhenOnlyWebDashboardChanged checks the web
+// dashboard section (S1300) over a table of changed-path sets. Each worktree
+// holds TestRenderTUIViews, as unchangedHarness writes it.
+func TestUIPassBriefSaysNoTUIRendersWhenOnlyWebDashboardChanged(t *testing.T) {
+	const (
+		webSection       = "\n## Web dashboard only: no TUI renders\n"
+		unchangedSection = "\n## TUI views unchanged\n"
+		tuiSection       = "\n## TUI renders\n"
+	)
+	for _, c := range []struct {
+		name           string
+		changed        []string
+		unreadable     bool
+		web            bool // the UI brief holds the web dashboard section
+		keepsUnchanged bool // the UI brief holds the TUI views unchanged section
+	}{
+		{name: "dashboard source and doc", changed: []string{"internal/relayreport/dashboard.go", "docs/dashboard.md"}, web: true},
+		{name: "dashboard test only", changed: []string{"internal/relayreport/dashboard_test.go"}, web: true},
+		{name: "dashboard source and tui source", changed: []string{"internal/relayreport/dashboard.go", "internal/tui/model.go"}},
+		{name: "dashboard source and tui doc", changed: []string{"internal/relayreport/dashboard.go", "docs/tui.md"}},
+		{name: "cli source only", changed: []string{"internal/cli/status.go"}, keepsUnchanged: true},
+		{name: "diff cannot be read", changed: []string{"internal/relayreport/dashboard.go", "docs/dashboard.md"}, unreadable: true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			h := unchangedHarness(t, unchangedCase{name: c.name, changed: c.changed, unreadable: c.unreadable})
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			reviewer, ui, runs := briefsOf(h)
+			if runs != 1 {
+				t.Fatalf("the UI pass ran %d times", runs)
+			}
+			if got := strings.Contains(ui, webSection); got != c.web {
+				t.Fatalf("UI brief holds the web dashboard section = %v, want %v:\n%s", got, c.web, ui)
+			}
+			if c.web {
+				_, body, _ := strings.Cut(ui, webSection)
+				body, _, _ = strings.Cut(body, "\n## ")
+				for _, want := range []string{"no TUI renders are expected", "NAME-80x24.txt", "dashboard-html"} {
+					if !strings.Contains(body, want) {
+						t.Errorf("web dashboard section lacks %q:\n%s", want, body)
+					}
+				}
+				if strings.Contains(ui, unchangedSection) {
+					t.Errorf("UI brief holds the TUI views unchanged section:\n%s", ui)
+				}
+				if !strings.Contains(ui, tuiSection) {
+					t.Errorf("UI brief lost the TUI renders section:\n%s", ui)
+				}
+			}
+			if c.keepsUnchanged && !strings.Contains(ui, unchangedSection) {
+				t.Errorf("UI brief lost the TUI views unchanged section:\n%s", ui)
+			}
+			if strings.Contains(reviewer, "Web dashboard only") {
+				t.Errorf("reviewer brief holds the web dashboard section:\n%s", reviewer)
+			}
+		})
+	}
+}
+
+// TestWebDashboardOnly checks the paths the web dashboard section takes (S1300).
+// A diff of only docs/*.md files is left to onlyCLITestAndDocFiles, so the
+// at-least-one-relayreport-path rule is checked here.
+func TestWebDashboardOnly(t *testing.T) {
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"source and doc":         {[]string{"internal/relayreport/dashboard.go", "docs/dashboard.md"}, true},
+		"test only":              {[]string{"internal/relayreport/dashboard_test.go"}, true},
+		"tracking paths skipped": {[]string{".slicer/index.json", "landed-changed/S1.md", "internal/relayreport/dashboard.go"}, true},
+		"tracking paths only":    {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"docs only":              {[]string{"docs/dashboard.md"}, false},
+		"tui doc excluded":       {[]string{"internal/relayreport/dashboard.go", "docs/tui.md"}, false},
+		"tui source":             {[]string{"internal/relayreport/dashboard.go", "internal/tui/model.go"}, false},
+		"nested doc":             {[]string{"internal/relayreport/dashboard.go", "docs/sub/x.md"}, false},
+		"empty":                  {nil, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := webDashboardOnly(tc.paths); got != tc.want {
+				t.Fatalf("webDashboardOnly(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestUIPassBriefSaysRendersAreIdenticalWhenOnlyCLIOutputChanged(t *testing.T) {
 	h := noRendersHarness(t, "- `internal/cli/status.go`\n- `internal/cli/testdata/golden/status.txt`", "internal/cli/status.go", "internal/cli/testdata/golden/status.txt", "internal/cli/status_test.go")
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

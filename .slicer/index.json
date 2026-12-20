@@ -64495,7 +64495,7 @@
       "id": "S1300",
       "title": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command",
       "short_title": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64505,6 +64505,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T21:58:20Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8db64dc1-8dd6-4596-81d0-6a179a2c6d19",
+          "kind": "",
+          "text": "**2026-12-20** — S1300 docs fix: the web-dashboard sentence in docs/design.md now extends the existing paragraph line instead of adding a bare line, and the full suite passes (7347 passed, 0 failed), with go vet and gofmt clean.",
+          "created_at": "2026-12-20T23:20:19Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -64531,7 +64545,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
