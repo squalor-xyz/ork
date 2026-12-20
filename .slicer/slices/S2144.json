@@ -1,0 +1,39 @@
+{
+  "id": "S2144",
+  "title": "the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1340 was decided to file it:\n\nProposal: the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card\nRole: ui\nRun: ork-20261220-051425-7c1c0bea\nProject: ork\nItem: S2098\nEvidence: show.txt has no tool feedback: section, so the show.go:280 change cannot be seen in any render"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

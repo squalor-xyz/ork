@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2143,
+  "next_id": 2145,
   "preamble": "",
   "passes": [
     {
@@ -96589,6 +96589,62 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2143",
+      "title": "For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments",
+      "short_title": "For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-43d7b87f",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2144",
+      "title": "the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card",
+      "short_title": "the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2098",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-08d39968",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
