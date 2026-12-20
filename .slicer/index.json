@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2136,
+  "next_id": 2142,
   "preamble": "",
   "passes": [
     {
@@ -96288,6 +96288,264 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2136",
+      "title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
+      "short_title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d1fb52e2-3bf3-42c8-8de8-5d7cc11054e0",
+          "kind": "",
+          "text": "**2026-12-20** — R1 of the brief. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20). adj 1008 chose cap 2 without measurements (measure-first was offered, not chosen); S1405 left turn-latency logging out of scope. The codex adapter already parses cached_input_tokens (internal/agent/codex/codex.go). This data decides the cap and model questions.",
+          "created_at": "2026-12-20T21:12:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2137",
+      "title": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude",
+      "short_title": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7b1359d1-9b6c-45d6-a822-98a4d88b53e4",
+          "kind": "",
+          "text": "**2026-12-20** — R5 of the brief. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20). The S1791 stalls (qwen3.6-35b-a3b on codex-local) left no evidence of what the model sent; hypothesis: tool calls printed as text that the server did not parse. Check whether S1218 already covers codex-local rounds before implementing.",
+          "created_at": "2026-12-20T21:12:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2138",
+      "title": "Make the local slot cap a daemon setting, default 2",
+      "short_title": "Make the local slot cap a daemon setting, default 2",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "12e17701-119a-408e-894a-f9bccf00d8ec",
+          "kind": "",
+          "text": "**2026-12-20** — adj 1342 (Jon): a setting, default 2; raise only after S2136 data. LocalSlotCap is a constant in internal/engine/vendors.go. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20).",
+          "created_at": "2026-12-20T21:14:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2139",
+      "title": "Give a local run's slot back during approval waits and pauses; fix rounds keep it",
+      "short_title": "Give a local run's slot back during approval waits and pauses; fix rounds keep it",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "2bc9ffaa-37b3-43fb-ace7-4f6f9f2af5fc",
+          "kind": "",
+          "text": "**2026-12-20** — adj 1341 (Jon) supersedes adj 242's whole-run reservation (S1405): free the slot only in approval waits and pauses, so a fix round never queues behind new work. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20).",
+          "created_at": "2026-12-20T21:14:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2140",
+      "title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
+      "short_title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ab27aae3-0410-4b35-958c-d445ea186c62",
+          "kind": "",
+          "text": "**2026-12-20** — Needs S2136. Rounds before and after a model swap must be told apart (adj 1344 A/B). Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20).",
+          "created_at": "2026-12-20T21:14:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2141",
+      "title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
+      "short_title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e6ab932e-4ff1-4017-a15e-0fc706c8f25f",
+          "kind": "",
+          "text": "**2026-12-20** — adj 1344 (A/B qwen3.6-35b-a3b vs Muse Glimmer 1.5) and adj 1345 (eval set: S364-style micro-task plus ~6 recent local-fit slices incl. S1791). Start each from its recorded base commit with the same brief, 1 or N concurrent; table: gate pass, stalls, no-output exits, turns, tokens, time to first token, tok/s, wall time. Uses S2136 metrics; turns S364's hand measurement into code. Needs owner design of output if unclear. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20).",
+          "created_at": "2026-12-20T21:14:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": null,
         "attempts": 0
       }

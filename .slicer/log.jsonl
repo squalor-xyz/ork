@@ -19655,3 +19655,15 @@
 {"when": "2026-12-20T21:00:50Z", "item": "S2134", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T21:00:51Z", "item": "S2135", "action": "add", "from": "", "to": "open", "note": "compare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches"}
 {"when": "2026-12-20T21:00:52Z", "item": "S2135", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T21:12:07Z", "item": "S2136", "action": "add", "from": "", "to": "open", "note": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show"}
+{"when": "2026-12-20T21:12:07Z", "item": "S2136", "action": "note", "from": "", "to": "", "note": "R1 of the brief. Source: docs/review-2026-12-20-local-concur", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:12:08Z", "item": "S2137", "action": "add", "from": "", "to": "open", "note": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude"}
+{"when": "2026-12-20T21:12:08Z", "item": "S2137", "action": "note", "from": "", "to": "", "note": "R5 of the brief. Source: docs/review-2026-12-20-local-concur", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:14:26Z", "item": "S2138", "action": "add", "from": "", "to": "open", "note": "Make the local slot cap a daemon setting, default 2"}
+{"when": "2026-12-20T21:14:26Z", "item": "S2138", "action": "note", "from": "", "to": "", "note": "adj 1342 (Jon): a setting, default 2; raise only after S2136", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:14:26Z", "item": "S2139", "action": "add", "from": "", "to": "open", "note": "Give a local run's slot back during approval waits and pauses; fix rounds keep it"}
+{"when": "2026-12-20T21:14:27Z", "item": "S2139", "action": "note", "from": "", "to": "", "note": "adj 1341 (Jon) supersedes adj 242's whole-run reservation (S", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:14:27Z", "item": "S2140", "action": "add", "from": "", "to": "open", "note": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats"}
+{"when": "2026-12-20T21:14:27Z", "item": "S2140", "action": "note", "from": "", "to": "", "note": "Needs S2136. Rounds before and after a model swap must be to", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:14:28Z", "item": "S2141", "action": "add", "from": "", "to": "open", "note": "Replay a fixed local eval set against a chosen local row and print a comparison table"}
+{"when": "2026-12-20T21:14:28Z", "item": "S2141", "action": "note", "from": "", "to": "", "note": "adj 1344 (A/B qwen3.6-35b-a3b vs Muse Glimmer 1.5) and adj 1", "by": "Jon Robbins"}
