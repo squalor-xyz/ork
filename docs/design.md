@@ -3198,7 +3198,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     starts, ends, remove, drop or delete, and a proposed word right after no,
     not or without; since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
     when its last part is a symbol `ork api sym` finds in the project, such as
-    `watch.touch`, which is the Go method `(*roleWatch).touch`.
+    `watch.touch`, which is the Go method `(*roleWatch).touch`. (S1294, adj 1333, `spec.cited-js-name`): a cited name adj does not find is also left out when a `.js` file in the project holds the whole dotted name as a complete member access, such as `state.from`.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI
