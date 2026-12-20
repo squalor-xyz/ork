@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2124,
+  "next_id": 2130,
   "preamble": "",
   "passes": [
     {
@@ -61892,7 +61892,7 @@
       "id": "S1242",
       "title": "allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist",
       "short_title": "allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61937,6 +61937,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7347b81a-8874-420d-80d2-716146580cba",
+          "kind": "",
+          "text": "**2026-12-20** — The go preset allows exactly `go build ./...` and exactly `go -C WORKTREE build ./...` (adj 1312), other go build forms stay refused, the two review findings on the decision key and the design.md default list are fixed, and the full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-12-20T06:11:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -61956,7 +61970,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -62192,7 +62206,7 @@
       "id": "S1248",
       "title": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)",
       "short_title": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -62223,6 +62237,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "236fa891-918e-4658-9cfa-1161ac3d460a",
+          "kind": "",
+          "text": "**2026-12-20** — Files resolution flags a spec-named call whose name the worktree defines only with other letter case, naming both spellings and the defining file; verified by TestSpecSymbolCaseNote, TestBriefFilesResolutionFlagsSymbolCase and the full suite (7358 passed).",
+          "created_at": "2026-12-20T06:22:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -62242,7 +62270,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -62676,7 +62704,7 @@
       "id": "S1262",
       "title": "allow listing the staged python-ref directory with ls or Glob",
       "short_title": "allow listing the staged python-ref directory with ls or Glob",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -62707,6 +62735,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1ae26fdf-fe55-449e-ab4c-d9857d0ad05a",
+          "kind": "",
+          "text": "**2026-12-20** — A Claude role with a run refs dir can run a plain `ls` on the refs dir and on each directory directly under it; flags, deeper paths, files, symlinks and comma-named dirs stay denied.",
+          "created_at": "2026-12-20T06:34:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -62726,7 +62768,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -62742,6 +62784,20 @@
           "kind": "",
           "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
           "created_at": "2026-12-11T22:50:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "36c8af1d-bd66-4876-9e1c-7d7fa2771162",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T05:54:50Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -64112,7 +64168,7 @@
       "id": "S1294",
       "title": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section",
       "short_title": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64143,6 +64199,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2578a27c-53d7-4386-aad9-3f9fff643022",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T05:57:25Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "174d42f8-625c-4919-908f-ef674b342e79",
+          "kind": "",
+          "text": "**2026-12-20** — A cited JavaScript member access such as state.from that a .js file in the project holds is no longer listed as not found under Cited decisions; a missing adj key is still listed (adj 1333).",
+          "created_at": "2026-12-20T08:11:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -64162,7 +64246,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -89358,7 +89442,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f94f6f58-5658-4d3c-a764-9d2075051814",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (deterministic-check) from spec-check in spec check of S1263, project ork, item S1263: refuse or fill a drafted spec whose Files section is empty while Implement names file paths. Evidence: S1263, drafted by spec-ahead, has an empty Files section although Implement names perm.go, runner.go, brief.go and docs/design.md",
+          "created_at": "2026-12-20T05:55:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -90349,6 +90448,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a2f3c08d-c8b8-496f-9ac0-b3aa562dd87f",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (friction) from implementer in ork run ork-20261220-064639-95c7a9ca, project ork, item S1294: keep trailing spaces in new_string, or report the stripped space. Evidence: an edit whose new_string ended in \"&& \" was saved as \"&&\", so a later old_string with the space did not match and the file had to be fixed by hand.",
+          "created_at": "2026-12-20T06:55:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -90680,6 +90793,20 @@
           "kind": "",
           "text": "**2026-12-17** — repeat tool feedback (friction) from spec-check in spec check of S21, project ainal, item S21: allow the read-only `adj context` command in the spec-check shell allowlist. Evidence: `adj context --key-prefix eval` was denied as requiring approval, while AGENTS.md lists it as the way to read decisions in force and `adj check` ran",
           "created_at": "2026-12-17T06:43:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d933196f-7de8-4e1d-a010-b31fe91990d2",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (friction) from spec-check in spec check of S143, project slicer-go, item S143: allow the read-only git check-ignore command in the spec-check shell allowlist, or say that it is denied. Evidence: `git -C /home/jon/code/squalor-xyz/slicer-go check-ignore -v .slicer/render/ROADMAP.md` was denied with \"This command requires approval\"; `git ls-files .slicer/render` answered the question instead, so the check was not blocked",
+          "created_at": "2026-12-20T08:30:29Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -95778,6 +95905,174 @@
         "parent": "",
         "cites": [],
         "key": "ci-50584867370",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2124",
+      "title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "short_title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1242",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a4c88d59",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2125",
+      "title": "when a spec draft is applied, flag any `adj N (key)` pair whose key is not the key of record N",
+      "short_title": "when a spec draft is applied, flag any `adj N (key)` pair whose key is not the key of record N",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1294",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3c962e83",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2126",
+      "title": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key",
+      "short_title": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1294",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3dfbb1b8",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2127",
+      "title": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them",
+      "short_title": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1206",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-8034997d",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2128",
+      "title": "flag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout",
+      "short_title": "flag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1206",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5f07ff12",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2129",
+      "title": "tell the role that Check commands ork runs are denied in its own shell",
+      "short_title": "tell the role that Check commands ork runs are denied in its own shell",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-85573db0",
         "pass": "v1.6",
         "group": "",
         "reason": "",

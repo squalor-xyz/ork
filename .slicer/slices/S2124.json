@@ -1,0 +1,39 @@
+{
+  "id": "S2124",
+  "title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261220-055347-dbdb7251, project ork, item S1242:\n\nflag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code\n\nEvidence: S1242 Why cites launch.implementer-go-build; adj 1312 is keyed autopilot.s1242-draft; brief \"Decision keys not found\" only caught it after the code cited it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

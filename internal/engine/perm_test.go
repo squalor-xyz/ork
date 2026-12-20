@@ -4,6 +4,7 @@ package engine
 
 import (
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -214,7 +215,7 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 		"Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)",
-		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)",
+		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(go build ./...)", "Bash(go -C * build ./...)", "Bash(gofmt *)",
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(git -C * grep*)",
@@ -1007,6 +1008,37 @@ func TestReviewerRefsComparePinRefsAndWorktree(t *testing.T) {
 	}
 }
 
+// RefsDirListings gives the refs dir and each real directory directly under it an
+// exact ls entry (S1262, adj 1328). A file, a symlink (even one to a dir), a
+// directory whose name holds a comma and an unsafe refs dir get none. An
+// unreadable dir keeps its own entry only.
+func TestRefsDirListingsEntries(t *testing.T) {
+	refs := t.TempDir()
+	for _, dir := range []string{"python-ref/src", "a,b"} {
+		if err := os.MkdirAll(filepath.Join(refs, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(refs, "top.txt"), []byte("x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(refs, "python-ref"), filepath.Join(refs, "link")); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")"}
+	if got := RefsDirListings(refs); !slices.Equal(got, want) {
+		t.Errorf("RefsDirListings(%q) = %q, want %q", refs, got, want)
+	}
+	if got := RefsDirListings("/t/run/missing"); !slices.Equal(got, []string{"Bash(ls /t/run/missing)"}) {
+		t.Errorf("unreadable dir: %q", got)
+	}
+	for _, bad := range []string{"", "refs", "/t/../refs", "/t/refs/"} {
+		if got := RefsDirListings(bad); len(got) != 0 {
+			t.Errorf("unsafe refs dir %q: %q", bad, got)
+		}
+	}
+}
+
 // The compare grant's glob admits every diff flag that reads a named file, so
 // the comment on ReviewerRefsCompare must name each one the table in
 // globflags.go lists for diff (S1243, adj 744).
@@ -1272,6 +1304,44 @@ func TestImplementerPresetGoAllowsGoDoc(t *testing.T) {
 	for _, entry := range pyList {
 		if strings.HasPrefix(entry, "Bash(go") {
 			t.Errorf("python preset holds %s", entry)
+		}
+	}
+}
+
+// S1242 (adj 1312): the go preset admits exactly
+// `go build ./...` and exactly `go -C WORKTREE build ./...`, and no other go
+// build form.
+func TestImplementerPresetGoAllowsGoBuild(t *testing.T) {
+	list, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []string{"Bash(go build ./...)", "Bash(go -C * build ./...)"} {
+		if !slices.Contains(list, entry) {
+			t.Errorf("go preset missing %s", entry)
+		}
+	}
+	pinned := PinGitC(list, "/w")
+	for _, command := range []string{"go build ./...", "go -C /w build ./..."} {
+		if len(matchingEntries(pinned, command)) == 0 {
+			t.Errorf("no entry matches %q", command)
+		}
+	}
+	for _, command := range []string{
+		"go build", "go build ./cmd/ork", "go build -o bin ./...", "go build ./... -o bin",
+		"go -C /x build ./...", "go -C /w/sub build ./...", "go -C /w build -o /w/bin ./...",
+	} {
+		if got := matchingEntries(pinned, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+	pyList, err := ImplementerPreset("python", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []string{"go build ./...", "go -C /w build ./..."} {
+		if got := matchingEntries(pyList, command); len(got) != 0 {
+			t.Errorf("python preset entries %q match %q", got, command)
 		}
 	}
 }

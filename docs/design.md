@@ -3213,7 +3213,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     starts, ends, remove, drop or delete, and a proposed word right after no,
     not or without; since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
     when its last part is a symbol `ork api sym` finds in the project, such as
-    `watch.touch`, which is the Go method `(*roleWatch).touch`.
+    `watch.touch`, which is the Go method `(*roleWatch).touch`. (S1294, adj 1333, `spec.cited-js-name`): a cited name adj does not find is also left out when a `.js` file in the project holds the whole dotted name as a complete member access, such as `state.from`.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI
@@ -4141,7 +4141,11 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   new Files path under a testdata directory that a test lists, in a test file
   that calls exec.Command or exec.CommandContext, gets a Locked testdata
   paragraph that names the path and the test and says the test may require
-  that directory to match generated output exactly (adj 1288).
+  that directory to match generated output exactly (adj 1288). *Proposed
+  (S1248):* a spec-named call whose name the worktree defines only with other
+  letter case gets a Spec symbol case paragraph that names the spec's spelling,
+  the defined spelling and the defining file, and says to use the defined
+  spelling; a name with no definition in any case draws none (adj 1327).
 
   *Proposed (S1042):* when the Files bullet names Go symbols in backticks
   (every one since S1492, *proposed*), a full heading or the SNNN paragraph,
@@ -4936,6 +4940,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   (S1791, `internal/agent/claude/args.go`, `Args`); a claude-local hook
   does not yet refuse them.
 
+  A Claude round with a run refs dir gets exact `ls` entries for that dir and
+  for each directory directly under it (S1262, adj 1328), built by
+  `RefsDirListings` (`internal/engine/perm.go`, `RefsDirListings`). Flags and
+  deeper paths stay denied, and a file or symlink under the refs dir gets no
+  entry.
+
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a
   `## New ork api subcommands` section that names each new `ork api NAME`.
@@ -5067,14 +5077,17 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Edit`, `Write`, `Bash(slicer *)`, `Bash(git status*)`, `Bash(git
   diff*)`, `Bash(git log*)` and `Bash(<check command>*)`
   (`launch.default-allowlist`, adj 75). The default also includes
-  `Bash(go -C * test*)`, `Bash(go -C * vet*)`, `Bash(go test*)`,
-  `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`, `Bash(gofmt *)`,
+  `Bash(go -C * test*)`, `Bash(go -C * vet*)`, `Bash(go test*)`, `Bash(go vet*)`,
+  `Bash(go doc*)`, `Bash(go -C * doc*)`, `Bash(go build ./...)`,
+  `Bash(go -C * build ./...)`, `Bash(gofmt *)`,
   `Bash(git -C * status*)`,
   `Bash(git -C * diff*)`, `Bash(git -C * log*)`, `Bash(adj check*)`,
   `Bash(adj lint*)`, `Bash(adj show*)` and `Bash(adj inbox*)`
-  (`engine.default-allowlist`, adj 94; the two go doc entries are S761, adj
-  634, so an implementer can read a Go doc comment, and the `go -C * doc*`
-  entry is pinned to the worktree at launch like the other go -C entries). Both presets and the built-in default
+  (`engine.default-allowlist`, adj 94; the two go doc entries are S761, adj 634,
+  so an implementer can read a Go doc comment, and the `go -C * doc*` entry is
+  pinned to the worktree at launch like the other go -C entries; the two go build
+  entries are S1242, adj 1312, and the `go -C * build ./...` one is pinned the same
+  way). Both presets and the built-in default
   also include `Bash(git ls-files*)`, `Bash(git -C * ls-files*)`,
   `Bash(git mv*)`, `Bash(git -C * mv*)`, `Bash(git rm *)`,
   `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478). They also include
@@ -5129,9 +5142,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   fingerprint, project check, review and gate as limits.
   *Proposed* (S265): the built-in default is the `go` preset, and `python`
   is the second one. Both start from the same base, today's default without its
-  seven Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`,
-  `Bash(go test*)`, `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`,
-  `Bash(gofmt *)`); `go` adds them back
+  nine Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`, `Bash(go test*)`,
+  `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`, `Bash(go build ./...)`,
+  `Bash(go -C * build ./...)` (S1242, adj 1312), `Bash(gofmt *)`); `go` adds them back
   and `python` adds `Bash(python3 -m unittest*)`; each ends with
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.
@@ -5140,8 +5153,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `temp-home`:) An implementer or part round of a go-preset project also gets
   `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
   the worktree and T the role's process TMPDIR, so it can run the project CLI
-  with its state in the temp dir; no go build form is allowed, because each
-  writes a file. A Claude role's environment pins GOMODCACHE and GOCACHE
+  with its state in the temp dir. That entry admits no go build form. The go
+  preset allows only the two exact go build commands (S1242, adj 1312),
+  `go build ./...` and `go -C W build ./...`, which may write a binary into the
+  module directory (`internal/engine/perm.go`, `ImplementerPreset`). A Claude
+  role's environment pins GOMODCACHE and GOCACHE
   to the real caches (S1635), so the HOME prefix does not move them.
   Stored lists are not rewritten when presets change. Run
   `ork projects set NAME --preset go|python` again to replace a stored list,

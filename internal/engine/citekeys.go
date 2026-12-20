@@ -12,30 +12,33 @@ import (
 )
 
 // ErrCodeName is what a SkipCodeNames check returns for a cited name adj does
-// not find whose last part is a symbol in the project's code (S993).
+// not find that codeName finds in the project's code (S993, S1294).
 var ErrCodeName = errors.New("a code name, not an adj key")
 
 // codeIdentifier is the shape of a Go or Python identifier.
 var codeIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
-// codeName reports whether the last dot-separated part of key is a symbol
-// that ork api sym finds under root, such as touch in watch.touch (S993).
+// codeName reports whether key is a code name under root: either the last
+// dot-separated part is a symbol that ork api sym finds, such as touch in
+// watch.touch (S993), or key is a JavaScript member access a .js file holds,
+// such as state.from (S1294, adj 1333). An empty root returns false.
 func codeName(root, key string) bool {
 	if root == "" {
 		return false
 	}
 	last := key[strings.LastIndex(key, ".")+1:]
-	if !codeIdentifier.MatchString(last) {
-		return false
+	if codeIdentifier.MatchString(last) {
+		if _, _, code := codemap.SymValue(root, last, nil); code == 0 {
+			return true
+		}
 	}
-	_, _, code := codemap.SymValue(root, last, nil)
-	return code == 0
+	return codemap.JSMemberAccess(root, key)
 }
 
 // SkipCodeNames wraps an adj key check so that a cited name adj does not find
-// and whose last part is a code symbol under root returns ErrCodeName. A
-// found record or an error from check is passed through untouched, and the
-// code is read only for a name adj did not find (S993).
+// and that is a code name under root (codeName) returns ErrCodeName. A found
+// record or an error from check is passed through untouched, and the code is
+// read only for a name adj did not find (S993, S1294).
 func SkipCodeNames(root string, check func(string) (string, *adjcli.Record, error)) func(string) (string, *adjcli.Record, error) {
 	return func(key string) (string, *adjcli.Record, error) {
 		state, record, err := check(key)

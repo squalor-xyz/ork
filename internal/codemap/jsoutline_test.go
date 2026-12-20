@@ -3,6 +3,7 @@
 package codemap
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -120,5 +121,69 @@ func TestOutlineJSFile(t *testing.T) {
 		if code != 0 || got != tc.want {
 			t.Errorf("match %q: code %d, text %q, want %q", tc.match, code, got, tc.want)
 		}
+	}
+}
+
+// TestJSMemberAccess guards which dotted names JSMemberAccess finds in the
+// project's .js files (S1294, adj 1333).
+func TestJSMemberAccess(t *testing.T) {
+	for _, tc := range []struct {
+		name, key, file, body string
+		want                  bool
+	}{
+		{"argument", "state.from", "a.js", "isDay(state.from);\n", true},
+		{"followed by a member", "state.from", "a.js", "x = state.from.day;\n", true},
+		{"followed by a call", "state.from", "a.js", "state.from();\n", true},
+		{"line comment", "state.from", "a.js", "// state.from\n", false},
+		{"block comment", "state.from", "a.js", "/* state.from */\n", false},
+		{"string", "state.from", "a.js", "x = \"state.from\";\n", false},
+		{"longer name before", "state.from", "a.js", "mystate.from\n", false},
+		{"longer name before a member", "state.from", "a.js", "this.state.from\n", false},
+		{"longer name after", "state.from", "a.js", "state.fromDay\n", false},
+		{"number", "1.5", "a.js", "x = 1.5;\n", false},
+		{"one part", "state", "a.js", "isDay(state);\n", false},
+		{"python file", "state.from", "a.py", "isDay(state.from)\n", false},
+		{"worktrees", "state.from", ".worktrees/w/a.js", "isDay(state.from);\n", false},
+		{"node_modules", "state.from", "node_modules/p/a.js", "isDay(state.from);\n", false},
+	} {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, tc.file), tc.body)
+		if got := JSMemberAccess(root, tc.key); got != tc.want {
+			t.Errorf("%s: JSMemberAccess(%q) = %v, want %v", tc.name, tc.key, got, tc.want)
+		}
+	}
+}
+
+// TestJSMemberAccessSkipsALinkOutsideRoot guards that a .js symlink whose
+// target lies outside root is not read (S1294, regularInside).
+// ork:passes-on-base
+func TestJSMemberAccessSkipsALinkOutsideRoot(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "outside.js")
+	writeFile(t, outside, "isDay(state.from);\n")
+	root := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, "a.js")); err != nil {
+		t.Fatal(err)
+	}
+	if JSMemberAccess(root, "state.from") {
+		t.Error("a link outside root was read")
+	}
+}
+
+// TestJSMemberAccessCountsAnUnreadableFileAsNoMatch guards that a .js file which
+// cannot be read is skipped and the walk goes on to the next file (S1294).
+// ork:passes-on-base
+func TestJSMemberAccessCountsAnUnreadableFileAsNoMatch(t *testing.T) {
+	root := t.TempDir()
+	locked := filepath.Join(root, "a.js")
+	writeFile(t, locked, "isDay(state.from);\n")
+	writeFile(t, filepath.Join(root, "b.js"), "isDay(state.from);\n")
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.ReadFile(locked); err == nil {
+		t.Skip("the file mode does not block reads here")
+	}
+	if !JSMemberAccess(root, "state.from") {
+		t.Error("the readable b.js holds state.from, but JSMemberAccess stopped at the unreadable a.js")
 	}
 }

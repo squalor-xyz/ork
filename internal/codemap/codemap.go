@@ -1727,6 +1727,79 @@ func jsCode(lines []string) []string {
 	return out
 }
 
+// jsMemberName is a dotted name whose every part is a JavaScript identifier.
+var jsMemberName = regexp.MustCompile(`^` + jsName + `(\.` + jsName + `)+$`)
+
+// JSMemberAccess reports whether a .js file under root holds the dotted name,
+// such as state.from, as a complete member access (S1294, adj 1333). The name
+// needs at least two parts, each a JavaScript identifier. Only .js files are
+// read, inside root and outside .worktrees, node_modules and the other skipped
+// directories; a symlink that leaves root is not read. Comments and strings do
+// not count (jsCode), and a file that cannot be read is no match.
+func JSMemberAccess(root, name string) bool {
+	if !jsMemberName.MatchString(name) {
+		return false
+	}
+	rootResolved, err := filepath.EvalSymlinks(filepath.Clean(root))
+	if err != nil {
+		rootResolved = filepath.Clean(root)
+	}
+	found := false
+	_ = filepath.WalkDir(rootResolved, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if path != rootResolved && (skippedDirs[d.Name()] || d.Name() == "node_modules") {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if ext(path) != ".js" {
+			return nil
+		}
+		abs, _, ok := regularInside(rootResolved, path, d)
+		if !ok {
+			return nil
+		}
+		src, err := os.ReadFile(abs)
+		if err != nil {
+			return nil
+		}
+		for _, line := range jsCode(splitLines(string(src))) {
+			if jsHasMember(line, name) {
+				found = true
+				return fs.SkipAll
+			}
+		}
+		return nil
+	})
+	return found
+}
+
+// jsHasMember reports whether one line of code holds name as a complete member
+// access. The byte before it must not be a letter, digit, _, $ or ., and the
+// byte after it must not be a letter, digit, _ or $, so state.from does not
+// match this.state.from or state.fromDay (S1294).
+func jsHasMember(line, name string) bool {
+	isName := func(c byte) bool {
+		return c == '_' || c == '$' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+	}
+	for i := 0; i < len(line); {
+		j := strings.Index(line[i:], name)
+		if j < 0 {
+			return false
+		}
+		start := i + j
+		end := start + len(name)
+		if (start == 0 || !isName(line[start-1]) && line[start-1] != '.') && (end == len(line) || !isName(line[end])) {
+			return true
+		}
+		i = start + 1
+	}
+	return false
+}
+
 // csItems lists the types, constructors, methods and properties of a C# file
 // (S1798, adj 1187, adj 1188). It is a line scanner, not a C# parser, so ork
 // adds no dependency, as for Python and JavaScript. csCode blanks comments,

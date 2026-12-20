@@ -468,6 +468,33 @@ func TestSkipCodeNamesKeepsAFoundRecord(t *testing.T) {
 	}
 }
 
+// TestSkipCodeNamesDropsAJSMemberAccess guards that a cited JavaScript member
+// access the project holds is left out when adj does not find it, and that a
+// missing key is still listed (S1294, adj 1333).
+func TestSkipCodeNamesDropsAJSMemberAccess(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "dash.js"), []byte("isDay(state.from);\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inner := func(string) (string, *adjcli.Record, error) { return "not found", nil, nil }
+	check := SkipCodeNames(root, inner)
+	if _, record, err := check("state.from"); !errors.Is(err, ErrCodeName) || record != nil {
+		t.Errorf("state.from = %v, %v, want ErrCodeName", record, err)
+	}
+	for _, key := range []string{"state.to", "storage.missing-key"} {
+		state, record, err := check(key)
+		if state != "not found" || record != nil || err != nil {
+			t.Errorf("%s = %q, %v, %v, want not found", key, state, record, err)
+		}
+	}
+	// A record adj finds under the key is passed through unchanged.
+	want := &adjcli.Record{ID: 9, Key: "state.from", Status: "decided", Title: "A field read by the dashboard"}
+	found := func(string) (string, *adjcli.Record, error) { return "decided", want, nil }
+	if state, record, err := SkipCodeNames(root, found)("state.from"); state != "decided" || record != want || err != nil {
+		t.Errorf("state.from with an adj record = %q, %v, %v, want the decided record", state, record, err)
+	}
+}
+
 func TestSpecCitedDecisionsLeavesOutCodeNames(t *testing.T) {
 	root := codeNameRoot(t)
 	found := &adjcli.Record{ID: 12, Key: "roles.helper-bound", Status: "decided", Title: "How is helper output bounded?"}

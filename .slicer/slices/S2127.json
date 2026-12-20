@@ -1,0 +1,39 @@
+{
+  "id": "S2127",
+  "title": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on adj in ork run ork-20261220-053312-d2547eb7, project ork, item S1206:\n\nhave `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them\n\nEvidence: `adj check checks.cited-batch-reuse` returned \"not found\" and `adj show 1339` returned \"record not found\" in the S1206 worktree, though the brief says the owner answered that question; the decision still needs recording by the delegate"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

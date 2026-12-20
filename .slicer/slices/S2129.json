@@ -1,0 +1,39 @@
+{
+  "id": "S2129",
+  "title": "tell the role that Check commands ork runs are denied in its own shell",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S143, project slicer-go, item S143:\n\ntell the role that Check commands ork runs are denied in its own shell\n\nEvidence: `go -C /home/jon/code/squalor-xyz/slicer-go run ./cmd/slicer check --root /home/jon/code/squalor-xyz/slicer-go --item S143` was denied with \"This command requires approval\"; it was not retried, and `slicer check` ran and ended \"check passed with warnings\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

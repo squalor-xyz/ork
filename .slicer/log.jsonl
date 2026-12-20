@@ -19602,3 +19602,41 @@
 {"when": "2026-12-20T05:33:19Z", "item": "S1206", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-20T08:37:42Z", "item": "S1206", "action": "note", "from": "", "to": "", "note": "implemented; owner answer applied; review findings A and D f", "by": "Jon Robbins"}
 {"when": "2026-12-20T08:37:42Z", "item": "S1206", "action": "status", "from": "started", "to": "done", "note": "implemented; owner answer applied; review findings A and D fixed; targeted and full checks green; ready for the gate", "by": "Jon Robbins"}
+{"when": "2026-12-20T05:53:57Z", "item": "S1242", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:11:47Z", "item": "S1242", "action": "note", "from": "", "to": "", "note": "The go preset allows exactly `go build ./...` and exactly `g", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:11:48Z", "item": "S1242", "action": "status", "from": "started", "to": "done", "note": "The go preset allows exactly `go build ./...` and exactly `go -C WORKTREE build ./...` (adj 1312), other go build forms stay refused, the two review findings on the decision key and the design.md default list are fixed, and the full suite, vet, gofmt, slicer check and adj lint pass.", "by": "Jon Robbins"}
+{"when": "2026-12-20T05:54:48Z", "item": "S1263", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T05:54:48Z", "item": "S1263", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T05:54:49Z", "item": "S1263", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T05:54:49Z", "item": "S1263", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T05:54:50Z", "item": "S1263", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-20T05:55:34Z", "item": "S1931", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (deterministic-check) from spec-check i", "by": "Jon Robbins"}
+{"when": "2026-12-20T05:57:22Z", "item": "S1294", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T05:57:23Z", "item": "S1294", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T05:57:23Z", "item": "S1294", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T05:57:24Z", "item": "S1294", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T05:57:24Z", "item": "S1294", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T05:57:25Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:04:45Z", "item": "S2124", "action": "add", "from": "", "to": "open", "note": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code"}
+{"when": "2026-12-20T06:04:45Z", "item": "S2124", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T06:20:44Z", "item": "S1262", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:34:34Z", "item": "S1262", "action": "note", "from": "", "to": "", "note": "A Claude role with a run refs dir can run a plain `ls` on th", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:34:34Z", "item": "S1262", "action": "status", "from": "started", "to": "done", "note": "A Claude role with a run refs dir can run a plain `ls` on the refs dir and on each directory directly under it; flags, deeper paths, files, symlinks and comma-named dirs stay denied.", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:08:26Z", "item": "S1248", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:22:57Z", "item": "S1248", "action": "note", "from": "", "to": "", "note": "Files resolution flags a spec-named call whose name the work", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:22:57Z", "item": "S1248", "action": "status", "from": "started", "to": "done", "note": "Files resolution flags a spec-named call whose name the worktree defines only with other letter case, naming both spellings and the defining file; verified by TestSpecSymbolCaseNote, TestBriefFilesResolutionFlagsSymbolCase and the full suite (7358 passed).", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:46:47Z", "item": "S1294", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T08:11:19Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "A cited JavaScript member access such as state.from that a .", "by": "Jon Robbins"}
+{"when": "2026-12-20T08:11:19Z", "item": "S1294", "action": "status", "from": "started", "to": "done", "note": "A cited JavaScript member access such as state.from that a .js file in the project holds is no longer listed as not found under Cited decisions; a missing adj key is still listed (adj 1333).", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:46:37Z", "item": "S2125", "action": "add", "from": "", "to": "open", "note": "when a spec draft is applied, flag any `adj N (key)` pair whose key is not the key of record N"}
+{"when": "2026-12-20T06:46:37Z", "item": "S2125", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T06:55:02Z", "item": "S1960", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from implementer in ork run ", "by": "Jon Robbins"}
+{"when": "2026-12-20T06:58:26Z", "item": "S2126", "action": "add", "from": "", "to": "open", "note": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key"}
+{"when": "2026-12-20T06:58:27Z", "item": "S2126", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:21:27Z", "item": "S2127", "action": "add", "from": "", "to": "open", "note": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them"}
+{"when": "2026-12-20T08:21:28Z", "item": "S2127", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:29:17Z", "item": "S2128", "action": "add", "from": "", "to": "open", "note": "flag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout"}
+{"when": "2026-12-20T08:29:17Z", "item": "S2128", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:30:30Z", "item": "S1969", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "add", "from": "", "to": "open", "note": "tell the role that Check commands ork runs are denied in its own shell"}
+{"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "promote", "from": "", "to": "", "note": ""}
