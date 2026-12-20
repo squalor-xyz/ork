@@ -2,7 +2,7 @@
 {
   "id": 778,
   "title": "How does ork remember which feedback-log entries it has triaged?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.triage-state",
   "asked_by": "Jon",
   "decided_by": "Jon Robbins",
@@ -26,6 +26,7 @@
   },
   "decision": "adj-records",
   "rationale": "Taken under Jon's standing delegation of 2026-11-29 (session 8d711f67): \"just go with your best suggestions ... Don't prompt me except for anything major\"; chose the recommendation.",
+  "superseded_by": 1315,
   "refs": [
     "S726"
   ],
@@ -37,6 +38,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "by 1315"
     }
   ]
 }

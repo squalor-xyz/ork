@@ -2,7 +2,7 @@
 {
   "id": 412,
   "title": "Where does ork file tool feedback?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.target",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   },
   "decision": "registered",
   "rationale": "Owner chose 'Registered projects (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1315,
   "refs": [
     "S320"
   ],
@@ -40,6 +41,11 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "by 1315"
     }
   ]
 }

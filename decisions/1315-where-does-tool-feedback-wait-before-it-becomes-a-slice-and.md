@@ -33,7 +33,10 @@
   "rationale": "Claude proposed the design with the owner accepting each item, and named the changes to adj 410, 413, 1110 and 414. Jon answered on 2026-12-17: 'yes, commit and push, then record the staging design and file it'.",
   "supersedes": [
     410,
-    413
+    413,
+    412,
+    414,
+    778
   ],
   "narrows": [
     1110,
@@ -71,6 +74,21 @@
       "date": "2026-12-17",
       "event": "narrow",
       "note": "narrows 414"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "supersedes 412"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "supersedes 414"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "supersedes 778"
     }
   ]
 }

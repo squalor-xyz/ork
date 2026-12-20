@@ -2,7 +2,7 @@
 {
   "id": 414,
   "title": "How are repeated tool feedback entries detected?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.dedupe",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   },
   "decision": "stable-key",
   "rationale": "Owner chose 'Stable key (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1315,
   "narrowed_by": [
     {
       "id": 1315,
@@ -51,6 +52,11 @@
       "date": "2026-12-17",
       "event": "narrow",
       "note": "by 1315: the stable key is also kept in ork's staging area, and a dropped key stays dropped"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "by 1315"
     }
   ]
 }

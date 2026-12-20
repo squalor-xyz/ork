@@ -28,7 +28,8 @@
   "rationale": "Jon chose 'Move to inbox (Recommended)' in an interactive question on 2026-12-17.",
   "supersedes": [
     780,
-    415
+    415,
+    779
   ],
   "refs": [
     "S2098"
@@ -51,6 +52,11 @@
       "date": "2026-12-17",
       "event": "supersede",
       "note": "supersedes 415"
+    },
+    {
+      "date": "2026-12-20",
+      "event": "supersede",
+      "note": "supersedes 779"
     }
   ]
 }
