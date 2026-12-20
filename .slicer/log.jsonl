@@ -19743,3 +19743,6 @@
 {"when": "2026-12-20T22:04:39Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T22:08:54Z", "item": "S2149", "action": "note", "from": "", "to": "", "note": "2026-12-20: slicer-go S141 too: adj 23 (ids.reconcile-comman", "by": "Jon Robbins"}
 {"when": "2026-12-20T22:14:39Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: also S1303 and slicer-go S141, same rejection; C", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "add", "from": "", "to": "open", "note": "Autopilot status says a slice was skipped for a spec-check finding but never shows the finding text anywhere (status, --json, daemon.log)"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1230 and S1299 skipped with reason 'finding' (i", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "promote", "from": "", "to": "", "note": ""}
