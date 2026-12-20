@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2124,
+  "next_id": 2125,
   "preamble": "",
   "passes": [
     {
@@ -62750,6 +62750,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "36c8af1d-bd66-4876-9e1c-7d7fa2771162",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T05:54:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -64135,6 +64149,20 @@
           "kind": "",
           "text": "**2026-12-20** — absorbed hand-found duplicates: S1341 (state.project, a field in internal/relayreport/dashboard.js, listed as an adj key not found); S1369 (sync.next_item, a Python function in an S26 lead, made ork api spec print 'Check incomplete'). adj 1333 decided: whole name in .js (Jon 2026-12-19 interactive question)",
           "created_at": "2026-12-20T04:35:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2578a27c-53d7-4386-aad9-3f9fff643022",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T05:57:25Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -89358,7 +89386,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f94f6f58-5658-4d3c-a764-9d2075051814",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (deterministic-check) from spec-check in spec check of S1263, project ork, item S1263: refuse or fill a drafted spec whose Files section is empty while Implement names file paths. Evidence: S1263, drafted by spec-ahead, has an empty Files section although Implement names perm.go, runner.go, brief.go and docs/design.md",
+          "created_at": "2026-12-20T05:55:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -95778,6 +95821,34 @@
         "parent": "",
         "cites": [],
         "key": "ci-50584867370",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2124",
+      "title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "short_title": "flag a spec whose Why cites an adj key that adj check reports not found, before the implementer copies it into code",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1242",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a4c88d59",
         "pass": "v1.6",
         "group": "",
         "reason": "",
