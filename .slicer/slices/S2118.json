@@ -1,0 +1,39 @@
+{
+  "id": "S2118",
+  "title": "name the relative form `bash scripts/fetch-tools.sh` as the only allowed form in the brief's Done when list, and say to run it from the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261220-042805-97d7d3fa, project ainal, item S31:\n\nname the relative form `bash scripts/fetch-tools.sh` as the only allowed form in the brief's Done when list, and say to run it from the worktree\n\nEvidence: the absolute-path call was denied; the relative form ran and printed fetched: wasmtime and fetched: python.wasm"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

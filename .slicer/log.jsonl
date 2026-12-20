@@ -19491,3 +19491,70 @@
 {"when": "2026-12-19T14:27:08Z", "item": "S2117", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T04:33:52Z", "item": "S1287", "action": "retire", "from": "open", "to": "retired", "note": "Covered by done S1254 (adj 1331, Jon 2026-12-19)."}
 {"when": "2026-12-20T04:33:52Z", "item": "S1292", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of done S1283 (adj 1332, Jon 2026-12-19)."}
+{"when": "2026-12-20T04:34:56Z", "item": "S1333", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1321 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:57Z", "item": "S1377", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:57Z", "item": "S1383", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:57Z", "item": "S1330", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:57Z", "item": "S1345", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:58Z", "item": "S1338", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1419 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:58Z", "item": "S1459", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:58Z", "item": "S1467", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:59Z", "item": "S1451", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:59Z", "item": "S1510", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1512 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:34:59Z", "item": "S1783", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1912 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:00Z", "item": "S1949", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1950 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:00Z", "item": "S1875", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1960 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:00Z", "item": "S1966", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1972 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:01Z", "item": "S1577", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:01Z", "item": "S2053", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:01Z", "item": "S2090", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2096 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:02Z", "item": "S1540", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1340 (ork feedback consolidate); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:12Z", "item": "S1321", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:13Z", "item": "S1332", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:13Z", "item": "S1360", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:13Z", "item": "S1419", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:14Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:14Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:14Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:15Z", "item": "S1912", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:15Z", "item": "S1950", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:15Z", "item": "S1960", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:16Z", "item": "S1972", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:16Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:16Z", "item": "S2096", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:16Z", "item": "S1340", "action": "note", "from": "", "to": "", "note": "absorbed duplicate tool feedback (ork feedback consolidate):", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:29Z", "item": "S1304", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:29Z", "item": "S1305", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:30Z", "item": "S1311", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:30Z", "item": "S1316", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:30Z", "item": "S1359", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:31Z", "item": "S1367", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:31Z", "item": "S1399", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:31Z", "item": "S1494", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:32Z", "item": "S1566", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:32Z", "item": "S1648", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:32Z", "item": "S1360", "action": "note", "from": "", "to": "", "note": "absorbed the other false-positive reports on the Proposed-te", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:33Z", "item": "S1344", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:33Z", "item": "S1366", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:33Z", "item": "S1332", "action": "note", "from": "", "to": "", "note": "absorbed hand-found duplicates: S1344 (flag a Files path und", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:34Z", "item": "S1347", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:34Z", "item": "S1317", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:34Z", "item": "S1301", "action": "note", "from": "", "to": "", "note": "absorbed hand-found duplicates: S1347 (cp of track.go into t", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:35Z", "item": "S1295", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1339 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:35Z", "item": "S1342", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1339 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:35Z", "item": "S1339", "action": "note", "from": "", "to": "", "note": "absorbed hand-found duplicates: S1295 (for a web-dashboard-o", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:35Z", "item": "S1382", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1346 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:36Z", "item": "S1373", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1346 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:36Z", "item": "S1346", "action": "note", "from": "", "to": "", "note": "absorbed hand-found duplicates: S1382 (give the reviewer rea", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:36Z", "item": "S1341", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1294 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:37Z", "item": "S1369", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1294 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:37Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "absorbed hand-found duplicates: S1341 (state.project, a fiel", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:37Z", "item": "S1890", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:38Z", "item": "S1630", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:38Z", "item": "S1888", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:38Z", "item": "S1889", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:39Z", "item": "S1206", "action": "note", "from": "", "to": "", "note": "absorbed duplicates of the drift-line request (adj 1309 deci", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:39Z", "item": "S1627", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1242 (hand-found duplicate cluster); Jon 2026-12-19 interactive question"}
+{"when": "2026-12-20T04:35:39Z", "item": "S1242", "action": "note", "from": "", "to": "", "note": "absorbed duplicate S1627 (add go build to the allowed comman", "by": "Jon Robbins"}
+{"when": "2026-12-20T04:35:43Z", "item": "S2118", "action": "add", "from": "", "to": "open", "note": "name the relative form `bash scripts/fetch-tools.sh` as the only allowed form in the brief's Done when list, and say to run it from the worktree"}
+{"when": "2026-12-20T04:35:43Z", "item": "S2118", "action": "promote", "from": "", "to": "", "note": ""}
