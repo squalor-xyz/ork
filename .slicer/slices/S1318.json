@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1233, project ork, item S1233:\n\nwhen a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files\n\nEvidence: TestRenderAPITestsFixture in internal/cli/render_test.go hardcodes \"Skipped: 1\\n\" bodies for a stream with a TestC skip, and S1233's Files leave it out"
+      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1233, project ork, item S1233:\n\nwhen a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files\n\nEvidence: TestRenderAPITestsFixture in internal/cli/render_test.go hardcodes \"Skipped: 1\\n\" bodies for a stream with a TestC skip, and S1233's Files leave it out\n\nDecided (adj 1354, 2026-12-20): the check takes the changed strings from the existing Removed phrases: line in Implement (adj 1189); no new marker. Do not ask this again."
     },
     {
       "heading": "Files",
