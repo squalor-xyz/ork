@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-010248-8ee26159, project slicer-go, item S09:\n\nallow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content\n\nEvidence: git -C WORKTREE show HEAD:internal/ids/ids_test.go was denied as requiring approval, while git diff/log are allowed"
+      "body": "An implementer in ork run ork-20261205-010248-8ee26159 (project slicer-go, item S09) reported this as tool feedback. `git -C WORKTREE show HEAD:internal/ids/ids_test.go` was denied as needing approval, while `git diff` and `git log` were allowed. The implementer could not read a committed file's content, for example to compare a file it had edited against HEAD.\n\nBoth implementer presets (`go`, `python`) and the built-in default come from `ImplementerPreset` in `internal/engine/perm.go`. None of them holds a `git show` entry. The read-only roles already have `Bash(git show*)` and `Bash(git -C * show*)` in `LocalReadOnlyAllowlist`.\n\nJon chose the prefix glob on 2026-12-20 (adj 1348, `launch.implementer-git-show`). The entries are `Bash(git show*)` and `Bash(git -C * show*)`, the second pinned to the worktree at launch like the other `git -C` entries. An exact-argument entry (S1781, `ExactBash`) cannot serve here, because the revision and path vary on each call. The trailing `*` admits `--output=FILE`, which writes a file. The note on `ImplementerPreset` records that residual risk, as it does for `git grep` (adj 793)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go`\n- `internal/engine/perm_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestImplementerPresetsAllowGitShow (new, `internal/engine/perm_test.go`): for each preset in `PresetNames()`, the list holds `Bash(git show*)` and `Bash(git -C * show*)`. With the `-C` entry template-pinned to a worktree `/w`, `Bash(git -C /w show*)` matches `git -C /w show HEAD:internal/ids/ids_test.go` and does not match `git -C /other show HEAD:x`. The test prints one line per preset in verbose mode.\n- TestDefaultImplementerAllowlistIsExactlyTheDecidedOne (changed): the expected list gains `Bash(git show*)` straight after `Bash(git log*)` in the head. It gains `Bash(git -C * show*)` straight after `Bash(git -C * log*)` in the tail. It fails until `ImplementerPreset` adds them.\n- TestImplementerPresetPython (changed): the expected python list gains the same two entries in the same places. It fails until `ImplementerPreset` adds them."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `ImplementerPreset` in `internal/engine/perm.go`, add `\"Bash(git show*)\"` after `\"Bash(git log*)\"` in `head`. Add `\"Bash(git -C * show*)\"` after `\"Bash(git -C * log*)\"` in `tail`. The go preset, the python preset and `DefaultImplementerAllowlist` all pick them up.\n2. In the `ImplementerPreset` doc comment, add a paragraph. It cites S1230 and adj 1348 and says the two entries are read-only. It says the trailing `*` admits `--output=FILE`, which writes a file, and that this residual risk is accepted (compare the `git grep` note, adj 793).\n3. In `internal/engine/perm_test.go`, add `Bash(git show*)` and `Bash(git -C * show*)` in the same places to the expected lists of `TestDefaultImplementerAllowlistIsExactlyTheDecidedOne` and `TestImplementerPresetPython`.\n4. Add `TestImplementerPresetsAllowGitShow` next to `TestImplementerPresetsAllowGitLsFilesAndMv`. Use `PinGitC` and the existing `allowlistMatches` helper for the pinned match and the mismatch.\n5. In `docs/design.md` (the implementer default allowlist paragraph, near `Bash(git -C * grep*)`), extend an existing line (do not insert a bare line) to say both presets and the built-in default include `Bash(git show*)` and `Bash(git -C * show*)` (S1230, adj 1348). Say the `-C` entry is pinned at launch, and state the `--output` residual risk."
     },
     {
       "heading": "Check",
