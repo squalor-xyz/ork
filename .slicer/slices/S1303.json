@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: an implementer can run the worktree's own build of a read-only ork api subcommand through a new api worktree subcommand that builds cmd/ork into a temp directory, passes flags through, rejects disallowed subcommands without building, and reports a build failure without running; the implementer allowlist gains no go build entry (adj 1351).\n\n- `go -C DIR test -v -run TestAPIWorktreeRunsBuiltBinary ./internal/cli`\n- `go -C DIR test -v -run TestAPIWorktreeRejectsDisallowedSub ./internal/cli`\n- `go -C DIR test -v -run TestAPIWorktreeBuildFailure ./internal/cli`\n- `go -C DIR test -v -run TestAPIWorktreePassesFlagsThrough ./internal/cli`\n- `go -C DIR test -v -run TestPreToolApiWorktreeSummary ./internal/agent/claude`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
