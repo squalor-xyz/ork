@@ -1,0 +1,39 @@
+{
+  "id": "S2148",
+  "title": "A run entry that staging reports as dropped shows no state in `ork show` (`internal/engine/toolfeedback.go:666-676`)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 3 of ork run ork-20261220-051425-7c1c0bea for S2098 (discovered from S2098):\n\nA run entry that staging reports as dropped shows no state in `ork show` (`internal/engine/toolfeedback.go:666-676`)\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

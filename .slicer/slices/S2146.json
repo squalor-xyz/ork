@@ -1,0 +1,39 @@
+{
+  "id": "S2146",
+  "title": "A decided-record publish blocks the shared cache read of the Decided part.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261220-051425-7c1c0bea for S2098 (discovered from S2098):\n\nA decided-record publish blocks the shared cache read of the Decided part.\n- The publish now runs inside that read and holds the landing slot. CONFIRMED path: `landed.go:64-68` calls `fileDecidedToolFeedback`, which calls `engine.FileDecidedToolFeedback`, which calls `PublishFeedback`. That function acquires `d.landings()` at `publishfeedback.go:126` and runs `git fetch`/`push` with a timeout of up to 2 minutes each, for up to 3 attempts.\n- `Cache.Refresh` waits on an in-flight read (`cache.go:663-668`). So `adjwrite.go:31,52` and `relayanswer.go:115`, which refresh Decided after an owner answer, can wait for a landing in progress plus the network calls. PLAUSIBLE: I did not reproduce the delay.\n- This is what steps 8 and 13 ask for, so it is not a fix for this slice.\n- Importance: 2\n- Urgency: 2\n- Effort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

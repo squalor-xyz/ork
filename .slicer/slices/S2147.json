@@ -1,0 +1,39 @@
+{
+  "id": "S2147",
+  "title": "A decided-record publish runs inside the Decided cache fetch and holds the landing slot (`internal/daemon/toolfeedback.go:260-276`, `internal/engine/publishfeedback.go:126`)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 3 of ork run ork-20261220-051425-7c1c0bea for S2098 (discovered from S2098):\n\nA decided-record publish runs inside the Decided cache fetch and holds the landing slot (`internal/daemon/toolfeedback.go:260-276`, `internal/engine/publishfeedback.go:126`)\nCallers of `Cache.Refresh` can wait for a landing in progress plus up to 3 network attempts. This would suit S2100.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

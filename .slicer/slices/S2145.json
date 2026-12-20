@@ -1,0 +1,39 @@
+{
+  "id": "S2145",
+  "title": "Align the `ork feedback inbox` columns, or cut the proposal to fit the width",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261220-051425-7c1c0bea for S2098 (discovered from S2098):\n\nAlign the `ork feedback inbox` columns, or cut the proposal to fit the width\n`feedback.go:128` joins the fields with two spaces and no padding. Real keys are long (`tool-feedback-slicer-26996c1a`, 29 characters), the kind can be `deterministic-check`, and proposals are free text. With several entries the columns do not line up, and a line passes 80 columns and wraps at the terminal edge. The meaning is not lost: the key comes first and no data is cut.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
