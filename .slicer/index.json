@@ -96941,6 +96941,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9871ea46-2b7d-4ba6-9e9c-9eb042b66145",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20 later: on a redraft of S1299 the drafter replaced a hand-written, valid Check with its own review text ('unchanged' plus a recap), and the spec check then flagged that. Re-edited by hand.",
+          "created_at": "2026-12-20T22:17:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

@@ -19746,3 +19746,8 @@
 {"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "add", "from": "", "to": "open", "note": "Autopilot status says a slice was skipped for a spec-check finding but never shows the finding text anywhere (status, --json, daemon.log)"}
 {"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1230 and S1299 skipped with reason 'finding' (i", "by": "Jon Robbins"}
 {"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T22:16:12Z", "item": "S1230", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:16:13Z", "item": "S1230", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:16:37Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:17:05Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:17:11Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20 later: on a redraft of S1299 the drafter replaced", "by": "Jon Robbins"}
