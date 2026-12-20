@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2126,
+  "next_id": 2127,
   "preamble": "",
   "passes": [
     {
@@ -95919,6 +95919,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3c962e83",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2126",
+      "title": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key",
+      "short_title": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1294",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3dfbb1b8",
         "pass": "v1.6",
         "group": "",
         "reason": "",
