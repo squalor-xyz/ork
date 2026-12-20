@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No files change. The owner retired this slice as a duplicate (adj 1336, option 1, retire-duplicate)."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Make no code, docs or test change. S1284 already delivered the text render, and adj 977 (`ui.pass-dashboard-render`, decided: text) accepts that charts are not shown.\n2. The owner or the outer session retires the slice with slicer, as adj 1336 decided. The implementer writes no tracking change."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the tree has no change from this slice, and the slice is retired as a duplicate of S1284.\n\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

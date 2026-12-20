@@ -64510,7 +64510,7 @@
       "id": "S1301",
       "title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
       "short_title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64542,7 +64542,7 @@
         "key": "tool-feedback-ork-d8335b8a",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S966 (adj 1349, delegate took retire-duplicate).",
         "importance": 2,
         "urgency": 2,
         "effort": null,

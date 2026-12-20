@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2148 items · — 472 · done 1137 · retired 539
+2148 items · — 471 · done 1137 · retired 540
 
 ## v1.6
 
@@ -108,7 +108,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 54 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | — |
 | 55 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | — |
 | 56 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | — |
-| 57 | [S1301](slices/S1301.md) | add the gate's temp directory to the session's working directories so overlay probes can be written there |  | - |  | discovered from S965 | — |
+| 57 | [S1301](slices/S1301.md) | add the gate's temp directory to the session's working directories so overlay probes can be written there |  | - |  | Duplicate of S966 (adj 1349, delegate took retire-duplicate). · discovered from S965 | retired |
 | 58 | [S1303](slices/S1303.md) | let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing |  | - |  | discovered from S969 | — |
 | 59 | [S1304](slices/S1304.md) | do not flag "Proposed text cites decided" when the decided record appears only in text the step quotes to locate a paragraph, such as "the paragraph that starts" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S993 | retired |
 | 60 | [S1305](slices/S1305.md) | Do not raise the "Proposed text cites decided" line when the word Proposed comes right after a negation such as "No *Proposed* marker" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S993 | retired |

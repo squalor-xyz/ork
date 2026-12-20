@@ -19720,3 +19720,7 @@
 {"when": "2026-12-20T21:58:19Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-20T21:58:19Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T21:58:20Z", "item": "S1300", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:00:33Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:00:33Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:00:34Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:02:43Z", "item": "S1301", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S966 (adj 1349, delegate took retire-duplicate)."}
