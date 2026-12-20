@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2149,
+  "next_id": 2153,
   "preamble": "",
   "passes": [
     {
@@ -61416,7 +61416,7 @@
       "id": "S1230",
       "title": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content",
       "short_title": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61426,6 +61426,20 @@
           "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
           "created_at": "2026-12-11T22:50:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0785e567-b548-4197-8377-93487d603209",
+          "kind": "",
+          "text": "**2026-12-20** — Both implementer presets and the built-in default allow read-only git show through Bash(git show*) and the worktree-pinned Bash(git -C * show*) entry, and docs/design.md names both entries and the --output residual risk (adj 1348).",
+          "created_at": "2026-12-20T22:43:16Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61452,7 +61466,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -64296,7 +64310,7 @@
       "id": "S1296",
       "title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
       "short_title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64306,6 +64320,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T21:30:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "94d994db-dea7-4d4a-a0f2-e025e09b4129",
+          "kind": "",
+          "text": "**2026-12-20** — The command reply sequences advice now tells the spec check to confirm a listed test can reach the new call before it writes a Finding, and every finding line is still listed.",
+          "created_at": "2026-12-20T22:23:10Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -64332,7 +64360,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -64467,10 +64495,39 @@
       "id": "S1300",
       "title": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command",
       "short_title": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5c4966f4-3304-41db-9899-f11634c7185c",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T21:58:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8db64dc1-8dd6-4596-81d0-6a179a2c6d19",
+          "kind": "",
+          "text": "**2026-12-20** — S1300 docs fix: the web-dashboard sentence in docs/design.md now extends the existing paragraph line instead of adding a bare line, and the full suite passes (7347 passed, 0 failed), with go vet and gofmt clean.",
+          "created_at": "2026-12-20T23:20:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -64488,14 +64545,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1301",
       "title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
       "short_title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64527,7 +64584,7 @@
         "key": "tool-feedback-ork-d8335b8a",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S966 (adj 1349, delegate took retire-duplicate).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -64811,7 +64868,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dc4b2c9f-0da5-41a2-b844-7a2b74cdf769",
+          "kind": "",
+          "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-20T23:25:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -96845,6 +96917,233 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2149",
+      "title": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key",
+      "short_title": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "5325bb36-52df-4495-8396-1f7f5c44d5d0",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: S1303 was asked three times. autopilot.s1303-draft (adj 1350) was decided as option 2. The next draft asked the same question under api.worktree-binary (adj 1351, decided), and the one after under launch.worktree-binary. S1301 did the same (adj 1349, then roles.gate-temp-write-codex). Logs: .scratch/draft-ork6.log, draft-ork7.log.",
+          "created_at": "2026-12-20T22:03:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0cfeda06-2fbf-468c-92aa-03cfd561f840",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: slicer-go S141 too: adj 23 (ids.reconcile-command) decided, then asked again as ids.reconcile-command-2; the drafter even printed 'decided as adj 23' itself.",
+          "created_at": "2026-12-20T22:08:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2150",
+      "title": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check",
+      "short_title": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c6ddb36e-dea7-4547-b587-b6330e4ef415",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: S1230 (twice) and S1299 (twice) were held with 'span ... does not run, since it does not start the row'. The drafter should not backtick a command in the Acceptance line, or the validator should exempt that line. Checks were written by hand.",
+          "created_at": "2026-12-20T22:03:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "566ab8e9-1dc4-4587-a85f-14901994f201",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: also S1303 and slicer-go S141, same rejection; Checks written by hand.",
+          "created_at": "2026-12-20T22:14:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9871ea46-2b7d-4ba6-9e9c-9eb042b66145",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20 later: on a redraft of S1299 the drafter replaced a hand-written, valid Check with its own review text ('unchanged' plus a recap), and the spec check then flagged that. Re-edited by hand.",
+          "created_at": "2026-12-20T22:17:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3780541f-1023-43c8-bf1c-32a13f3f1dd0",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: ainal S44 (Python/Rust) got Go closing commands (go test/vet, gofmt) in its drafted Check; the run failed round 3 on them. The drafter should take closing commands from the target project, not ork.",
+          "created_at": "2026-12-20T22:18:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ee1982c9-02c9-4033-acea-bb7dc2050627",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: a hand-written Acceptance line with a backticked non-command span (S1299) was also rejected at spec-check time; the rule may be too strict for Acceptance lines.",
+          "created_at": "2026-12-20T23:06:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2151",
+      "title": "Autopilot status says a slice was skipped for a spec-check finding but never shows the finding text anywhere (status, --json, daemon.log)",
+      "short_title": "Autopilot status says a slice was skipped for a spec-check finding but never shows the finding text anywhere (status, --json, daemon.log)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "6edd8eee-49a3-461b-b972-4470787772d3",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: S1230 and S1299 skipped with reason 'finding' (internal/daemon/autorefill.go, case len(res.Findings) > 0); the Findings are dropped, so the owner must re-run a spec draft to see them.",
+          "created_at": "2026-12-20T22:15:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2152",
+      "title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "short_title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2076",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261220-215733-37cab0ca-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

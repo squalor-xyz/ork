@@ -19717,3 +19717,73 @@
 {"when": "2026-12-20T21:57:40Z", "item": "S2076", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-20T23:25:47Z", "item": "S2076", "action": "note", "from": "", "to": "", "note": "Slicer calls in a subfolder project read the project folder ", "by": "Jon Robbins"}
 {"when": "2026-12-20T23:25:47Z", "item": "S2076", "action": "status", "from": "started", "to": "done", "note": "Slicer calls in a subfolder project read the project folder of the worktree, not the worktree root; ork api spec and ork api config take --root DIR inside the worktree; the finish step ork prints names the project folder (S2076, adj 1330, adj 1305).", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:58:17Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T21:58:18Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T21:58:18Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T21:58:19Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T21:58:19Z", "item": "S1300", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T21:58:20Z", "item": "S1300", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:00:33Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:00:33Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:00:34Z", "item": "S1293", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:02:43Z", "item": "S1301", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S966 (adj 1349, delegate took retire-duplicate)."}
+{"when": "2026-12-20T22:03:27Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:03:28Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:03:28Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T22:03:29Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:03:44Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:03:45Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:03:53Z", "item": "S2149", "action": "add", "from": "", "to": "open", "note": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key"}
+{"when": "2026-12-20T22:03:53Z", "item": "S2149", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1303 was asked three times. autopilot.s1303-dra", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2150", "action": "add", "from": "", "to": "open", "note": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1230 (twice) and S1299 (twice) were held with '", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2149", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T22:03:55Z", "item": "S2150", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T22:04:28Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:04:29Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:04:29Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T22:04:29Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:04:39Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:08:54Z", "item": "S2149", "action": "note", "from": "", "to": "", "note": "2026-12-20: slicer-go S141 too: adj 23 (ids.reconcile-comman", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:14:39Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: also S1303 and slicer-go S141, same rejection; C", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:05Z", "item": "S1296", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:15Z", "item": "S1296", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:23:10Z", "item": "S1296", "action": "note", "from": "", "to": "", "note": "The command reply sequences advice now tells the spec check ", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:23:11Z", "item": "S1296", "action": "status", "from": "started", "to": "done", "note": "The command reply sequences advice now tells the spec check to confirm a listed test can reach the new call before it writes a Finding, and every finding line is still listed.", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "add", "from": "", "to": "open", "note": "Autopilot status says a slice was skipped for a spec-check finding but never shows the finding text anywhere (status, --json, daemon.log)"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1230 and S1299 skipped with reason 'finding' (i", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:59Z", "item": "S2151", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T22:16:12Z", "item": "S1230", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:16:13Z", "item": "S1230", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:16:37Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:17:05Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T22:17:11Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20 later: on a redraft of S1299 the drafter replaced", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:18:00Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: ainal S44 (Python/Rust) got Go closing commands ", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:29:31Z", "item": "S1230", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:43:16Z", "item": "S1230", "action": "note", "from": "", "to": "", "note": "Both implementer presets and the built-in default allow read", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:43:16Z", "item": "S1230", "action": "status", "from": "started", "to": "done", "note": "Both implementer presets and the built-in default allow read-only git show through Bash(git show*) and the worktree-pinned Bash(git -C * show*) entry, and docs/design.md names both entries and the --output residual risk (adj 1348).", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:35:08Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:35:33Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:35:34Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:35:35Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T22:35:35Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T22:35:36Z", "item": "S1306", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T23:03:36Z", "item": "S1300", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:20:19Z", "item": "S1300", "action": "note", "from": "", "to": "", "note": "S1300 docs fix: the web-dashboard sentence in docs/design.md", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:20:20Z", "item": "S1300", "action": "status", "from": "started", "to": "done", "note": "S1300 docs fix: the web-dashboard sentence in docs/design.md now extends the existing paragraph line instead of adding a bare line, and the full suite passes (7347 passed, 0 failed), with go vet and gofmt clean.", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:05:00Z", "item": "S2152", "action": "add", "from": "", "to": "open", "note": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have"}
+{"when": "2026-12-20T23:05:00Z", "item": "S2152", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T23:05:01Z", "item": "S2152", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-20T23:05:05Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T23:05:34Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T23:05:35Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T23:05:35Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T23:05:36Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T23:05:36Z", "item": "S1308", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T23:06:02Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-20T23:06:06Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: a hand-written Acceptance line with a backticked", "by": "Jon Robbins"}
+{"when": "2026-12-20T23:25:09Z", "item": "S1310", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T23:25:09Z", "item": "S1310", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T23:25:10Z", "item": "S1310", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-20T23:25:10Z", "item": "S1310", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-20T23:25:11Z", "item": "S1310", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}

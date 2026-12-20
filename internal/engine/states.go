@@ -1279,11 +1279,13 @@ func (e *Engine) review(ctx context.Context) error {
 						body = uiIdenticalRendersCLIBody
 					}
 					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: body})
+				case webDashboardOnly(paths):
+					sections = append(sections, BriefSection{Title: uiWebDashboardTitle, Body: uiWebDashboardBody})
 				}
 			}
 			// S1172, adj 1290: a diff that changes no TUI render code or golden file
 			// keeps the TUI views as they were. The render request stays as it is.
-			if pathsErr == nil && tuiRender && !onlyTUITestFiles(paths) && !onlyCLITestAndDocFiles(paths) && !onlyTestAndDocFiles(paths) && e.tuiViewsUnchanged(ctx, rec, mergeBase, paths) {
+			if pathsErr == nil && tuiRender && !onlyTUITestFiles(paths) && !onlyCLITestAndDocFiles(paths) && !onlyTestAndDocFiles(paths) && !webDashboardOnly(paths) && e.tuiViewsUnchanged(ctx, rec, mergeBase, paths) {
 				sections = append(sections, BriefSection{Title: uiTUIUnchangedTitle, Body: uiTUIUnchangedBody})
 			}
 			// The slice's own CLI source files name the fixtures that print their
@@ -1733,6 +1735,26 @@ func cliOutputOnly(paths []string) bool {
 			continue
 		}
 		if !(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+	}
+	return found
+}
+
+// webDashboardOnly requires a path under internal/relayreport and allows the
+// other paths only when they are under internal/relayreport or are direct
+// docs/*.md paths other than docs/tui.md, ignoring tracking paths (S1300, adj 600).
+func webDashboardOnly(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if strings.HasPrefix(p, "internal/relayreport/") {
+			found = true
+			continue
+		}
+		if !(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/") && p != "docs/tui.md") {
 			return false
 		}
 	}

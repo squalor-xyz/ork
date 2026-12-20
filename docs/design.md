@@ -1284,7 +1284,7 @@ slice.
     view no fixture prints, or, with no CLI render command, one
     `VIEW-80x24.txt` per view (*proposed*, S825). The role says in its report
     that the sizes are identical. The renders
-    Done-when item stays. The reviewer's brief gets none of these sections.
+    Done-when item stays. A diff of only `internal/relayreport` and direct `docs/*.md` other than `docs/tui.md` (`internal/engine/states.go`, `webDashboardOnly`) gets a "Web dashboard only: no TUI renders" section that says no TUI renders are expected and names the `dashboard-html` fixture, and the "TUI views unchanged" section is not added for it (*proposed*, S1300). The render request stays as it is (adj 1290). The reviewer's brief gets none of these sections.
     The TUI views note (S1172, *proposed*; adj 1290 decided that comments are ignored by token and that the render request stays as it is): a diff that changes no TUI render code under `internal/tui` (comments and tests aside, each Go source compared token by token with `sameGoTokens`) and no file under `internal/tui/testdata/golden` adds a "TUI views unchanged" section, which says the TUI renders should show unchanged views and that the render request stays as it is. The section is not added when the worktree has no `TestRenderTUIViews`, for a diff with one of the test-and-doc shapes above, for any other change under `internal/tui`, or when a source cannot be read. A diff that cannot be read adds none and does not pause the review, and
     any other diff leaves the brief as it is, apart from that note.
 
@@ -3340,7 +3340,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Implement names in backticks with a fixed `Seq` of replies, (a Prefix
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
-    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory.
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
 
     (S1158, adj 1282): the spec check brief lists under
     `## Command call counts` each call, in a test file that Files does not list
@@ -5116,7 +5116,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   launch like the other `git -C` entries. Its trailing `*` admits any flag
   after `grep`, such as `-O` (runs a pager program), `--textconv` (runs the
   textconv programs set in git config), `--no-index` and `-f`;
-  that residual risk is accepted (adj 793).
+  that residual risk is accepted (adj 793). Both presets and the built-in
+  default also include `Bash(git show*)` and `Bash(git -C * show*)` (S1230,
+  adj 1348), which are read-only and print a committed file's content; the
+  `-C` entry is pinned at launch like the other `git -C` entries. The trailing
+  `*` admits `--output=FILE`, which writes a file; that residual risk is accepted (adj 1348).
   The registry stores and the settings views show the `git -C *` and `go -C *` entries as a
   template. At launch the implementer's and a part's entries take the run's
   worktree in place of the `*` (`Bash(git -C PATH status*)` and
@@ -6958,7 +6962,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `--permission implementer=...` or with `--replace-allow --allow
   implementer=...` is a usage error. The text line counts the roles changed
   by `--preset` and names the preset applied
-  (`implementer:28 patterns (preset python)`, S811). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
+  (`implementer:30 patterns (preset python)`, S811). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
   first `:` ends the vendor and the first `=` ends the key) and
   `--unset-vendor-env VENDOR:KEY` removes one key, and the vendor once it is
   empty; an empty value (`VENDOR:KEY=`) is kept as an empty string. A role or a key changes alone, so a second command does not need the
