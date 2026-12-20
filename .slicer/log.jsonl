@@ -19730,3 +19730,9 @@
 {"when": "2026-12-20T22:03:29Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-20T22:03:44Z", "item": "S1299", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T22:03:45Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-20T22:03:53Z", "item": "S2149", "action": "add", "from": "", "to": "open", "note": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key"}
+{"when": "2026-12-20T22:03:53Z", "item": "S2149", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1303 was asked three times. autopilot.s1303-dra", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2150", "action": "add", "from": "", "to": "open", "note": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: S1230 (twice) and S1299 (twice) were held with '", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:03:54Z", "item": "S2149", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T22:03:55Z", "item": "S2150", "action": "promote", "from": "", "to": "", "note": ""}

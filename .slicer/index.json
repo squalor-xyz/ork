@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2149,
+  "next_id": 2151,
   "preamble": "",
   "passes": [
     {
@@ -96846,6 +96846,92 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2149",
+      "title": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key",
+      "short_title": "Spec draft re-asks a question the owner already decided: it reads neither the autopilot.SID-draft record nor a record it filed under another key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "5325bb36-52df-4495-8396-1f7f5c44d5d0",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: S1303 was asked three times. autopilot.s1303-draft (adj 1350) was decided as option 2. The next draft asked the same question under api.worktree-binary (adj 1351, decided), and the one after under launch.worktree-binary. S1301 did the same (adj 1349, then roles.gate-temp-write-codex). Logs: .scratch/draft-ork6.log, draft-ork7.log.",
+          "created_at": "2026-12-20T22:03:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2150",
+      "title": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check",
+      "short_title": "Spec draft writes Acceptance Check lines with a backticked command mid-sentence, which the Check validator rejects, so the slice is held with no Check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c6ddb36e-dea7-4547-b587-b6330e4ef415",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: S1230 (twice) and S1299 (twice) were held with 'span ... does not run, since it does not start the row'. The drafter should not backtick a command in the Acceptance line, or the validator should exempt that line. Checks were written by hand.",
+          "created_at": "2026-12-20T22:03:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
