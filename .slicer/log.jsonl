@@ -19651,3 +19651,7 @@
 {"when": "2026-12-20T12:41:54Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (feature) from spec-check in spec check", "by": "Jon Robbins"}
 {"when": "2026-12-20T12:50:36Z", "item": "S2133", "action": "add", "from": "", "to": "open", "note": "give the reviewer a read-only way to run an existing cargo test by name, the way .NET slices get one"}
 {"when": "2026-12-20T12:50:36Z", "item": "S2133", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T21:00:50Z", "item": "S2134", "action": "add", "from": "", "to": "open", "note": "check a spec's Removed phrases against the diff's docs and code before review and list the hits in the brief"}
+{"when": "2026-12-20T21:00:50Z", "item": "S2134", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T21:00:51Z", "item": "S2135", "action": "add", "from": "", "to": "open", "note": "compare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches"}
+{"when": "2026-12-20T21:00:52Z", "item": "S2135", "action": "promote", "from": "", "to": "", "note": ""}

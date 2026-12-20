@@ -1,0 +1,39 @@
+{
+  "id": "S2134",
+  "title": "check a spec's Removed phrases against the diff's docs and code before review and list the hits in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261220-051425-7c1c0bea, project ork, item S2098:\n\ncheck a spec's Removed phrases against the diff's docs and code before review and list the hits in the brief\n\nEvidence: docs/boundaries.md:87 \"of the safe kinds\" and docs/design.md:6389 \"asked adj #N in PROJECT\" survived despite the Implement section's Removed phrases line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
