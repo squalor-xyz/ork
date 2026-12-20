@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: both implementer presets and the built-in default allow read-only `git show` through `Bash(git show*)` and the worktree-pinned `Bash(git -C * show*)`, a pinned entry does not match another worktree, and docs/design.md names the entries and the `--output` residual risk (adj 1348).\n\n- `go -C DIR test -v -run TestImplementerPresetsAllowGitShow ./internal/engine` passes and prints one `preset NAME allows git show` line per preset.\n- `go -C DIR test -v -run TestDefaultImplementerAllowlistIsExactlyTheDecidedOne ./internal/engine`\n- `go -C DIR test -v -run TestImplementerPresetPython ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
