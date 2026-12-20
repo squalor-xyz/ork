@@ -4,6 +4,7 @@ package engine
 
 import (
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -1003,6 +1004,37 @@ func TestReviewerRefsComparePinRefsAndWorktree(t *testing.T) {
 		}
 		if got := ReviewerRefsCompare("/t/run/refs", bad); len(got) != 0 {
 			t.Errorf("unsafe worktree %q: %q", bad, got)
+		}
+	}
+}
+
+// RefsDirListings gives the refs dir and each real directory directly under it an
+// exact ls entry (S1262, adj 1328). A file, a symlink (even one to a dir), a
+// directory whose name holds a comma and an unsafe refs dir get none. An
+// unreadable dir keeps its own entry only.
+func TestRefsDirListingsEntries(t *testing.T) {
+	refs := t.TempDir()
+	for _, dir := range []string{"python-ref/src", "a,b"} {
+		if err := os.MkdirAll(filepath.Join(refs, dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(refs, "top.txt"), []byte("x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(refs, "python-ref"), filepath.Join(refs, "link")); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")"}
+	if got := RefsDirListings(refs); !slices.Equal(got, want) {
+		t.Errorf("RefsDirListings(%q) = %q, want %q", refs, got, want)
+	}
+	if got := RefsDirListings("/t/run/missing"); !slices.Equal(got, []string{"Bash(ls /t/run/missing)"}) {
+		t.Errorf("unreadable dir: %q", got)
+	}
+	for _, bad := range []string{"", "refs", "/t/../refs", "/t/refs/"} {
+		if got := RefsDirListings(bad); len(got) != 0 {
+			t.Errorf("unsafe refs dir %q: %q", bad, got)
 		}
 	}
 }

@@ -124,6 +124,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if req.ReadOnly && req.Role == engine.RoleReviewer && req.RefsDir != "" {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerRefsCompare(req.RefsDir, req.Worktree)...)
 	}
+	// The listing grant (S1262, adj 1328) lets any Claude role with a refs dir
+	// run a plain ls on the dir and each directory directly under it. The
+	// claude-local hook gets the same entries, because it is in allowlist.
+	if req.RefsDir != "" {
+		allowlist = append(slices.Clone(allowlist), engine.RefsDirListings(req.RefsDir)...)
+	}
 	addDir := ""
 	if req.Vendor == "claude-local" && req.ProgressFile != "" {
 		if !filepath.IsAbs(req.ProgressFile) || filepath.Clean(req.ProgressFile) != req.ProgressFile {

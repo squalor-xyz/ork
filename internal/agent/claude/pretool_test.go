@@ -130,6 +130,66 @@ func TestApprovalPolicyRefsDirAllowsReadsOnly(t *testing.T) {
 	}
 }
 
+// TestApprovalExactEntryListsRefsDirs (S1262, adj 1328): an exact `ls` entry for
+// the refs dir or a directory directly under it lets a Bash word name that dir.
+// Flags, a deeper path, a second command, a file and an exact entry of another
+// command stay denied, and the entry needs RefsDir.
+func TestApprovalExactEntryListsRefsDirs(t *testing.T) {
+	root, refs, other := t.TempDir(), t.TempDir(), t.TempDir()
+	pyref, src := filepath.Join(refs, "python-ref"), filepath.Join(refs, "python-ref", "src")
+	ids := filepath.Join(pyref, "ids.py")
+	if err := os.MkdirAll(src, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ids, []byte("x = 1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	exact := []string{"Bash(ls " + refs + ")", "Bash(ls " + pyref + ")", "Bash(cat " + ids + ")"}
+	allow := append([]string{"Bash(ls*)"}, exact...)
+	type tc struct {
+		name, command string
+		refs, allowed bool
+		allow         []string
+		reason        string
+	}
+	cases := []tc{
+		{"ls of the refs dir", "ls " + refs, true, true, allow, "role allowlist"},
+		{"ls of python-ref", "ls " + pyref, true, true, allow, "role allowlist"},
+		{"ls -la of the refs dir", "ls -la " + refs, true, false, allow, "outside worktree"},
+		{"ls of python-ref/src", "ls " + src, true, false, allow, "outside worktree"},
+		{"ls beside the refs dir", "ls " + other, true, false, allow, "outside worktree"},
+		{"ls of python-ref and a second command", "ls " + pyref + " && echo done", true, false, allow, "outside worktree"},
+		{"exact cat of a refs file", "cat " + ids, true, false, allow, "outside worktree"},
+		{"ls of python-ref without RefsDir", "ls " + pyref, false, false, allow, "outside worktree"},
+		{"ls of python-ref with no exact entry", "ls " + pyref, true, false, []string{"Bash(ls*)"}, "outside worktree"},
+	}
+	for _, c := range cases {
+		for _, paths := range []bool{false, true} {
+			mode := "local"
+			if paths {
+				mode = "cloud"
+			}
+			t.Run(mode+" "+c.name, func(t *testing.T) {
+				p := ApprovalPolicy{Worktree: root, Allowlist: c.allow, PathsOnly: paths}
+				if c.refs {
+					p.RefsDir = refs
+				}
+				want := "deny"
+				if c.allowed {
+					want = "allow"
+					if paths {
+						want = DecisionDefer
+					}
+				}
+				got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(c.command) + `}`)})
+				if got.Decision != want || (want != DecisionDefer && !strings.Contains(got.Reason, c.reason)) {
+					t.Fatalf("%q: %+v, want %s with %q", c.command, got, want, c.reason)
+				}
+			})
+		}
+	}
+}
+
 // The paths a slice cites may be read, never changed (adj 1029): a cited file
 // itself, anything under a cited dir, and the directory of a cited file, which
 // the read tools reach as --add-dir does (adj 1243). A Bash word may name one

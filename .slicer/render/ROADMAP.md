@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2124 items · — 453 · done 1132 · retired 539
+2124 items · — 452 · done 1133 · retired 539
 
 ## v1.6
 
@@ -97,7 +97,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 43 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | done |
 | 44 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
 | 45 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 46 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
+| 46 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | done |
 | 47 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
 | 48 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path | M | 2 |  | discovered from S1240 | done |
 | 49 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | Covered by done S1254 (adj 1331, Jon 2026-12-19). · discovered from S949 | retired |

@@ -4921,6 +4921,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   (S1791, `internal/agent/claude/args.go`, `Args`); a claude-local hook
   does not yet refuse them.
 
+  A Claude round with a run refs dir gets exact `ls` entries for that dir and
+  for each directory directly under it (S1262, adj 1328), built by
+  `RefsDirListings` (`internal/engine/perm.go`, `RefsDirListings`). Flags and
+  deeper paths stay denied, and a file or symlink under the refs dir gets no
+  entry.
+
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a
   `## New ork api subcommands` section that names each new `ork api NAME`.

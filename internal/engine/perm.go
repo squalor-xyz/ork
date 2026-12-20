@@ -4,6 +4,7 @@ package engine
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -228,6 +229,36 @@ func ReviewerRefsCompare(refsDir, worktree string) []string {
 		"Bash(cmp " + refsDir + "/* " + worktree + "/*)",
 		"Bash(diff " + refsDir + "/* " + worktree + "/*)",
 	}
+}
+
+// RefsDirListings lets a Claude role list its run refs dir and each directory
+// directly under it with a plain ls (S1262, adj 1328). It is one exact entry per
+// dir, built with ExactBash, so flags and deeper paths do not match. It returns
+// nil unless refsDir is absolute and clean. Files and symlinks get no entry, and
+// a directory ExactBash refuses (one whose name holds a comma) is skipped. When
+// the dir cannot be read, only the refs dir entry is returned. Each call returns
+// its own slice.
+func RefsDirListings(refsDir string) []string {
+	if !filepath.IsAbs(refsDir) || filepath.Clean(refsDir) != refsDir {
+		return nil
+	}
+	var out []string
+	if entry, ok := ExactBash("ls", refsDir); ok {
+		out = append(out, entry)
+	}
+	entries, err := os.ReadDir(refsDir)
+	if err != nil {
+		return out
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		if entry, ok := ExactBash("ls", filepath.Join(refsDir, e.Name())); ok {
+			out = append(out, entry)
+		}
+	}
+	return out
 }
 
 // ImplementerGoRun lets an implementer or a part of a go-preset project run its
