@@ -1508,7 +1508,7 @@ func TestChecksWithoutACheckCommandRunOnlySlicerCheck(t *testing.T) {
 	if len(h.checks.calls) != 0 || len(h.calls("slicer", "check")) != 1 {
 		t.Fatalf("check calls %v, slicer check %v", h.checks.calls, h.calls("slicer", "check"))
 	}
-	if req := h.runner.requests()[0]; len(req.Allowlist) != 34 { // the go preset's 33 and the S1417 go run entry
+	if req := h.runner.requests()[0]; len(req.Allowlist) != 36 { // the go preset's 35 and the S1417 go run entry
 		t.Errorf("allowlist without a check command: %v", req.Allowlist)
 	}
 }

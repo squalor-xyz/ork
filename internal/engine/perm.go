@@ -242,10 +242,9 @@ func ReviewerRefsCompare(refsDir, worktree string) []string {
 // keeps the CLI's own state (a config or state file it keeps under HOME or the
 // XDG dirs) in the role temp dir, not in the owner's. The `*` admits only the
 // tail of the package path and the program's arguments, because go flags must
-// come before the package. go build stays out: every form of it writes a file
-// (`-o` names one, and `go build ./...` in a module whose only package is main
-// writes the binary into the module dir), and go vet already compiles every
-// package (adj 1010).
+// come before the package. This entry admits no go build form. The only go
+// build entries are the two exact ones in the go preset (S1242, adj 1312), and
+// go vet already compiles every package (adj 1010).
 //
 // Residual risk: a program argument with a relative path writes inside the
 // worktree, as an implementer's Edit may. Unsafe paths grant nothing. Each call
@@ -334,6 +333,13 @@ func PresetNames() []string { return []string{"go", "python"} }
 // 634). Both presets include the git -C grep template, which rolePermission
 // pins to the worktree like the other git -C entries (S779, adj 793).
 //
+// The go preset's two go build entries are `Bash(go build ./...)` and
+// `Bash(go -C * build ./...)`, which rolePermission pins to the worktree (S1242,
+// adj 1312). Neither ends in `*` after `./...`, so
+// each admits that one command. Residual risk: in a module whose only package
+// is main, go build writes the binary into the module directory, where it shows
+// as an untracked file. The `*` of the template stands for the worktree only.
+//
 // The grep entry's trailing `*` admits any flag after `grep`. That residual
 // risk is accepted (adj 793, launch.implementer-git-grep): -O and
 // --open-files-in-pager run a pager program, --textconv runs the textconv
@@ -372,7 +378,7 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	var list []string
 	switch name {
 	case "go":
-		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)")
+		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(go doc*)", "Bash(go -C * doc*)", "Bash(go build ./...)", "Bash(go -C * build ./...)", "Bash(gofmt *)")
 		list = append(list, tail...)
 	case "python":
 		list = append(head, tail...)
