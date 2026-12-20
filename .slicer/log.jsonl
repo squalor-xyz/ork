@@ -19640,3 +19640,5 @@
 {"when": "2026-12-20T08:30:30Z", "item": "S1969", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
 {"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "add", "from": "", "to": "open", "note": "tell the role that Check commands ork runs are denied in its own shell"}
 {"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T11:30:58Z", "item": "S2130", "action": "add", "from": "", "to": "open", "note": "Refuse or flag a drafted spec whose Failing tests section is empty before it is applied."}
+{"when": "2026-12-20T11:30:59Z", "item": "S2130", "action": "promote", "from": "", "to": "", "note": ""}
