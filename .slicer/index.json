@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2152,
+  "next_id": 2153,
   "preamble": "",
   "passes": [
     {
@@ -97011,6 +97011,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "ee1982c9-02c9-4033-acea-bb7dc2050627",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: a hand-written Acceptance line with a backticked non-command span (S1299) was also rejected at spec-check time; the rule may be too strict for Acceptance lines.",
+          "created_at": "2026-12-20T23:06:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -97073,6 +97087,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2152",
+      "title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "short_title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2076",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261220-215733-37cab0ca-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

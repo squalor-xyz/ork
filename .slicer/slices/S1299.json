@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a guard test flags any engine function that reads a file-scoped `git diff MERGEBASE -- FILE` with no untracked fallback, accepts one with a `clirun.ReadRegularFile` fallback or an allowlist entry, ignores whole-tree diffs, and passes on the current tree.\n\n- `go -C DIR test -v -run TestUntrackedDiffFlagsUnhandledRead ./internal/engine`\n- `go -C DIR test -v -run TestUntrackedDiffAcceptsFallbackRead ./internal/engine`\n- `go -C DIR test -v -run TestUntrackedDiffIgnoresWholeTreeRead ./internal/engine`\n- `go -C DIR test -v -run TestEngineMergeBaseFileDiffsHandleUntracked ./internal/engine` passes and prints `scanned N files, M merge-base file diff reads`.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: a guard test flags any engine function that reads a file-scoped git diff against the merge base for one file with no untracked fallback, accepts one with a clirun.ReadRegularFile fallback or an allowlist entry, ignores whole-tree diffs, and passes on the current tree.\n\n- `go -C DIR test -v -run TestUntrackedDiffFlagsUnhandledRead ./internal/engine`\n- `go -C DIR test -v -run TestUntrackedDiffAcceptsFallbackRead ./internal/engine`\n- `go -C DIR test -v -run TestUntrackedDiffIgnoresWholeTreeRead ./internal/engine`\n- `go -C DIR test -v -run TestEngineMergeBaseFileDiffsHandleUntracked ./internal/engine` passes and prints `scanned N files, M merge-base file diff reads`.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
