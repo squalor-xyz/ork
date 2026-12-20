@@ -19642,3 +19642,6 @@
 {"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T11:30:58Z", "item": "S2130", "action": "add", "from": "", "to": "open", "note": "Refuse or flag a drafted spec whose Failing tests section is empty before it is applied."}
 {"when": "2026-12-20T11:30:59Z", "item": "S2130", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T11:57:12Z", "item": "S1896", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-20T12:10:46Z", "item": "S2131", "action": "add", "from": "", "to": "open", "note": "allow python3 -I -c for read-only one-liners under the worktree"}
+{"when": "2026-12-20T12:10:46Z", "item": "S2131", "action": "promote", "from": "", "to": "", "note": ""}
