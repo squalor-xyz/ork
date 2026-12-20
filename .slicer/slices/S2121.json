@@ -1,0 +1,39 @@
+{
+  "id": "S2121",
+  "title": "add `go build ./...` to the implementer's allowed forms (or leave it as a Check row ork runs), since `go vet` is allowed and compiles the same packages",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261220-044747-c5bb303f, project slicer-go, item S123:\n\nadd `go build ./...` to the implementer's allowed forms (or leave it as a Check row ork runs), since `go vet` is allowed and compiles the same packages\n\nEvidence: \"Permission for this tool use was denied\" on `go build ./...`; the allowed list has go test, go vet and go doc only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

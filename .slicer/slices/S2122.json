@@ -1,0 +1,39 @@
+{
+  "id": "S2122",
+  "title": "allow `slicer-go show ID --json --lean` in the spec-check shell allowlist, or have the prompt point to `ork api spec ID` for slices outside the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S52, project ainal, item S52:\n\nallow `slicer-go show ID --json --lean` in the spec-check shell allowlist, or have the prompt point to `ork api spec ID` for slices outside the brief\n\nEvidence: `slicer-go show S24 --json --lean` was denied with \"This command requires approval\", while `ork api spec S24` ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
