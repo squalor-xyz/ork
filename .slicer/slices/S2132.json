@@ -1,0 +1,39 @@
+{
+  "id": "S2132",
+  "title": "Match the allowlist for scripts run from an absolute path, or name the relative form in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261220-121412-83f3bf9a, project ainal, item S20:\n\nMatch the allowlist for scripts run from an absolute path, or name the relative form in the brief\n\nEvidence: bash with the absolute path to scripts/fetch-tools.sh was denied as needing approval; the allowed relative form bash scripts/fetch-tools.sh ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
