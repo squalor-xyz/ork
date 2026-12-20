@@ -96997,6 +96997,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "ee1982c9-02c9-4033-acea-bb7dc2050627",
+          "kind": "",
+          "text": "**2026-12-20** — 2026-12-20: a hand-written Acceptance line with a backticked non-command span (S1299) was also rejected at spec-check time; the rule may be too strict for Acceptance lines.",
+          "created_at": "2026-12-20T23:06:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
