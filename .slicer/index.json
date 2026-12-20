@@ -72301,6 +72301,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "ca294c22-5dd5-4eeb-b90e-ff31c084a399",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (friction) from spec-check in spec check of S20, project ainal, item S20: allow read-only `git worktree list` for the spec-check role, or name in the brief the worktrees of related slices that are in work. Evidence: `git -C /home/jon/code/squalor-xyz/ainal worktree list` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; it was not retried and Glob over `.worktrees/` gave what was needed",
+          "created_at": "2026-12-20T12:14:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
