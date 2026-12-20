@@ -19630,3 +19630,5 @@
 {"when": "2026-12-20T06:55:02Z", "item": "S1960", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from implementer in ork run ", "by": "Jon Robbins"}
 {"when": "2026-12-20T06:58:26Z", "item": "S2126", "action": "add", "from": "", "to": "open", "note": "when a spec-ahead decision record carries a proposed Decision key in its Context that differs from its real key, flag spec text that cites the proposed key"}
 {"when": "2026-12-20T06:58:27Z", "item": "S2126", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:21:27Z", "item": "S2127", "action": "add", "from": "", "to": "open", "note": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them"}
+{"when": "2026-12-20T08:21:28Z", "item": "S2127", "action": "promote", "from": "", "to": "", "note": ""}

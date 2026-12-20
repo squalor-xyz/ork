@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2127,
+  "next_id": 2128,
   "preamble": "",
   "passes": [
     {
@@ -95961,6 +95961,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3dfbb1b8",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2127",
+      "title": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them",
+      "short_title": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1206",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-8034997d",
         "pass": "v1.6",
         "group": "",
         "reason": "",
