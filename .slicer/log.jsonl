@@ -19632,3 +19632,8 @@
 {"when": "2026-12-20T06:58:27Z", "item": "S2126", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T08:21:27Z", "item": "S2127", "action": "add", "from": "", "to": "open", "note": "adj: have `adj check` and `adj show` read decisions made in the main checkout, or fall back to it, when a worktree lacks them"}
 {"when": "2026-12-20T08:21:28Z", "item": "S2127", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:29:17Z", "item": "S2128", "action": "add", "from": "", "to": "open", "note": "flag an \"adj NNNN\" citation in a changed Go comment when adj show cannot find that id in the main checkout"}
+{"when": "2026-12-20T08:29:17Z", "item": "S2128", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T08:30:30Z", "item": "S1969", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "add", "from": "", "to": "open", "note": "tell the role that Check commands ork runs are denied in its own shell"}
+{"when": "2026-12-20T08:30:31Z", "item": "S2129", "action": "promote", "from": "", "to": "", "note": ""}
