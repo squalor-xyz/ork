@@ -12,21 +12,21 @@ import (
 	"testing"
 )
 
-// S723 (*proposed*; adj 768, 771): ork feedback files an owner's or an
+// S723 (*proposed*; adj 768, 771; S2098): ork feedback stages an owner's or an
 // orchestrator's tool feedback entry through the daemon.
 
 var feedbackArgs = []string{"feedback", "P", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "ran a | b twice", "--by", "Jon", "--item", "S12", "--run", "run-1"}
 
-func TestFeedbackCommandFilesAndPrintsTheItem(t *testing.T) {
+func TestFeedbackCommandStagesAndPrintsTheKey(t *testing.T) {
 	for _, tc := range []struct {
 		name, result, want string
 		json               bool
 	}{
-		{"filed", `{"key":"k","project":"slicer","filed":"S190"}`, "filed S190 in slicer\n", false},
-		{"existing", `{"key":"k","project":"slicer","filed":"S190","existing":true}`, "S190 in slicer is already filed\n", false},
-		{"asked", `{"key":"k","project":"slicer","asked":12}`, "asked adj #12 in slicer\n", false},
-		{"near", `{"key":"k","project":"slicer","filed":"S190","near":["S41","S42"]}`, "filed S190 in slicer\npossible duplicate of S41, S42\n", false},
-		{"json", `{"key":"k","project":"slicer","filed":"S190"}`, "", true},
+		{"staged", `{"key":"k","project":"slicer","staged":true}`, "staged k for slicer\n", false},
+		{"dropped", `{"key":"k","project":"slicer","dropped":true}`, "k is already dropped\n", false},
+		{"filed", `{"key":"k","project":"slicer","filed":"S190"}`, "S190 in slicer is already filed\n", false},
+		{"asked", `{"key":"k","project":"slicer","asked":12}`, "already asked as adj #12 in slicer\n", false},
+		{"json", `{"key":"k","project":"slicer","staged":true}`, "", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
@@ -51,69 +51,10 @@ func TestFeedbackCommandFilesAndPrintsTheItem(t *testing.T) {
 			}
 			if tc.json {
 				var p map[string]any
-				if err := json.Unmarshal(out.Bytes(), &p); err != nil || p["filed"] != "S190" || p["project"] != "slicer" || p["key"] != "k" {
+				if err := json.Unmarshal(out.Bytes(), &p); err != nil || p["staged"] != true || p["project"] != "slicer" || p["key"] != "k" {
 					t.Fatalf("json %s", &out)
 				}
 				return
-			}
-			if out.String() != tc.want {
-				t.Fatalf("output %q, want %q", out.String(), tc.want)
-			}
-		})
-	}
-}
-
-// S765 (*proposed*): a newly filed entry prints done-title matches after the
-// filed line and after any possible-duplicate line. --json carries them as covered.
-func TestFeedbackCommandPrintsCoveredByDone(t *testing.T) {
-	for _, tc := range []struct {
-		name, result, want string
-		json               bool
-	}{
-		{
-			name:   "near and covered",
-			result: `{"key":"k","project":"slicer","filed":"S190","near":["S41"],"covered":["S12","S13"]}`,
-			want:   "filed S190 in slicer\npossible duplicate of S41\npossibly covered by done S12, S13\n",
-		},
-		{
-			name:   "covered only",
-			result: `{"key":"k","project":"slicer","filed":"S190","covered":["S12"]}`,
-			want:   "filed S190 in slicer\npossibly covered by done S12\n",
-		},
-		{
-			name:   "json",
-			result: `{"key":"k","project":"slicer","filed":"S190","covered":["S12"]}`,
-			json:   true,
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			a := App{Call: func(_ context.Context, method string, _ any, result any) error {
-				if method != "feedback.file" {
-					t.Fatalf("method %s", method)
-				}
-				return json.Unmarshal([]byte(tc.result), result)
-			}}
-			args := []string{"feedback", "P", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "e", "--by", "Jon"}
-			if tc.json {
-				args = append(args, "--json")
-			}
-			var out, errout bytes.Buffer
-			if code := a.Run(context.Background(), args, &out, &errout); code != 0 {
-				t.Fatalf("code=%d err=%s", code, &errout)
-			}
-			if tc.json {
-				var p map[string]any
-				if err := json.Unmarshal(out.Bytes(), &p); err != nil {
-					t.Fatal(err)
-				}
-				got, _ := p["covered"].([]any)
-				if len(got) != 1 || got[0] != "S12" {
-					t.Fatalf("json covered %#v, want [S12]: %s", p["covered"], &out)
-				}
-				return
-			}
-			if tc.name == "covered only" && strings.Contains(out.String(), "possible duplicate") {
-				t.Fatalf("output %q has a possible-duplicate line", out.String())
 			}
 			if out.String() != tc.want {
 				t.Fatalf("output %q, want %q", out.String(), tc.want)
@@ -128,7 +69,7 @@ func TestFeedbackCommandOmitsItemAndRunWhenUnset(t *testing.T) {
 		if strings.Contains(string(raw), `"item"`) || strings.Contains(string(raw), `"run"`) {
 			t.Errorf("params %s carry an unset item or run", raw)
 		}
-		return json.Unmarshal([]byte(`{"key":"k","project":"P","filed":"S190"}`), result)
+		return json.Unmarshal([]byte(`{"key":"k","project":"P","staged":true}`), result)
 	}}
 	var out, errout bytes.Buffer
 	args := []string{"feedback", "P", "--tool", "ork", "--kind", "feature", "--proposal", "Show it", "--evidence", "e", "--by", "Jon"}
@@ -199,15 +140,15 @@ func TestAITextsPointToOrkFeedback(t *testing.T) {
 	if !slices.ContainsFunc(guideCommandLines(), func(l string) bool { return strings.HasPrefix(l, "ork feedback P") }) {
 		t.Errorf("the guide has no line that starts ork feedback P")
 	}
-	section := strings.Join(feedbackSection(t, "Where it is filed"), "\n")
+	section := strings.Join(feedbackSection(t, "Where it goes"), "\n")
 	if !strings.Contains(section, "ork feedback") {
-		t.Errorf("the Where it is filed section does not name ork feedback:\n%s", section)
+		t.Errorf("the Where it goes section does not name ork feedback:\n%s", section)
 	}
 }
 
 func TestFeedbackHelpPrintsItsBlock(t *testing.T) {
 	want := wantBlocks(t, "feedback")
-	if !strings.HasPrefix(want, "  ork feedback P --tool T --kind K") || !strings.Contains(want, "--by NAME") || !strings.Contains(want, "  ork feedback consolidate P") {
+	if !strings.HasPrefix(want, "  ork feedback P --tool T --kind K") || !strings.Contains(want, "--by NAME") || !strings.Contains(want, "  ork feedback consolidate P") || !strings.Contains(want, "  ork feedback accept KEY") {
 		t.Fatalf("the usage text has no ork feedback block: %q", want)
 	}
 	for _, args := range [][]string{{"feedback", "-h"}, {"help", "feedback"}} {
@@ -216,6 +157,106 @@ func TestFeedbackHelpPrintsItsBlock(t *testing.T) {
 		if code := a.Run(context.Background(), args, &out, &errout); code != 0 || out.String() != want {
 			t.Errorf("%v: code=%d out=%q want=%q err=%q", args, code, out.String(), want, errout.String())
 		}
+	}
+}
+
+// S2098: the inbox lists the staged entries, and says so when there are none.
+func TestFeedbackInboxListsStagedEntries(t *testing.T) {
+	a := App{Call: func(_ context.Context, method string, _ any, result any) error {
+		if method != "feedback.inbox" {
+			t.Fatalf("method %s", method)
+		}
+		return json.Unmarshal([]byte(`{"entries":[{"key":"tool-feedback-slicer-26996c1a","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","title":"Print the id","sources":2,"error":"boom"}]}`), result)
+	}}
+	var out, errout bytes.Buffer
+	if code := a.Run(context.Background(), []string{"feedback", "inbox"}, &out, &errout); code != 0 {
+		t.Fatalf("code=%d err=%s", code, &errout)
+	}
+	if want := "tool-feedback-slicer-26996c1a  slicer  friction  slicer  reports 2  Print the id\n  not published: boom\n"; out.String() != want {
+		t.Fatalf("output %q, want %q", out.String(), want)
+	}
+	empty := App{Call: func(_ context.Context, _ string, _ any, result any) error {
+		return json.Unmarshal([]byte(`{"entries":[]}`), result)
+	}}
+	out.Reset()
+	if code := empty.Run(context.Background(), []string{"feedback", "inbox"}, &out, &errout); code != 0 || out.String() != "no staged feedback\n" {
+		t.Fatalf("empty inbox: code %d, output %q", code, out.String())
+	}
+}
+
+// S2098: accept needs a terminal, asks before it publishes, and does nothing
+// unless the owner answers yes.
+func TestFeedbackAcceptNeedsATerminalAndAYes(t *testing.T) {
+	const key = "tool-feedback-slicer-26996c1a"
+	inbox := `{"entries":[{"key":"` + key + `","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1}]}`
+	// The entry and the question go to stderr, so the owner sees what is published.
+	const entry = key + "  slicer  friction  slicer  reports 1  Print the id\n"
+	for _, tc := range []struct {
+		name     string
+		terminal bool
+		input    string
+		methods  []string
+		code     int
+		out      string
+		errOut   string
+	}{
+		{"no terminal", false, "y\n", nil, ExitFailure, "", ""},
+		{"no", true, "n\n", []string{"feedback.inbox"}, ExitOK, "cancelled\n", entry + "publish to slicer? [y/N] "},
+		{"yes", true, "y\n", []string{"feedback.inbox", "feedback.accept"}, ExitOK, "filed S190 in slicer\n", entry + "publish to slicer? [y/N] "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var methods []string
+			a := App{
+				Terminal: func() bool { return tc.terminal },
+				Input:    strings.NewReader(tc.input),
+				Call: func(_ context.Context, method string, params, result any) error {
+					methods = append(methods, method)
+					if method == "feedback.accept" {
+						raw, _ := json.Marshal(params)
+						if string(raw) != `{"key":"`+key+`"}` {
+							t.Errorf("accept params %s", raw)
+						}
+						return json.Unmarshal([]byte(`{"key":"`+key+`","project":"slicer","outcome":"filed","id":"S190"}`), result)
+					}
+					return json.Unmarshal([]byte(inbox), result)
+				},
+			}
+			var out, errout bytes.Buffer
+			code := a.Run(context.Background(), []string{"feedback", "accept", key}, &out, &errout)
+			if code != tc.code || !reflect.DeepEqual(methods, tc.methods) || out.String() != tc.out || (tc.terminal && errout.String() != tc.errOut) {
+				t.Fatalf("code %d (want %d), methods %q (want %q), output %q (want %q), err %q", code, tc.code, methods, tc.methods, out.String(), tc.out, errout.String())
+			}
+		})
+	}
+}
+
+// S2098: merge and drop send their keys to the daemon and print what changed.
+func TestFeedbackMergeAndDropCallTheDaemon(t *testing.T) {
+	for _, tc := range []struct {
+		args   []string
+		method string
+		params map[string]any
+		result string
+		want   string
+	}{
+		{[]string{"feedback", "merge", "k1", "k2"}, "feedback.merge", map[string]any{"from": "k1", "into": "k2"}, `{"into":"k2"}`, "merged k1 into k2\n"},
+		{[]string{"feedback", "drop", "k1"}, "feedback.drop", map[string]any{"key": "k1"}, `{"key":"k1"}`, "dropped k1\n"},
+	} {
+		t.Run(tc.method, func(t *testing.T) {
+			a := App{Call: func(_ context.Context, method string, params, result any) error {
+				raw, _ := json.Marshal(params)
+				var got map[string]any
+				json.Unmarshal(raw, &got)
+				if method != tc.method || !reflect.DeepEqual(got, tc.params) {
+					t.Fatalf("call %s %s, want %s with %v", method, raw, tc.method, tc.params)
+				}
+				return json.Unmarshal([]byte(tc.result), result)
+			}}
+			var out, errout bytes.Buffer
+			if code := a.Run(context.Background(), tc.args, &out, &errout); code != 0 || out.String() != tc.want {
+				t.Fatalf("code=%d output %q, want %q, err %s", code, out.String(), tc.want, &errout)
+			}
+		})
 	}
 }
 

@@ -6,23 +6,23 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// Tool feedback filing (S387, *proposed*; adj 410-414). A role's tool feedback
-// entry of a safe kind is filed as an unscored slice, once per report, without
-// asking the owner. The functions here hold no state: the engine calls them
-// and keeps the outcome on the entry.
+// Tool feedback (S387, *proposed*; adj 410-414). Every entry is staged in the
+// feedback inbox (S2098, *proposed*; adj 1315): staging writes to no repository.
+// An accepted item is published by PublishFeedback. The functions here hold no
+// state: the engine calls them and keeps the outcome on the entry.
 
 // ToolFeedbackSlug turns a tool name into the slug of its key and title: lower
 // case, every rune outside [a-z0-9-] becomes "-", trimmed of "-". A name with
@@ -49,12 +49,6 @@ func ToolFeedbackKey(tool, kind, proposal string) string {
 	norm := strings.ToLower(strings.Join(strings.Fields(proposal), " "))
 	sum := sha256.Sum256([]byte(slug + "\x00" + kind + "\x00" + norm))
 	return "tool-feedback-" + slug + "-" + hex.EncodeToString(sum[:])[:8]
-}
-
-// ToolFeedbackSafe says whether ork files an entry of this kind on its own
-// (adj 411, by kind). A feature request is asked in adj instead (S388).
-func ToolFeedbackSafe(kind string) bool {
-	return kind == "friction" || kind == "deterministic-check"
 }
 
 // FeedbackTarget is where an entry is filed: the project, the slice title, and
@@ -128,25 +122,23 @@ func ValidateToolFeedback(f ToolFeedback) error {
 	return fmt.Errorf("kind must be friction, feature or deterministic-check, not %q", f.Kind)
 }
 
-// ToolFeedbackResult is what filing one entry came to: its key, the filed
-// item's id (empty when nothing was filed), whether the key already named it
-// (S723, *proposed*), the adj record id of the question asked about it (0 when
-// none was), the open items with a similar title, the done items with a
-// similar title (S765, *proposed*), the failure, if any, and the warning of the
-// pull before filing (S1644, adj 1110), set on the entry that triggered it.
+// ToolFeedbackResult is what staging one entry came to (S2098, *proposed*): its
+// key; whether it is now staged in the inbox (Staged), or names a dropped entry
+// (Dropped); the published item's id when the key already names one (Filed); the
+// adj record that already holds the key (Asked, 0 when none); and the failure,
+// if any.
 type ToolFeedbackResult struct {
-	Key      string
-	Filed    string
-	Existing bool
-	Asked    int
-	Near     []string
-	Covered  []string // done items with a similar title (S765, *proposed*)
-	Err      error
-	Warning  string // the pull-before-filing warning, "" when none (S1644)
+	Key     string
+	Staged  bool
+	Dropped bool
+	Filed   string
+	Asked   int
+	Err     error
 }
 
-// ToolFeedbackAskKind is the kind that ork asks about in the target's adj
-// instead of filing (S388, *proposed*; adj 415).
+// ToolFeedbackAskKind is the kind that ork asks about in the target's adj instead
+// of filing (S388, *proposed*; adj 415). Staging no longer asks; the kind still
+// names the feature entries that adj holds from before S2098.
 const ToolFeedbackAskKind = "feature"
 
 // toolFeedbackAskPrefix starts the adj key of a tool feedback question; the
@@ -157,51 +149,15 @@ const (
 	toolFeedbackFiledByPrefix = "Filed by: "
 )
 
+// toolFeedbackProposalPrefix starts the Proposal line of a question's context,
+// which filing a decided question reads back.
+const toolFeedbackProposalPrefix = "Proposal: "
+
 // ToolFeedbackAskKey is the adj key of the question about an entry: its filing
 // key with the first "-" after "tool-feedback" as ".", which fits an adj
 // decision key (S388, *proposed*).
 func ToolFeedbackAskKey(filingKey string) string {
 	return toolFeedbackAskPrefix + strings.TrimPrefix(filingKey, toolFeedbackFilePrefix)
-}
-
-// toolFeedbackAskTitleMax is the most runes of a question's title.
-const toolFeedbackAskTitleMax = 120
-
-// toolFeedbackAskSpec is the question about a feature entry: file or drop,
-// with file recommended (adj 415). Its context starts with the proposal line,
-// which filing on a decision reads back, and names the role, run, project,
-// item and evidence, so the question reads on its own.
-func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project, item string, src ToolFeedbackSource, key string) adjcli.AskSpec {
-	title := []rune(fmt.Sprintf("Tool feedback (%s, %s): %s", f.Kind, ToolFeedbackSlug(f.Tool), f.Proposal))
-	if len(title) > toolFeedbackAskTitleMax {
-		title = title[:toolFeedbackAskTitleMax]
-	}
-	who := "Role: " + f.Role
-	if src.By != "" {
-		who = toolFeedbackFiledByPrefix + src.By
-	}
-	spec := adjcli.AskSpec{
-		Title: string(title),
-		Key:   ToolFeedbackAskKey(key),
-		Context: fmt.Sprintf("%s%s\n%s\n%s\nProject: %s\nItem: %s\nEvidence: %s",
-			toolFeedbackProposalPrefix, f.Proposal, who, src.contextLine(), own.Name, item, f.Evidence),
-		Options: []adjcli.AskOption{
-			{Label: "file", Summary: "ork files it as a slice in " + t.Project.Name},
-			{Label: "drop", Summary: "not acted on"},
-		},
-		Recommend: "file",
-		Reasoning: "A role proposed it; code cannot judge its cost.",
-	}
-	if src.By != "" {
-		spec.Reasoning = "Filed with ork feedback by " + src.By + "; code cannot judge its cost."
-	}
-	if src.Log != "" {
-		spec.Reasoning = "Taken from the slicer feedback log; code cannot judge its cost." // S726, *proposed*
-	}
-	if t.DiscoveredFrom != "" {
-		spec.Refs = []string{t.DiscoveredFrom}
-	}
-	return spec
 }
 
 // ToolFeedbackSource is where entries came from: a run (RunID) or a spec check
@@ -236,38 +192,6 @@ func (s ToolFeedbackSource) where() string {
 		return "spec check of " + strings.Join(s.SpecItems, ", ")
 	}
 	return "ork run " + s.RunID
-}
-
-// contextLine is the line of a question's context that names the source.
-func (s ToolFeedbackSource) contextLine() string {
-	if s.Log != "" {
-		return "Log: " + s.Log
-	}
-	if s.outsideRun() {
-		return "Source: outside a run"
-	}
-	if s.RunID == "" {
-		return "Spec check: " + strings.Join(s.SpecItems, ", ")
-	}
-	return "Run: " + s.RunID
-}
-
-// toolFeedbackProposalPrefix starts the first line of a question's context.
-const toolFeedbackProposalPrefix = "Proposal: "
-
-// askToolFeedback asks about one feature entry in its target project's adj. A
-// target without adj, or a key adj already holds, asks nothing and is an error
-// the caller keeps on the entry.
-func askToolFeedback(ctx context.Context, d Deps, own registry.Project, item string, src ToolFeedbackSource, f ToolFeedback, key string) (int, error) {
-	t := ToolFeedbackTarget(own, item, d.Project, f)
-	if !t.Project.Adj {
-		return 0, fmt.Errorf("%s does not use adj; not asked", t.Project.Name)
-	}
-	id, err := AskRecord(ctx, d, AskRecordConfig{Project: t.Project, Spec: toolFeedbackAskSpec(t, f, own, item, src, key)})
-	if err != nil {
-		return 0, fmt.Errorf("adj ask in %s: %w", t.Project.Name, err)
-	}
-	return id, nil
 }
 
 // ToolFeedbackDecidedFile says whether a decided adj record is a tool feedback
@@ -322,28 +246,102 @@ func FeedbackLogKey(e slicercli.FeedbackEntry) (key string, ok bool) {
 	return ToolFeedbackKey("slicer", kind, proposal), true
 }
 
-// AskFeedbackLog asks, in project p's adj, about each entry of slicer's feedback
-// log that adj does not hold yet (S726, *proposed*; adj 778, 779, 780, 415).
-// An entry is triaged once adj holds a record with its ask key, open, decided
-// or closed, so a drop is never asked again; ork keeps no state of its own.
-// Two entries with the same key are asked once. It returns one result per
-// entry, in order: an entry that was asked has Asked; one that adj holds, or
-// that an earlier entry of the call covers, has Existing; a bad kind or an
-// empty text, or a failed ask, is that entry's Err and the entries after it
-// are still asked. A project without adj, or no entries, asks and reads
-// nothing; a failed list returns the error and asks nothing. It never decides
-// a record, and passes no refs, as slicer stores an entry's item as written.
-func AskFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []slicercli.FeedbackEntry) ([]ToolFeedbackResult, error) {
-	if !p.Adj || len(entries) == 0 {
-		return nil, nil
+// adjRecordsByKey reads the adj records of project p by key. A project without adj
+// and a failed list give nil, which holds no key.
+func adjRecordsByKey(ctx context.Context, d Deps, p registry.Project) map[string]adjcli.Record {
+	if !p.Adj {
+		return nil
 	}
 	records, err := d.Adj.List(ctx, p.Path, "")
 	if err != nil {
-		return nil, fmt.Errorf("adj list in %s: %w", p.Name, err)
+		return nil
 	}
-	held := make(map[string]bool, len(records))
+	held := make(map[string]adjcli.Record, len(records))
 	for _, rec := range records {
-		held[rec.Key] = true
+		held[rec.Key] = rec
+	}
+	return held
+}
+
+// stageEntry stages one entry of target t, which came from src, and sets what the
+// inbox says on out. A nil inbox stages nothing and says so.
+func stageEntry(d Deps, t FeedbackTarget, own registry.Project, item string, src ToolFeedbackSource, f ToolFeedback, key string, out *ToolFeedbackResult) {
+	if d.Inbox == nil {
+		out.Err = errors.New("feedback inbox: this daemon has no inbox")
+		return
+	}
+	e := feedbackinbox.Entry{Key: key, Tool: ToolFeedbackSlug(f.Tool), Kind: f.Kind, Proposal: f.Proposal,
+		Project: t.Project.Name, Title: t.Title, DiscoveredFrom: t.DiscoveredFrom}
+	s := feedbackinbox.Source{Role: f.Role, Project: own.Name, Run: src.RunID, SpecItems: src.SpecItems,
+		By: src.By, Log: src.Log, Item: item, Evidence: f.Evidence}
+	got, err := d.Inbox.Stage(e, s, func(title, other string) bool { return similarTitles(title, other, nearDuplicateMin) })
+	if err != nil {
+		out.Err = fmt.Errorf("feedback inbox: %w", err)
+		return
+	}
+	switch got.State {
+	case feedbackinbox.StateDropped:
+		out.Dropped = true
+	case feedbackinbox.StatePublished:
+		out.Filed = got.PublishedID
+	default:
+		out.Staged = true
+	}
+}
+
+// StageToolFeedback stages each entry in the feedback inbox and returns one result
+// per entry, in order (S2098, *proposed*; adj 1315, 1316). It runs no pull, no
+// slicer write and no adj ask, and writes no repository. The target is resolved
+// as ToolFeedbackTarget does. An entry whose target uses adj, and whose ask key
+// adj already holds, is not staged: its result names the record. A failed adj
+// list stages anyway. The item and src say where the entries came from: a run,
+// or a spec check (S389, *proposed*), whose item is its one item or empty.
+func StageToolFeedback(ctx context.Context, d Deps, own registry.Project, item string, src ToolFeedbackSource, entries []ToolFeedback) []ToolFeedbackResult {
+	out := make([]ToolFeedbackResult, len(entries))
+	held := map[string]map[string]adjcli.Record{} // adj records by key, per target path
+	for i, f := range entries {
+		key := f.Key
+		if key == "" {
+			key = ToolFeedbackKey(f.Tool, f.Kind, f.Proposal)
+		}
+		out[i].Key = key
+		t := ToolFeedbackTarget(own, item, d.Project, f)
+		if t.Project.Adj {
+			records, ok := held[t.Project.Path]
+			if !ok {
+				records = adjRecordsByKey(ctx, d, t.Project)
+				held[t.Project.Path] = records
+			}
+			if rec, ok := records[ToolFeedbackAskKey(key)]; ok {
+				out[i].Asked = rec.ID
+				continue
+			}
+		}
+		stageEntry(d, t, own, item, src, f, key, &out[i])
+	}
+	return out
+}
+
+// StageFeedbackLog stages each entry of slicer's feedback log (S726, *proposed*;
+// adj 778-780; S2098, adj 1323). An entry whose key adj holds is not staged: its
+// result names the record. A bad kind or an empty text is that entry's Err, and
+// the entries after it are still staged. A failed adj list stages nothing and
+// returns the error, so a held entry is never staged. The entries have no run and
+// no ask. A project without adj, or no entries, reads and stages nothing.
+func StageFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []slicercli.FeedbackEntry) ([]ToolFeedbackResult, error) {
+	if len(entries) == 0 {
+		return nil, nil
+	}
+	var held map[string]adjcli.Record
+	if p.Adj {
+		records, err := d.Adj.List(ctx, p.Path, "")
+		if err != nil {
+			return nil, fmt.Errorf("adj list in %s: %w", p.Name, err)
+		}
+		held = make(map[string]adjcli.Record, len(records))
+		for _, rec := range records {
+			held[rec.Key] = rec
+		}
 	}
 	out := make([]ToolFeedbackResult, len(entries))
 	for i, e := range entries {
@@ -357,12 +355,10 @@ func AskFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []s
 			continue
 		}
 		out[i].Key = key
-		askKey := ToolFeedbackAskKey(key)
-		if held[askKey] {
-			out[i].Existing = true
+		if rec, ok := held[ToolFeedbackAskKey(key)]; ok {
+			out[i].Asked = rec.ID
 			continue
 		}
-		held[askKey] = true
 		kind, _ := feedbackLogKind(e.Kind)
 		proposal, evidence := FeedbackLogProposal(e.Text)
 		tool := "slicer"
@@ -371,25 +367,49 @@ func AskFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []s
 		}
 		f := ToolFeedback{Role: "feedback log", Tool: tool, Kind: kind, Proposal: proposal, Evidence: evidence}
 		src := ToolFeedbackSource{Log: "slicer feedback log, entry at " + e.At}
-		spec := toolFeedbackAskSpec(FeedbackTarget{Project: p, Title: proposal}, f, p, e.Item, src, key)
-		id, err := AskRecord(ctx, d, AskRecordConfig{Project: p, Spec: spec})
-		if err != nil {
-			out[i].Err = fmt.Errorf("adj ask in %s: %w", p.Name, err)
-			continue
-		}
-		out[i].Asked = id
+		stageEntry(d, FeedbackTarget{Project: p, Title: proposal}, p, e.Item, src, f, key, &out[i])
 	}
 	return out, nil
 }
 
-// FileDecidedToolFeedback files the slice for a tool feedback question that
-// was decided "file", in project p (S388, *proposed*; adj 415, 416). The title
-// is the context's Proposal line, the slicer key is the filing key the adj key
-// stands for, and the first ref is the item it was discovered from. A key
-// slicer already holds returns the item it filed, which is not promoted
-// again, so seeing the record twice files one slice. It never decides the
-// record. An outline is written in dir. It returns the filed item's id.
-func FileDecidedToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, p registry.Project, rec adjcli.Record) (string, error) {
+// sourceOf is the source of an inbox source, for the text a publish writes.
+func sourceOf(s feedbackinbox.Source) ToolFeedbackSource {
+	return ToolFeedbackSource{By: s.By, RunID: s.Run, SpecItems: s.SpecItems, Log: s.Log}
+}
+
+// StagedWhy is the Why section of an item published from the inbox (S2098,
+// *proposed*). It has one paragraph for each source, in the form of
+// toolFeedbackWhy, so the slice reads on its own.
+func StagedWhy(e feedbackinbox.Entry) string {
+	head := "## " + e.Title + "\n\n### Why\n\n"
+	parts := make([]string, 0, len(e.Sources))
+	for _, s := range e.Sources {
+		f := ToolFeedback{Role: s.Role, Tool: e.Tool, Kind: e.Kind, Proposal: e.Proposal, Evidence: s.Evidence}
+		body := toolFeedbackWhy(FeedbackTarget{Title: e.Title}, f, registry.Project{Name: s.Project}, s.Item, sourceOf(s))
+		parts = append(parts, strings.TrimRight(strings.TrimPrefix(body, head), "\n"))
+	}
+	return head + strings.Join(parts, "\n\n") + "\n"
+}
+
+// StagedRepeatNote is the note an open slice of the tool gets when an item from
+// the inbox repeats it (S2098, *proposed*). It names the newest source.
+func StagedRepeatNote(e feedbackinbox.Entry) string {
+	if len(e.Sources) == 0 {
+		return "repeat tool feedback: " + e.Proposal
+	}
+	s := e.Sources[len(e.Sources)-1]
+	f := ToolFeedback{Role: s.Role, Tool: e.Tool, Kind: e.Kind, Proposal: e.Proposal, Evidence: s.Evidence}
+	return repeatNote(registry.Project{Name: s.Project}, s.Item, sourceOf(s), f)
+}
+
+// FileDecidedToolFeedback publishes the slice for a tool feedback question that
+// was decided "file", in project p (S388, *proposed*; adj 415, 416; S2098,
+// adj 1325). The title is the context's Proposal line, the slicer key is the
+// filing key the adj key stands for, and the first ref is the item it was
+// discovered from. It writes through PublishFeedback, so a dirty or unready
+// checkout writes nothing and the caller tries again on the next fetch. It never
+// decides the record. stateDir is ork's state directory.
+func FileDecidedToolFeedback(ctx context.Context, d Deps, stateDir string, p registry.Project, rec adjcli.Record) (PublishResult, error) {
 	title := ""
 	for _, line := range strings.Split(rec.Context, "\n") {
 		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), strings.TrimSpace(toolFeedbackProposalPrefix)); ok {
@@ -398,40 +418,31 @@ func FileDecidedToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir s
 		}
 	}
 	if title == "" {
-		return "", fmt.Errorf("adj #%d has no Proposal line in its context", rec.ID)
+		return PublishResult{}, fmt.Errorf("adj #%d has no Proposal line in its context", rec.ID)
 	}
 	key := toolFeedbackFilePrefix + strings.TrimPrefix(rec.Key, toolFeedbackAskPrefix)
 	from := ""
 	if len(rec.Refs) > 0 {
 		from = rec.Refs[0]
 	}
-	PullBeforeFiling(ctx, d, p.Path) // S1644, adj 1110: the filing goes on whatever it returns
-	added, err := d.Slicer.Add(ctx, w, p.Path, title, from, key)
-	if err != nil {
-		return "", fmt.Errorf("slicer add in %s: %w", p.Name, err)
-	}
-	if !(added.Existing && added.HasSlice) {
-		path := filepath.Join(dir, key+".md")
-		source := "A role proposed this as tool feedback"
-		for _, line := range strings.Split(rec.Context, "\n") {
-			line = strings.TrimSpace(line)
-			if name, ok := strings.CutPrefix(line, toolFeedbackFiledByPrefix); ok {
-				source = "Filed with ork feedback by " + strings.TrimSpace(name)
-				break
-			}
-			if strings.HasPrefix(line, "Log: ") {
-				source = "Taken from the slicer feedback log"
-			}
+	source := "A role proposed this as tool feedback"
+	for _, line := range strings.Split(rec.Context, "\n") {
+		line = strings.TrimSpace(line)
+		if name, ok := strings.CutPrefix(line, toolFeedbackFiledByPrefix); ok {
+			source = "Filed with ork feedback by " + strings.TrimSpace(name)
+			break
 		}
-		why := fmt.Sprintf("## %s\n\n### Why\n\n%s, and adj #%d was decided to file it:\n\n%s\n", title, source, rec.ID, rec.Context)
-		if err := os.WriteFile(path, []byte(why), 0o600); err != nil {
-			return "", fmt.Errorf("outline: %w", err)
-		}
-		if err := d.Slicer.Promote(ctx, w, p.Path, added.ID, path); err != nil {
-			return "", fmt.Errorf("filed %s in %s, but its Why section failed: slicer promote: %w", added.ID, p.Name, err)
+		if strings.HasPrefix(line, "Log: ") {
+			source = "Taken from the slicer feedback log"
 		}
 	}
-	return added.ID, nil
+	why := fmt.Sprintf("## %s\n\n### Why\n\n%s, and adj #%d was decided to file it:\n\n%s\n", title, source, rec.ID, rec.Context)
+	tool := ""
+	if m := toolFeedbackKeyPattern.FindStringSubmatch(key); m != nil {
+		tool = m[1]
+	}
+	return PublishFeedback(ctx, d, p, stateDir, PublishRequest{Key: key, Tool: tool, Title: title, DiscoveredFrom: from,
+		Why: why, Repeat: fmt.Sprintf("repeat tool feedback: adj #%d was decided to file it: %s", rec.ID, title)})
 }
 
 // toolFeedbackWhy is the Why section of a filed entry. It names the role, the
@@ -500,94 +511,6 @@ func repeatNote(own registry.Project, item string, src ToolFeedbackSource, f Too
 		where = "item " + item
 	}
 	return fmt.Sprintf("repeat tool feedback (%s) from %s in %s, project %s, %s: %s. Evidence: %s", f.Kind, f.Role, src.where(), own.Name, where, f.Proposal, f.Evidence)
-}
-
-// FileToolFeedback files each entry of a safe kind as an unscored slice and
-// returns one result per entry, in order. An entry of the kind feature is
-// asked in its target's adj instead (askToolFeedback). It runs `slicer add TITLE --key KEY`
-// in the target project, then `slicer promote` with a Why outline written in
-// dir; an item that the key already names and that has its spec is not
-// promoted again. Before it files or asks, an entry that repeats an open
-// slice of its tool in other words gets a note on that slice instead, and is
-// neither filed nor asked (adj 1159, 1224, 1225). A failure is the entry's
-// result, never the call's: the entries that follow are still filed. d.Project
-// resolves the registered projects. src says where the entries came from: a
-// run, or a spec check (S389, *proposed*), whose item is its one item or empty.
-func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, own registry.Project, item string, src ToolFeedbackSource, entries []ToolFeedback) []ToolFeedbackResult {
-	out := make([]ToolFeedbackResult, len(entries))
-	pulled := map[string]bool{} // target paths already pulled in this call (S1644)
-	for i, f := range entries {
-		key := f.Key
-		if key == "" {
-			key = ToolFeedbackKey(f.Tool, f.Kind, f.Proposal)
-		}
-		out[i].Key = key
-		if f.Kind != ToolFeedbackAskKind && !ToolFeedbackSafe(f.Kind) {
-			continue
-		}
-		t := ToolFeedbackTarget(own, item, d.Project, f)
-		if !pulled[t.Project.Path] {
-			// Once per target project (S1644, adj 1110); the filing goes on
-			// whatever the pull returns.
-			pulled[t.Project.Path] = true
-			out[i].Warning = PullBeforeFiling(ctx, d, t.Project.Path)
-		}
-		// Read after the pull, so an item filed earlier in this call is seen. A
-		// failed list is no reason to stop: the entry goes on as it did before.
-		if items, err := d.Slicer.ListAll(ctx, t.Project.Path); err == nil {
-			if id, ok := repeatedSlice(items, f.Tool, key, t.Title); ok {
-				if err := d.Slicer.Note(ctx, w, t.Project.Path, id, repeatNote(own, item, src, f)); err != nil {
-					out[i].Err = fmt.Errorf("slicer note in %s: %w", t.Project.Name, err)
-				} else {
-					out[i].Filed, out[i].Existing = id, true
-				}
-				continue
-			}
-		}
-		if f.Kind == ToolFeedbackAskKind {
-			out[i].Asked, out[i].Err = askToolFeedback(ctx, d, own, item, src, f, key)
-			continue
-		}
-		added, err := d.Slicer.Add(ctx, w, t.Project.Path, t.Title, t.DiscoveredFrom, key)
-		if err != nil {
-			out[i].Err = fmt.Errorf("slicer add in %s: %w", t.Project.Name, err)
-			continue
-		}
-		if !(added.Existing && added.HasSlice) {
-			path := filepath.Join(dir, key+".md")
-			if err := os.WriteFile(path, []byte(toolFeedbackWhy(t, f, own, item, src)), 0o600); err != nil {
-				out[i].Err = fmt.Errorf("outline: %w", err)
-				continue
-			}
-			if err := d.Slicer.Promote(ctx, w, t.Project.Path, added.ID, path); err != nil {
-				out[i].Err = fmt.Errorf("filed %s in %s, but its Why section failed: slicer promote: %w", added.ID, t.Project.Name, err)
-				continue
-			}
-		}
-		out[i].Filed, out[i].Existing = added.ID, added.Existing
-		if !added.Existing {
-			items, err := d.Slicer.List(ctx, t.Project.Path)
-			if err != nil {
-				out[i].Err = fmt.Errorf("near duplicates: slicer list in %s: %w", t.Project.Name, err)
-				continue
-			}
-			out[i].Near = NearDuplicateTitles(t.Title, added.ID, items, nearDuplicateMin)
-			if len(out[i].Near) > 0 {
-				if err := d.Slicer.Note(ctx, w, t.Project.Path, added.ID, "possible duplicate of "+strings.Join(out[i].Near, ", ")); err != nil {
-					out[i].Err = fmt.Errorf("near duplicates: slicer note in %s: %w", t.Project.Name, err)
-				}
-			}
-			// Covered is the same list the done note names, including when that
-			// note fails. It is not copied onto the run record (adj 647).
-			out[i].Covered = NearDoneTitles(t.Title, added.ID, items, nearDuplicateMin)
-			if len(out[i].Covered) > 0 {
-				if err := d.Slicer.Note(ctx, w, t.Project.Path, added.ID, "possibly covered by done "+strings.Join(out[i].Covered, ", ")); err != nil && out[i].Err == nil {
-					out[i].Err = fmt.Errorf("near duplicates: slicer note in %s: %w", t.Project.Name, err)
-				}
-			}
-		}
-	}
-	return out
 }
 
 // FeedbackGroup is one keeper and the likely duplicates it absorbs (S1823,
@@ -722,43 +645,33 @@ func ApplyFeedbackGroup(ctx context.Context, d Deps, w runrec.Writer, root strin
 	}
 }
 
-// fileToolFeedback files the entries that a report newly added to the run and
-// keeps each outcome on its entry. Tool feedback is advisory: a failure is
-// written on the entry as file_error and the run goes on, so nothing is
-// returned. It holds fileMu, as filing a later finding does.
+// fileToolFeedback stages the entries that a report newly added to the run and
+// keeps each outcome on its entry (S2098, *proposed*). Tool feedback is advisory:
+// a failure is written on the entry as file_error and the run goes on, so nothing
+// is returned. Staging writes to no repository, so no landing or filing lock is
+// held.
 func (e *Engine) fileToolFeedback(added []ToolFeedback) {
-	var acted []ToolFeedback
-	for _, f := range added {
-		if ToolFeedbackSafe(f.Kind) || f.Kind == ToolFeedbackAskKind {
-			acted = append(acted, f)
-		}
-	}
-	if len(acted) == 0 {
+	if len(added) == 0 {
 		return
 	}
-	e.fileMu.Lock()
-	defer e.fileMu.Unlock()
 	rec := e.run.Snapshot()
-	results := FileToolFeedback(context.Background(), e.d, e.wr, e.run.Dir(), e.proj, rec.Item, ToolFeedbackSource{RunID: rec.ID}, acted)
+	results := StageToolFeedback(context.Background(), e.d, e.proj, rec.Item, ToolFeedbackSource{RunID: rec.ID}, added)
 	now := e.d.now()
 	e.run.Update(func(rr *runrec.Record) {
 		for _, res := range results {
-			if res.Warning != "" {
-				rr.FilingWarning = res.Warning // S1644: the last warning of the run
-			}
 			for i := range rr.ToolFeedback {
 				if rr.ToolFeedback[i].Key != res.Key {
 					continue
 				}
-				if res.Filed != "" {
-					rr.ToolFeedback[i].Filed, rr.ToolFeedback[i].FiledAt, rr.ToolFeedback[i].Near = res.Filed, now, res.Near
-				}
+				rr.ToolFeedback[i].Staged = res.Staged
 				switch {
 				case res.Err != nil:
 					rr.ToolFeedback[i].FileError = res.Err.Error()
 				case res.Asked != 0:
 					rr.ToolFeedback[i].Asked, rr.ToolFeedback[i].FileError = res.Asked, ""
 				case res.Filed != "":
+					rr.ToolFeedback[i].Filed, rr.ToolFeedback[i].FiledAt, rr.ToolFeedback[i].FileError = res.Filed, now, ""
+				case res.Staged, res.Dropped:
 					rr.ToolFeedback[i].FileError = ""
 				}
 			}

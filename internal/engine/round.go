@@ -1839,7 +1839,7 @@ func (e *Engine) routeReport(r round, rep *Report, tri *Triaged, findings, text,
 		if err := e.run.Update(func(rr *runrec.Record) { added = rr.AddToolFeedback(entries) }); err != nil {
 			return outcome{}, err
 		}
-		// Filing is advisory and its failure never reaches the round.
+		// Staging is advisory (S2098) and its failure never reaches the round.
 		e.fileToolFeedback(added)
 	}
 	// Keep a counted Tests line for later implementer briefs (S1858). A gate's

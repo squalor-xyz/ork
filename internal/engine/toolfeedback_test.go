@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -19,145 +18,6 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
-
-func nearFeedbackRun(t *testing.T, title string, listExit, noteExit int) (*harness, runrec.Record, string) {
-	return nearFeedbackRowsRun(t, title, listExit, noteExit, []slicercli.Item{{ID: "S419", Title: near419, Status: "open"}})
-}
-
-func nearFeedbackRowsRun(t *testing.T, title string, listExit, noteExit int, items []slicercli.Item) (*harness, runrec.Record, string) {
-	t.Helper()
-	root := filepath.Join(t.TempDir(), "target")
-	rows, _ := json.Marshal(items)
-	h, e := toolFeedbackRun(t, root, func(o *harnessOpts) {
-		fileRoutes("S900")(o)
-		o.routes = append(o.routes,
-			clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", root}, Stdout: string(rows), Exit: listExit},
-			clitest.Route{Tool: "slicer", Args: []string{"note", "S900"}, Prefix: true, Stdout: `{}`, Exit: noteExit},
-		)
-	}, "tool feedback: 1. reviewer | tool: slicer | kind: friction | proposal: "+title+" | evidence: measured pair")
-	return h, requireState(t, e, runrec.StateAwaitingApproval), root
-}
-
-func checkNearFeedback(t *testing.T, h *harness, rec runrec.Record, root string, wantNear bool) {
-	t.Helper()
-	wantList := []string{"list", "--json", "--lean", "--root", root}
-	var found bool
-	for _, call := range h.calls("slicer", "list") {
-		found = found || reflect.DeepEqual(call, wantList)
-	}
-	if !found {
-		t.Error("missing target slicer list call")
-	}
-	if len(rec.ToolFeedback) != 1 || rec.ToolFeedback[0].Filed != "S900" {
-		t.Errorf("filing lost: %+v", rec.ToolFeedback)
-	}
-	raw, err := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), "run.json"))
-	var disk struct {
-		ToolFeedback []map[string]json.RawMessage `json:"tool_feedback"`
-	}
-	if err != nil || json.Unmarshal(raw, &disk) != nil || len(disk.ToolFeedback) != 1 {
-		t.Fatalf("read persisted feedback: %s, %v", raw, err)
-	}
-	var gotNear []string
-	if rawNear, ok := disk.ToolFeedback[0]["near"]; ok {
-		if err := json.Unmarshal(rawNear, &gotNear); err != nil {
-			t.Fatal(err)
-		}
-	}
-	var want []string
-	if wantNear {
-		want = []string{"S419"}
-	}
-	if !reflect.DeepEqual(gotNear, want) {
-		t.Errorf("persisted near = %v, want %v", gotNear, want)
-	}
-	var notes [][]string
-	for _, call := range h.calls("slicer", "note") {
-		if len(call) > 1 && call[1] == "S900" {
-			notes = append(notes, call)
-		}
-	}
-	if wantNear {
-		wantNote := []string{"note", "S900", "--text=possible duplicate of S419", "--render", "--json", "--root", root}
-		if !reflect.DeepEqual(notes, [][]string{wantNote}) {
-			t.Errorf("notes = %q, want %q", notes, wantNote)
-		}
-	} else if len(notes) != 0 {
-		t.Errorf("unexpected notes: %q", notes)
-	}
-}
-
-func checkDoneFeedback(t *testing.T, items []slicercli.Item, noteExit int, wantNotes, wantNear []string, wantError bool) {
-	t.Helper()
-	h, rec, _ := nearFeedbackRowsRun(t, near438, 0, noteExit, items)
-	var notes []string
-	for _, call := range h.calls("slicer", "note") {
-		if len(call) > 1 && call[1] == "S900" {
-			notes = append(notes, strings.TrimPrefix(call[2], "--text="))
-		}
-	}
-	if !reflect.DeepEqual(notes, wantNotes) {
-		t.Errorf("notes = %q, want %q", notes, wantNotes)
-	}
-	raw, err := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), "run.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var disk runrec.Record
-	if err := json.Unmarshal(raw, &disk); err != nil {
-		t.Fatal(err)
-	}
-	if len(disk.ToolFeedback) != 1 {
-		t.Fatalf("feedback = %+v", disk.ToolFeedback)
-	}
-	f := disk.ToolFeedback[0]
-	if f.Filed != "S900" || !reflect.DeepEqual(f.Near, wantNear) {
-		t.Errorf("persisted filing = %q, near = %v; want S900, %v", f.Filed, f.Near, wantNear)
-	}
-	if got := strings.HasPrefix(f.FileError, "near duplicates:"); got != wantError {
-		t.Errorf("file_error = %q, want near duplicates error %v", f.FileError, wantError)
-	}
-}
-
-func TestToolFeedbackDoneNearTitleIsNotedOnTheNewSlice(t *testing.T) {
-	checkDoneFeedback(t, []slicercli.Item{{ID: "S419", Title: near419, Status: "done"}}, 0, []string{"possibly covered by done S419"}, nil, false)
-}
-
-func TestToolFeedbackOpenAndDoneNearTitlesAddTwoNotes(t *testing.T) {
-	checkDoneFeedback(t, []slicercli.Item{{ID: "S419", Title: near419, Status: "open"}, {ID: "S420", Title: near419, Status: "done"}}, 0, []string{"possible duplicate of S419", "possibly covered by done S420"}, []string{"S419"}, false)
-}
-
-func TestToolFeedbackRetiredNearTitleAddsNoNote(t *testing.T) {
-	checkDoneFeedback(t, []slicercli.Item{{ID: "S419", Title: near419, Status: "retired"}}, 0, nil, nil, false)
-}
-
-func TestToolFeedbackDoneNoteFailureStillFiles(t *testing.T) {
-	checkDoneFeedback(t, []slicercli.Item{{ID: "S419", Title: near419, Status: "done"}}, 3, []string{"possibly covered by done S419"}, nil, true)
-}
-
-func TestToolFeedbackFailedOpenNoteStillAddsDoneNote(t *testing.T) {
-	checkDoneFeedback(t, []slicercli.Item{{ID: "S419", Title: near419, Status: "open"}, {ID: "S420", Title: near419, Status: "done"}}, 3, []string{"possible duplicate of S419", "possibly covered by done S420"}, []string{"S419"}, true)
-}
-
-func TestToolFeedbackNearDuplicateIsNotedOnTheNewSlice(t *testing.T) {
-	h, rec, root := nearFeedbackRun(t, near438, 0, 0)
-	checkNearFeedback(t, h, rec, root, true)
-}
-
-func TestToolFeedbackWithNoNearDuplicateAddsNoNote(t *testing.T) {
-	h, rec, root := nearFeedbackRun(t, "capture dashboard screenshots", 0, 0)
-	checkNearFeedback(t, h, rec, root, false)
-}
-
-func TestToolFeedbackListFailureStillFiles(t *testing.T) {
-	h, rec, root := nearFeedbackRun(t, near438, 3, 0)
-	checkNearFeedback(t, h, rec, root, false)
-}
-
-func TestToolFeedbackNearDuplicateNoteFailureStillFiles(t *testing.T) {
-	h, rec, root := nearFeedbackRun(t, near438, 0, 3)
-	checkNearFeedback(t, h, rec, root, true)
-}
 
 const (
 	tf1 = "tool feedback: 1. reviewer | tool: slicer | kind: friction | proposal: show the Check line in --lean | evidence: ran slicer show S12 --lean twice"
@@ -527,17 +387,11 @@ func TestSpecCheckOwnerTextLeavesOutToolFeedback(t *testing.T) {
 
 const specTFLine = "tool feedback: 1. spec-check | tool: ork | kind: friction | proposal: Name the item in the check outline | evidence: had to read the brief twice"
 
-// specFilingCheck runs a spec check of items whose report ends with lines,
-// with `slicer add` answering add. It returns the harness, the result and the
-// check's directory.
-func specFilingCheck(t *testing.T, add clitest.Route, items []string, report string, lines ...string) (*harness, *SpecCheckResult, string, error) {
+// specStageCheck runs a spec check of items whose report ends with lines. It
+// returns the harness, the result and the check's directory.
+func specStageCheck(t *testing.T, items []string, report string, lines ...string) (*harness, *SpecCheckResult, string, error) {
 	t.Helper()
-	add.Tool, add.Args, add.Prefix = "slicer", []string{"add"}, true
-	h := specHarnessRoutes(t, []clitest.Route{
-		add,
-		{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
-		{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[]`},
-	}, nil)
+	h := specHarnessRoutes(t, nil, nil)
 	h.deps.Project = registeredProjects(h.proj)
 	h.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role != RoleSpecCheck {
@@ -551,113 +405,35 @@ func specFilingCheck(t *testing.T, add clitest.Route, items []string, report str
 	return h, res, cfg.Dir, err
 }
 
-const (
-	specOneReport = "## Slice S10\nReady\n\n## Owner needed\n\nnone\n"
-	specAddNew    = `{"id":"S130","title":"x","status":"open","existing":false}`
-)
+const specOneReport = "## Slice S10\nReady\n\n## Owner needed\n\nnone\n"
 
-// A spec check has no run record, so its tool feedback is filed and not kept
-// (S389, *proposed*; adj 417): the verdicts are the ones the report gives
-// without the line.
-func TestSpecCheckFilesItsToolFeedback(t *testing.T) {
-	_, base, _, err := specFilingCheck(t, clitest.Route{Stdout: specAddNew}, []string{"S10"}, specOneReport)
+// A spec check has no run record, so its tool feedback is staged with the item
+// it names, and the verdicts are the ones the report gives without the line
+// (S389, *proposed*; adj 417; S2098).
+func TestSpecCheckStagesItsToolFeedback(t *testing.T) {
+	_, base, _, err := specStageCheck(t, []string{"S10"}, specOneReport)
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, res, dir, err := specFilingCheck(t, clitest.Route{Stdout: specAddNew}, []string{"S10"}, specOneReport, specTFLine)
+	h, res, _, err := specStageCheck(t, []string{"S10"}, specOneReport, specTFLine)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(res.Verdicts, base.Verdicts) || len(res.Verdicts) != 1 || !res.Verdicts[0].Ready {
 		t.Fatalf("verdicts %+v, want %+v", res.Verdicts, base.Verdicts)
 	}
-	key := ToolFeedbackKey("ork", "friction", "Name the item in the check outline")
-	want := []string{"add", "Name the item in the check outline", "--discovered-from", "S10", "--key", key, "--render", "--json", "--lean", "--root", h.P}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 1 || !reflect.DeepEqual(adds[0], want) {
-		t.Fatalf("slicer add calls %q, want %q", adds, want)
+	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
+		t.Fatalf("a spec check wrote to slicer %d times; staging writes nothing", n)
 	}
-	promotes := h.calls("slicer", "promote")
-	if len(promotes) != 1 || promotes[0][1] != "S130" {
-		t.Fatalf("slicer promote calls %q", promotes)
+	list, err := h.deps.Inbox.List()
+	if err != nil || len(list) != 1 {
+		t.Fatalf("inbox %+v, %v: want one staged entry", list, err)
 	}
-	outline, err := os.ReadFile(promotes[0][3])
-	if err != nil {
-		t.Fatal(err)
+	if list[0].Key != ToolFeedbackKey("ork", "friction", "Name the item in the check outline") || len(list[0].Sources) != 1 {
+		t.Fatalf("staged entry %+v", list[0])
 	}
-	if filepath.Dir(promotes[0][3]) != dir {
-		t.Errorf("the outline is written in the check's directory, not %s", promotes[0][3])
-	}
-	for _, want := range []string{"### Why", "spec-check", "spec check of S10", "had to read the brief twice"} {
-		if !strings.Contains(string(outline), want) {
-			t.Errorf("outline lacks %q:\n%s", want, outline)
-		}
-	}
-	if strings.Contains(string(outline), "ork run") {
-		t.Errorf("a spec check has no run:\n%s", outline)
-	}
-}
-
-// With more than one item the entry has no item to be discovered from, and the
-// outline names all of them.
-func TestSpecCheckToolFeedbackOfSeveralItemsHasNoDiscoveredFrom(t *testing.T) {
-	h, _, _, err := specFilingCheck(t, clitest.Route{Stdout: specAddNew}, []string{"S10", "S11"}, specReport, specTFLine)
-	if err != nil {
-		t.Fatal(err)
-	}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 1 || slices.Contains(adds[0], "--discovered-from") {
-		t.Fatalf("slicer add calls %q", adds)
-	}
-	promotes := h.calls("slicer", "promote")
-	if len(promotes) != 1 {
-		t.Fatalf("slicer promote calls %q", promotes)
-	}
-	if outline, _ := os.ReadFile(promotes[0][3]); !strings.Contains(string(outline), "spec check of S10, S11") {
-		t.Errorf("outline:\n%s", outline)
-	}
-}
-
-// The key is the same on every check, and an item the key already names that
-// has its spec is not promoted again, so a retried check files nothing new.
-func TestSpecCheckToolFeedbackRepeatFilesNothingNew(t *testing.T) {
-	existing := clitest.Route{Stdout: `{"id":"S130","title":"x","status":"open","existing":true,"has_slice":true}`}
-	var keys []string
-	for range 2 {
-		h, _, _, err := specFilingCheck(t, existing, []string{"S10"}, specOneReport, specTFLine)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if n := len(h.calls("slicer", "promote")); n != 0 {
-			t.Errorf("promote ran %d times", n)
-		}
-		adds := h.calls("slicer", "add")
-		if len(adds) != 1 {
-			t.Fatalf("slicer add calls %q", adds)
-		}
-		keys = append(keys, flagValues(adds[0], "--key")...)
-	}
-	if len(keys) != 2 || keys[0] != keys[1] {
-		t.Errorf("keys %q", keys)
-	}
-}
-
-// Tool feedback is advisory: a filing that fails leaves the verdicts as they
-// were and is no error of the check.
-func TestSpecCheckToolFeedbackFailureKeepsTheVerdict(t *testing.T) {
-	_, base, _, err := specFilingCheck(t, clitest.Route{Stdout: specAddNew}, []string{"S10"}, specOneReport)
-	if err != nil {
-		t.Fatal(err)
-	}
-	h, res, _, err := specFilingCheck(t, clitest.Route{Exit: 3, Stderr: "slicer: broken"}, []string{"S10"}, specOneReport, specTFLine)
-	if err != nil {
-		t.Fatalf("error %v", err)
-	}
-	if n := len(h.calls("slicer", "add")); n != 1 {
-		t.Fatalf("slicer add ran %d times, want 1", n)
-	}
-	if !reflect.DeepEqual(res.Verdicts, base.Verdicts) {
-		t.Fatalf("verdicts %+v, want %+v", res.Verdicts, base.Verdicts)
+	if src := list[0].Sources[0]; src.Item != "S10" || !reflect.DeepEqual(src.SpecItems, []string{"S10"}) || src.Evidence != "had to read the brief twice" {
+		t.Errorf("source %+v, want item S10 and the spec check's items", src)
 	}
 }
 
@@ -811,510 +587,57 @@ func toolFeedbackRun(t *testing.T, slicerPath string, opts func(*harnessOpts), l
 
 const (
 	tfFriction = "tool feedback: 1. reviewer | tool: slicer | kind: friction | proposal: Print the run id on start | evidence: had to run ork status"
-	tfFeature  = "tool feedback: 1. reviewer | tool: slicer | kind: feature | proposal: Print the run id on start | evidence: had to run ork status"
+	tfFeature  = "tool feedback: 2. reviewer | tool: slicer | kind: feature | proposal: Add a --lean flag to status | evidence: had to run ork status"
+	tfCheck    = "tool feedback: 3. reviewer | tool: ork | kind: deterministic-check | proposal: Check the flag order | evidence: it failed twice"
 )
 
-// Implement step 5 (S1644, adj 1110): a failed pull before the run-end filing
-// is kept on the run record as filing_warning, and the entry is filed anyway.
-func TestToolFeedbackRunEndKeepsThePullWarning(t *testing.T) {
-	slicerPath := filepath.Join(t.TempDir(), "slicer")
-	h, e := toolFeedbackRun(t, slicerPath, func(o *harnessOpts) {
-		fileRoutes("S130")(o)
-		o.routes = append(o.routes,
-			clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", slicerPath}, Stdout: `[]`},
-			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
-			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
-			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "pull", "--ff-only"}, Exit: 128, Stderr: "fatal: Not possible to fast-forward, aborting.\n"},
-		)
-	}, tfFriction)
+// A run stages each entry of its three kinds: it writes nothing to slicer and
+// asks adj nothing, and each entry is marked staged (S2098, *proposed*; adj 1316).
+func TestToolFeedbackIsStagedNotFiled(t *testing.T) {
+	h, e := toolFeedbackRun(t, "/projects/slicer", func(*harnessOpts) {}, tfFriction, tfFeature, tfCheck)
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	if !strings.HasPrefix(rec.FilingWarning, "pull before filing: ") || strings.Contains(rec.FilingWarning, "\n") {
-		t.Errorf("FilingWarning = %q", rec.FilingWarning)
+	if len(rec.ToolFeedback) != 3 {
+		t.Fatalf("entries %+v, want three", rec.ToolFeedback)
 	}
-	if len(rec.ToolFeedback) != 1 || rec.ToolFeedback[0].Filed != "S130" {
-		t.Errorf("the failed pull stopped the filing: %+v", rec.ToolFeedback)
-	}
-	if n := len(h.calls("git", "-C", slicerPath, "pull")); n != 1 {
-		t.Errorf("pull calls = %d, want 1", n)
-	}
-}
-
-func TestToolFeedbackFrictionIsFiledInTheToolsProject(t *testing.T) {
-	slicerPath := filepath.Join(t.TempDir(), "slicer")
-	h, e := toolFeedbackRun(t, slicerPath, func(o *harnessOpts) {
-		fileRoutes("S130")(o)
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", slicerPath}, Stdout: `[]`})
-	}, tfFriction)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	adds := h.calls("slicer", "add")
-	key := ToolFeedbackKey("slicer", "friction", "Print the run id on start")
-	want := []string{"add", "Print the run id on start", "--key", key, "--render", "--json", "--lean", "--root", slicerPath}
-	if len(adds) != 1 || !reflect.DeepEqual(adds[0], want) {
-		t.Fatalf("slicer add calls %q, want %q", adds, want)
-	}
-	promotes := h.calls("slicer", "promote")
-	if len(promotes) != 1 || len(promotes[0]) != 9 || promotes[0][1] != "S130" || promotes[0][2] != "--file" || promotes[0][8] != slicerPath {
-		t.Fatalf("slicer promote calls %q", promotes)
-	}
-	outline, err := os.ReadFile(promotes[0][3])
-	if err != nil {
-		t.Fatal(err)
-	}
-	if filepath.Dir(promotes[0][3]) != h.store.RunDir(rec.ID) {
-		t.Errorf("the outline is written in the run directory, not %s", promotes[0][3])
-	}
-	for _, want := range []string{"## Print the run id on start", "### Why", "reviewer", rec.ID, "ork", item, "had to run ork status"} {
-		if !strings.Contains(string(outline), want) {
-			t.Errorf("outline lacks %q:\n%s", want, outline)
+	for _, f := range rec.ToolFeedback {
+		if !f.Staged || f.FileError != "" || f.Filed != "" || f.Asked != 0 {
+			t.Errorf("entry %+v, want staged and nothing else", f)
 		}
 	}
-	if len(rec.ToolFeedback) != 1 {
-		t.Fatalf("entries %+v", rec.ToolFeedback)
-	}
-	if f := rec.ToolFeedback[0]; f.Key != key || f.Filed != "S130" || f.FiledAt.IsZero() || f.FileError != "" {
-		t.Errorf("entry %+v", f)
-	}
-	var logged int
-	for _, w := range rec.Writes {
-		if w.Tool == "slicer" && (w.Argv[0] == "add" || w.Argv[0] == "promote") && w.Root == slicerPath {
-			logged++
-		}
-	}
-	if logged != 2 {
-		t.Errorf("writes[] holds %d filing writes in the tool's project, want 2: %+v", logged, rec.Writes)
-	}
-}
-
-func TestToolFeedbackUnregisteredToolIsFiledInTheRunsProject(t *testing.T) {
-	line := "tool feedback: 1. reviewer | tool: some-cli | kind: deterministic-check | proposal: Check the flag order | evidence: it failed twice"
-	h, e := toolFeedbackRun(t, "/projects/slicer", fileRoutes("S131"), line)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	adds := h.calls("slicer", "add")
-	key := ToolFeedbackKey("some-cli", "deterministic-check", "Check the flag order")
-	want := []string{"add", "some-cli: Check the flag order", "--discovered-from", item, "--key", key, "--render", "--json", "--lean", "--root", h.P}
-	if len(adds) != 1 || !reflect.DeepEqual(adds[0], want) {
-		t.Fatalf("slicer add calls %q, want %q", adds, want)
-	}
-	if n := len(h.calls("slicer", "promote")); n != 1 {
-		t.Errorf("promote ran %d times", n)
-	}
-	if f := rec.ToolFeedback[0]; f.Filed != "S131" || f.Key != key {
-		t.Errorf("entry %+v", f)
-	}
-}
-
-// A feature entry is never filed as a slice by the run (S388: it is asked in
-// adj, and filed only when the owner answers). Here its target has no adj, so
-// the entry only says why nothing was asked.
-func TestToolFeedbackFeatureIsNotFiledAsASlice(t *testing.T) {
-	h, e := toolFeedbackRun(t, "/projects/slicer", fileRoutes("S130"), tfFeature)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
-		t.Fatalf("a feature entry is not filed; %d filing calls", n)
+		t.Errorf("%d slicer write calls, want none", n)
 	}
-	if len(rec.ToolFeedback) != 1 {
-		t.Fatalf("entries %+v", rec.ToolFeedback)
+	if n := len(h.calls("adj", "ask")); n != 0 {
+		t.Errorf("%d adj ask calls, want none", n)
 	}
-	if f := rec.ToolFeedback[0]; f.Key != ToolFeedbackKey("slicer", "feature", "Print the run id on start") || f.Filed != "" || f.Asked != 0 {
-		t.Errorf("entry %+v", f)
-	}
-	raw, err := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), "run.json"))
-	var disk struct {
-		ToolFeedback []struct {
-			Key   string `json:"key"`
-			Filed string `json:"filed"`
-		} `json:"tool_feedback"`
-	}
-	if err != nil || json.Unmarshal(raw, &disk) != nil || len(disk.ToolFeedback) != 1 || !strings.HasPrefix(disk.ToolFeedback[0].Key, "tool-feedback-slicer-") || disk.ToolFeedback[0].Filed != "" {
-		t.Errorf("run.json tool_feedback %+v (%v), want the entry with its key and no filed", disk.ToolFeedback, err)
+	if list, err := h.deps.Inbox.List(); err != nil || len(list) != 3 {
+		t.Errorf("inbox %+v, %v: want three staged entries", list, err)
 	}
 }
 
-const tfOrkFeature = "tool feedback: 1. reviewer | tool: ork | kind: feature | proposal: Show the run id | evidence: had to run ork status"
-
-// askedKey is the adj key of an ork feature entry: the filing key with its
-// first "-" after "tool-feedback" as ".".
-func askedKey(proposal string) string {
-	return strings.Replace(ToolFeedbackKey("ork", "feature", proposal), "tool-feedback-", "tool-feedback.", 1)
-}
-
-// adjAskRun runs a slice of ork, which has adj, to its approval card with the
-// reviewer's lines; adj check answers check, and adj ask answers 12.
-func adjAskRun(t *testing.T, adj bool, check string, lines ...string) (*harness, *Engine) {
-	t.Helper()
+// An entry whose ask key the target's adj holds is not staged: its result names
+// the adj record (S2098, *proposed*; adj 415).
+func TestToolFeedbackHeldByAdjIsNotStaged(t *testing.T) {
+	const line = "tool feedback: 1. reviewer | tool: ork | kind: feature | proposal: Show the run id | evidence: had to run ork status"
+	key := ToolFeedbackKey("ork", "feature", "Show the run id")
 	h := newHarness(t, func(o *harnessOpts) {
-		o.project = func(p *registry.Project) { p.Adj = adj }
+		o.project = func(p *registry.Project) { p.Adj = true }
 		o.routes = append(o.routes,
 			clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
-			clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: check},
-			clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
+			adjList(t, adjcli.Record{ID: 9, Key: ToolFeedbackAskKey(key), Status: "closed"}),
 		)
 	})
 	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
-	reviewerSays(h, cleanReview+strings.Join(lines, "\n")+"\n")
-	return h, h.start()
-}
-
-// flagValues returns every value that follows flag in args.
-func flagValues(args []string, flag string) []string {
-	var out []string
-	for i := 0; i+1 < len(args); i++ {
-		if args[i] == flag {
-			out = append(out, args[i+1])
-		}
-	}
-	return out
-}
-
-func TestToolFeedbackFeatureIsAskedInAdj(t *testing.T) {
-	h, e := adjAskRun(t, true, `{}`, tfOrkFeature)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	key := askedKey("Show the run id")
-	if !regexp.MustCompile(`^tool-feedback\.ork-[0-9a-f]{8}$`).MatchString(key) {
-		t.Fatalf("key %q", key)
-	}
-	var verbs []string
-	for _, c := range h.fake.CallsTo("adj") {
-		if c.Args[0] != "contract" {
-			verbs = append(verbs, c.Args[0])
-		}
-	}
-	if !reflect.DeepEqual(verbs, []string{"check", "ask"}) {
-		t.Fatalf("adj calls %v, want check then ask", verbs)
-	}
-	check, ask := h.calls("adj", "check")[0], h.calls("adj", "ask")[0]
-	if check[1] != key {
-		t.Errorf("adj check %q, want key %s", check, key)
-	}
-	if ask[1] != "Tool feedback (feature, ork): Show the run id" || !reflect.DeepEqual(flagValues(ask, "--key"), []string{key}) {
-		t.Errorf("adj ask %q", ask)
-	}
-	wantOptions := []string{"file:ork files it as a slice in ork", "drop:not acted on"}
-	if got := flagValues(ask, "--option"); !reflect.DeepEqual(got, wantOptions) {
-		t.Errorf("options %q, want %q", got, wantOptions)
-	}
-	if got := flagValues(ask, "--recommend"); !reflect.DeepEqual(got, []string{"file"}) {
-		t.Errorf("recommend %q", got)
-	}
-	if got := flagValues(ask, "--reasoning"); !reflect.DeepEqual(got, []string{"A role proposed it; code cannot judge its cost."}) {
-		t.Errorf("reasoning %q", got)
-	}
-	if got := flagValues(ask, "--ref"); !reflect.DeepEqual(got, []string{item}) {
-		t.Errorf("refs %q, want the run's item", got)
-	}
-	ctx := flagValues(ask, "--context")
-	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: Show the run id\n") {
-		t.Fatalf("context %q", ctx)
-	}
-	for _, want := range []string{"reviewer", rec.ID, "ork", item, "had to run ork status"} {
-		if !strings.Contains(ctx[0], want) {
-			t.Errorf("context lacks %q:\n%s", want, ctx[0])
-		}
-	}
-	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
-		t.Errorf("a feature entry is asked, not filed: %d filing calls", n)
-	}
-	if len(rec.ToolFeedback) != 1 {
-		t.Fatalf("entries %+v", rec.ToolFeedback)
-	}
-	if f := rec.ToolFeedback[0]; f.Asked != 12 || f.Filed != "" || f.FileError != "" || f.Key != ToolFeedbackKey("ork", "feature", "Show the run id") {
-		t.Errorf("entry %+v, want asked 12 and the filing key", f)
-	}
-}
-
-func TestToolFeedbackAskedTwiceIsNotReasked(t *testing.T) {
-	key := askedKey("Show the run id")
-	h, e := adjAskRun(t, true, `{"open":[{"id":12,"key":"`+key+`"}]}`, tfOrkFeature)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	if n := len(h.calls("adj", "ask")); n != 0 {
-		t.Fatalf("adj ask ran %d times for a key that is open", n)
-	}
-	if len(rec.ToolFeedback) != 1 {
-		t.Fatalf("entries %+v", rec.ToolFeedback)
-	}
-	if f := rec.ToolFeedback[0]; f.Asked != 0 || !strings.Contains(f.FileError, "#12") {
-		t.Errorf("entry %+v, want file_error naming #12", f)
-	}
-}
-
-func TestToolFeedbackAskSkipsAProjectWithoutAdj(t *testing.T) {
-	h, e := adjAskRun(t, false, `{}`, tfOrkFeature)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	if calls := h.fake.CallsTo("adj"); len(calls) != 0 {
-		t.Fatalf("adj was called in a project without adj: %q", calls)
-	}
-	if f := rec.ToolFeedback[0]; f.Asked != 0 || !strings.Contains(f.FileError, "adj") {
-		t.Errorf("entry %+v, want a file_error that says the project has no adj", f)
-	}
-}
-
-// A filing that fails is advisory: the entry says why, and the run goes on as
-// it does without the line.
-func TestToolFeedbackFilingFailureDoesNotStopTheRun(t *testing.T) {
-	failing := func(o *harnessOpts) {
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Exit: 3, Stderr: "slicer: broken"})
-	}
-	plainH := newHarness(t)
-	reviewerSays(plainH, cleanReview)
-	plain := requireState(t, plainH.start(), runrec.StateAwaitingApproval)
-
-	h, e := toolFeedbackRun(t, "/projects/slicer", failing, tfFriction)
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	if rec.Pending != nil || rec.Round != plain.Round || !reflect.DeepEqual(h.runner.roles(), plainH.runner.roles()) {
-		t.Errorf("the run differs: pending %+v, round %d (plain %d), roles %v (plain %v)", rec.Pending, rec.Round, plain.Round, h.runner.roles(), plainH.runner.roles())
-	}
-	if len(rec.ToolFeedback) != 1 {
-		t.Fatalf("entries %+v", rec.ToolFeedback)
-	}
-	if f := rec.ToolFeedback[0]; f.FileError == "" || !strings.Contains(f.FileError, "slicer add") || f.Filed != "" || f.Key == "" {
-		t.Errorf("entry %+v", f)
-	}
-	if n := len(h.calls("slicer", "promote")); n != 0 {
-		t.Errorf("promote ran after a failed add")
-	}
-}
-
-// The same proposal in a second run carries the same key; slicer returns the
-// item it filed before, already specified, so nothing is promoted again.
-//
-// ork:passes-on-base
-// The exact-key repeat keeps its path (adj 414), so it stays green on the base.
-func TestToolFeedbackRepeatAcrossRunsReturnsTheSameItem(t *testing.T) {
-	const slicerPath = "/projects/slicer"
-	h1, e1 := toolFeedbackRun(t, slicerPath, fileRoutes("S130"), tfFriction)
-	requireState(t, e1, runrec.StateAwaitingApproval)
-	key := ToolFeedbackKey("slicer", "friction", "Print the run id on start")
-	again := func(o *harnessOpts) {
-		o.routes = append(o.routes,
-			clitest.Route{Tool: "slicer", Args: []string{"list", "--all"}, Prefix: true, Stdout: `[{"id":"S130","title":"Print the run id on start","status":"open","fields":{"key":"` + key + `"}}]`},
-			clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S130","existing":true,"has_slice":true}`},
-			clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
-			clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", slicerPath}, Stdout: `[{"id":"S419","title":"Print the run id on start","status":"open"}]`},
-			clitest.Route{Tool: "slicer", Args: []string{"note", "S130"}, Prefix: true, Stdout: `{}`},
-		)
-	}
-	h2, e2 := toolFeedbackRun(t, slicerPath, again, tfFriction)
-	rec := requireState(t, e2, runrec.StateAwaitingApproval)
-	first, second := h1.calls("slicer", "add"), h2.calls("slicer", "add")
-	if len(first) != 1 || len(second) != 1 || !reflect.DeepEqual(first[0], second[0]) {
-		t.Fatalf("the runs send different filings:\n %q\n %q", first, second)
-	}
-	if n := len(h2.calls("slicer", "promote")); n != 0 {
-		t.Errorf("promote ran %d times for an item that has its spec", n)
-	}
-	for _, call := range h2.calls("slicer", "list") {
-		if !slices.Contains(call, "--all") {
-			t.Errorf("exact-key repeat listed near duplicates: %q", call)
-		}
-	}
-	if calls := h2.calls("slicer", "note"); len(calls) != 0 {
-		t.Errorf("exact-key repeat added a duplicate note: %q", calls)
-	}
-	if f := rec.ToolFeedback[0]; f.Filed != "S130" {
-		t.Errorf("entry %+v", f)
-	}
-}
-
-// A line a role repeats in one run is kept and filed once.
-func TestToolFeedbackRepeatInOneRunIsFiledOnce(t *testing.T) {
-	h := newHarness(t, fileRoutes("S130"))
-	h.deps.Project = registeredProjects(h.proj, registry.Project{Name: "slicer", Path: "/projects/slicer"})
-	h.runner.script = func(req Request, n int) (Result, error) {
-		switch req.Role {
-		case RoleImplementer:
-			return Result{Exit: ExitOK, Session: "sess-impl", Report: implReport + strings.Replace(tfFriction, "reviewer", "implementer", 1) + "\n"}, nil
-		case RoleReviewer:
-			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: cleanReview + tfFriction + "\n"}, nil
-		}
-		return Result{}, nil
-	}
+	reviewerSays(h, cleanReview+line+"\n")
 	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
-	if len(rec.ToolFeedback) != 1 || rec.ToolFeedback[0].Role != "implementer" {
-		t.Errorf("entries %+v", rec.ToolFeedback)
+	if len(rec.ToolFeedback) != 1 {
+		t.Fatalf("entries %+v", rec.ToolFeedback)
 	}
-	if n := len(h.calls("slicer", "add")); n != 1 {
-		t.Errorf("slicer add ran %d times", n)
+	if f := rec.ToolFeedback[0]; f.Staged || f.Asked != 9 || f.FileError != "" {
+		t.Errorf("entry %+v, want adj record 9 and nothing staged", f)
 	}
-}
-
-// repeatFake installs the fakes of a direct filing. The project's `slicer list
-// --all` answers listAll, `slicer add` files S130, and `slicer note` fails when
-// noteFails is set. The returned Deps use the fakes.
-func repeatFake(t *testing.T, listAll string, noteFails bool) (*clitest.Fake, Deps) {
-	t.Helper()
-	parallel(t)
-	note := clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`}
-	if noteFails {
-		note = clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Exit: 3, Stderr: "slicer: broken"}
-	}
-	f := clitest.InstallParallel(t,
-		clitest.Route{Tool: "slicer", Args: []string{"list", "--all"}, Prefix: true, Stdout: listAll},
-		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S130","title":"x","status":"open","existing":false}`},
-		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
-		note,
-		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
-		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
-	)
-	return f, Deps{Slicer: slicercli.Client{Bin: f.Bin("slicer")}, Adj: adjcli.Client{Bin: f.Bin("adj")}, GitBin: f.Bin("git")}
-}
-
-// verbCalls returns the arguments of the slicer calls whose verb is verb.
-func verbCalls(f *clitest.Fake, verb string) [][]string {
-	var out [][]string
-	for _, c := range f.CallsTo("slicer") {
-		if c.Args[0] == verb {
-			out = append(out, c.Args)
-		}
-	}
-	return out
-}
-
-// A reworded repeat of an open tool feedback slice of the same tool is noted on
-// that slice, and nothing is filed (adj 1159, feedback.dedupe-similar).
-func TestToolFeedbackRewordedRepeatIsNotedNotFiled(t *testing.T) {
-	const root = "/projects/ork"
-	own := registry.Project{Name: "ork", Path: root}
-	earlier := ToolFeedbackKey("p", "friction", "An earlier wording of the problem")
-	listAll := `[{"id":"S419","title":"p: alpha beta gamma delta","status":"open","fields":{"key":"` + earlier + `"}}]`
-	f, d := repeatFake(t, listAll, false)
-	entry := ToolFeedback{Role: "reviewer", Tool: "p", Kind: "friction", Proposal: "alpha beta gamma", Evidence: "seen twice"}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	got := FileToolFeedback(context.Background(), d, w, t.TempDir(), own, "S04", ToolFeedbackSource{RunID: "run-7"}, []ToolFeedback{entry})
-	if n := len(verbCalls(f, "add")) + len(verbCalls(f, "promote")); n != 0 {
-		t.Errorf("a repeat filed: %d add or promote calls", n)
-	}
-	want := []string{"note", "S419", "--text=repeat tool feedback (friction) from reviewer in ork run run-7, project ork, item S04: alpha beta gamma. Evidence: seen twice", "--render", "--json", "--root", root}
-	if notes := verbCalls(f, "note"); !reflect.DeepEqual(notes, [][]string{want}) {
-		t.Errorf("notes %q, want %q", notes, want)
-	}
-	if res := got[0]; res.Filed != "S419" || !res.Existing || res.Near != nil || res.Covered != nil || res.Err != nil || res.Asked != 0 {
-		t.Errorf("result %+v, want S419 existing with no near or covered titles", res)
-	}
-}
-
-// The match is the same tool, an open slice, a key of that tool and a title
-// word overlap of one half or more (adj 1224, feedback.match-bar).
-func TestToolFeedbackMatchNeedsSameToolOpenSliceAndHalfOverlap(t *testing.T) {
-	own := registry.Project{Name: "ork", Path: "/projects/ork"}
-	const proposal = "alpha beta gamma"
-	pKey := ToolFeedbackKey("p", "friction", "An earlier wording of the problem")
-	item := func(id, title, status, key string) slicercli.Item {
-		return slicercli.Item{ID: id, Title: title, Status: status, Fields: slicercli.Fields{Key: key}}
-	}
-	for name, tc := range map[string]struct {
-		tool  string
-		items []slicercli.Item
-		noted string // the slice the match note goes on; "" when the entry is filed
-	}{
-		"half the words in common":       {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", pKey)}, "S419"},
-		"the first of two in list order": {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", pKey), item("S420", "p: alpha beta epsilon", "open", pKey)}, "S419"},
-		"below half":                     {"p", []slicercli.Item{item("S419", "p: alpha delta epsilon", "open", pKey)}, ""},
-		"no key":                         {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", "")}, ""},
-		"key of another tool":            {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", ToolFeedbackKey("q", "friction", "x"))}, ""},
-		"key tail is not a hash":         {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", "tool-feedback-p-x-abcdef")}, ""},
-		"slicer against a slicer-go key": {"slicer", []slicercli.Item{item("S419", "slicer: alpha beta delta", "open", ToolFeedbackKey("slicer-go", "friction", "x"))}, ""},
-		"done":                           {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "done", pKey)}, ""},
-		"retired":                        {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "retired", pKey)}, ""},
-		"exact key on a done slice":      {"p", []slicercli.Item{item("S419", "p: alpha beta delta", "open", pKey), item("S420", "p: alpha beta gamma", "done", ToolFeedbackKey("p", "friction", proposal))}, ""},
-	} {
-		t.Run(name, func(t *testing.T) {
-			listAll, err := json.Marshal(tc.items)
-			if err != nil {
-				t.Fatal(err)
-			}
-			f, d := repeatFake(t, string(listAll), false)
-			entry := ToolFeedback{Role: "reviewer", Tool: tc.tool, Kind: "friction", Proposal: proposal, Evidence: "seen twice"}
-			w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-			FileToolFeedback(context.Background(), d, w, t.TempDir(), own, "S04", ToolFeedbackSource{RunID: "run-7"}, []ToolFeedback{entry})
-			adds, notes := verbCalls(f, "add"), verbCalls(f, "note")
-			if tc.noted == "" {
-				if len(adds) != 1 || len(notes) != 0 {
-					t.Errorf("add calls %q, note calls %q: want the entry filed and no note", adds, notes)
-				}
-				return
-			}
-			if len(adds) != 0 || len(notes) != 1 || notes[0][1] != tc.noted {
-				t.Errorf("add calls %q, note calls %q: want a note on %s and no add", adds, notes, tc.noted)
-			}
-		})
-	}
-}
-
-// A feature entry that matches an open tool feedback slice gets the note and no
-// adj question (adj 1225, feedback.match-feature), in a project with adj or not.
-func TestToolFeedbackMatchingFeatureEntryIsNotedNotAsked(t *testing.T) {
-	pKey := ToolFeedbackKey("p", "friction", "An earlier wording of the problem")
-	listAll := `[{"id":"S419","title":"p: alpha beta delta","status":"open","fields":{"key":"` + pKey + `"}}]`
-	entry := ToolFeedback{Role: "reviewer", Tool: "p", Kind: ToolFeedbackAskKind, Proposal: "alpha beta gamma", Evidence: "seen twice"}
-	for name, adj := range map[string]bool{"with adj": true, "without adj": false} {
-		t.Run(name, func(t *testing.T) {
-			own := registry.Project{Name: "ork", Path: "/projects/ork", Adj: adj}
-			f, d := repeatFake(t, listAll, false)
-			w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-			got := FileToolFeedback(context.Background(), d, w, t.TempDir(), own, "S04", ToolFeedbackSource{RunID: "run-7"}, []ToolFeedback{entry})
-			if calls := f.CallsTo("adj"); len(calls) != 0 {
-				t.Errorf("adj ran: %q", calls)
-			}
-			if notes := verbCalls(f, "note"); len(notes) != 1 || notes[0][1] != "S419" {
-				t.Errorf("note calls %q, want one on S419", notes)
-			}
-			if res := got[0]; res.Filed != "S419" || !res.Existing || res.Asked != 0 || res.Err != nil {
-				t.Errorf("result %+v, want S419 existing with nothing asked", res)
-			}
-		})
-	}
-}
-
-// When the note on the matched slice fails, the entry says so, and no slice is
-// added and no question is asked.
-func TestToolFeedbackMatchNoteFailureFilesNothing(t *testing.T) {
-	pKey := ToolFeedbackKey("p", "friction", "An earlier wording of the problem")
-	listAll := `[{"id":"S419","title":"p: alpha beta delta","status":"open","fields":{"key":"` + pKey + `"}}]`
-	own := registry.Project{Name: "ork", Path: "/projects/ork", Adj: true}
-	f, d := repeatFake(t, listAll, true)
-	entry := ToolFeedback{Role: "reviewer", Tool: "p", Kind: ToolFeedbackAskKind, Proposal: "alpha beta gamma", Evidence: "seen twice"}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	got := FileToolFeedback(context.Background(), d, w, t.TempDir(), own, "S04", ToolFeedbackSource{RunID: "run-7"}, []ToolFeedback{entry})
-	if res := got[0]; res.Err == nil || !strings.Contains(res.Err.Error(), "slicer note") || res.Filed != "" {
-		t.Errorf("result %+v, want an error that names slicer note and nothing filed", res)
-	}
-	if n := len(verbCalls(f, "add")) + len(verbCalls(f, "promote")); n != 0 {
-		t.Errorf("%d filing calls ran after the note failed", n)
-	}
-	if calls := f.CallsTo("adj"); len(calls) != 0 {
-		t.Errorf("adj ran after the note failed: %q", calls)
-	}
-}
-
-// A feature entry pulls its target before it is asked about, as a filing does
-// (S1644, adj 1110), so the question sees the slices another clone filed.
-func TestToolFeedbackFeatureEntryPullsBeforeAsking(t *testing.T) {
-	parallel(t)
-	root := filepath.Join(t.TempDir(), "ork")
-	f := clitest.InstallParallel(t,
-		clitest.Route{Tool: "git", Args: []string{"-C", root, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
-		clitest.Route{Tool: "git", Args: []string{"-C", root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
-		clitest.Route{Tool: "git", Args: []string{"-C", root, "pull", "--ff-only"}},
-		clitest.Route{Tool: "slicer", Args: []string{"list", "--all"}, Prefix: true, Stdout: `[]`},
-		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
-		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
-	)
-	d := Deps{Slicer: slicercli.Client{Bin: f.Bin("slicer")}, Adj: adjcli.Client{Bin: f.Bin("adj")}, GitBin: f.Bin("git")}
-	own := registry.Project{Name: "ork", Path: root, Adj: true}
-	entry := ToolFeedback{Role: "reviewer", Tool: "ork", Kind: ToolFeedbackAskKind, Proposal: "Show the run id", Evidence: "seen"}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	got := FileToolFeedback(context.Background(), d, w, t.TempDir(), own, "S04", ToolFeedbackSource{RunID: "run-7"}, []ToolFeedback{entry})
-	pulls := 0
-	for _, c := range f.CallsTo("git") {
-		if slices.Contains(c.Args, "pull") {
-			pulls++
-		}
-	}
-	if pulls != 1 {
-		t.Errorf("pulls = %d, want 1 before the question", pulls)
-	}
-	if got[0].Asked != 12 || got[0].Warning != "" || got[0].Err != nil {
-		t.Errorf("result %+v, want the question asked with no warning", got[0])
+	if list, err := h.deps.Inbox.List(); err != nil || len(list) != 0 {
+		t.Errorf("inbox %+v, %v: want nothing staged", list, err)
 	}
 }
 
@@ -1367,19 +690,16 @@ func TestValidateToolFeedbackRefusesBadEntries(t *testing.T) {
 // *proposed*); the run and spec-check texts do not change.
 func TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun(t *testing.T) {
 	for name, tc := range map[string]struct {
-		src        ToolFeedbackSource
-		where, ctx string
+		src   ToolFeedbackSource
+		where string
 	}{
-		"no run":     {ToolFeedbackSource{}, "a session outside a run", "Source: outside a run"},
-		"a run":      {ToolFeedbackSource{RunID: "run-7"}, "ork run run-7", "Run: run-7"},
-		"spec check": {ToolFeedbackSource{SpecItems: []string{"S1", "S2"}}, "spec check of S1, S2", "Spec check: S1, S2"},
+		"no run":     {ToolFeedbackSource{}, "a session outside a run"},
+		"a run":      {ToolFeedbackSource{RunID: "run-7"}, "ork run run-7"},
+		"spec check": {ToolFeedbackSource{SpecItems: []string{"S1", "S2"}}, "spec check of S1, S2"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := tc.src.where(); got != tc.where {
 				t.Errorf("where() = %q, want %q", got, tc.where)
-			}
-			if got := tc.src.contextLine(); got != tc.ctx {
-				t.Errorf("contextLine() = %q, want %q", got, tc.ctx)
 			}
 		})
 	}
@@ -1411,33 +731,6 @@ func TestToolFeedbackWhyFiledByAPerson(t *testing.T) {
 			want := "## Title\n\n### Why\n\n" + tc.sentence + "\n\nP\n\nEvidence: E\n"
 			if got != want {
 				t.Errorf("Why = %q, want %q", got, want)
-			}
-		})
-	}
-}
-
-func TestToolFeedbackAskSpecFiledByAPerson(t *testing.T) {
-	own := registry.Project{Name: "ork"}
-	f := ToolFeedback{Role: "reviewer", Tool: "ork", Kind: "feature", Proposal: "P", Evidence: "E"}
-	for _, tc := range []struct {
-		name, by, log, who, reasoning string
-	}{
-		{"person", "Jon Robbins", "", "Filed by: Jon Robbins", "Filed with ork feedback by Jon Robbins; code cannot judge its cost."},
-		{"role", "", "", "Role: reviewer", "A role proposed it; code cannot judge its cost."},
-		{"log", "Jon Robbins", "slicer feedback log", "Filed by: Jon Robbins", "Taken from the slicer feedback log; code cannot judge its cost."},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			src := ToolFeedbackSource{By: tc.by, Log: tc.log}
-			if tc.name == "role" {
-				src.RunID = "run-7"
-			}
-			got := toolFeedbackAskSpec(FeedbackTarget{Project: own}, f, own, "S5", src, "key")
-			if got.Reasoning != tc.reasoning {
-				t.Errorf("Reasoning = %q, want %q", got.Reasoning, tc.reasoning)
-			}
-			want := "Proposal: P\n" + tc.who + "\n" + src.contextLine() + "\nProject: ork\nItem: S5\nEvidence: E"
-			if got.Context != want {
-				t.Errorf("Context = %q, want %q", got.Context, want)
 			}
 		})
 	}
@@ -1530,176 +823,40 @@ func logEntry(kind, text string) slicercli.FeedbackEntry {
 	return slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: kind, Text: text}
 }
 
-func TestAskFeedbackLogAsksAnEntryWhoseKeyIsNotHeld(t *testing.T) {
+// An entry of slicer's log is staged without an adj ask, and an entry whose key
+// adj holds is not staged: its result names the record (S726, *proposed*; S2098).
+func TestStageFeedbackLogSkipsKeysAdjHolds(t *testing.T) {
+	heldKey := ToolFeedbackKey("slicer", "friction", "Held line")
+	h, p := feedbackLogRig(t, true, adjList(t, adjcli.Record{ID: 7, Key: ToolFeedbackAskKey(heldKey), Status: "closed"}))
+	res, err := StageFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{logEntry("bug", "Fresh line\nwith evidence"), logEntry("friction", "Held line")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 2 || res[0].Err != nil || !res[0].Staged || res[1].Staged || res[1].Asked != 7 {
+		t.Fatalf("results %+v, want the new entry staged and the held one naming record 7", res)
+	}
+	if n := len(h.calls("adj", "ask")); n != 0 {
+		t.Errorf("%d adj ask calls, want none", n)
+	}
+	list, err := h.deps.Inbox.List()
+	if err != nil || len(list) != 1 || list[0].Title != "Fresh line" {
+		t.Errorf("inbox %+v, %v: want only the new entry", list, err)
+	}
+}
+
+// An entry whose Key and Tool slicer stored is staged under that key, with that
+// tool (S1122; S2098).
+func TestStageFeedbackLogUsesTheStoredToolAndKey(t *testing.T) {
 	h, p := feedbackLogRig(t, true, adjList(t))
-	entry := slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Print the run id\nhad to run ork status", Item: "S10"}
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
-	if err != nil {
-		t.Fatal(err)
+	key := ToolFeedbackKey("ork", "friction", "Print the run id")
+	entry := slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Print the run id\nhad to run ork status", Item: "S10", Key: key, Tool: "ork"}
+	res, err := StageFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
+	if err != nil || len(res) != 1 || !res[0].Staged || res[0].Key != key {
+		t.Fatalf("results %+v, %v: want the stored key staged", res, err)
 	}
-	filing := ToolFeedbackKey("slicer", "friction", "Print the run id")
-	if len(results) != 1 || results[0].Key != filing || results[0].Asked != 12 || results[0].Err != nil {
-		t.Fatalf("results %+v, want one asked as 12 with key %s", results, filing)
-	}
-	asks := h.calls("adj", "ask")
-	if len(asks) != 1 {
-		t.Fatalf("adj ask ran %d times, want 1: %q", len(asks), asks)
-	}
-	ask := asks[0]
-	if !slices.Contains(ask, p.Path) || !reflect.DeepEqual(flagValues(ask, "--root"), []string{p.Path}) {
-		t.Errorf("adj ask %q, want --root %s (the slicer project)", ask, p.Path)
-	}
-	if ask[1] != "Tool feedback (friction, slicer): Print the run id" {
-		t.Errorf("title %q", ask[1])
-	}
-	if got := flagValues(ask, "--key"); !reflect.DeepEqual(got, []string{ToolFeedbackAskKey(filing)}) || !regexp.MustCompile(`^tool-feedback\.slicer-[0-9a-f]{8}$`).MatchString(got[0]) {
-		t.Errorf("key %q, want the ask key of %s", got, filing)
-	}
-	if got := flagValues(ask, "--option"); !reflect.DeepEqual(got, []string{"file:ork files it as a slice in slicer", "drop:not acted on"}) {
-		t.Errorf("options %q", got)
-	}
-	if got := flagValues(ask, "--recommend"); !reflect.DeepEqual(got, []string{"file"}) {
-		t.Errorf("recommend %q", got)
-	}
-	if got := flagValues(ask, "--reasoning"); !reflect.DeepEqual(got, []string{"Taken from the slicer feedback log; code cannot judge its cost."}) {
-		t.Errorf("reasoning %q", got)
-	}
-	if got := flagValues(ask, "--ref"); len(got) != 0 {
-		t.Errorf("refs %q, want none: slicer does not look the item up", got)
-	}
-	ctx := flagValues(ask, "--context")
-	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: Print the run id\n") {
-		t.Fatalf("context %q", ctx)
-	}
-	for _, want := range []string{"slicer feedback log", "2026-11-30T01:00:00Z", "S10", "had to run ork status"} {
-		if !strings.Contains(ctx[0], want) {
-			t.Errorf("context lacks %q:\n%s", want, ctx[0])
-		}
-	}
-	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
-		t.Errorf("an entry is asked, not filed: %d filing calls", n)
-	}
-}
-
-// An entry whose ask key adj holds is triaged, whatever the record's state
-// (adj 778 feedback.triage-state): a drop is never asked again.
-func TestAskFeedbackLogSkipsAnEntryWhoseKeyAdjHolds(t *testing.T) {
-	entry := logEntry("friction", "Print the run id")
-	key, _ := FeedbackLogKey(entry)
-	askKey := ToolFeedbackAskKey(key)
-	for name, rec := range map[string]adjcli.Record{
-		"open":         {ID: 5, Key: askKey, Status: "open"},
-		"decided file": {ID: 5, Key: askKey, Status: "decided", Decision: "file"},
-		"decided drop": {ID: 5, Key: askKey, Status: "decided", Decision: "drop"},
-		"closed":       {ID: 5, Key: askKey, Status: "closed"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			h, p := feedbackLogRig(t, true, adjList(t, rec, adjcli.Record{ID: 6, Key: "feedback.when", Status: "open"}))
-			results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if asks := h.calls("adj", "ask"); len(asks) != 0 {
-				t.Fatalf("adj ask ran for a held key: %q", asks)
-			}
-			if len(results) != 1 || results[0].Asked != 0 || results[0].Err != nil || !results[0].Existing {
-				t.Errorf("results %+v, want one that is not asked, has no error and names an existing record", results)
-			}
-		})
-	}
-	// Another record's key does not hold this entry.
-	h, p := feedbackLogRig(t, true, adjList(t, adjcli.Record{ID: 6, Key: ToolFeedbackAskKey(ToolFeedbackKey("slicer", "feature", "Print the run id")), Status: "open"}))
-	if _, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry}); err != nil {
-		t.Fatal(err)
-	}
-	if asks := h.calls("adj", "ask"); len(asks) != 1 {
-		t.Errorf("a record of another kind holds nothing: %d asks, want 1", len(asks))
-	}
-}
-
-func TestAskFeedbackLogSameFirstLineIsAskedOnce(t *testing.T) {
-	h, p := feedbackLogRig(t, true, adjList(t))
-	entries := []slicercli.FeedbackEntry{
-		logEntry("friction", "Print the run id\nfirst evidence"),
-		logEntry("friction", "print  the RUN id\nsecond evidence"),
-		logEntry("bug", "Print the run id"),
-		logEntry("feature", "Print the run id"),
-	}
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
-	if err != nil {
-		t.Fatal(err)
-	}
-	asks := h.calls("adj", "ask")
-	if len(asks) != 2 {
-		t.Fatalf("adj ask ran %d times, want 2 (friction once, feature once): %q", len(asks), asks)
-	}
-	if len(results) != 4 || results[0].Asked != 12 || results[1].Asked != 0 || results[1].Err != nil || results[2].Asked != 0 || results[3].Asked != 12 {
-		t.Errorf("results %+v", results)
-	}
-}
-
-func TestAskFeedbackLogSkipsUnknownKindAndEmptyText(t *testing.T) {
-	h, p := feedbackLogRig(t, true, adjList(t))
-	entries := []slicercli.FeedbackEntry{
-		logEntry("praise", "Print the run id"),
-		logEntry("friction", " \n\t"),
-		logEntry("", "Print the run id"),
-		logEntry("friction", "Print the run id"),
-	}
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(results) != 4 {
-		t.Fatalf("results %+v, want one per entry", results)
-	}
-	for i := 0; i < 3; i++ {
-		if results[i].Err == nil || results[i].Asked != 0 {
-			t.Errorf("entry %d: %+v, want an error and no ask", i, results[i])
-		}
-	}
-	if results[3].Err != nil || results[3].Asked != 12 {
-		t.Errorf("the entry after the bad ones: %+v, want asked", results[3])
-	}
-	if asks := h.calls("adj", "ask"); len(asks) != 1 {
-		t.Errorf("adj ask ran %d times, want 1", len(asks))
-	}
-}
-
-// A failed ask is that entry's result; the entries after it are still asked.
-func TestAskFeedbackLogAskFailureDoesNotStopTheNextEntry(t *testing.T) {
-	failing := clitest.Route{Tool: "adj", Args: []string{"ask", "Tool feedback (friction, slicer): First"}, Prefix: true, Exit: 3, Stderr: "adj: broken"}
-	h, p := feedbackLogRig(t, true, adjList(t), failing)
-	entries := []slicercli.FeedbackEntry{logEntry("friction", "First"), logEntry("friction", "Second")}
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(results) != 2 || results[0].Err == nil || results[0].Asked != 0 || results[1].Err != nil || results[1].Asked != 12 {
-		t.Fatalf("results %+v, want the first failed and the second asked", results)
-	}
-}
-
-func TestAskFeedbackLogAdjListFailureAsksNothing(t *testing.T) {
-	list := clitest.Route{Tool: "adj", Args: []string{"list", "--json"}, Prefix: true, Exit: 3, Stderr: "adj: broken"}
-	h, p := feedbackLogRig(t, true, list)
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{logEntry("friction", "Print the run id")})
-	if err == nil {
-		t.Fatalf("no error; results %+v", results)
-	}
-	if asks := h.calls("adj", "ask"); len(asks) != 0 {
-		t.Errorf("adj ask ran after a failed list: %q", asks)
-	}
-}
-
-func TestAskFeedbackLogProjectWithoutAdjAsksNothing(t *testing.T) {
-	h, p := feedbackLogRig(t, false, adjList(t))
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{logEntry("friction", "Print the run id")})
-	if err != nil || len(results) != 0 {
-		t.Fatalf("results %+v, err %v; want none", results, err)
-	}
-	if calls := h.fake.CallsTo("adj"); len(calls) != 0 {
-		t.Errorf("adj was called in a project without adj: %q", calls)
+	list, err := h.deps.Inbox.List()
+	if err != nil || len(list) != 1 || list[0].Key != key || list[0].Tool != "ork" || list[0].Sources[0].Item != "S10" {
+		t.Errorf("inbox %+v, %v: want the stored key and tool, from item S10", list, err)
 	}
 }
 
@@ -1734,48 +891,6 @@ func TestFeedbackLogKeyUsesTheStoredKey(t *testing.T) {
 	// kind "other" with a stored Key is still not ok.
 	if key, ok := FeedbackLogKey(slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "other", Text: "Same line", Key: "tool-feedback-ork-0123abcd"}); ok || key != "" {
 		t.Errorf("kind other with stored key: key %q, ok %v; want not ok", key, ok)
-	}
-}
-
-// An entry whose Key and Tool slicer stored is asked with that tool in the
-// title, under the entry's stored key (S1122).
-func TestAskFeedbackLogUsesTheStoredToolAndKey(t *testing.T) {
-	h, p := feedbackLogRig(t, true, adjList(t))
-	key := ToolFeedbackKey("ork", "friction", "Print the run id")
-	entry := slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Print the run id\nhad to run ork status", Item: "S10", Key: key, Tool: "ork"}
-	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(results) != 1 || results[0].Key != key || results[0].Asked != 12 || results[0].Err != nil {
-		t.Fatalf("results %+v, want one asked as 12 with key %s", results, key)
-	}
-	asks := h.calls("adj", "ask")
-	if len(asks) != 1 {
-		t.Fatalf("adj ask ran %d times, want 1: %q", len(asks), asks)
-	}
-	ask := asks[0]
-	askKey := ToolFeedbackAskKey(key)
-	if got := flagValues(ask, "--key"); !reflect.DeepEqual(got, []string{askKey}) || !regexp.MustCompile(`^tool-feedback\.ork-[0-9a-f]{8}$`).MatchString(got[0]) {
-		t.Errorf("key %q, want the ask key of %s", got, key)
-	}
-	if ask[1] != "Tool feedback (friction, ork): Print the run id" {
-		t.Errorf("title %q, want 'Tool feedback (friction, ork): Print the run id'", ask[1])
-	}
-	if got := flagValues(ask, "--context"); len(got) != 1 || !strings.HasPrefix(got[0], "Proposal: Print the run id\n") {
-		t.Fatalf("context %q", got)
-	}
-	// Now test that an entry whose ask key adj holds is Existing.
-	h2, p2 := feedbackLogRig(t, true, adjList(t, adjcli.Record{ID: 7, Key: ToolFeedbackAskKey(key), Status: "open"}))
-	results2, err := AskFeedbackLog(context.Background(), h2.deps, p2, []slicercli.FeedbackEntry{entry})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if asks2 := h2.calls("adj", "ask"); len(asks2) != 0 {
-		t.Fatalf("adj ask ran for a held key: %q", asks2)
-	}
-	if len(results2) != 1 || results2[0].Asked != 0 || results2[0].Err != nil || !results2[0].Existing {
-		t.Errorf("results %+v, want one that is not asked, has no error and names an existing record", results2)
 	}
 }
 

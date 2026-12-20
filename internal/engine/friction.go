@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -154,46 +155,68 @@ func frictionDay(t time.Time) string { return t.UTC().Format("2006-01-02") }
 
 func minutesOf(seconds int) float64 { return float64(seconds) / 60 }
 
-// AnnotateFrictionDrafts copies drafts and sets each one's adj state. It does
-// not ask or file (S764, *proposed*). project is the name the read asked for:
-// empty means there is no own project, and the target is the registered
-// project the draft's tool names. found is false when that name is not
-// registered. The target is otherwise the one AskFrictionDrafts uses.
+// AnnotateFrictionDrafts copies drafts and sets each one's state (S764, *proposed*;
+// S2098). The state comes from the adj record of the draft's question first, when
+// the target's adj holds one. Otherwise it is the draft's state in the feedback
+// inbox: staged, dropped or filed (published). A draft in neither is not staged.
+// It does not stage or file. project is the name the read asked for: empty
+// means there is no own project, and the target is the registered project the
+// draft's tool names. found is false when that name is not registered.
 func AnnotateFrictionDrafts(ctx context.Context, d Deps, project string, own registry.Project, found bool, drafts []FrictionDraft) ([]FrictionDraft, error) {
 	out := append([]FrictionDraft(nil), drafts...)
 	if len(out) == 0 {
 		return out, nil
 	}
 	for i, dr := range out {
-		target, unresolved, ok := frictionDraftTarget(d, project, own, found, dr)
-		if !ok {
-			out[i].State = "not asked"
-			out[i].Where = unresolved
-			continue
+		state, where, err := frictionDraftState(ctx, d, project, own, found, dr)
+		if err != nil {
+			return nil, err
 		}
-		if !target.Adj {
-			out[i].State = "not asked"
-			out[i].Where = target.Name + " does not use adj"
-			continue
-		}
+		out[i].State, out[i].Where = state, where
+	}
+	return out, nil
+}
+
+// frictionDraftState is the state and the where line of one draft (see
+// AnnotateFrictionDrafts).
+func frictionDraftState(ctx context.Context, d Deps, project string, own registry.Project, found bool, dr FrictionDraft) (string, string, error) {
+	target, unresolved, ok := frictionDraftTarget(d, project, own, found, dr)
+	if ok && target.Adj {
 		ask := ToolFeedbackAskKey(dr.Key)
 		w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
 		state, rec, err := d.Adj.CheckRecord(ctx, w, target.Path, ask)
 		if err != nil {
-			return nil, err
+			return "", "", err
 		}
-		if state == "not found" {
-			rec = nil
-		}
-		out[i].State = FrictionDraftState(rec)
-		switch out[i].State {
-		case "open":
-			out[i].Where = fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", target.Path, ask)
-		case "not asked":
-			out[i].Where = fmt.Sprintf("the daemon asks this in %s's adj when a friction event next changes", target.Name)
+		if state != "not found" && rec != nil {
+			st := FrictionDraftState(rec)
+			where := ""
+			if st == "open" {
+				where = fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", target.Path, ask)
+			}
+			return st, where, nil
 		}
 	}
-	return out, nil
+	if d.Inbox != nil {
+		e, held, err := d.Inbox.Get(dr.Key)
+		if err != nil {
+			return "", "", err
+		}
+		if held {
+			switch e.State {
+			case feedbackinbox.StateStaged:
+				return "staged", "ork feedback inbox", nil
+			case feedbackinbox.StateDropped:
+				return "dropped", "", nil
+			case feedbackinbox.StatePublished:
+				return "filed", "", nil
+			}
+		}
+	}
+	if !ok {
+		return "not staged", unresolved, nil
+	}
+	return "not staged", "the daemon stages this when a friction event next changes", nil
 }
 
 // frictionDraftTarget is the project whose adj holds a draft's question.
@@ -216,19 +239,16 @@ func frictionDraftTarget(d Deps, project string, own registry.Project, found boo
 	return ToolFeedbackTarget(own, "", d.Project, f).Project, "", true
 }
 
-// AskFrictionDrafts asks each draft as a file-or-drop question in the adj of
-// its target project, as for a feature entry (S727; adj 773, adj 774). The
-// target is the registered project named ork, else own. A key that adj already
-// holds, open, decided or closed, is not asked again: that is the result's
-// error, so a dropped draft stays dropped. It returns one result per draft. The
-// question's answer file is acted on by the daemon like any tool feedback
-// question (FileDecidedToolFeedback).
-func AskFrictionDrafts(ctx context.Context, d Deps, own registry.Project, drafts []FrictionDraft) []ToolFeedbackResult {
+// StageFrictionDrafts stages each draft in the feedback inbox (S727; adj 773,
+// adj 774; S2098, adj 1321). The target is the registered project named by the
+// draft's tool, else own. A key that adj holds is not staged: its result names
+// the record. A repeated draft is one staged entry. It returns one result per
+// draft, and the owner accepts a staged draft like any other item.
+func StageFrictionDrafts(ctx context.Context, d Deps, own registry.Project, drafts []FrictionDraft) []ToolFeedbackResult {
 	out := make([]ToolFeedbackResult, len(drafts))
 	for i, dr := range drafts {
 		f := ToolFeedback{Role: dr.Tool, Tool: dr.Tool, Kind: dr.Kind, Proposal: dr.Proposal, Evidence: dr.Evidence, Key: dr.Key}
-		out[i].Key = dr.Key
-		out[i].Asked, out[i].Err = askToolFeedback(ctx, d, own, "", ToolFeedbackSource{RunID: strings.Join(dr.Runs, ", ")}, f, dr.Key)
+		out[i] = StageToolFeedback(ctx, d, own, "", ToolFeedbackSource{RunID: strings.Join(dr.Runs, ", ")}, []ToolFeedback{f})[0]
 	}
 	return out
 }

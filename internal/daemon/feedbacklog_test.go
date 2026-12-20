@@ -5,8 +5,6 @@ package daemon
 import (
 	"context"
 	"encoding/json"
-	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
@@ -20,9 +18,9 @@ const (
 	fbLogProposal = "Print the run id"
 )
 
-// fbLogAskKey is the adj key of the question about the log entry above.
-func fbLogAskKey() string {
-	return engine.ToolFeedbackAskKey(engine.ToolFeedbackKey("slicer", "friction", fbLogProposal))
+// fbLogKey is the filing key of the log entry above.
+func fbLogKey() string {
+	return engine.ToolFeedbackKey("slicer", "friction", fbLogProposal)
 }
 
 func adjRecords(t *testing.T, records ...adjcli.Record) string {
@@ -66,29 +64,38 @@ func (r *feedbackRig) refreshSlicerDecided(t *testing.T) {
 	refreshDecided(t, r.d, r.sl)
 }
 
-func TestSlicerFeedbackLogEntryIsAskedOnTheDecidedFetch(t *testing.T) {
+// stagedKeys are the keys of the feedback inbox's staged entries.
+func (r *feedbackRig) stagedKeys(t *testing.T) []string {
+	t.Helper()
+	list, err := r.d.runs.deps.Inbox.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var keys []string
+	for _, e := range list {
+		keys = append(keys, e.Key)
+	}
+	return keys
+}
+
+// A slicer log entry is staged on the decided fetch, once, with the item it names,
+// and adj is asked nothing (S726, *proposed*; S2098).
+func TestSlicerFeedbackLogEntryIsStagedOnTheDecidedFetch(t *testing.T) {
 	r := newFeedbackLogRig(t, []clitest.Reply{{Stdout: fbLogBody}}, []clitest.Reply{{Stdout: adjRecords(t)}})
 	r.refreshSlicerDecided(t)
-	feedback := verbCalls(r.f, "slicer", "feedback")
-	if want := []string{"feedback", "--json", "--lean", "--root", r.sl.Path}; len(feedback) != 1 || !reflect.DeepEqual(feedback[0], want) {
-		t.Fatalf("slicer feedback calls %q, want one %q", feedback, want)
+	r.refreshSlicerDecided(t)
+	if feedback := verbCalls(r.f, "slicer", "feedback"); len(feedback) != 2 {
+		t.Fatalf("slicer feedback ran %d times, want once per fetch", len(feedback))
 	}
-	asks := verbCalls(r.f, "adj", "ask")
-	if len(asks) != 1 {
-		t.Fatalf("adj ask calls %q, want one", asks)
+	if n := len(verbCalls(r.f, "adj", "ask")) + len(verbCalls(r.f, "adj", "decide")); n != 0 {
+		t.Errorf("ork asked or decided in adj %d times, want none", n)
 	}
-	ask := asks[0]
-	if ask[1] != "Tool feedback (friction, slicer): "+fbLogProposal {
-		t.Errorf("title %q", ask[1])
+	if got := r.stagedKeys(t); len(got) != 1 || got[0] != fbLogKey() {
+		t.Fatalf("staged keys %q, want [%s]", got, fbLogKey())
 	}
-	if got := flagValuesOf(ask, "--key"); !reflect.DeepEqual(got, []string{fbLogAskKey()}) {
-		t.Errorf("key %q, want %s", got, fbLogAskKey())
-	}
-	if got := flagValuesOf(ask, "--root"); !reflect.DeepEqual(got, []string{r.sl.Path}) {
-		t.Errorf("root %q, want the slicer project %s", got, r.sl.Path)
-	}
-	if n := len(verbCalls(r.f, "adj", "decide")); n != 0 {
-		t.Errorf("ork decided a record: %d adj decide calls", n)
+	list, _ := r.d.runs.deps.Inbox.List()
+	if src := list[0].Sources; len(src) != 1 || src[0].Item != "S10" {
+		t.Errorf("sources %+v, want one from item S10", src)
 	}
 }
 
@@ -110,60 +117,26 @@ func TestSlicerFeedbackLogOtherProjectsAreNotRead(t *testing.T) {
 	}
 }
 
-func TestSlicerFeedbackLogAnsweredEntryIsNotAskedAgain(t *testing.T) {
-	key := fbLogAskKey()
+// An entry whose key adj already holds is not staged, and a later fetch that
+// reads the same log stages nothing new.
+func TestSlicerFeedbackLogHeldEntryIsNotStaged(t *testing.T) {
+	held := engine.ToolFeedbackAskKey(fbLogKey())
 	r := newFeedbackLogRig(t, []clitest.Reply{{Stdout: fbLogBody}}, []clitest.Reply{
-		{Stdout: adjRecords(t)},
-		{Stdout: adjRecords(t, adjcli.Record{ID: 12, Key: key, Status: "open"})},
-		{Stdout: adjRecords(t, adjcli.Record{ID: 12, Key: key, Status: "decided", Decision: "drop"})},
+		{Stdout: adjRecords(t, adjcli.Record{ID: 12, Key: held, Status: "closed"})},
 	})
 	r.refreshSlicerDecided(t)
-	if n := len(verbCalls(r.f, "adj", "ask")); n != 1 {
-		t.Fatalf("the first fetch made %d asks, want 1", n)
-	}
-	r.refreshSlicerDecided(t) // the record is open
-	r.refreshSlicerDecided(t) // the record is decided drop
 	r.refreshSlicerDecided(t)
-	if n := len(verbCalls(r.f, "adj", "ask")); n != 1 {
-		t.Errorf("later fetches asked again: %d asks, want 1", n)
+	if got := r.stagedKeys(t); len(got) != 0 {
+		t.Errorf("staged keys %q, want none for a key adj holds", got)
 	}
-	if n := len(verbCalls(r.f, "adj", "list")); n != 4 {
-		t.Errorf("adj list ran %d times, want once per fetch", n)
-	}
-	if adds, _ := filingCalls(r.f); len(adds) != 0 {
-		t.Errorf("a drop filed a slice: %q", adds)
+	if n := len(verbCalls(r.f, "adj", "ask")); n != 0 {
+		t.Errorf("adj ask ran %d times, want none", n)
 	}
 }
 
-// The ask's own context, with its record decided file, is what the existing
-// filing path reads back (S388).
-func TestSlicerFeedbackLogFileAnswerFilesASlice(t *testing.T) {
-	r := newFeedbackLogRig(t, []clitest.Reply{{Stdout: fbLogBody}}, []clitest.Reply{{Stdout: adjRecords(t)}})
-	r.refreshSlicerDecided(t)
-	asks := verbCalls(r.f, "adj", "ask")
-	if len(asks) != 1 {
-		t.Fatalf("adj ask calls %q, want one", asks)
-	}
-	contexts := flagValuesOf(asks[0], "--context")
-	if len(contexts) != 1 {
-		t.Fatalf("context %q", contexts)
-	}
-	rec := adjcli.Record{ID: 12, Key: fbLogAskKey(), Status: "decided", Decision: "file", Context: contexts[0], DecidedBy: "jon"}
-	r.src.put("slicer", decidedPart(rec))
-	refreshDecided(t, r.d, r.sl)
-	refreshDecided(t, r.d, r.sl)
-	adds, promotes := filingCalls(r.f)
-	key := engine.ToolFeedbackKey("slicer", "friction", fbLogProposal)
-	want := []string{"add", fbLogProposal, "--key", key, "--render", "--json", "--lean", "--root", r.sl.Path}
-	if len(adds) != 1 || !reflect.DeepEqual(adds[0], want) {
-		t.Fatalf("slicer add calls %q, want one %q", adds, want)
-	}
-	if !strings.HasPrefix(key, "tool-feedback-slicer-") || len(promotes) != 1 {
-		t.Errorf("key %q, promotes %q", key, promotes)
-	}
-}
-
-func TestSlicerFeedbackLogReadFailureAsksNothingAndRetries(t *testing.T) {
+// A read that fails stages nothing and asks nothing, and the next fetch reads the
+// log again and stages the entry.
+func TestSlicerFeedbackLogReadFailureStagesNothingAndRetries(t *testing.T) {
 	r := newFeedbackLogRig(t, []clitest.Reply{
 		{Exit: 3, Stderr: "slicer: broken"},
 		{Stdout: fbLogBody},
@@ -172,8 +145,8 @@ func TestSlicerFeedbackLogReadFailureAsksNothingAndRetries(t *testing.T) {
 	if n := len(verbCalls(r.f, "slicer", "feedback")); n != 1 {
 		t.Fatalf("slicer feedback ran %d times, want 1", n)
 	}
-	if calls := r.f.CallsTo("adj"); len(calls) != 0 {
-		t.Fatalf("a failed read still ran adj: %q", calls)
+	if got := r.stagedKeys(t); len(got) != 0 {
+		t.Fatalf("a failed read staged %q", got)
 	}
 	// The failure did not stop the decided fetch: refreshSlicerDecided returned
 	// and the part is the source's, so the next fetch reads the log again.
@@ -181,7 +154,7 @@ func TestSlicerFeedbackLogReadFailureAsksNothingAndRetries(t *testing.T) {
 	if n := len(verbCalls(r.f, "slicer", "feedback")); n != 2 {
 		t.Errorf("the next fetch ran slicer feedback %d times in all, want 2", n)
 	}
-	if n := len(verbCalls(r.f, "adj", "ask")); n != 1 {
-		t.Errorf("the retry made %d asks, want 1", n)
+	if got := r.stagedKeys(t); len(got) != 1 || got[0] != fbLogKey() {
+		t.Errorf("staged keys after the retry %q, want [%s]", got, fbLogKey())
 	}
 }

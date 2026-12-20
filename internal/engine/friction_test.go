@@ -14,6 +14,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -105,41 +106,50 @@ func repeatedMergeConflicts() FrictionReport {
 	})
 }
 
-// A draft is asked as a file-or-drop question in the target project's adj, once
-// per key (S727; adj 773).
-func TestAskFrictionDraftsAsksOnePerKeyAsFileOrDrop(t *testing.T) {
-	h := frictionAskHarness(t, true, `{}`)
+// A draft is staged in the inbox once per key, and no adj ask is made (S727;
+// adj 773; S2098). A key that adj holds is not staged: its result names the
+// record. The state reads staged, then dropped after a drop.
+func TestStageFrictionDraftsStagesOnePerKey(t *testing.T) {
 	drafts := repeatedMergeConflicts().Drafts
-	res := AskFrictionDrafts(context.Background(), h.deps, h.proj, drafts)
-	if len(res) != 1 || res[0].Err != nil || res[0].Asked != 12 || res[0].Key != drafts[0].Key {
-		t.Fatalf("results %+v", res)
-	}
-	check, ask := h.calls("adj", "check")[0], h.calls("adj", "ask")[0]
-	key := ToolFeedbackAskKey(drafts[0].Key)
-	if check[1] != key || !strings.HasPrefix(key, "tool-feedback.ork-") {
-		t.Errorf("adj check %q, want key %s", check, key)
-	}
-	// A question's title is cut to 120 characters (toolFeedbackAskTitleMax).
-	if want := string([]rune("Tool feedback (friction, ork): " + drafts[0].Proposal)[:toolFeedbackAskTitleMax]); ask[1] != want {
-		t.Errorf("title %q, want %q", ask[1], want)
-	}
-	if got := flagValues(ask, "--option"); !reflect.DeepEqual(got, []string{"file:ork files it as a slice in ork", "drop:not acted on"}) {
-		t.Errorf("options %q", got)
-	}
-	ctx := flagValues(ask, "--context")
-	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: "+drafts[0].Proposal+"\n") || !strings.Contains(ctx[0], "run-a") || !strings.Contains(ctx[0], "run-b") {
-		t.Errorf("context %q lacks the proposal line or the run ids", ctx)
-	}
-}
-
-func TestAskFrictionDraftsDoesNotAskAKeyAdjHolds(t *testing.T) {
-	d := repeatedMergeConflicts().Drafts
-	key := ToolFeedbackAskKey(d[0].Key)
-	h := frictionAskHarness(t, true, `{"closed":[{"id":9,"key":"`+key+`"}]}`)
-	res := AskFrictionDrafts(context.Background(), h.deps, h.proj, d)
-	if n := len(h.calls("adj", "ask")); n != 0 || res[0].Asked != 0 || res[0].Err == nil || !strings.Contains(res[0].Err.Error(), "#9") {
-		t.Errorf("%d adj ask calls, result %+v: a dropped key must not be asked again", n, res)
-	}
+	t.Run("one staged entry, and a drop sticks", func(t *testing.T) {
+		h := frictionAskHarness(t, true, `{}`)
+		h.deps.Inbox = feedbackinbox.New(t.TempDir())
+		for range 2 {
+			res := StageFrictionDrafts(context.Background(), h.deps, h.proj, drafts)
+			if len(res) != 1 || res[0].Err != nil || !res[0].Staged || res[0].Key != drafts[0].Key {
+				t.Fatalf("results %+v, want the draft staged", res)
+			}
+		}
+		if list, err := h.deps.Inbox.List(); err != nil || len(list) != 1 || len(list[0].Sources) != 1 {
+			t.Fatalf("inbox %+v, %v: want one entry with one source", list, err)
+		}
+		if n := len(h.calls("adj", "ask")); n != 0 {
+			t.Errorf("%d adj ask calls, want none", n)
+		}
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err != nil || out[0].State != "staged" || out[0].Where != "ork feedback inbox" {
+			t.Fatalf("annotate %+v, %v: want staged", out, err)
+		}
+		if err := h.deps.Inbox.Drop(drafts[0].Key); err != nil {
+			t.Fatal(err)
+		}
+		out, err = AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err != nil || out[0].State != "dropped" {
+			t.Fatalf("annotate %+v, %v: want dropped after a drop", out, err)
+		}
+	})
+	t.Run("a key adj holds is not staged", func(t *testing.T) {
+		key := ToolFeedbackAskKey(drafts[0].Key)
+		h := frictionAnnotateHarness(t, true, adjList(t, adjcli.Record{ID: 9, Key: key, Status: "closed"}))
+		h.deps.Inbox = feedbackinbox.New(t.TempDir())
+		res := StageFrictionDrafts(context.Background(), h.deps, h.proj, drafts)
+		if len(res) != 1 || res[0].Err != nil || res[0].Staged || res[0].Asked != 9 {
+			t.Fatalf("results %+v, want adj record 9 and nothing staged", res)
+		}
+		if list, err := h.deps.Inbox.List(); err != nil || len(list) != 0 {
+			t.Errorf("inbox %+v, %v: want nothing staged", list, err)
+		}
+	})
 }
 
 func TestFrictionDraftStateMapsTheAdjRecord(t *testing.T) {
@@ -231,10 +241,10 @@ func TestAnnotateFrictionDraftsReadsTheAskKey(t *testing.T) {
 		wantWhere := []string{
 			fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", h.proj.Path, asks[0]),
 			"", "", "",
-			fmt.Sprintf("the daemon asks this in %s's adj when a friction event next changes", h.proj.Name),
+			"the daemon stages this when a friction event next changes",
 			"",
 		}
-		wantState := []string{"open", "filed", "dropped", "closed", "not asked", "decided"}
+		wantState := []string{"open", "filed", "dropped", "closed", "not staged", "decided"}
 		if len(out) != len(drafts) {
 			t.Fatalf("drafts %d, want %d", len(out), len(drafts))
 		}
@@ -277,7 +287,7 @@ func TestAnnotateFrictionDraftsReadsTheAskKey(t *testing.T) {
 		drafts := keyedDrafts(1)
 		h := frictionAnnotateHarness(t, false, clitest.Route{Stdout: `{}`})
 		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
-		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "ork does not use adj" {
+		if err != nil || len(out) != 1 || out[0].State != "not staged" || out[0].Where != "the daemon stages this when a friction event next changes" {
 			t.Fatalf("err %v draft %+v", err, out)
 		}
 		if n := len(h.calls("adj")); n != 0 {
@@ -290,7 +300,7 @@ func TestAnnotateFrictionDraftsReadsTheAskKey(t *testing.T) {
 		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: `{}`})
 		h.deps.Project = nil
 		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, "", registry.Project{}, false, drafts)
-		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "no registered project named ork" {
+		if err != nil || len(out) != 1 || out[0].State != "not staged" || out[0].Where != "no registered project named ork" {
 			t.Fatalf("err %v draft %+v", err, out)
 		}
 		if n := len(h.calls("adj")); n != 0 {
@@ -324,7 +334,7 @@ func TestAnnotateFrictionDraftsReadsTheAskKey(t *testing.T) {
 			return registry.Project{}, false
 		}
 		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, "missing", registry.Project{}, false, drafts)
-		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "no registered project named missing" {
+		if err != nil || len(out) != 1 || out[0].State != "not staged" || out[0].Where != "no registered project named missing" {
 			t.Fatalf("err %v draft %+v", err, out)
 		}
 		if n := len(h.calls("adj")); n != 0 {

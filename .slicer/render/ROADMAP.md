@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2122 items · — 452 · done 1131 · retired 539
+2122 items · — 451 · done 1132 · retired 539
 
 ## v1.6
 
@@ -581,7 +581,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 527 | [S2095](slices/S2095.md) | Give .NET slices a focused test command that works when only a newer runtime is installed, for example by setting DOTNET_ROLL_FORWARD in the role environment |  | - |  |  | — |
 | 528 | [S2096](slices/S2096.md) | add DOTNET_ROLL_FORWARD=Major to the .NET single-test command when the project's own check command sets it |  | - |  |  | — |
 | 529 | [S2097](slices/S2097.md) | run a Check row that names bare `dotnet` with the SDK path of the Environment section on PATH, or skip a `Test run:` row when the failure is an SDK-resolution exit 155, so the runner does not report the environment as a code failure |  | - |  |  | — |
-| 530 | [S2098](slices/S2098.md) | Stage, triage and publish tool feedback | L | 3 |  |  | — |
+| 530 | [S2098](slices/S2098.md) | Stage, triage and publish tool feedback | L | 3 |  |  | done |
 | 531 | [S2099](slices/S2099.md) | run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the "A compatible .NET SDK was not found" text as an environment failure and not as a code failure that sends the implementer back |  | - |  |  | — |
 | 532 | [S2100](slices/S2100.md) | Other filings use the publish step | M | 2 |  |  | — |
 | 533 | [S2101](slices/S2101.md) | Daemon startup temp cleanup fails on read-only Go module cache files | S | - |  |  | — |

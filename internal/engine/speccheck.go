@@ -831,15 +831,15 @@ entries:
 	}
 	removeFailedSpecReports(cfg.Dir) // a passing check keeps none, even from its own first attempt (S494)
 	clean, feedback := splitToolFeedback(RoleSpecCheck, text)
-	// A spec check has no run record, so its tool feedback is filed and not
-	// kept (S389, *proposed*; adj 417). The filer's key keeps a retried check
-	// from filing twice; a failure changes no verdict.
+	// A spec check has no run record, so its tool feedback is staged and not
+	// kept (S389, *proposed*; adj 417; S2098). The entry's key keeps a retried
+	// check from staging twice; a failure changes no verdict.
 	if len(feedback) > 0 {
 		item := ""
 		if len(cfg.Items) == 1 {
 			item = cfg.Items[0]
 		}
-		FileToolFeedback(ctx, d, cfg.ledger.writer, cfg.Dir, cfg.Project, item, ToolFeedbackSource{SpecItems: cfg.Items}, feedback)
+		StageToolFeedback(ctx, d, cfg.Project, item, ToolFeedbackSource{SpecItems: cfg.Items}, feedback)
 	}
 	owner, _ := section(clean, ownerHeading)
 	packs := map[string]string{}

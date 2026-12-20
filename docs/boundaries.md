@@ -34,7 +34,7 @@ neither slicer nor adj.
 | Spec check verdicts (S116) | ork keeps them only as an ephemeral, in-memory job cache in the daemon, each tied to a fingerprint of the slice's spec; a restart asks again. They are not a durable record: slicer owns the spec, and the owner's answers are written into it with `slicer edit --append` (and into adj for keyed questions). The one thing ork stores is the answers' `Owner decisions` paragraph in the run record of the slice it then starts, because the run's worktree lacks the main checkout's uncommitted edit | `roles.spec-check` (#164); [design.md](design.md), Spec check |
 | Spec drafts (*proposed*, S179) | slicer owns the spec; ork keeps a proposal only in the daemon's memory, tied to the fingerprint of the spec it was made against, and replaces a section with `slicer edit ID --section NAME --text ... --render` only after the owner approves that section; the edit is left uncommitted | `scope.spec-drafting` (decided 2026-11-16, which lifts the wait of `scope.v1` for spec text); [design.md](design.md), Spec check |
 | Slices filed from a review's `later` findings | slicer owns the record; on the owner's confirmation in the pane, ork runs `slicer add TITLE --discovered-from ITEM` and `slicer promote` (a Why section from the finding) in the project, as the writes it logs | `review.finding-kinds` (#163); `slicer add --help` |
-| Slices filed from a role's tool feedback (*proposed*, S387) | slicer owns the record; with no confirmation, ork runs `slicer add TITLE --key KEY` and `slicer promote` (a Why section naming the role, run, project, item and evidence) for each entry of kind `friction` or `deterministic-check`, in the registered project the tool names, in ork for a role harness tool (Bash, Read, Edit, Write, Grep, Glob, adj, the sandbox or the allowlist; adj 1016), else in the run's own project; a `feature` entry is only kept, and a failure is advisory | adj 410 `feedback.auto-file`, 411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414 `feedback.dedupe`, 1016 `feedback.unregistered-tool`; `slicer add --help` |
+| Slices published from a role's tool feedback (S2098; S387 before it) | slicer owns the record; the owner accepts a staged entry in ork's feedback inbox, and ork runs `slicer add TITLE --key KEY` and `slicer promote` (a Why section naming the role, run, project, item and evidence) for it in a temporary worktree of the upstream main, committing and pushing one commit; the entry goes to the registered project the tool names, in ork for a role harness tool (Bash, Read, Edit, Write, Grep, Glob, adj, the sandbox or the allowlist; adj 1016), else in the run's own project; a failure keeps its reason on the entry | adj 1315 to 1323 (supersede adj 410 `feedback.auto-file`, 411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414 `feedback.dedupe`); 1016 `feedback.unregistered-tool`; `slicer add --help` |
 | Goals, non-goals, catalog | slicer | `slicer goals`, `slicer catalog` |
 | Owner decisions | adjudicate | `adj` |
 | Global agent guidance | agents repo | `agents/GLOBAL_AGENTS.md` |
@@ -83,12 +83,13 @@ Two things keep them in line
    Tool feedback is advisory and ork
    owns nothing of it beyond reading the lines from role reports and keeping
    up to 3 in the run record (`relay.tool-feedback`, adj 325); it is no
-   finding and no gate input. *Proposed* (S387): ork also files the entries
-   of the safe kinds, `friction` and `deterministic-check`, as unscored slices
-   through slicer, without a confirmation (adj 410 `feedback.auto-file`, 411
-   `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
-   `feedback.dedupe`). The slice record stays slicer's; a `feature` entry is
-   only kept. ork retires likely duplicate tool-feedback slices into a keeper,
+   finding and no gate input. Before S2098, ork filed the entries of
+   the safe kinds, `friction` and `deterministic-check`, as unscored slices
+   through slicer, without a confirmation (S387; adj 410 `feedback.auto-file`,
+   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
+   `feedback.dedupe`; adj 1315 to 1323 supersede them). S2098 replaces that with
+   staging, below. The slice record stays slicer's; a `feature` entry was only
+   kept. ork retires likely duplicate tool-feedback slices into a keeper,
    and notes on the keeper what it absorbed, only when the owner confirms a
    group with `ork feedback consolidate P --apply KEEPER` (S1823; adj 1226
    `feedback.consolidate-confirm`). *Proposed* (S722; adj 767, 768): ork also
@@ -104,6 +105,15 @@ Two things keep them in line
    or drop each entry that adj does not hold yet. ork does not write the log
    and does not read its file. slicer's adoption of the shared entry (slicer
    s493) stays its own slice.
+
+   *S2098, decided by adj 1315 to 1325:* ork stages every entry, from a
+   role's report, from `ork feedback` and from slicer's feedback log, in one
+   feedback inbox in ork's state directory, and writes no repository for it.
+   Only the owner publishes: `ork feedback accept KEY` adds the item to the
+   entry's registered project as one commit and one push, after a y answer.
+   Staging replaces the unconfirmed filing and the adj question that the rules
+   above describe. The owner answered on 2026-12-20 that adj 1315 to 1323
+   supersede adj 410 to 414 and 778 to 780.
 
 Where ork's model differs from the contract, because there is no
 orchestrator agent and ork plays both the outer session and the

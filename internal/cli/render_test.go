@@ -240,6 +240,8 @@ type renderStep struct {
 type echoReader struct {
 	in  *bufio.Reader
 	out io.Writer
+	// toStderr sends the echo to the step's stderr, where its question went (S2098).
+	toStderr bool
 }
 
 func newEchoReader(answers string) *echoReader {
@@ -268,6 +270,9 @@ func renderRun(a *App, args ...string) (code int, stdout, stderr string) {
 	var out, errb bytes.Buffer
 	if echo, ok := a.Input.(*echoReader); ok {
 		echo.out = &out
+		if echo.toStderr {
+			echo.out = &errb
+		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -608,14 +613,31 @@ func renderSpecDraftApply(t *testing.T) string {
 func renderFeedback(t *testing.T) string {
 	args := []string{"feedback", "ork", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "ran it twice", "--by", "Jon"}
 	replies := []string{
-		`{"key":"k","project":"slicer","filed":"S190","near":["S41","S42"],"covered":["S12","S13"]}`,
-		`{"key":"k","project":"slicer","filed":"S190","existing":true}`,
+		`{"key":"k","project":"slicer","staged":true}`,
+		`{"key":"k","project":"slicer","filed":"S190"}`,
 		`{"key":"k","project":"slicer","asked":12}`,
 	}
 	var steps []renderStep
 	for _, reply := range replies {
 		steps = append(steps, renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackFile: reply}, nil), args})
 	}
+	// S2098: the inbox lists the staged entry; the owner accepts it at a terminal
+	// with y (the answer is echoed, as a terminal does); a delegate merges and drops.
+	inbox := `{"entries":[{"key":"k","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1}]}`
+	accepted := fakeReplyApp(map[string]string{
+		daemon.MethodFeedbackInbox:  inbox,
+		daemon.MethodFeedbackAccept: `{"key":"k","project":"slicer","outcome":"filed","id":"S190"}`,
+	}, nil)
+	echo := newEchoReader("y\n")
+	echo.toStderr = true
+	accepted.Input = echo
+	accepted.Terminal = func() bool { return true }
+	steps = append(steps,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackInbox: inbox}, nil), []string{"feedback", "inbox"}},
+		renderStep{accepted, []string{"feedback", "accept", "k"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackMerge: `{"into":"j"}`}, nil), []string{"feedback", "merge", "k", "j"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackDrop: `{"key":"k"}`}, nil), []string{"feedback", "drop", "k"}},
+	)
 	// S1823: ork feedback consolidate lists the groups, and --apply confirms one.
 	const group = `{"keeper":{"id":"S41","title":"Print the id"},"duplicates":[{"id":"S42","title":"Print the id twice"},{"id":"S43","title":"Print it once more"}]}`
 	listed := `{"project":"ork","groups":[` + group + `],"applied":false}`
@@ -2406,13 +2428,19 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 }
 
 func TestRenderFeedbackFixture(t *testing.T) {
-	steps := renderStepTexts(t, "feedback", 5)
+	steps := renderStepTexts(t, "feedback", 9)
 	headers := []string{"feedback ork --tool slicer --kind friction", "feedback ork --tool slicer --kind friction", "feedback ork --tool slicer --kind friction",
+		"feedback inbox", "feedback accept k", "feedback merge k j", "feedback drop k",
 		"feedback consolidate ork", "feedback consolidate ork --apply S41"}
 	want := []string{
-		"filed S190 in slicer\npossible duplicate of S41, S42\npossibly covered by done S12, S13\n",
+		"staged k for slicer\n",
 		"S190 in slicer is already filed\n",
-		"asked adj #12 in slicer\n",
+		"already asked as adj #12 in slicer\n",
+		"k  slicer  friction  slicer  reports 1  Print the id\n",
+		// stdout (the reply) comes before stderr (the entry, the question and the echo) in a render.
+		"filed S190 in slicer\nk  slicer  friction  slicer  reports 1  Print the id\npublish to slicer? [y/N] y\n",
+		"merged k into j\n",
+		"dropped k\n",
 		"keep S41: Print the id\n  retire S42: Print the id twice\n  retire S43: Print it once more\nconfirm with: ork feedback consolidate ork --apply S41\n",
 		"retired S42, S43 into S41 in ork\n",
 	}

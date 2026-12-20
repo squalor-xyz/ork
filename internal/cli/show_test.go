@@ -311,6 +311,17 @@ func TestShowListsToolFeedbackWithFiledAndAsked(t *testing.T) {
 	}
 }
 
+// S2098 (*proposed*): an entry the feedback inbox holds says so.
+func TestShowPrintsStagedToolFeedback(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", Item: "S9", State: "awaiting-approval", ToolFeedback: []daemon.ShowToolFeedback{
+		{N: 1, Role: "reviewer", Tool: "ork", Kind: "friction", Proposal: "Show the run id", Staged: true},
+	}}
+	code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if want := "  1 reviewer friction ork  Show the run id\n    staged in the feedback inbox\n"; code != ExitOK || errs != "" || !strings.Contains(out, want) {
+		t.Fatalf("code %d, stderr %q, output lacks\n%s\nin:\n%s", code, errs, want, out)
+	}
+}
+
 // A run with no entries has no tool feedback section, and an entry that was not
 // filed yet is listed with no outcome line.
 func TestShowWithoutToolFeedbackPrintsNoSection(t *testing.T) {

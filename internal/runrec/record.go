@@ -486,11 +486,14 @@ const (
 const MaxToolFeedback = 3
 
 // ToolFeedback is one advisory tool feedback entry that a role ended its
-// report with (adj 325). It is not a finding. ork files an entry of a safe
-// kind as a slice (S387, *proposed*; adj 410-414): Key is its stable filing
-// identity, Filed the new item's id, FiledAt the time, and FileError why a
-// filing failed. An entry of the kind feature is asked in the target project's
-// adj instead (S388, *proposed*; adj 415, 416): Asked is the adj record id.
+// report with (adj 325). It is not a finding. ork stages each entry in the
+// feedback inbox (S2098, *proposed*; adj 1315): Key is its stable filing
+// identity and Staged says it is in the inbox. An accepted entry is published
+// and Filed holds the id of the item the key was already published as, when a
+// later stage finds it published (the inbox keeps the id of an accept), FiledAt
+// the time. FileError says why
+// staging or publishing failed. An entry that adj already holds is Asked: the
+// adj record id (S388, *proposed*; adj 415, 416).
 type ToolFeedback struct {
 	Role      string    `json:"role"`
 	Tool      string    `json:"tool"`
@@ -498,6 +501,7 @@ type ToolFeedback struct {
 	Proposal  string    `json:"proposal"`
 	Evidence  string    `json:"evidence"`
 	Key       string    `json:"key,omitempty"`
+	Staged    bool      `json:"staged,omitempty"` // in the feedback inbox (S2098, *proposed*)
 	Filed     string    `json:"filed,omitempty"`
 	FiledAt   time.Time `json:"filed_at,omitzero"`
 	FileError string    `json:"file_error,omitempty"`

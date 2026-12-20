@@ -19579,3 +19579,7 @@
 {"when": "2026-12-20T04:50:38Z", "item": "S2121", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-20T05:04:47Z", "item": "S2122", "action": "add", "from": "", "to": "open", "note": "allow `slicer-go show ID --json --lean` in the spec-check shell allowlist, or have the prompt point to `ork api spec ID` for slices outside the brief"}
 {"when": "2026-12-20T05:04:48Z", "item": "S2122", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-20T05:14:33Z", "item": "S2098", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:38:23Z", "item": "S2098", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S2098):", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:38:24Z", "item": "S2098", "action": "note", "from": "", "to": "", "note": "complete. The two architect blockers are fixed: the slicer r", "by": "Jon Robbins"}
+{"when": "2026-12-20T21:38:24Z", "item": "S2098", "action": "status", "from": "started", "to": "done", "note": "complete. The two architect blockers are fixed: the slicer runs in the project's folder of the publish worktree, and the inbox title match joins only entries of the same target project. The full suite passes.", "by": "Jon Robbins"}

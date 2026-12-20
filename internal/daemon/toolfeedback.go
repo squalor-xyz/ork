@@ -4,9 +4,9 @@ package daemon
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,6 +14,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -27,11 +28,6 @@ import (
 type toolFeedbackFiling struct {
 	mu   sync.Mutex
 	done map[string]bool // project path and record id
-}
-
-// toolFeedbackDir is where the Why outlines of filed items are written.
-func (d *Daemon) toolFeedbackDir() string {
-	return filepath.Join(d.cfg.Paths.Dir, "tool-feedback")
 }
 
 // fileDecidedToolFeedback files a slice in p for each record of a fetched
@@ -66,11 +62,10 @@ func (d *Daemon) fileDecidedToolFeedback(ctx context.Context, p registry.Project
 	}
 }
 
-// feedbackFile files one tool feedback entry from outside a run through the
-// same steps as a role's (S723, *proposed*; adj 768, 771): key, dedupe by the
-// key, target routing, near-duplicate notes, and for a feature entry the adj
-// question. It writes no run record. Item is the entry's item, and Run only
-// names an ork run in the filed text.
+// feedbackFile stages one tool feedback entry from outside a run (S723, S2098,
+// *proposed*; adj 768, 771). It writes no repository and asks adj nothing: the
+// owner accepts the entry from the inbox with feedback.accept. Item is the
+// entry's item, and Run only names an ork run in the entry's evidence.
 func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*FeedbackFileResult, error) {
 	f := runrec.ToolFeedback{Role: p.By, Tool: p.Tool, Kind: p.Kind, Proposal: p.Proposal, Evidence: p.Evidence}
 	if strings.TrimSpace(p.By) == "" {
@@ -91,29 +86,123 @@ func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*Feedb
 	if err != nil {
 		return nil, err
 	}
-	dir := d.toolFeedbackDir()
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, err
-	}
-	deps := d.runDeps(proj)
-	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
-	res := engine.FileToolFeedback(ctx, deps, w, dir, proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run, By: p.By}, []runrec.ToolFeedback{f})[0]
-	target := engine.ToolFeedbackTarget(proj, p.Item, d.toolProject, f).Project
+	res := engine.StageToolFeedback(ctx, d.runDeps(proj), proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run, By: p.By}, []engine.ToolFeedback{f})[0]
 	if res.Err != nil {
-		return nil, feedbackFileError(res, target.Name)
+		return nil, feedbackFileError(res)
 	}
-	// The write is done; the refresh is only freshness.
-	_ = d.cache.Refresh(ctx, target, source.Items, source.Deps)
-	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Filed: res.Filed, Existing: res.Existing, Asked: res.Asked, Near: res.Near, Covered: res.Covered}, nil
+	target := engine.ToolFeedbackTarget(proj, p.Item, d.toolProject, f).Project
+	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Staged: res.Staged, Dropped: res.Dropped, Filed: res.Filed, Asked: res.Asked}, nil
 }
 
-func feedbackFileError(res engine.ToolFeedbackResult, project string) error {
+func feedbackFileError(res engine.ToolFeedbackResult) error {
 	e := ipc.ErrorOf(res.Err)
-	message := res.Err.Error()
-	if res.Filed != "" {
-		message = "filed " + res.Filed + " in " + project + ", but " + message + "; running ork feedback again is safe"
+	return &ipc.Error{Code: e.Code, Message: res.Err.Error()}
+}
+
+// feedbackInbox lists the staged entries of the feedback inbox (S2098, *proposed*).
+// It reads the inbox file and writes nothing.
+func (d *Daemon) feedbackInbox() (*FeedbackInboxResult, error) {
+	inbox, err := d.feedbackStore()
+	if err != nil {
+		return nil, err
 	}
-	return &ipc.Error{Code: e.Code, Message: message}
+	list, err := inbox.List()
+	if err != nil {
+		return nil, err
+	}
+	out := &FeedbackInboxResult{Entries: make([]FeedbackInboxEntry, 0, len(list))}
+	for _, e := range list {
+		out.Entries = append(out.Entries, FeedbackInboxEntry{Key: e.Key, Tool: e.Tool, Kind: e.Kind, Proposal: e.Proposal, Project: e.Project, Title: e.Title, Sources: len(e.Sources), Error: e.Error})
+	}
+	return out, nil
+}
+
+// feedbackAccept publishes one staged entry to its project: one commit and one
+// push, as engine.PublishFeedback does (S2098, *proposed*). The entry is marked
+// published with the item it became. A failure keeps its reason on the entry and
+// leaves it staged, so accepting it again is safe.
+func (d *Daemon) feedbackAccept(ctx context.Context, p FeedbackKeyParams) (*FeedbackAcceptResult, error) {
+	inbox, err := d.feedbackStore()
+	if err != nil {
+		return nil, err
+	}
+	stateDir, err := d.publishStateDir()
+	if err != nil {
+		return nil, err
+	}
+	e, ok, err := inbox.Get(p.Key)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, &ipc.Error{Code: CodeNotFound, Message: "no feedback entry " + p.Key}
+	}
+	proj, err := d.registered(e.Project)
+	if err != nil {
+		return nil, err
+	}
+	release, err := inbox.Claim(e.Key)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	res, err := engine.PublishFeedback(ctx, d.runDeps(proj), proj, stateDir, engine.PublishRequest{
+		Key: e.Key, Tool: e.Tool, Title: e.Title, DiscoveredFrom: e.DiscoveredFrom,
+		Why: engine.StagedWhy(e), Repeat: engine.StagedRepeatNote(e),
+	})
+	if err != nil {
+		return nil, errors.Join(err, inbox.SetError(e.Key, err.Error()))
+	}
+	if err := inbox.Published(e.Key, res.ID); err != nil {
+		return nil, fmt.Errorf("%s was published as %s, but the inbox did not record it: %w", e.Key, res.ID, err)
+	}
+	// The write is done; the refresh is only freshness.
+	_ = d.cache.Refresh(ctx, proj, source.Items, source.Deps)
+	return &FeedbackAcceptResult{Key: e.Key, Project: proj.Name, Outcome: res.Outcome, ID: res.ID, Committed: res.Committed, Near: res.Near, Covered: res.Covered, Warning: res.Warning}, nil
+}
+
+// feedbackMerge moves the staged entry From into the staged entry Into, so the
+// sources of both are kept under Into (S2098, *proposed*).
+func (d *Daemon) feedbackMerge(p FeedbackMergeParams) (*FeedbackMergeResult, error) {
+	inbox, err := d.feedbackStore()
+	if err != nil {
+		return nil, err
+	}
+	if err := inbox.Merge(p.From, p.Into); err != nil {
+		return nil, err
+	}
+	return &FeedbackMergeResult{Into: p.Into}, nil
+}
+
+// feedbackDrop marks the staged entry as dropped: it is not published, and a later
+// report of the same entry is dropped too (S2098, *proposed*).
+func (d *Daemon) feedbackDrop(p FeedbackKeyParams) (*FeedbackDropResult, error) {
+	inbox, err := d.feedbackStore()
+	if err != nil {
+		return nil, err
+	}
+	if err := inbox.Drop(p.Key); err != nil {
+		return nil, err
+	}
+	return &FeedbackDropResult{Key: p.Key}, nil
+}
+
+// feedbackStore is the daemon's feedback inbox. It is nil only when the daemon
+// has no state directory.
+func (d *Daemon) feedbackStore() (*feedbackinbox.Store, error) {
+	if s := d.runs.deps.Inbox; s != nil {
+		return s, nil
+	}
+	return nil, errors.New("feedback inbox: the daemon has no state directory")
+}
+
+// publishStateDir is the state directory that a publish writes its temporary
+// worktrees under. It is empty only when the daemon has no state directory.
+func (d *Daemon) publishStateDir() (string, error) {
+	if d.cfg.Paths.Dir == "" {
+		return "", errors.New("feedback publish: the daemon has no state directory")
+	}
+	return d.cfg.Paths.Dir, nil
 }
 
 // feedbackConsolidate lists the groups of likely duplicate open tool feedback
@@ -168,13 +257,20 @@ func feedbackSliceGroup(g engine.FeedbackGroup) FeedbackSliceGroup {
 	return out
 }
 
+// fileToolFeedbackRecord publishes the decided record rec in p (S388, *proposed*;
+// adj 415, 416; S2098). It does not refresh the project's cache: it runs inside
+// a fetch of that cache.
 func (d *Daemon) fileToolFeedbackRecord(ctx context.Context, p registry.Project, rec adjcli.Record) error {
-	dir := d.toolFeedbackDir()
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+	stateDir, err := d.publishStateDir()
+	if err != nil {
 		return err
 	}
-	deps := d.runDeps(p)
-	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
-	_, err := engine.FileDecidedToolFeedback(ctx, deps, w, dir, p, rec)
-	return err
+	res, err := engine.FileDecidedToolFeedback(ctx, d.runDeps(p), stateDir, p, rec)
+	if err != nil {
+		return err
+	}
+	if res.Warning != "" {
+		fmt.Fprintf(os.Stderr, "tool feedback %s adj #%d: %s\n", p.Name, rec.ID, res.Warning)
+	}
+	return nil
 }

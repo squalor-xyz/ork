@@ -17,6 +17,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -82,6 +83,7 @@ type Deps struct {
 	Hold           *Hold                                            // holds new role starts while the daemon drains for a rebuild (S431, *proposed*); nil holds nothing
 	LookPath       func(name string) (string, error)                // finds a vendor's helper binary before its round starts (adj 1202); nil means no helper preflight
 	RefileTools    RefileTools                                      // the slicer and adj calls a refile makes (S1821); nil means the slicer and adj CLIs
+	Inbox          *feedbackinbox.Store                             // the feedback inbox tool feedback is staged in (S2098, *proposed*); nil stages nothing and reports an error
 
 	// Behind reports whether the running ork binary is behind main for the
 	// project (S598, *proposed*; adj 591); nil means not behind.

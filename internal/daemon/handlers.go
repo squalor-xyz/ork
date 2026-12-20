@@ -260,6 +260,26 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.feedbackFile(ctx, p)
+	case MethodFeedbackInbox:
+		return d.feedbackInbox()
+	case MethodFeedbackAccept:
+		var p FeedbackKeyParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackAccept(ctx, p)
+	case MethodFeedbackMerge:
+		var p FeedbackMergeParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackMerge(p)
+	case MethodFeedbackDrop:
+		var p FeedbackKeyParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackDrop(p)
 	case MethodFeedbackConsolidate:
 		var p FeedbackConsolidateParams
 		if err := decode(params, &p); err != nil {

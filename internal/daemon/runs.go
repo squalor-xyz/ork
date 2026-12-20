@@ -25,6 +25,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -283,6 +284,10 @@ func (d *Daemon) initRunManager() {
 		if f, err := registry.Load(d.registryPath()); err == nil {
 			deps.Vendors.SetOutMinutes(f.VendorOutMinutes)
 		}
+	}
+	if deps.Inbox == nil && d.cfg.Paths.Dir != "" {
+		// The feedback inbox, in the state directory (S2098, *proposed*).
+		deps.Inbox = feedbackinbox.New(d.cfg.Paths.Dir)
 	}
 	if deps.Hold == nil {
 		// One hold for every run of the daemon (S431): a drain for a rebuild sets
@@ -3987,15 +3992,17 @@ type ShowReply struct {
 	OrkAnswers []ShowOrkAnswer `json:"ork_answers,omitempty"` // S1899: the pausing questions ork answered
 }
 
-// ShowToolFeedback is one kept tool feedback entry with what came of filing it:
-// Filed is the new item's id, Asked the adj record id of its question and Error
-// why nothing was filed or asked. It has no evidence and no key.
+// ShowToolFeedback is one kept tool feedback entry with what came of staging it:
+// Staged is set when the feedback inbox holds it, Filed is the item id its key
+// already names, Asked the adj record id of its question and Error why nothing
+// was staged or asked. It has no evidence and no key.
 type ShowToolFeedback struct {
 	N        int    `json:"n"`
 	Role     string `json:"role"`
 	Tool     string `json:"tool"`
 	Kind     string `json:"kind"`
 	Proposal string `json:"proposal"`
+	Staged   bool   `json:"staged,omitempty"`
 	Filed    string `json:"filed,omitempty"`
 	Asked    int    `json:"asked,omitempty"`
 	Error    string `json:"error,omitempty"`
@@ -4234,7 +4241,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		}
 	}
 	for i, f := range rec.ToolFeedback {
-		reply.ToolFeedback = append(reply.ToolFeedback, ShowToolFeedback{N: i + 1, Role: f.Role, Tool: f.Tool, Kind: f.Kind, Proposal: f.Proposal, Filed: f.Filed, Asked: f.Asked, Error: f.FileError})
+		reply.ToolFeedback = append(reply.ToolFeedback, ShowToolFeedback{N: i + 1, Role: f.Role, Tool: f.Tool, Kind: f.Kind, Proposal: f.Proposal, Staged: f.Staged, Filed: f.Filed, Asked: f.Asked, Error: f.FileError})
 	}
 	return reply, nil
 }

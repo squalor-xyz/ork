@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/feedbackinbox"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -471,6 +472,7 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		Store: h.store, Check: h.checks.Run, Proc: h.proc, Now: clock.Now, Sleep: h.sleep.Sleep,
 		Backoff: []time.Duration{time.Millisecond, 2 * time.Millisecond, 4 * time.Millisecond},
 		RandHex: func() string { return "a1b2" },
+		Inbox:   feedbackinbox.New(filepath.Join(root, "state", "inbox")),
 	}
 	h.cfg = Config{Project: proj, Item: item, Lineup: map[string][]runrec.LineupEntry{
 		RoleImplementer: {{Vendor: "claude", Model: "sonnet", Effort: "high"}},

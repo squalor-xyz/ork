@@ -1238,9 +1238,8 @@ then *proposed (S1375)* `ork api config` printing a string, a list, `--json`
 and a refused key), `api-tests` (S1011, *proposed*; `ork api tests` passing
 with a skipped count, with a failed test and a failed package, exiting with no
 failure with and without a stderr tail, and the JSON form), `feedback`
-(`ork feedback`: a filed entry with possible-duplicate and possibly-covered
-lines, an entry already filed, and an asked adj record; `ork feedback
-consolidate`: the list and the apply, S1823), and `stats-usage`
+(`ork feedback`: a staged entry, an entry already filed, and an asked adj
+record; `ork feedback consolidate`: the list and the apply, S1823), and `stats-usage`
 (`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
@@ -1880,6 +1879,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork doctor
     ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
               [--item ID] [--run RUN]
+    ork feedback inbox | accept KEY | merge KEY INTO | drop KEY [--json]
     ork feedback consolidate P [--apply KEEPER] [--json]
     ork ai instructions          print the guide for an agent that drives ork
     ork ai feedback              print the shared tool feedback entry
@@ -2108,24 +2108,35 @@ slices.
 
 *Proposed (S726; adj 778, 779, 780):* ork also reads the feedback log of the
 registered project named `slicer` (through `slicer feedback --json`, never the
-log file) and asks, in that project's adj, to file or drop each entry that adj
-does not hold yet. The question is the one a role's `feature` entry gets, so it
-shows under Needs you in `ork status` and under Open in the TUI. Answering
-`file` files a slice as before; `drop` is kept in adj, so the entry is not asked
-again. The daemon reads the log when it reads the project's decided records, at
-most every five minutes.
+log file) and stages each entry that the project's adj does not hold yet in the
+feedback inbox (S2098: before that, it asked the owner in adj). An entry that adj
+holds is not staged. The daemon reads the log when it reads the project's
+decided records, at most every five minutes.
 
-*Proposed (S723; adj 768, 771):* `ork feedback P --tool T --kind K --proposal
-TEXT --evidence TEXT --by NAME` files that entry from outside a run, for an
-owner or an orchestrator, in place of `slicer add` and `slicer note` by hand.
-It gets the key, the dedupe, the routing to the tool's registered project, the
-near-duplicate notes and, for a `feature` entry, the adj question that a role's
-entry gets. `--by` names who reports it and has no default. `--item ID` is the
-item it came up on and `--run RUN` names an ork run in the filed text. It
-prints `filed ID in PROJECT`, or `asked adj #N in PROJECT` for a `feature`
-entry; a key that is already filed prints `ID in PROJECT is already filed`. An entry that repeats an open tool feedback slice of its tool in other words (adj 1159) adds a note to that slice and prints the same line with that slice's ID.
+*Proposed (S723; adj 768, 771; S2098):* `ork feedback P --tool T --kind K
+--proposal TEXT --evidence TEXT --by NAME` stages that entry from outside a run,
+for an owner or an orchestrator, in the feedback inbox. It gets the key and the
+routing to the tool's registered project, as a role's entry does. `--by` names
+who reports it and has no default. `--item ID` is the item it came up on and
+`--run RUN` names an ork run, kept with the entry. It prints
+`staged KEY for PROJECT`. A key whose entry was dropped prints
+`KEY is already dropped`, a key already published prints
+`ID in PROJECT is already filed`, and a key that adj already holds prints
+`already asked as adj #N in PROJECT`; nothing is staged for those.
 
-*Proposed (S765):* a similar done item also prints `possibly covered by done ID, ID`.
+*Proposed (S2098):* the owner works the inbox from the command line:
+`ork feedback inbox` lists the staged entries; `ork feedback accept KEY` asks
+`publish to PROJECT? [y/N]`, needs a terminal, and on y adds the item to the
+project's main checkout as one commit pushed to its upstream, with the commit
+`Tool feedback: ID TITLE` and no trailer. It prints `filed ID in PROJECT`,
+`noted on ID in PROJECT` for a repeat of an open slice, or
+`ID in PROJECT is already filed`; `ork feedback merge KEY INTO` moves
+one entry's sources into another; `ork feedback drop KEY` drops an entry, which
+is then not published. A failed accept keeps its reason on the entry, which stays
+staged. Accept refuses a checkout with uncommitted changes, one that is not on
+main, or one whose main is ahead of its upstream.
+
+*Proposed (S765):* a similar done item also prints `possibly covered by done ID, ID`, on accept.
 
 *Proposed (S1823):* `ork feedback consolidate P` lists the groups of likely duplicate open tool-feedback slices of P, with a proposed keeper for each group, and changes nothing. `ork feedback consolidate P --apply KEEPER` confirms the group of KEEPER: its duplicates are retired into KEEPER, and KEEPER gets one note that lists them. Two open slices of one tool are likely duplicates when their titles share most of their words or nearly match (adj 1227 `feedback.consolidate-match`). The keeper is the slice with the most notes, then the lowest number (adj 1228 `feedback.consolidate-keeper`). `--json` prints the result object.
 

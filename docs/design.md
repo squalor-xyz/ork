@@ -2305,9 +2305,27 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   and the other tools refer to that command and do not copy its text. The line
   form above does not change.
 
-  *Proposed (S723; adj 768, 771):* an owner or an orchestrator files an entry
+  *S2098, decided by adj 1315 to 1325:* ork stages each entry in a feedback
+  inbox instead of filing it. `engine.StageToolFeedback` (`internal/engine/toolfeedback.go`)
+  writes the entry to `feedback-inbox.json` in ork's state directory
+  (`internal/feedbackinbox`), under the key and target rules below, and writes
+  no slicer item, adj record or repository file. An entry whose title is similar
+  to a staged entry of its tool and target project becomes an alias of it, and a dropped entry stays
+  dropped when it is staged again. The owner publishes one with `ork feedback
+  accept KEY`, which runs `engine.PublishFeedback` (`internal/engine/publishfeedback.go`):
+  it needs a clean main checkout on main with an upstream, adds the item in a
+  temporary worktree of the upstream main, with the slicer run in the project's
+  folder of that worktree, commits `Tool feedback: ID TITLE`
+  with no trailer, pushes, and fast-forwards the main checkout. A rejected push
+  is tried again, up to 3 times. The key, target and source rules below still
+  hold. The filing and ask steps of S387 below are superseded: an arriving entry
+  is staged, not filed or asked, and the owner accepts it. A decided record that
+  says file is still published on the next fetch (S388, below), through the same
+  publish.
+
+  *Proposed (S723; adj 768, 771):* an owner or an orchestrator stages an entry
   outside a run with `ork feedback` (`feedback.file`). The daemon runs the same
-  `engine.FileToolFeedback` as for a role: the key, the dedupe, the target, the
+  `engine.StageToolFeedback` as for a role: the key, the dedupe, the target, the
   near-duplicate notes and the adj question for a `feature` entry are the ones
   described below. The entry's source (`Role`) is `--by NAME`, which is required
   and has no default (adj 771 `feedback.source`). The source is "a session
@@ -2332,12 +2350,15 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   way and gets no adj question (adj 1225, `feedback.match-feature`). An item
   holding the entry's exact key is no match, so the key of adj 414 still
   decides a repeat in the same words. If the list fails, the entry goes on as
-  before (`internal/engine/toolfeedback.go`, `FileToolFeedback`).
+  before S2098 (`internal/engine/toolfeedback.go`, `fileToolFeedback`).
 
-  *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
+  *Superseded by S2098* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
-  `feedback.dedupe`): ork files the entries of a report as it routes the
-  report, with no confirmation.
+  `feedback.dedupe`; adj 1315 to 1323 supersede adj 410 to 414, per the owner's
+  answer of 2026-12-20): before S2098 ork filed
+  the entries of a report as it routed the report, with no confirmation. The
+  steps below that file or ask are history; the rules they name for the key,
+  target and source still hold. The decided-record publish (S388, below) is current.
   - **Key.** Each entry gets `key`, `tool-feedback-SLUG-HASH`: SLUG is the tool
     in lower case with every rune outside `[a-z0-9-]` made `-` and trimmed of `-`
     (`tool` when nothing is left), HASH the first 8 hex digits of the sha256 of the
@@ -2363,7 +2384,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     that item and promotes nothing, so the same proposal in a later run files
     nothing new. The entry gets `filed` (the item id) and `filed_at`. The
     writes are logged in `writes[]` like any other slicer write
-    (`internal/engine/toolfeedback.go`, `FileToolFeedback`). *Proposed (S1644):* ork first pulls the target project's main checkout fast-forward only, once per target in a call, by the same rules as for a later finding (`PullBeforeFiling`), and files anyway when the pull fails (adj 1110, decided), keeping the warning as the run record's `filing_warning`.
+    (before S2098, `internal/engine/toolfeedback.go`, `fileToolFeedback`). *Proposed (S1644):* ork first pulls the target project's main checkout fast-forward only, once per target in a call, by the same rules as for a later finding (`PullBeforeFiling`), and files anyway when the pull fails (adj 1110, decided), keeping the warning as the run record's `filing_warning`.
   - **Possible duplicates** (adj 493 `feedback.near-duplicates`, alongside
     adj 414's exact-key rule). After a safe-kind entry files a new slice, ork
     lists the target project's items and adds one note on the new
@@ -2401,22 +2422,25 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   - **Filing on a decision** (*proposed*, S388). The daemon's fetcher wrapper,
     on each fetched `decided` part, takes the records whose key starts with
     `tool-feedback.` and whose decision is `file`, and that it has not handled
-    since it started, and files each in that project: `slicer add` with the
-    title from the `Proposal:` line, the key `tool-feedback-SLUG-HASH` and
-    `--discovered-from` the first ref when there is one, then `slicer promote`
-    with the context as the Why (`internal/engine/toolfeedback.go`,
+    since it started, and publishes each in that project (S2098): the title is
+    the `Proposal:` line, the key `tool-feedback-SLUG-HASH`, and `--discovered-from`
+    the first ref when there is one. It goes through `engine.PublishFeedback`, so
+    it adds the item and its Why in a temporary worktree of the upstream main and
+    pushes one commit, as an accept does (`internal/engine/toolfeedback.go`,
     `FileDecidedToolFeedback`; `internal/daemon/toolfeedback.go`,
-    `fileDecidedToolFeedback`). `drop` files nothing. A restart sees the
-    record again and files nothing new, as `--key` returns the item it filed. A
-    failed filing is printed and tried again on the next fetch. The TUI and `ork
+    `fileDecidedToolFeedback`). `drop` publishes nothing. A restart sees the
+    record again and publishes nothing new, as the key already names its item. A
+    failed publish, such as a dirty or unready checkout or a failed push, is printed
+    and tried again on the next fetch. The TUI and `ork
     adj answer` refresh the decided part after they decide; the relay-session
     orchestrator's direct `adj decide` (`--by` the owner, `--why` citing the
     session) is seen on the next scheduled refresh. ork itself never runs `adj
     decide` for these records.
 
-  - **Ask each entry of slicer's feedback log** (*proposed*, S726; adj 778
+  - **Stage each entry of slicer's feedback log** (*proposed*, S726; adj 778
     `feedback.triage-state`, 779 `feedback.log-scope`, 780
-    `feedback.log-triage`). In the same decided-part wrapper, after the filing
+    `feedback.log-triage`; S2098 stages the entries instead of asking them). In
+    the same decided-part wrapper, after the filing
     above, the daemon reads the log of the registered project that the slug
     `slicer` names, when it has adj, with `slicer feedback --json --lean`
     (`internal/daemon/feedbacklog.go`, `askSlicerFeedbackLog`); it never reads
@@ -2427,35 +2451,32 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     printed and skipped. The filing key is the entry's stored `key` when slicer gives
     one, with the stored `tool` as its tool (S1122, *proposed*); else it is
     `ToolFeedbackKey("slicer", KIND, PROPOSAL)`. The daemon lists the project's
-    adj records once and asks, with
-    the question of **Ask a feature entry** (the context also names the log,
-    the entry's time and item, and the reasoning says it came from the log; no
-    `--ref`), about each entry whose ask key no record holds. An open, decided
-    or closed record holds it, so a `drop` is never asked again and ork keeps no
-    state file (`internal/engine/toolfeedback.go`, `AskFeedbackLog`). Two
-    entries with the same key in one pass are asked once, and a mutex makes
-    overlapping fetches one pass at a time. A failed read, list or ask is
-    printed and the next fetch tries again. The new question shows in Needs you
-    after the open part's next read; the pass does not refresh it. `file` is
-    filed by the step above. ork never decides these records.
+    adj records once and stages, in the feedback inbox, each entry whose ask key
+    no record holds (`internal/engine/toolfeedback.go`, `StageFeedbackLog`). An
+    open, decided or closed adj record holds the key, and such an entry is not
+    staged; its result names the record. Two entries with the same key in one
+    pass are staged once, and a mutex makes overlapping fetches one pass at a
+    time. A failed read is printed and the next fetch tries again. Staging asks
+    adj nothing and decides nothing. ork never decides these records.
 
   - **In `ork show`** (*proposed*, S389; owner decision of 2026-11-17: adj 417
     `feedback.scope-extras`, `both`). `run.show` carries `tool_feedback`, a
-    list of `{n, role, tool, kind, proposal, filed, asked, error}` (`asked` is
+    list of `{n, role, tool, kind, proposal, staged, filed, asked, error}` (`asked` is
     the adj id, `error` the entry's `file_error`; evidence and key stay in the
     record). `ork show RUN` prints, after the findings, `tool feedback:` and one
-    line per entry, `  N ROLE KIND TOOL  PROPOSAL`, then `    filed as ID`,
-    `    asked as adj #ID` or `    not filed: ERROR` when there is one. A run
+    line per entry, `  N ROLE KIND TOOL  PROPOSAL`, then `    staged in the
+    feedback inbox` (S2098), `    filed as ID`, `    asked as adj #ID` or `    not
+    filed: ERROR` when there is one. A run
     with no entries prints no section and `--json` has no `tool_feedback` key.
   - **Spec check** (*proposed*, S389; adj 417). A spec check has no run record,
-    so it keeps no entries. When its report is accepted, ork files the entries
-    through the same `FileToolFeedback`, with the check's project, no run id,
+    so it keeps no entries. When its report is accepted, ork stages the entries
+    through the same `StageToolFeedback` (S2098), with the check's project, no run id,
     and as the item the check's one item (none for a batch of several, so no
     `--discovered-from`). The Why section says `spec check of ITEMS`. The
     results are not stored. A failure changes no verdict and is no error of the
     check. The key is the run's key, so a repeated or retried check files
     nothing new (`internal/engine/speccheck.go`, `runSpecCheckOnce`;
-    `TestSpecCheckFilesItsToolFeedback`).
+    `TestSpecCheckStagesItsToolFeedback`).
 
   - **Consolidate** (*proposed*, S1823; owner decisions of 2026-12-12 and
     2026-12-15: adj 1159 `feedback.dedupe-similar`, 1226
@@ -6372,10 +6393,17 @@ Filing is in v1.0 (`scope.v1-ork-edits`, owner decision 2026-10-29).
 exactly one argument, when a flag but `--item` and `--run` is missing, when the
 kind is not `friction`, `feature` or `deterministic-check` (`bug` included), or
 when a field holds a newline or, for the tool and the proposal, a `|`. Text
-output is `filed ID in PROJECT`, `ID in PROJECT is already filed` for an item
-the key already names, or `asked adj #N in PROJECT` for a `feature` entry, then
-`possible duplicate of ID, ...` when near items were found. *Proposed (S765):* when `covered` is non-empty, `possibly covered by done ID, ID` is printed after the filed line and after any possible-duplicate line. PROJECT in that text
-is where the entry went: the tool's registered project, ork for a role harness tool (adj 1016), else the one named.
+output is `staged KEY for PROJECT`; `KEY is already dropped` for an entry the
+owner dropped; `ID in PROJECT is already filed` for a key already published; or
+`already asked as adj #N in PROJECT` when adj holds the key. The last two stage
+nothing. PROJECT is where the entry went: the tool's registered project, ork for
+a role harness tool (adj 1016), else the one named. The owner then works the
+inbox: `ork feedback inbox` lists the entries; `ork feedback accept KEY` publishes
+one and prints `filed ID in PROJECT`, `noted on ID in PROJECT` for a repeat of an
+open slice, or `ID in PROJECT is already filed`, then any `possible duplicate of
+ID, ...` and `possibly covered by done ID, ID` line (S765); `ork feedback merge
+KEY INTO` moves its sources into another entry; and `ork feedback drop KEY` drops
+it.
 `--json` prints the result object.
 
 *Proposed (S1823):* `ork feedback consolidate PROJECT [--apply KEEPER] [--json]` calls `feedback.consolidate` and lists the groups of likely duplicate open tool-feedback slices of PROJECT, each with its proposed keeper, and changes nothing. Its text is, for each group, `keep ID: TITLE`, one indented `retire ID: TITLE` line for each duplicate, and `confirm with: ork feedback consolidate PROJECT --apply ID`. With no group it prints `no likely duplicates in PROJECT`. `--apply KEEPER` confirms that group, and its text is `retired ID, ID into KEEPER in PROJECT`. It exits 2 before dialing the daemon when PROJECT is not exactly one argument. `--json` prints the result object.

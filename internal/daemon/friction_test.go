@@ -122,7 +122,7 @@ func TestFrictionReportReadsRunRecords(t *testing.T) {
 	if len(all.Events) != 5 {
 		t.Errorf("no project gave %d events, want all 5", len(all.Events))
 	}
-	if len(all.Drafts) != 1 || all.Drafts[0].State != "not asked" || all.Drafts[0].Where != "no registered project named ork" {
+	if len(all.Drafts) != 1 || all.Drafts[0].State != "not staged" || all.Drafts[0].Where != "no registered project named ork" {
 		t.Errorf("a read that names no project: %+v", all.Drafts)
 	}
 	empty, raw := frictionRead(t, d, `{"project":"nobody"}`)
@@ -132,11 +132,11 @@ func TestFrictionReportReadsRunRecords(t *testing.T) {
 	create("r-ghost-a", "S9", "ghost", runrec.FrictionEvent{Kind: engine.FrictionMergeConflict, At: at("2026-11-30T13:00:00Z"), Seconds: 60})
 	create("r-ghost-b", "S9", "ghost", runrec.FrictionEvent{Kind: engine.FrictionMergeConflict, At: at("2026-11-30T14:00:00Z"), Seconds: 60})
 	ghost, _ := frictionRead(t, d, `{"project":"ghost"}`)
-	if len(ghost.Drafts) != 1 || ghost.Drafts[0].State != "not asked" || ghost.Drafts[0].Where != "no registered project named ghost" {
+	if len(ghost.Drafts) != 1 || ghost.Drafts[0].State != "not staged" || ghost.Drafts[0].Where != "no registered project named ghost" {
 		t.Errorf("an unregistered project: %+v", ghost.Drafts)
 	}
-	if got.Drafts[0].State != "not asked" || got.Drafts[0].Where != "p does not use adj" {
-		t.Errorf("draft state %q where %q, want not asked and p does not use adj", got.Drafts[0].State, got.Drafts[0].Where)
+	if got.Drafts[0].State != "not staged" || got.Drafts[0].Where != "the daemon stages this when a friction event next changes" {
+		t.Errorf("draft state %q where %q, want not staged until the next friction change", got.Drafts[0].State, got.Drafts[0].Where)
 	}
 	if n := len(lastFake.CallsTo("adj")); n != 0 {
 		t.Errorf("%d adj calls, want none", n)
@@ -158,6 +158,7 @@ func frictionAskDaemon(t *testing.T) (*Daemon, *runrec.Store, registry.Project) 
 	d, store, p := runDaemon(t, nil,
 		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
 		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
+		clitest.Route{Tool: "adj", Args: []string{"list"}, Prefix: true, Stdout: adjRecords(t)},
 		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
 	)
 	p.Adj = true
@@ -178,9 +179,9 @@ func adjAsks() []clitest.Call {
 	return out
 }
 
-// A run record that makes a kind repeat gets its draft asked in adj (adj 773,
-// adj 774); one short event asks nothing.
-func TestFrictionDraftIsAskedWhenARunRecordsARepeat(t *testing.T) {
+// A run record that makes a kind repeat stages its draft in the feedback inbox
+// (S727, S2098, *proposed*); one short event stages nothing, and adj is not asked.
+func TestFrictionDraftIsStagedWhenARunRecordsARepeat(t *testing.T) {
 	d, store, p := frictionAskDaemon(t)
 	var runs []*runrec.Run
 	for _, id := range []string{"r-a", "r-b"} {
@@ -198,35 +199,30 @@ func TestFrictionDraftIsAskedWhenARunRecordsARepeat(t *testing.T) {
 	}
 	add(runs[0], "2026-11-30T01:00:00Z")
 	d.askFrictionDrafts(p.Name)
+	if list, _ := d.runs.deps.Inbox.List(); len(list) != 0 {
+		t.Fatalf("one short event staged %d entries", len(list))
+	}
+	add(runs[1], "2026-11-30T02:00:00Z") // the second event of the day: the change stages
+	d.askFrictionDrafts(p.Name)
+	list, err := d.runs.deps.Inbox.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := engine.ToolFeedbackKey("ork", "friction", engine.FrictionProposal(engine.FrictionMergeConflict))
+	if len(list) != 1 || list[0].Key != key {
+		t.Fatalf("staged %+v, want one entry %s", list, key)
+	}
+	if run := list[0].Sources[0].Run; !strings.Contains(run, "r-a") || !strings.Contains(run, "r-b") {
+		t.Errorf("source run %q, want both runs", run)
+	}
 	if n := len(adjAsks()); n != 0 {
-		t.Fatalf("one short event asked %d questions", n)
-	}
-	add(runs[1], "2026-11-30T02:00:00Z") // the second event of the day: the change asks
-	deadline := time.Now().Add(testWait)
-	for len(adjAsks()) == 0 && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
-	}
-	// Each friction change starts its own ask on a goroutine, and the fake adj
-	// holds no key, so the goroutine of the first event can run after the second
-	// event is written and ask the same draft too. Real adj holds the key after
-	// the first ask. So the test requires an ask and that every ask is the same.
-	asks := adjAsks()
-	if len(asks) == 0 {
-		t.Fatal("no adj ask call")
-	}
-	for _, a := range asks[1:] {
-		if !slices.Equal(a.Args, asks[0].Args) {
-			t.Fatalf("adj ask calls differ: %q and %q", asks[0].Args, a.Args)
-		}
-	}
-	if !strings.Contains(strings.Join(asks[0].Args, "\x00"), "r-a, r-b") || !strings.HasPrefix(asks[0].Args[1], "Tool feedback (friction, ork): ") {
-		t.Errorf("ask %q", asks[0].Args)
+		t.Errorf("%d adj ask calls, want none", n)
 	}
 }
 
-// closeRuns joins a friction ask that is still calling adj. The ask writes
-// its failure to stderr, so a later test that reads stderr must not see it.
-func TestCloseRunsJoinsAFrictionAsk(t *testing.T) {
+// closeRuns joins a friction stage that is still calling adj: the stage reads the
+// target's adj records first, and the script holds that call.
+func TestCloseRunsJoinsAFrictionStage(t *testing.T) {
 	hold := t.TempDir()
 	release := filepath.Join(hold, "release")
 	t.Cleanup(func() {

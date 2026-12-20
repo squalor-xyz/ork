@@ -94931,7 +94931,7 @@
       "id": "S2098",
       "title": "Stage tool feedback in ork's state directory, triage it in one inbox, and publish accepted items with pull, add, commit and push as one step",
       "short_title": "Stage, triage and publish tool feedback",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94962,6 +94962,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d4d07da2-3bba-40e8-9a78-2af6721d1a18",
+          "kind": "",
+          "text": "**2026-12-20** — Human checks at approval (S2098):\n- later: In a real registered project, accept one staged item from a terminal. One new commit with the slice is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This also proves that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.",
+          "created_at": "2026-12-20T21:38:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8f0d4a6d-8eee-43d1-8c32-349879d82d76",
+          "kind": "",
+          "text": "**2026-12-20** — complete. The two architect blockers are fixed: the slicer runs in the project's folder of the publish worktree, and the inbox title match joins only entries of the same target project. The full suite passes.",
+          "created_at": "2026-12-20T21:38:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -94981,7 +95009,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

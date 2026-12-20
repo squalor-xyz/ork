@@ -49,7 +49,7 @@ func (d *Daemon) askFrictionDrafts(project string) {
 		if p.Name != project {
 			continue
 		}
-		for _, r := range engine.AskFrictionDrafts(ctx, d.runDeps(p), p, res.Drafts) {
+		for _, r := range engine.StageFrictionDrafts(ctx, d.runDeps(p), p, res.Drafts) {
 			// A key adj already holds, or a target without adj, is not an error
 			// to report: the draft has been dealt with or has nowhere to go.
 			if r.Err != nil && !strings.Contains(r.Err.Error(), "not asked") {

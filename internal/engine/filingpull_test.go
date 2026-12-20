@@ -11,9 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/registry"
-	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // These tests run real git in temp repos with a bare origin (S1644, adj 1110).
@@ -336,66 +334,4 @@ func TestFileSliverPullsFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantPulled(t, p, want)
-}
-
-// Implement step 4: FileDecidedToolFeedback pulls before it files.
-func TestFileDecidedToolFeedbackPullsFirst(t *testing.T) {
-	p, d, c, want := pullCallSite(t)
-	rec := adjcli.Record{ID: 7, Key: "tool-feedback.ork-abc", Decision: "file", Context: "Proposal: Do the thing\nLog: x", Refs: []string{"S1"}}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	if _, err := FileDecidedToolFeedback(context.Background(), d, w, c.TempDir, c.Project, rec); err != nil {
-		t.Fatal(err)
-	}
-	wantPulled(t, p, want)
-}
-
-// Implement steps 4 and 5: FileToolFeedback pulls once per target project that
-// has an entry to file, and returns the warning on the entry that pulled.
-func TestFileToolFeedbackPullsOncePerTargetProject(t *testing.T) {
-	p, d, c, _ := pullCallSite(t)
-	other := registry.Project{Name: "slicer", Path: p.B}
-	// B is the other project here. A third clone pushes the commit both pull.
-	third := filepath.Join(p.root, "c")
-	gitRun(t, p.root, "clone", "-q", p.origin, third)
-	p.commitIn(third, "three.txt", true)
-	want := gitRun(t, third, "rev-parse", "HEAD")
-	d.Project = registeredProjects(c.Project, other)
-	entry := func(tool, proposal string) ToolFeedback {
-		return ToolFeedback{Role: "reviewer", Tool: tool, Kind: "friction", Proposal: proposal, Evidence: "seen"}
-	}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	got := FileToolFeedback(context.Background(), d, w, c.TempDir, c.Project, "S1", ToolFeedbackSource{RunID: "r1"},
-		[]ToolFeedback{entry("ork", "First"), entry("ork", "Second"), entry("slicer", "Third")})
-	for i, r := range got {
-		if r.Filed == "" {
-			t.Fatalf("entry %d was not filed: %+v", i, r)
-		}
-	}
-	if n := p.pulls(); n != 2 {
-		t.Errorf("pulls = %d, want 2: one for each target project, not one for each entry", n)
-	}
-	wantPulled(t, p, want)
-	if got := gitRun(t, p.B, "rev-parse", "main"); got != want {
-		t.Errorf("the other project's main = %s, want %s", got, want)
-	}
-}
-
-// Implement step 5: FileToolFeedback returns the warning of a failed pull on
-// the entry that pulled, and still files every entry.
-func TestFileToolFeedbackReturnsThePullWarning(t *testing.T) {
-	p, d, c, _ := pullCallSite(t)
-	p.commitIn(p.A, "local.txt", false) // A and origin diverge
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	e1 := ToolFeedback{Role: "reviewer", Tool: "ork", Kind: "friction", Proposal: "First", Evidence: "seen"}
-	e2 := ToolFeedback{Role: "reviewer", Tool: "ork", Kind: "friction", Proposal: "Second", Evidence: "seen"}
-	got := FileToolFeedback(context.Background(), d, w, c.TempDir, c.Project, "S1", ToolFeedbackSource{RunID: "r1"}, []ToolFeedback{e1, e2})
-	if !strings.HasPrefix(got[0].Warning, "pull before filing: ") {
-		t.Errorf("first entry warning = %q", got[0].Warning)
-	}
-	if got[1].Warning != "" {
-		t.Errorf("second entry warning = %q, want none: the pull ran once", got[1].Warning)
-	}
-	if got[0].Filed == "" || got[1].Filed == "" {
-		t.Errorf("a failed pull stopped the filing: %+v", got)
-	}
 }

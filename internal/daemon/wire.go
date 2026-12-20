@@ -74,6 +74,17 @@ const MethodSnapshotChanged = "snapshot.changed"
 // adj 1226). Params FeedbackConsolidateParams, result FeedbackConsolidateResult.
 const MethodFeedbackConsolidate = "feedback.consolidate"
 
+// The feedback inbox methods (S2098, *proposed*). Inbox takes no params and returns
+// FeedbackInboxResult; accept and drop take FeedbackKeyParams; merge takes
+// FeedbackMergeParams. Accept returns FeedbackAcceptResult, merge
+// FeedbackMergeResult and drop FeedbackDropResult.
+const (
+	MethodFeedbackInbox  = "feedback.inbox"
+	MethodFeedbackAccept = "feedback.accept"
+	MethodFeedbackMerge  = "feedback.merge"
+	MethodFeedbackDrop   = "feedback.drop"
+)
+
 // Error codes the handlers add to the protocol's own (ipc.CodeBadRequest,
 // ipc.CodeInternal).
 const (
@@ -844,19 +855,79 @@ type FeedbackFileParams struct {
 	Run      string `json:"run,omitempty"`
 }
 
-// FeedbackFileResult says where the entry went: its filing key, the project it
-// was filed or asked in, the item filed (or the item the key already named,
-// Existing), the adj record asked for a feature entry, the open items that
-// look like it, and the done items with a similar title (Covered). Proposed
-// wire fields (S723; Covered is S765, *proposed*).
+// FeedbackFileResult says what became of the entry: its key, the project it
+// belongs to, whether it is staged in the feedback inbox (Staged) or names an
+// entry that was dropped (Dropped), the published item its key already names
+// (Filed), and the adj record that already holds its key (Asked). Proposed wire
+// fields (S723; S2098, *proposed*).
 type FeedbackFileResult struct {
-	Key      string   `json:"key"`
-	Project  string   `json:"project"`
-	Filed    string   `json:"filed,omitempty"`
-	Existing bool     `json:"existing,omitempty"`
-	Asked    int      `json:"asked,omitempty"`
-	Near     []string `json:"near,omitempty"`
-	Covered  []string `json:"covered,omitempty"` // done items with a similar title (S765, *proposed*)
+	Key     string `json:"key"`
+	Project string `json:"project"`
+	Staged  bool   `json:"staged,omitempty"`
+	Dropped bool   `json:"dropped,omitempty"`
+	Filed   string `json:"filed,omitempty"`
+	Asked   int    `json:"asked,omitempty"`
+}
+
+// FeedbackInboxEntry is one staged entry of the feedback inbox: its key, its tool,
+// kind and proposal, the project and title it will be published with, how many
+// reports staged it (Sources), and the reason its last publish failed (Error).
+// Proposed wire fields (S2098).
+type FeedbackInboxEntry struct {
+	Key      string `json:"key"`
+	Tool     string `json:"tool"`
+	Kind     string `json:"kind"`
+	Proposal string `json:"proposal"`
+	Project  string `json:"project"`
+	Title    string `json:"title"`
+	Sources  int    `json:"sources"`
+	Error    string `json:"error,omitempty"`
+}
+
+// FeedbackInboxResult lists the staged entries of the feedback inbox. Proposed wire
+// fields (S2098).
+type FeedbackInboxResult struct {
+	Entries []FeedbackInboxEntry `json:"entries"`
+}
+
+// FeedbackKeyParams names one entry of the feedback inbox by its key or an alias.
+// Proposed wire fields (S2098).
+type FeedbackKeyParams struct {
+	Key string `json:"key"`
+}
+
+// FeedbackAcceptResult says what publishing an entry came to: the project, the
+// outcome (filed, noted or held), the item id, whether a commit was pushed, the
+// open items that look like it (Near), the done items with a similar title
+// (Covered), and a warning when the pull after the push did not fast-forward.
+// Proposed wire fields (S2098).
+type FeedbackAcceptResult struct {
+	Key       string   `json:"key"`
+	Project   string   `json:"project"`
+	Outcome   string   `json:"outcome"`
+	ID        string   `json:"id,omitempty"`
+	Committed bool     `json:"committed,omitempty"`
+	Near      []string `json:"near,omitempty"`
+	Covered   []string `json:"covered,omitempty"`
+	Warning   string   `json:"warning,omitempty"`
+}
+
+// FeedbackMergeParams moves the staged entry From into the staged entry Into.
+// Proposed wire fields (S2098).
+type FeedbackMergeParams struct {
+	From string `json:"from"`
+	Into string `json:"into"`
+}
+
+// FeedbackMergeResult names the entry the sources of From were moved into. Proposed
+// wire fields (S2098).
+type FeedbackMergeResult struct {
+	Into string `json:"into"`
+}
+
+// FeedbackDropResult names the entry that was dropped. Proposed wire fields (S2098).
+type FeedbackDropResult struct {
+	Key string `json:"key"`
 }
 
 // FeedbackConsolidateParams names the project to consolidate. Apply, when set,

@@ -269,13 +269,15 @@ func writeShow(o *output, r daemon.ShowReply) {
 		fmt.Fprintln(w, labeled("    ", "answer (ork): ", a.Answer))
 	}
 	if len(r.ToolFeedback) > 0 {
-		// Tool feedback (S389, *proposed*; adj 417): each kept entry, then what
-		// came of filing it.
+		// Tool feedback (S389, *proposed*; adj 417; S2098): each kept entry, then
+		// what came of staging it.
 		fmt.Fprintln(w, "tool feedback:")
 	}
 	for _, f := range r.ToolFeedback {
 		fmt.Fprintf(w, "  %d %s %s %s  %s\n", f.N, runrec.PlainText(f.Role), runrec.PlainText(f.Kind), runrec.PlainText(f.Tool), runrec.PlainText(f.Proposal))
 		switch {
+		case f.Staged:
+			fmt.Fprintln(w, "    staged in the feedback inbox")
 		case f.Filed != "":
 			fmt.Fprintf(w, "    filed as %s\n", runrec.PlainText(f.Filed))
 		case f.Asked != 0:

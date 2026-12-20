@@ -163,12 +163,24 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               TEXT - reads stdin; --json before P or after TEXT
   ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
                               [--item ID] [--run RUN] [--json]
-                              file tool feedback from outside a run (proposed,
-                              S723) with the key, dedupe, routing and
-                              near-duplicate notes of a role's entry; kind is
-                              friction, feature or deterministic-check; a
-                              feature entry is asked in adj; prints the item
-                              id or the adj number; see ork ai feedback
+                              stage tool feedback from outside a run (proposed,
+                              S723, S2098) in the feedback inbox with its key
+                              and target routing; kind is friction, feature or
+                              deterministic-check; a feature entry that adj
+                              already holds is named, not staged; see ork ai
+                              feedback
+  ork feedback inbox [--json] list the staged feedback entries (proposed,
+                              S2098)
+  ork feedback accept KEY [--json]
+                              publish a staged entry to its project, with one
+                              commit and one push, after you answer y (proposed,
+                              S2098); needs a terminal
+  ork feedback merge KEY INTO [--json]
+                              move the sources of staged KEY into INTO
+                              (proposed, S2098)
+  ork feedback drop KEY [--json]
+                              drop a staged entry; it is not published
+                              (proposed, S2098)
   ork feedback consolidate P [--apply KEEPER] [--json]
                               group likely duplicate open tool feedback slices
                               and propose a keeper for each group (proposed,
