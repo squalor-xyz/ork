@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2152,
+  "next_id": 2153,
   "preamble": "",
   "passes": [
     {
@@ -97059,6 +97059,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2152",
+      "title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "short_title": "sliceAtCommit archives `.slicer` at the worktree root, which a subfolder project does not have",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2076",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261220-215733-37cab0ca-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

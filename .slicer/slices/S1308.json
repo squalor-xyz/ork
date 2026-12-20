@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-111601-0dbdff7b, project ork, item S993:\n\nin Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically\n\nEvidence: the implementer reported the codeName identifier-regex deletion as an equivalent mutant by hand"
+      "body": "\nThe reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-111601-0dbdff7b, project ork, item S993:\n\nin Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically\n\nEvidence: the implementer reported the codeName identifier-regex deletion as an equivalent mutant by hand\n\nDecided (adj 1353, 2026-12-20): multi-range deletion. A Mutation line and its Check anchor may list several line ranges, so one overlay removes the guard's if line and closing brace together. No equivalent status. Do not ask this again."
     },
     {
       "heading": "Files",
