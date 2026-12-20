@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2150 items · — 473 · done 1137 · retired 540
+2150 items · — 472 · done 1138 · retired 540
 
 ## v1.6
 
@@ -105,7 +105,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 51 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
 | 52 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | done |
 | 53 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | duplicate of S1339 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1279 | retired |
-| 54 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | — |
+| 54 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | done |
 | 55 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | — |
 | 56 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | — |
 | 57 | [S1301](slices/S1301.md) | add the gate's temp directory to the session's working directories so overlay probes can be written there |  | - |  | Duplicate of S966 (adj 1349, delegate took retire-duplicate). · discovered from S965 | retired |

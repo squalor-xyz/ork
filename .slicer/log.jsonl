@@ -19743,3 +19743,7 @@
 {"when": "2026-12-20T22:04:39Z", "item": "S1303", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T22:08:54Z", "item": "S2149", "action": "note", "from": "", "to": "", "note": "2026-12-20: slicer-go S141 too: adj 23 (ids.reconcile-comman", "by": "Jon Robbins"}
 {"when": "2026-12-20T22:14:39Z", "item": "S2150", "action": "note", "from": "", "to": "", "note": "2026-12-20: also S1303 and slicer-go S141, same rejection; C", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:05Z", "item": "S1296", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:15:15Z", "item": "S1296", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T22:23:10Z", "item": "S1296", "action": "note", "from": "", "to": "", "note": "The command reply sequences advice now tells the spec check ", "by": "Jon Robbins"}
+{"when": "2026-12-20T22:23:11Z", "item": "S1296", "action": "status", "from": "started", "to": "done", "note": "The command reply sequences advice now tells the spec check to confirm a listed test can reach the new call before it writes a Finding, and every finding line is still listed.", "by": "Jon Robbins"}

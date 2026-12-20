@@ -3340,7 +3340,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Implement names in backticks with a fixed `Seq` of replies, (a Prefix
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
-    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory.
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
 
     (S1158, adj 1282): the spec check brief lists under
     `## Command call counts` each call, in a test file that Files does not list

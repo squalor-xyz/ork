@@ -64296,7 +64296,7 @@
       "id": "S1296",
       "title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
       "short_title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64306,6 +64306,20 @@
           "text": "**2026-12-20** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-20T21:30:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "94d994db-dea7-4d4a-a0f2-e025e09b4129",
+          "kind": "",
+          "text": "**2026-12-20** — The command reply sequences advice now tells the spec check to confirm a listed test can reach the new call before it writes a Finding, and every finding line is still listed.",
+          "created_at": "2026-12-20T22:23:10Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -64332,7 +64346,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

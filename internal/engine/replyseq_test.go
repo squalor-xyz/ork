@@ -172,7 +172,7 @@ func withStatB() clitest.Route {
 	}
 }
 
-const replySequenceAdvice = "These test routes answer a command that the slice's Implement names with a fixed sequence of replies, so a slice that adds a call to that command shifts the replies and can turn the tests red. For each line above where the slice adds such a call, write a Finding: line after the slice's Ready: add the test file to Files and say in Implement how its replies change. This list is advisory."
+const replySequenceAdvice = "These test routes answer a command that the slice's Implement names with a fixed sequence of replies, so a slice that adds a call to that command shifts the replies and can turn the tests red. For each line above where the slice adds such a call, write a Finding: line after the slice's Ready: add the test file to Files and say in Implement how its replies change. Before you write a Finding for a line, confirm that the listed test can reach the new call at all: a test whose worktree lacks what it needs (for example no go.mod in its harness, or no test files on disk) stops before the call, so write no Finding for it. This list is advisory."
 
 func TestReplySequenceSection(t *testing.T) {
 	for _, findings := range []map[string][]string{nil, {"S1": nil}} {
