@@ -614,3 +614,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S2077 (run ork-20261217-155337-5332b72a, 2026-12-17)
 
 - [ ] After landing and a daemon rebuild, start a run while main has another slice's uncommitted status change. A slicer check in the new worktree's project folder should report no stale renders.
+
+## S2098 (run ork-20261220-051425-7c1c0bea, 2026-12-20)
+
+- [ ] In a real registered project, accept one staged item from a terminal. One new commit with the slice is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This also proves that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.
