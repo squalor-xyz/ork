@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S965, project ork, item S965:\n\nwhen reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness\n\nEvidence: all three flagged harnesses for S965 stop before the new go test call: two have no added tests on disk, and the third has no go.mod in newHarness, so step 2e returns early"
+      "body": "The spec check lists each test route that answers a command named in Implement with a fixed `Seq` of replies, under `## Command reply sequences`. The tail text (`replySequenceSection` in `internal/engine/replyseq.go`) tells the spec check to write a Finding for every line where the slice adds such a call.\n\nFor S965, all three listed harnesses stopped before the new call. Two had no added tests on disk, and the third had no go.mod in `newHarness`, so step 2e returned early. The tail text gave no hint to check that, so the spec check flagged harnesses that could not reach the call.\n\nThe owner chose advice only (`spec.reply-sequence-reach`, adj 1337). The text under the list tells the spec check to confirm that the test can reach the new call before it writes a Finding. No line is dropped, because a static rule cannot reliably decide whether a test reaches a call that is not written yet, and a filter could hide a real break."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go:287`\n- `internal/engine/replyseq_test.go:175`\n- `docs/design.md:3322`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestReplySequenceSection: `replySequenceSection` returns a body that ends with the advice text in the test constant `replySequenceAdvice`. That text now has a sentence telling the spec check to confirm, before it writes a Finding for a line, that the listed test's worktree can reach the new call (for example, no go.mod or no test files on disk stops it earlier). Before the change the body lacks the sentence, so the test fails. The test also asserts that every finding line is still listed (none dropped)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/replyseq.go`, in `replySequenceSection`, extend the advice string at the end of the body. Put this sentence before \"This list is advisory.\": \"Before you write a Finding for a line, confirm that the listed test can reach the new call at all: a test whose worktree lacks what it needs (for example no go.mod in its harness, or no test files on disk) stops before the call, so write no Finding for it.\" Change only the advice string. `replySequenceFindings` still returns every line, so no line is dropped (adj 1337).\n2. In `internal/engine/replyseq_test.go`, set the constant `replySequenceAdvice` to the same new text. `TestReplySequenceSection` keeps its fixed expected body and so pins the sentence.\n3. In `docs/design.md`, in the S1075 paragraph, extend the line \"(`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, ...\" by changing that line, not by inserting a bare line. Add after \"The list is advisory.\" a clause that the brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337)."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the Command reply sequences section of the spec-check brief ends with advice that tells the spec check to confirm, before a Finding, that the listed test can reach the new call. Every finding line is still listed.\n\n- `go -C DIR test -v -run TestReplySequenceSection ./internal/engine` passes\n- `go -C DIR test -v -run TestSpecCheckBriefListsCommandReplySequences ./internal/engine` passes\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
