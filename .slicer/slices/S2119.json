@@ -1,0 +1,39 @@
+{
+  "id": "S2119",
+  "title": "a sanctioned way to supply canonical license text in a worktree, such as a vendored copy the brief names",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1326 was decided to file it:\n\nProposal: a sanctioned way to supply canonical license text in a worktree, such as a vendored copy the brief names\nRole: implementer\nRun: ork-20261219-035845-e9e866b0\nProject: ainal\nItem: S56\nEvidence: the brief requires verbatim Apache 2.0 text from a URL, and no fetch command is in the allowed forms"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

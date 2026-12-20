@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2119,
+  "next_id": 2121,
   "preamble": "",
   "passes": [
     {
@@ -89432,7 +89432,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "273a5e41-89b4-4515-86e9-c2f92083de36",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (deterministic-check) from spec-check in spec check of S2098, project ork, item S2098: In \"Struct field names\", skip a `name.go` file name in backticks so it is not read as a struct field. Evidence: the S2098 brief reported that struct `round` has no field `go` for the span `round.go`",
+          "created_at": "2026-12-20T04:43:56Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -90802,7 +90817,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2b76132b-b85e-4d71-9e38-e0363c566125",
+          "kind": "",
+          "text": "**2026-12-20** — repeat tool feedback (friction) from spec-check in spec check of S2098, project ork, item S2098: In \"Tests on changed templates\", list a test only when it reads the changed file or asserts on a changed line, not when it shares a common word with it. Evidence: the S2098 brief listed about 90 test files for the word `accept` in internal/cli/ai_instructions.md, and a Grep of that file finds `accept` only in the `ork finding` lines",
+          "created_at": "2026-12-20T04:43:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -95522,6 +95552,77 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4565f6e9",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2119",
+      "title": "a sanctioned way to supply canonical license text in a worktree, such as a vendored copy the brief names",
+      "short_title": "a sanctioned way to supply canonical license text in a worktree, such as a vendored copy the brief names",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9b2c63e1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2120",
+      "title": "Slice check rows: a Check line starting with ! (shell negation) fails the daemon PATH preflight",
+      "short_title": "Slice check rows: a Check line starting with ! (shell negation) fails the daemon PATH preflight",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "672b7d88-517d-4e57-8785-dea9646734ed",
+          "kind": "",
+          "text": "**2026-12-20** — Evidence: ainal S56 run ork-20261219-035845-e9e866b0 paused 2026-12-19: 'slice checks: ! was not found on the daemon's PATH ... exec: \"!\": executable file not found'. Worked around by wrapping the line in sh -c. Either run negated lines under a shell or have the Check lint reject a leading !.",
+          "created_at": "2026-12-20T04:46:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.6",
         "group": "",
         "reason": "",
