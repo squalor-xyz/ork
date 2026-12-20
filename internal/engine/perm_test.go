@@ -212,11 +212,11 @@ func TestReadOnlyAllowlistIncludesMergeBase(t *testing.T) {
 func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 	want := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
-		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git show*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 		"Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)",
 		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(go build ./...)", "Bash(go -C * build ./...)", "Bash(gofmt *)",
-		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
+		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)", "Bash(git -C * show*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
@@ -401,9 +401,9 @@ func TestImplementerPresetPython(t *testing.T) {
 	check := "python3 -m unittest discover -s tests -t tests"
 	want := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
-		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git show*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
-		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
+		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)", "Bash(git -C * show*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
@@ -463,6 +463,36 @@ func TestImplementerPresetsAllowGitLsFilesAndMv(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// TestImplementerPresetsAllowGitShow: the prefix entry and the worktree-pinned
+// git -C entry admit read-only git show, and the pinned entry does not admit
+// another worktree (S1230, adj 1348).
+func TestImplementerPresetsAllowGitShow(t *testing.T) {
+	for _, preset := range PresetNames() {
+		t.Run(preset, func(t *testing.T) {
+			list, err := ImplementerPreset(preset, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, entry := range []string{"Bash(git show*)", "Bash(git -C * show*)"} {
+				if !slices.Contains(list, entry) {
+					t.Fatalf("%s missing %s", preset, entry)
+				}
+			}
+			pinned := PinGitC(list, "/w")
+			if !slices.Contains(pinned, "Bash(git -C /w show*)") {
+				t.Fatalf("%s: git -C show entry is not pinned to /w", preset)
+			}
+			if !allowlistMatches("Bash(git -C /w show*)", "git -C /w show HEAD:internal/ids/ids_test.go") {
+				t.Errorf("pinned entry does not match git -C /w show")
+			}
+			if allowlistMatches("Bash(git -C /w show*)", "git -C /other show HEAD:x") {
+				t.Errorf("pinned entry matches another worktree")
+			}
+			t.Logf("preset %s allows git show", preset)
+		})
 	}
 }
 

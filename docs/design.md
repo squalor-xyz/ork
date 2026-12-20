@@ -5116,7 +5116,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   launch like the other `git -C` entries. Its trailing `*` admits any flag
   after `grep`, such as `-O` (runs a pager program), `--textconv` (runs the
   textconv programs set in git config), `--no-index` and `-f`;
-  that residual risk is accepted (adj 793).
+  that residual risk is accepted (adj 793). Both presets and the built-in
+  default also include `Bash(git show*)` and `Bash(git -C * show*)` (S1230,
+  adj 1348), which are read-only and print a committed file's content; the
+  `-C` entry is pinned at launch like the other `git -C` entries. The trailing
+  `*` admits `--output=FILE`, which writes a file; that residual risk is accepted (adj 1348).
   The registry stores and the settings views show the `git -C *` and `go -C *` entries as a
   template. At launch the implementer's and a part's entries take the run's
   worktree in place of the `*` (`Bash(git -C PATH status*)` and
@@ -6958,7 +6962,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `--permission implementer=...` or with `--replace-allow --allow
   implementer=...` is a usage error. The text line counts the roles changed
   by `--preset` and names the preset applied
-  (`implementer:28 patterns (preset python)`, S811). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
+  (`implementer:30 patterns (preset python)`, S811). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
   first `:` ends the vendor and the first `=` ends the key) and
   `--unset-vendor-env VENDOR:KEY` removes one key, and the vendor once it is
   empty; an empty value (`VENDOR:KEY=`) is kept as an empty string. A role or a key changes alone, so a second command does not need the

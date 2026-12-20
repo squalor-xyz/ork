@@ -379,6 +379,13 @@ func PresetNames() []string { return []string{"go", "python"} }
 // dropped rg because rg --pre runs a program, and the gofmt -d note in
 // LocalReadOnlyAllowlist.
 //
+// The git show entries, `Bash(git show*)` and `Bash(git -C * show*)` (S1230,
+// adj 1348, launch.implementer-git-show), are read-only: they print a committed
+// file's content. Both presets and the default include them. The `-C` entry is
+// pinned to the worktree like the other git -C entries. The trailing `*` admits
+// `--output=FILE`, which writes a file. That residual risk is accepted, as for
+// the git grep entry (adj 793).
+//
 // `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
 // positional arguments. None of those write a file, name a root or run a
 // program (S811, adj 816). `files` runs one `slicer show ID --json --lean
@@ -395,11 +402,11 @@ func PresetNames() []string { return []string{"go", "python"} }
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
-		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)", "Bash(git show*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 	}
 	tail := []string{
-		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
+		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)", "Bash(git -C * show*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",

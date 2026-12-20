@@ -61416,7 +61416,7 @@
       "id": "S1230",
       "title": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content",
       "short_title": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61426,6 +61426,20 @@
           "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
           "created_at": "2026-12-11T22:50:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0785e567-b548-4197-8377-93487d603209",
+          "kind": "",
+          "text": "**2026-12-20** — Both implementer presets and the built-in default allow read-only git show through Bash(git show*) and the worktree-pinned Bash(git -C * show*) entry, and docs/design.md names both entries and the --output residual risk (adj 1348).",
+          "created_at": "2026-12-20T22:43:16Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61452,7 +61466,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
