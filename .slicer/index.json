@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2125,
+  "next_id": 2126,
   "preamble": "",
   "passes": [
     {
@@ -95877,6 +95877,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a4c88d59",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2125",
+      "title": "when a spec draft is applied, flag any `adj N (key)` pair whose key is not the key of record N",
+      "short_title": "when a spec draft is applied, flag any `adj N (key)` pair whose key is not the key of record N",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1294",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3c962e83",
         "pass": "v1.6",
         "group": "",
         "reason": "",
