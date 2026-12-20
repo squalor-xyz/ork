@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S993, project ork, item S993:\n\nDo not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id\n\nEvidence: The S993 Cited decisions lists \"adj 12 (key launch.vendor)\" only because the Failing tests text says \"roles.helper-bound (decided record 12)\", which is fake data for the test"
+      "body": "\nThe spec-check reported this as tool feedback (friction) on ork in spec check of S993, project ork, item S993:\n\nDo not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id\n\nEvidence: The S993 Cited decisions lists \"adj 12 (key launch.vendor)\" only because the Failing tests text says \"roles.helper-bound (decided record 12)\", which is fake data for the test\n\nDecided (adj 1352, 2026-12-20): reproduce first. The implementer writes the failing test, finds the path that reads record 12, and fixes only that; if the test already passes, it says so in a note. Do not ask this again."
     },
     {
       "heading": "Files",
