@@ -4126,7 +4126,11 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   new Files path under a testdata directory that a test lists, in a test file
   that calls exec.Command or exec.CommandContext, gets a Locked testdata
   paragraph that names the path and the test and says the test may require
-  that directory to match generated output exactly (adj 1288).
+  that directory to match generated output exactly (adj 1288). *Proposed
+  (S1248):* a spec-named call whose name the worktree defines only with other
+  letter case gets a Spec symbol case paragraph that names the spec's spelling,
+  the defined spelling and the defining file, and says to use the defined
+  spelling; a name with no definition in any case draws none (adj 1327).
 
   *Proposed (S1042):* when the Files bullet names Go symbols in backticks
   (every one since S1492, *proposed*), a full heading or the SNNN paragraph,

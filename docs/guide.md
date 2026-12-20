@@ -1950,7 +1950,9 @@ that symbol's current range. It prints at most 150 lines and needs no daemon.
 The implementer, lead and part briefs carry the same text. Their Files
 resolution section also carries the Locked testdata warning for a new
 testdata file that a test locks (*proposed*, S1170, adj 1288), which this
-command does not print.
+command does not print. The same section also carries a Spec symbol case
+note for a spec-named call that the worktree defines only with other letter
+case (*proposed*, S1248, adj 1327), which this command does not print either.
 
 *Proposed (S885):* when no symbol contains a cited range, it names the symbol
 the bullet gives in backticks after the path (moved), or else each innermost
