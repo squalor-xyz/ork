@@ -742,6 +742,299 @@ func TestRoundCheckFailsOnAMissingNamedTest(t *testing.T) {
 	}
 }
 
+// goFmtHarness is a harness whose round changes the paths in changed against the
+// merge base. extra, when not nil, gives routes that answer before the defaults.
+func goFmtHarness(t *testing.T, extra func(W string) []clitest.Route, changed ...string) *harness {
+	t.Helper()
+	return goFmtProjectHarness(t, nil, extra, changed...)
+}
+
+// goFmtProjectHarness is goFmtHarness with project, when not nil, set on the project.
+func goFmtProjectHarness(t *testing.T, project func(*registry.Project), extra func(W string) []clitest.Route, changed ...string) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.project = project
+		o.routesFor = func(P, W string) []clitest.Route {
+			var routes []clitest.Route
+			if extra != nil {
+				routes = extra(W)
+			}
+			routes = append(routes,
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRouteExact(W, "base", changed...),
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+			)
+			return append(routes, presentWorktreeRoutes(P, W)...)
+		}
+	})
+}
+
+// gofmtCalls is the check commands that ran gofmt, in order.
+func gofmtCalls(h *harness) []string {
+	var out []string
+	for _, call := range h.checks.calls {
+		if _, command, _ := strings.Cut(call, "|"); strings.HasPrefix(command, "gofmt") {
+			out = append(out, command)
+		}
+	}
+	return out
+}
+
+// S1388 (*proposed*): a round check in a Go worktree is red when gofmt -l lists a
+// changed Go file. The line names the file in the check log and in the next fix
+// brief, and the round goes on to review once the file is formatted.
+func TestRoundCheckFailsOnAnUnformattedGoFile(t *testing.T) {
+	const line = "gofmt -l lists x.go; run gofmt -w on it."
+	h := goFmtHarness(t, nil, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(rec.Checks) != 2 || rec.Checks[0].OK || !rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	logLines := strings.Split(strings.TrimRight(log, "\n"), "\n")
+	if last := logLines[len(logLines)-1]; last != line {
+		t.Errorf("the round 1 log does not end with %q:\n%s", line, log)
+	} else {
+		t.Log(last)
+	}
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, line) {
+		t.Errorf("the fix brief lacks %q:\n%.3000s", line, brief)
+	}
+}
+
+// S1388 (*proposed*): a worktree without a go.mod file is never asked for gofmt,
+// so a changed .go file cannot turn its round check red. The test asserts that
+// something does not happen, so it passes on the base.
+// ork:passes-on-base
+func TestRoundCheckSkipsGofmtOutsideGoWorktrees(t *testing.T) {
+	h := goFmtHarness(t, nil, "x.go")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"}}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if calls := gofmtCalls(h); len(calls) != 0 {
+		t.Errorf("gofmt ran: %v", calls)
+	}
+	if len(rec.Checks) != 1 || !rec.Checks[0].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-1.log"); strings.Contains(log, "gofmt") {
+		t.Errorf("the log names gofmt:\n%s", log)
+	}
+}
+
+// S1388 (*proposed*): a gofmt that cannot run is logged and never pauses the run
+// or turns the round red.
+func TestRoundCheckGofmtNeverPausesOrTurnsRedWhenItCannotRun(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		err   error
+		gofmt CheckOutput
+		want  string // the log line
+	}{
+		{"error", errors.New("no gofmt"), CheckOutput{}, "could not run: gofmt: no gofmt"},
+		{"timeout", nil, CheckOutput{TimedOut: true}, "could not run: gofmt: timed out"},
+		{"missing tool", nil, CheckOutput{MissingTool: "gofmt"}, "could not run: gofmt: missing tool gofmt"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := goFmtHarness(t, nil, "x.go")
+			writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+			writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+			h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, tc.gofmt}
+			if tc.err != nil {
+				h.checks.errAt = map[int]error{1: tc.err}
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if len(rec.Checks) != 1 || !rec.Checks[0].OK {
+				t.Fatalf("checks: %+v", rec.Checks)
+			}
+			if log := h.readReport(rec, "checks-1.log"); !strings.Contains(log, tc.want) {
+				t.Errorf("the log lacks %q:\n%s", tc.want, log)
+			}
+		})
+	}
+}
+
+// S1388 (*proposed*): gofmt is not asked when the branch's changes cannot be read
+// or name no changed Go file, and the round check is not affected. The test
+// asserts that gofmt does not run, so it passes on the base.
+// ork:passes-on-base
+func TestRoundCheckSkipsGofmtWhenThereIsNoChangedGoFileToAsk(t *testing.T) {
+	noMergeBase := func(W string) []clitest.Route {
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Exit: 1}}
+	}
+	for _, tc := range []struct {
+		name    string
+		extra   func(W string) []clitest.Route
+		changed []string
+	}{
+		{"changes cannot be read", noMergeBase, []string{"x.go"}},
+		{"no changed Go file", nil, []string{"notes.md"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := goFmtHarness(t, tc.extra, tc.changed...)
+			writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+			writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+			h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"}}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if calls := gofmtCalls(h); len(calls) != 0 {
+				t.Errorf("gofmt ran: %v", calls)
+			}
+			if len(rec.Checks) != 1 || !rec.Checks[0].OK {
+				t.Fatalf("checks: %+v", rec.Checks)
+			}
+			if log := h.readReport(rec, "checks-1.log"); strings.Contains(log, "could not run") {
+				t.Errorf("the log says gofmt could not run:\n%s", log)
+			}
+		})
+	}
+}
+
+// S1388 (*proposed*): only the round check asks gofmt. The full check that a
+// green round check is followed by runs the check command and is not asked.
+func TestRoundCheckGofmtIsNotAskedOnTheFullCheck(t *testing.T) {
+	h := goFmtProjectHarness(t, func(p *registry.Project) { p.RoundCheckCommand = "go test -short ./..." }, nil, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true},
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if calls := gofmtCalls(h); len(calls) != 1 {
+		t.Errorf("gofmt ran %d times, want once for the round check: %v", len(calls), calls)
+	}
+	if c := rec.Checks[len(rec.Checks)-1]; c.Log != "checks-full-1.log" || !c.OK {
+		t.Errorf("the full check row %+v", c)
+	}
+}
+
+// S1388 (*proposed*): a changed path is quoted as one shell word, so a single quote
+// in a file name cannot end the word early.
+func TestShellQuoteWordKeepsAQuoteInsideTheWord(t *testing.T) {
+	for in, want := range map[string]string{"x.go": "'x.go'", "o'brien.go": `'o'"'"'brien.go'`} {
+		if got := shellQuoteWord(in); got != want {
+			t.Errorf("shellQuoteWord(%q) = %s, want %s", in, got, want)
+		}
+	}
+}
+
+// S1388 (*proposed*): gofmt is asked only about the changed Go files that still
+// exist, and only the output lines that name one of them count as unformatted.
+func TestRoundCheckGofmtAsksOnlyChangedGoFilesThatExist(t *testing.T) {
+	h := goFmtHarness(t, nil, "x.go", "gone.go", "notes.md")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	writeFile(t, filepath.Join(h.W, "notes.md"), "# notes\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "warning: noise\nx.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	calls := gofmtCalls(h)
+	if len(calls) == 0 || !strings.Contains(calls[0], "x.go") || strings.Contains(calls[0], "gone.go") || strings.Contains(calls[0], "notes.md") {
+		t.Errorf("gofmt calls %v, want one that names x.go and no other file", calls)
+	}
+	if len(rec.Checks) != 2 || rec.Checks[0].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	if !strings.Contains(log, "gofmt -l lists x.go; run gofmt -w on it.") || strings.Contains(log, "noise") {
+		t.Errorf("the round 1 log:\n%s", log)
+	}
+}
+
+// S1388 (*proposed*): a gofmt red is not stale-only, so ork does not render for
+// it. The red round goes to a fix round like any other red check.
+func TestRoundCheckGofmtRedIsNotStaleOnly(t *testing.T) {
+	h := goFmtHarness(t, func(W string) []clitest.Route {
+		return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 0)}
+	}, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	// The round is red on gofmt, not on stale renders, so ork does not render.
+	if n := len(h.calls("slicer", "render")); n != 0 {
+		t.Errorf("slicer render ran %d times, want 0", n)
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(rec.Checks) != 2 || rec.Checks[0].OK || rec.Checks[0].Log != "checks-1.log" {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+}
+
+// S1388 (*proposed*): the replay of the round check asks gofmt too, so a round that
+// repeats a red gofmt log after a tree change cannot go on to review on the replay.
+func TestReplayOfTheRoundCheckFailsOnAnUnformattedGoFile(t *testing.T) {
+	const first = "gofmt -l lists x.go; run gofmt -w on it."
+	h := goFmtHarness(t, func(W string) []clitest.Route {
+		var seq []clitest.Reply
+		for n := 1; n <= 12; n++ {
+			seq = append(seq, clitest.Reply{Stdout: fmt.Sprintf("diff --git a/x.go b/x.go\n-old\n+value%d\n", n)})
+		}
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"}, Seq: seq}}
+	}, "x.go", "y.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	writeFile(t, filepath.Join(h.W, "y.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\ny.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\ny.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\ny.go\n"},
+	}
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if len(r.Checks) != 3 || r.Checks[2].Log != "checks-replay-2.log" || r.Checks[2].OK {
+		t.Fatalf("check rows: %+v", r.Checks)
+	}
+	if log := h.readReport(r, "checks-replay-2.log"); !strings.Contains(log, first) {
+		t.Errorf("the replay log lacks the line:\n%s", log)
+	}
+	// The pause names the first unformatted file, as the failure line of the check.
+	if !strings.Contains(r.Pending.Reason, "("+first+")") {
+		t.Errorf("pause reason %q does not name the first unformatted file", r.Pending.Reason)
+	}
+}
+
+// S1388 (*proposed*): the check after a stale render asks gofmt too, so a render
+// that leaves a changed Go file unformatted is red, not green.
+func TestStaleRenderCheckFailsOnAnUnformattedGoFile(t *testing.T) {
+	h := goFmtHarness(t, func(W string) []clitest.Route {
+		return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 0)}
+	}, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true},
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"},
+		{OK: true, Output: "ok\n"}, {OK: true},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(rec.Checks) != 3 || rec.Checks[1].Log != "checks-render-1.log" || rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-render-1.log"); !strings.Contains(log, "gofmt -l lists x.go; run gofmt -w on it.") {
+		t.Errorf("the render check's log lacks the line:\n%s", log)
+	}
+}
+
 // S1561 (*proposed*): the replay of the round check asks too, so a round that
 // repeats a red log after a tree change cannot go on to review on the replay.
 func TestReplayOfTheRoundCheckFailsOnAMissingNamedTest(t *testing.T) {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2159 items · — 448 · done 1163 · retired 548
+2159 items · — 447 · done 1164 · retired 548
 
 ## v1.6
 
@@ -167,7 +167,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 113 | [S1385](slices/S1385.md) | tell the implementer in the brief when the slice branch already holds a committed implementation from an earlier run, so the test-first step is planned for it |  | - |  | discovered from S1225 | done |
 | 114 | [S1386](slices/S1386.md) | before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists |  | - |  | discovered from S983 | — |
 | 115 | [S1387](slices/S1387.md) | flag a Check whose -run pattern matches no scenario or test as vacuous |  | - |  |  | — |
-| 116 | [S1388](slices/S1388.md) | run gofmt -l on changed Go files in the round check |  | - |  |  | — |
+| 116 | [S1388](slices/S1388.md) | run gofmt -l on changed Go files in the round check |  | - |  |  | done |
 | 117 | [S1389](slices/S1389.md) | when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error |  | - |  | discovered from S983 | — |
 | 118 | [S1391](slices/S1391.md) | Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show |  | - |  | discovered from S1354 | — |
 | 119 | [S1392](slices/S1392.md) | put each decided key's chosen option in the brief's Cited decisions lines, not only its status |  | - |  | discovered from S1371 | — |

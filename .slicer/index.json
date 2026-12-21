@@ -68167,7 +68167,7 @@
       "id": "S1388",
       "title": "run gofmt -l on changed Go files in the round check",
       "short_title": "run gofmt -l on changed Go files in the round check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -68198,6 +68198,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "e3e6816f-078b-42b8-9e56-b86f8941309d",
+          "kind": "",
+          "text": "**2026-12-21** — A round check in a Go worktree is red when gofmt -l lists a changed Go file that still exists; the log and the next fix brief name it, and the round passes once it is formatted. TestRoundCheckFailsOnAnUnformattedGoFile now prints the log line under -v.",
+          "created_at": "2026-12-21T08:00:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -68217,7 +68231,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

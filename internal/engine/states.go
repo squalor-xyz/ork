@@ -1074,6 +1074,26 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		}
 	}
 
+	// S1388 (*proposed*): a round check in a Go worktree is also red when gofmt -l
+	// lists a changed Go file. The replay and the check after a render are asked
+	// too. The full check, the landing re-check and a worktree without a go.mod
+	// file are not asked. A gofmt that cannot run is logged and never pauses.
+	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) && isGoWorktree(rec.Worktree) {
+		listed, reason := e.goFmtLists(ctx, rec, check, timeout)
+		if reason != "" {
+			fmt.Fprintf(&log, "\ncould not run: %s\n", reason)
+		}
+		for _, file := range listed {
+			line := fmt.Sprintf("gofmt -l lists %s; run gofmt -w on it.", file)
+			fmt.Fprintf(&log, "\n%s\n", line)
+			ok = false
+			staleOnly = false
+			if failure == "" {
+				failure = line
+			}
+		}
+	}
+
 	logName := fmt.Sprintf("%s-%d.log", prefix, rec.Round)
 	logPath := filepath.Join(e.run.Dir(), logName)
 	err = os.WriteFile(logPath, []byte(log.String()), 0o600)
@@ -1097,6 +1117,59 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		}
 	})
 	return checkRun{ok: ok, cmdOK: cmdOK, staleOnly: staleOnly, problems: problems, attempts: attempts, log: logName, failure: failure, full: fellBack}, false, err
+}
+
+// goFmtLists runs gofmt -l on the changed Go files of the branch that still exist
+// in the worktree (S1388, *proposed*) and returns the ones it lists. A branch
+// whose changes cannot be read, or that changed no such file, runs nothing. reason
+// says why gofmt could not run; it is "" when it ran.
+func (e *Engine) goFmtLists(ctx context.Context, rec runrec.Record, check CheckFunc, timeout time.Duration) (listed []string, reason string) {
+	paths, err := e.branchPaths(ctx, rec)
+	if err != nil {
+		return nil, ""
+	}
+	var files []string
+	for _, p := range paths {
+		if !strings.HasSuffix(p, ".go") {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(rec.Worktree, p)); err != nil {
+			continue
+		}
+		files = append(files, p)
+	}
+	if len(files) == 0 {
+		return nil, ""
+	}
+	quoted := make([]string, len(files))
+	for i, file := range files {
+		quoted[i] = shellQuoteWord(file)
+	}
+	res, err := check(ctx, rec.Worktree, "gofmt -l -- "+strings.Join(quoted, " "), timeout)
+	switch {
+	case err != nil:
+		return nil, "gofmt: " + err.Error()
+	case res.MissingTool != "":
+		return nil, "gofmt: missing tool " + res.MissingTool
+	case res.TimedOut:
+		return nil, "gofmt: timed out"
+	}
+	want := make(map[string]bool, len(files))
+	for _, file := range files {
+		want[file] = true
+	}
+	for _, line := range strings.Split(res.Output, "\n") {
+		if line = strings.TrimSpace(line); want[line] {
+			listed = append(listed, line)
+		}
+	}
+	return listed, ""
+}
+
+// shellQuoteWord quotes s as one word for the shell that runs a check command
+// (S1388, *proposed*).
+func shellQuoteWord(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
 }
 
 // rerunAlone is the focused rerun of S701 and S746. output is the second full
