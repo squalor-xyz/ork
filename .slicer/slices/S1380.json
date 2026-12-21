@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a new api run-split subcommand runs a command in the worktree without a shell only when the role's own Bash allowlist would admit it, prints its stdout, stderr and exit status apart (labeled text, or JSON with the json flag), exits with the command's status, is refused under api worktree, and the runner passes the role allowlist in ORK_ALLOWLIST (adj 1379, adj 1381).\n\n- `go -C DIR test -v -run TestAPIRunSplitAdmitted ./internal/cli`\n- `go -C DIR test -v -run TestAPIRunSplitDenied ./internal/cli`\n- `go -C DIR test -v -run TestAPIRunSplitExitCode ./internal/cli`\n- `go -C DIR test -v -run TestAPIRunSplitJSON ./internal/cli`\n- `go -C DIR test -v -run TestAPIRunSplitNoShell ./internal/cli`\n- `go -C DIR test -v -run TestAPIRunSplitStreams ./internal/cli`\n- `go -C DIR test -v -run TestAPIWorktreeRefusesRunSplit ./internal/cli`\n- `go -C DIR test -v -run TestRunnerAllowlistEnv ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
