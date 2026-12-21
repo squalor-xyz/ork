@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2159 items · — 447 · done 1164 · retired 548
+2159 items · — 443 · done 1164 · retired 552
 
 ## v1.6
 
@@ -166,12 +166,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 112 | [S1384](slices/S1384.md) | Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 113 | [S1385](slices/S1385.md) | tell the implementer in the brief when the slice branch already holds a committed implementation from an earlier run, so the test-first step is planned for it |  | - |  | discovered from S1225 | done |
 | 114 | [S1386](slices/S1386.md) | before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists |  | - |  | discovered from S983 | — |
-| 115 | [S1387](slices/S1387.md) | flag a Check whose -run pattern matches no scenario or test as vacuous |  | - |  |  | — |
+| 115 | [S1387](slices/S1387.md) | flag a Check whose -run pattern matches no scenario or test as vacuous |  | - |  | Covered by S1481 (adj 1382). | retired |
 | 116 | [S1388](slices/S1388.md) | run gofmt -l on changed Go files in the round check |  | - |  |  | done |
 | 117 | [S1389](slices/S1389.md) | when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error |  | - |  | discovered from S983 | — |
-| 118 | [S1391](slices/S1391.md) | Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show |  | - |  | discovered from S1354 | — |
-| 119 | [S1392](slices/S1392.md) | put each decided key's chosen option in the brief's Cited decisions lines, not only its status |  | - |  | discovered from S1371 | — |
-| 120 | [S1393](slices/S1393.md) | let `ork api outline` take a package directory and list its files with their symbols |  | - |  |  | — |
+| 118 | [S1391](slices/S1391.md) | Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show |  | - |  | Done by S1390 (adj 1383). · discovered from S1354 | retired |
+| 119 | [S1392](slices/S1392.md) | put each decided key's chosen option in the brief's Cited decisions lines, not only its status |  | - |  | Duplicate of S1390 (adj 1384). · discovered from S1371 | retired |
+| 120 | [S1393](slices/S1393.md) | let `ork api outline` take a package directory and list its files with their symbols |  | - |  | Duplicate of S1610 (adj 1385). | retired |
 | 121 | [S1394](slices/S1394.md) | until S1390 lands, the spec check brief cannot show which option a decided record chose, so a slice whose readiness depends on that option (as S1390 depends on adj 1002) cannot be verified without breaking the no-adj-show rule; the brief could add the chosen option for any record a slice's own note names as its readiness gate |  | - |  | discovered from S1390 | — |
 | 122 | [S1395](slices/S1395.md) | when a spec step says "No other existing test changes", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips |  | - |  | discovered from S1364 | — |
 | 123 | [S1396](slices/S1396.md) | flag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port |  | - |  |  | — |
