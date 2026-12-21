@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the tick guide covers the outer orchestrator loop, and a PreToolUse guard installed by the ai hook install flag denies a blind confirm of a run (yes without answer while open spec questions or findings remain), allows everything else, merges with existing settings, and refuses a foreign ork hook (adj 1367, adj 1369).\n\n- `go -C DIR test -v -run TestAITickGuideCoversOuterLoop ./internal/cli`\n- `go -C DIR test -v -run TestAIHookGuardDeniesBlindConfirm ./internal/cli`\n- `go -C DIR test -v -run TestAIHookGuardAllows ./internal/cli`\n- `go -C DIR test -v -run TestAIHookInstallMerges ./internal/cli`\n- `go -C DIR test -v -run TestAIHookRefusesOtherOrkHook ./internal/cli`\n- `go -C DIR test -v -run TestAIHookUsage ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
