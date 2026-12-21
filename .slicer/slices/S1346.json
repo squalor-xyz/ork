@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-160844-80c226d0, project slicer-go, item S20:\n\nname the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy\n\nEvidence: ls on the python-ref directory named in the slice note was denied; only /home/jon/code/squalor-xyz/slicer was readable"
+      "body": "\nThe reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-160844-80c226d0, project slicer-go, item S20:\n\nname the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy\n\nEvidence: ls on the python-ref directory named in the slice note was denied; only /home/jon/code/squalor-xyz/slicer was readable\n\nDecided by Jon (adj 1364, 2026-12-20): one exact ls entry for each real directory under the refs dir, at any depth, using the existing exact-entry mechanism. Do not ask this again."
     },
     {
       "heading": "Files",
