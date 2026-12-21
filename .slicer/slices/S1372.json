@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-174724-13157673, project ork, item S983:\n\nwhen a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output\n\nEvidence: brief section \"CLI render fixtures for the changed output\" says no fixture prints \"api config: bad KEY\"; api.txt has no config case"
+      "body": "The UI pass reported this as tool feedback (deterministic-check) in ork run ork-20261205-174724-13157673, item S983. The diff added an `ork api config` subcommand with new output strings. The UI brief section \"CLI render fixtures for the changed output\" correctly said no fixture prints \"api config: bad KEY\". It stopped at `none`, and `api.txt` had no config case, so the approval card could not show the new output.\n\nWhen a changed `internal/cli` path adds output strings, the diff adds no render fixture and `internal/cli/render_test.go` is unchanged, the flagged line (`internal/engine/clifixtures.go`, `cliFixturesSection`) should also name the gap as a candidate fixture case. The case is a new row in `renderViews` that prints the added strings, beside the fixtures the table maps to the file. The UI pass then reports it as a `[later]` finding, with no change to the tree. The flag stays advisory and static, as S737 set it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixtures.go:419-453`\n- `internal/engine/clifixtures_test.go:284`\n- `docs/design.md:1318-1336`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows (existing test in `internal/engine/clifixtures_test.go`, extended): for a path with added output strings, no new fixture and an unchanged `render_test.go`, the flagged line also contains \"Candidate fixture case\". It says to add a row to `renderViews` that prints the quoted strings, names the mapped fixtures, and says the pass reports it as a `[later]` finding. This part fails before the change.\n- TestCLIFixturesSectionNamesNewFixtures and TestCLIFixturesSectionDoesNotFlagWhenRenderTestChanged (existing, unchanged): neither the new-fixture case nor the render-test-changed case gets the candidate sentence. They stay green and guard that."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/clifixtures.go`, in `cliFixturesSection`, extend the flagged branch (`flag` true and the path has added fragments). Append one sentence after the existing \"none. The diff adds ...\" text: \"Candidate fixture case: a new `{name: ...}` row in `renderViews` in `internal/cli/render_test.go` that prints these strings, so the approval card shows them; the pass names it as a [later] finding, and writes no render for it.\"\n2. Keep the \"Fixtures mapped by file\" clause as it is. When the table maps fixtures to the file, the candidate sentence says the new row belongs beside them.\n3. Change nothing in the unflagged branches: a path with new fixtures, a changed `render_test.go`, or no added fragments. Keep the fragment extraction (`addedOutputFragments`) as it is.\n4. Extend `TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows` to assert the sentence on the flagged line and its absence on the plain mapped line of `internal/cli/specdraft.go`. Assert that the two other tests show no \"Candidate fixture case\".\n5. In `docs/design.md`, in the S737 paragraph, extend the line that describes the `none` line so it says the line also names a candidate fixture case (*proposed*, S1372). Extend an existing line; do not insert a bare line into the paragraph.\n\nRemoved phrases: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice's diff adds output strings to an internal/cli file and adds no render fixture, the UI brief's flagged line names a candidate fixture case that would print them. Lines for other paths are unchanged.\n\n- `go -C DIR test -run TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows -v ./internal/engine` passes and prints PASS for the test.\n- `go -C DIR test -run TestCLIFixturesSectionNamesNewFixtures -v ./internal/engine` passes.\n- `go -C DIR test -run TestCLIFixturesSectionDoesNotFlagWhenRenderTestChanged -v ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

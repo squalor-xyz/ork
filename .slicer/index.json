@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2156,
+  "next_id": 2157,
   "preamble": "",
   "passes": [
     {
@@ -67287,7 +67287,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ae43ada4-0652-4f27-8574-9eac55d138be",
+          "kind": "",
+          "text": "**2026-12-21** — Follow-up deferred from S1360 by adj 1373 (2026-12-20); needs a design rule for what counts as proposed.",
+          "created_at": "2026-12-21T02:35:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "Jon Robbins",
+          "retracted_at": "2026-12-21T02:38:27Z",
+          "retracted_reason": "Filed on the wrong item; belongs to S2156."
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -67428,7 +67443,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c193e40-6b02-4368-a84c-7e65b9dee0bf",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T02:31:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -97448,6 +97478,49 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2156",
+      "title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
+      "short_title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "51c19593-b1a6-4eae-a66a-4f386037a64d",
+          "kind": "",
+          "text": "**2026-12-21** — Follow-up deferred from S1360 by adj 1373 (2026-12-20); needs a design rule for what counts as proposed.",
+          "created_at": "2026-12-21T02:38:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
