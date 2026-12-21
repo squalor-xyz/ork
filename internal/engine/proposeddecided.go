@@ -25,10 +25,14 @@ var insertionQuote = regexp.MustCompile("(?i)\\b(?:replace|change|after|before|s
 
 // S1381: a double-quoted span right after these words is existing text the step
 // locates or replaces, so a record it cites is not cited by the new text.
-var anchorQuote = regexp.MustCompile(`(?i)\b(?:starts|ends|replace|change|after|before|remove|drop|delete)(?:\s+with)?\s+"[^"]*"`)
+// S1360: such as, for example, for instance and e.g. introduce an example, which
+// is not new text either; an optional comma or colon may follow the keyword.
+var anchorQuote = regexp.MustCompile(`(?i)\b(?:(?:starts|ends|replace|change|after|before|remove|drop|delete)(?:\s+with)?|(?:such\s+as|for\s+example|for\s+instance|e\.g\.)[,:]?)\s+"[^"]*"`)
 
 // S1381: "No *Proposed* marker" says the text is not proposed.
-var negatedProposed = regexp.MustCompile(`(?i)\b(?:no|not|without)\s+\*?proposed\b`)
+// S1360: a step that removes or deletes the marker ("Drop the *Proposed* marker")
+// does not say proposed either.
+var negatedProposed = regexp.MustCompile(`(?i)\b(?:(?:no|not|without)\s+|(?:remove|removes|drop|drops|delete|deletes)\s+(?:the\s+)?)\*?proposed\b`)
 
 var sliceMarkerID = regexp.MustCompile(`\bS[0-9]+\b`)
 var sliceMarkerAdj = regexp.MustCompile(`(?i)\badj\b`)
@@ -137,20 +141,23 @@ func proposedCitedLines(lines []decisionLine) []proposedCite {
 // proposedStepCites reads the citations of a whole Implement step that says
 // proposed (S1273), so a step that marks text proposed and cites a decided
 // record in another sentence is flagged.
+// S1360: citations are read from the step without its quoted anchors, as the
+// proposed check already does, so an old paragraph's citation is not the step's.
 func proposedStepCites(lines []decisionLine) []proposedCite {
 	var out []proposedCite
 	for _, line := range lines {
-		if len(proposedSentences(withoutInsertionQuotes(line.text))) == 0 {
+		stripped := withoutInsertionQuotes(line.text)
+		if len(proposedSentences(stripped)) == 0 {
 			continue
 		}
 		cite := proposedCite{path: line.path, text: line.text}
-		for _, num := range decisionIDs(line.text) {
+		for _, num := range decisionIDs(stripped) {
 			id, err := strconv.Atoi(num)
 			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
 				cite.ids = append(cite.ids, id)
 			}
 		}
-		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
+		for _, m := range decisionCitation.FindAllStringSubmatch(stripped, -1) {
 			cite.keys = append(cite.keys, m[1])
 		}
 		slices.Sort(cite.keys)

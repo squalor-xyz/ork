@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2158 items · — 455 · done 1156 · retired 547
+2158 items · — 454 · done 1157 · retired 547
 
 ## v1.6
 
@@ -148,7 +148,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 94 | [S1357](slices/S1357.md) | extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names |  | - |  |  | — |
 | 95 | [S1358](slices/S1358.md) | have the slice Check grep also look for private repr or reprList functions in packages other than pytext |  | - |  |  | done |
 | 96 | [S1359](slices/S1359.md) | the Proposed-cites-decided detector should skip a Proposed marker that sits inside a quoted anchor such as "the paragraph that starts ..." and should not flag a step whose new text is marked Decided |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S983 | retired |
-| 97 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | — |
+| 97 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | done |
 | 98 | [S1366](slices/S1366.md) | warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files |  | - |  | duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 99 | [S1367](slices/S1367.md) | the check that flags proposed text citing a decided record should skip an Implement line that quotes an existing paragraph's opening only to place new text (an "after the paragraph that starts" pattern) |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1106 | retired |
 | 100 | [S1368](slices/S1368.md) | when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files |  | - |  |  | — |
