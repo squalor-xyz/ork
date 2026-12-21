@@ -574,6 +574,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print the HSL hue of each hex color and,
                               with --against, its WCAG contrast ratio;
                               needs no daemon
+  ork api worktree SUB ARGS
+                              build the worktree's cmd/ork into a temporary
+                              directory and run ork api SUB ARGS with it; SUB
+                              is one read-only subcommand (not tests or
+                              worktree); needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

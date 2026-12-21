@@ -19805,3 +19805,6 @@
 {"when": "2026-12-20T23:36:40Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-20T23:36:40Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T23:37:08Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T23:38:52Z", "item": "S1303", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:58:14Z", "item": "S1303", "action": "note", "from": "", "to": "", "note": "ork api help and usage now list ork api worktree SUB ARGS; -", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:58:14Z", "item": "S1303", "action": "status", "from": "started", "to": "done", "note": "ork api help and usage now list ork api worktree SUB ARGS; -h and --help before SUB print its usage, a --json before SUB reaches the built binary after SUB, and other flags before SUB are usage errors (adj 1351).", "by": "Jon Robbins"}

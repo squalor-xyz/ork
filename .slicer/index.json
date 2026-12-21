@@ -64623,10 +64623,25 @@
       "id": "S1303",
       "title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
       "short_title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9576f1c1-1170-4df6-8ea7-d0b5b924b3f5",
+          "kind": "",
+          "text": "**2026-12-21** — ork api help and usage now list ork api worktree SUB ARGS; -h and --help before SUB print its usage, a --json before SUB reaches the built binary after SUB, and other flags before SUB are usage errors (adj 1351).",
+          "created_at": "2026-12-21T00:58:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -64644,7 +64659,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

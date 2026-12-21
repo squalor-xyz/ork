@@ -683,6 +683,25 @@ func TestOrkAPILogTests(t *testing.T) {
 		"ork api tests":                                 "tests",
 		"ork api tests --json":                          "tests",
 		"ork api tests -count 1 ./internal/a ./cmd/ork": "tests ./internal/a ./cmd/ork",
+		"ork api worktree outline f.go":                 "worktree outline f.go",
+	} {
+		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+		if got != want {
+			t.Errorf("%s log %q, want %q", command, got, want)
+		}
+	}
+}
+
+// TestPreToolApiWorktreeSummary checks that ork api worktree names the
+// subcommand it runs, without its flags, and that a refused subcommand or a
+// nested worktree gets no summary (S1303, adj 1351).
+func TestPreToolApiWorktreeSummary(t *testing.T) {
+	p := ApprovalPolicy{Worktree: t.TempDir()}
+	for command, want := range map[string]string{
+		"ork api worktree outline --match X f.go": "worktree outline f.go",
+		"ork api worktree tests":                  "",
+		"ork api worktree worktree outline f.go":  "",
+		"ork api worktree":                        "",
 	} {
 		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
 		if got != want {
