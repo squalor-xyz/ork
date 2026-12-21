@@ -68844,10 +68844,25 @@
       "id": "S1398",
       "title": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state",
       "short_title": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f6c719bf-c401-47fe-8bdb-b117bf246558",
+          "kind": "",
+          "text": "**2026-12-21** — The UI pass brief flags output strings that a changed internal/tui source adds when internal/tui/render_views_test.go is unchanged, and lists the existing TUI render fixtures (adj 1392).",
+          "created_at": "2026-12-21T14:52:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -68865,7 +68880,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
