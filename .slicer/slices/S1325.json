@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the reviewer and the gate may run the worktree CLI with go run, pinned to the worktree and to their own temp dir through the HOME and XDG prefix and a trailing root flag on the temp dir; a command without that pin is not admitted, and the brief names the form (adj 1357).\n\n- `go -C DIR test -v -run TestReviewerTempCLIRunPinsWorktreeAndTempDir ./internal/engine`\n- `go -C DIR test -v -run TestClaudeRunnerGivesReviewerAndGateTheTempCLIRun ./internal/daemon`\n- `go -C DIR test -v -run TestBriefTempCLIRunSentence ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
