@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2154 items · — 469 · done 1144 · retired 541
+2154 items · — 468 · done 1145 · retired 541
 
 ## v1.6
 
@@ -121,7 +121,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 67 | [S1317](slices/S1317.md) | allow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe |  | - |  | duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 68 | [S1318](slices/S1318.md) | when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files |  | - |  | discovered from S1233 | — |
 | 69 | [S1319](slices/S1319.md) | When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 70 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | — |
+| 70 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | done |
 | 71 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  | Duplicate of done S1111 (adj 1356). | retired |
 | 72 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
 | 73 | [S1328](slices/S1328.md) | Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |

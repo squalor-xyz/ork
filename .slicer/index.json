@@ -65190,10 +65190,25 @@
       "id": "S1320",
       "title": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render",
       "short_title": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "13fa6f8e-8225-40c7-a595-fd547c5a72b3",
+          "kind": "",
+          "text": "**2026-12-21** — The spec check brief lists each TestRender...Fixture... test outside a slice's Files that holds a backticked Implement span of at least 6 bytes from a listed file, under Tests on rendered fixtures; full suite passes (7364 tests).",
+          "created_at": "2026-12-21T00:43:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65211,7 +65226,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -3334,6 +3334,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Each line names the test, the span and the template. The list is advisory
     (`internal/engine/templatetests.go`, `templateTestFindings`).
 
+    (S1320, *proposed*): the spec check brief lists under
+    `## Tests on rendered fixtures` each `TestRender...Fixture...` function in a
+    `_test.go` file outside a slice's Files section whose body holds a
+    backticked span of its Implement section, at least 6 bytes long, that occurs
+    in a file the Files section lists. Unlike the S1227 rule, the listed file
+    need not be a template: a rendered command's text can sit in a Go or text
+    file. Each line names the test, its file, the span and the listed file. The
+    list is advisory. The owner decided this span rule in adj 1355
+    (`internal/engine/renderfixturetests.go`, `renderFixtureTestFindings`).
+
     (S1075, *proposed*): the spec check brief lists under
     `## Command reply sequences` each clitest route, in a test file of a
     directory that holds a Files Go path, that answers a command the slice's
