@@ -19983,3 +19983,5 @@
 {"when": "2026-12-21T05:35:26Z", "item": "S2159", "action": "add", "from": "", "to": "open", "note": "Base bodies lines get the spec-named-call note (needs a line-range source for Base bodies)"}
 {"when": "2026-12-21T05:35:26Z", "item": "S2159", "action": "note", "from": "", "to": "", "note": "Deferred from S1374 by adj 1377 (2026-12-21).", "by": "Jon Robbins"}
 {"when": "2026-12-21T05:35:26Z", "item": "S2159", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T05:37:01Z", "item": "S1374", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T05:37:02Z", "item": "S1380", "action": "edit", "from": "", "to": "", "note": "Why"}
