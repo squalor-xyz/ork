@@ -1,6 +1,6 @@
 {
   "id": "S2164",
-  "title": "For .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the worktree holds no Debug build output",
+  "title": "have ork api changed also list the changed functions of Python files, as it does for C#",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A reviewer reported this as tool feedback (feature) on ork in ork run ork-20261218-184553-746dd1ab, project prism, item S110 (adj 1399).\n\nEvidence: the .NET recipe in the brief has no -c flag, and the check ork runs builds only Release, so --no-build finds no Debug output.\n\nRelated: S2091 changes the same recipe for DOTNET_ROLL_FORWARD."
+      "body": "Tool feedback from a prism run (first filed 2026-12-19 as a local S2119 that was never pushed; its id was reused on origin): ork api changed lists the changed functions of C# files but not of Python files."
     },
     {
       "heading": "Files",

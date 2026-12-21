@@ -1,0 +1,39 @@
+{
+  "id": "S2165",
+  "title": "ork spec draft should keep the questions of the last draft when answers are filed, so an answer to a shown question is accepted and recorded in adj",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback from the prism S110 spec draft (first filed 2026-12-20 as a local S2121 that was never pushed; its id was reused on origin). Every redraft, including --json, asked a different set of questions with new keys, so answers to the shown question were rejected as no open question matches, and a free-text --answer was silently not recorded in adj."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
