@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "\nThe implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-163454-04988a1e, project slicer-go, item S27:\n\nAllow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper\n\nEvidence: PreToolUse:Bash hook error: Bash token \"SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src\" is outside worktree ... and its permitted directories\n\nDecided (adj 1368, 2026-12-20): pin and close. Add the two regression tests and fix only a failure they expose; no new feature. Do not ask this again."
+      "body": "The implementer reported this as tool feedback (friction) on ork in run ork-20261205-163454-04988a1e, project slicer-go, item S27. The sandbox hook denied the brief's own Check command because its `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src` token is outside the worktree.\n\nThe code now handles this. `admittedCheckLines` (`internal/engine/citedpaths.go`) admits an env-prefixed Check line as an exact allowlist entry when every env value is under a granted cited path. The hook (`internal/agent/claude/pretool.go`) lets an exact entry name a cited path, and it hints at the verbatim Check line when a cited path is denied (S1329, adj 1358).\n\nDecided (adj 1368, 2026-12-20): pin and close. Add two regression tests that use the real variable name `SLICER_PY_SRC`, and fix only a failure they expose. No new feature and no parity wrapper."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool_test.go`\n- `internal/engine/citedpaths_test.go`\n- `internal/agent/claude/pretool.go` (change only if a new test fails)\n- `internal/engine/citedpaths.go` (change only if a new test fails)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "These tests are expected to pass on the current code. Each fails only if it exposes a real gap.\n- TestApprovalSlicerPySrcCheckLineAllowed (`internal/agent/claude/pretool_test.go`): with the slicer `src` directory cited, the exact entry `Bash(SLICER_PY_SRC=<src> go test ./parity/ -run X)` allows the command with reason \"role allowlist\". The same command with no entry is denied \"outside worktree\", and the denial includes the \"Check line word for word\" hint. A command with a different `SLICER_PY_SRC` path that is not cited is denied with no hint. The test prints the line `SLICER_PY_SRC check line allowed`.\n- TestCitedPathsAdmitsSlicerPySrcCheckLine (`internal/engine/citedpaths_test.go`): a Check row `SLICER_PY_SRC=<granted dir> go test ./parity/ -run TestParity/version` is admitted as one exact `Bash(...)` entry. The same row with an ungranted dir, or with `PATH=` in place of `SLICER_PY_SRC=`, is not admitted. The test prints the line `SLICER_PY_SRC check line admitted`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool_test.go`, add TestApprovalSlicerPySrcCheckLineAllowed. Reuse `citedAPIFixture` and the `ApprovalPolicy` pattern of TestApprovalCitedPathDenialHintsVerbatimCheckLine. Use the name `SLICER_PY_SRC`, and `t.Log` the line `SLICER_PY_SRC check line allowed`.\n2. In `internal/engine/citedpaths_test.go`, add TestCitedPathsAdmitsSlicerPySrcCheckLine. Reuse `newCitedTree`, `citedMkdir`, `sectionsSliceJSON` and `admittedCheckLines` as TestCitedPathsAdmitsCheckLines does. `t.Log` the line `SLICER_PY_SRC check line admitted`.\n3. Run both tests. If one fails, make the smallest fix in `internal/agent/claude/pretool.go` or `internal/engine/citedpaths.go` and describe it in the handoff. If both pass, change no non-test file."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Check line prefixed with SLICER_PY_SRC= and a cited sibling path is admitted for the implementer, and the hook allows that exact command. Two new tests pin this, and the full suite passes.\n\n- `go -C DIR test -v -run TestApprovalSlicerPySrcCheckLineAllowed ./internal/agent/claude` prints SLICER_PY_SRC check line allowed and PASS\n- `go -C DIR test -v -run TestCitedPathsAdmitsSlicerPySrcCheckLine ./internal/engine` prints SLICER_PY_SRC check line admitted and PASS\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
