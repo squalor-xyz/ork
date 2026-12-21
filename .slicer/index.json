@@ -68096,7 +68096,7 @@
       "id": "S1386",
       "title": "before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists",
       "short_title": "before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -68128,7 +68128,7 @@
         "key": "tool-feedback-ork-489691a1",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Subsumed by S1385 (landed): both add the same first-round committed-work section with the same merge-base and diff reads; S1386 only narrows it to Files paths on open slices. Branch S1386 kept.",
         "importance": 2,
         "urgency": 2,
         "effort": null,

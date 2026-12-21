@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2160 items · — 443 · done 1164 · retired 553
+2160 items · — 442 · done 1164 · retired 554
 
 ## v1.6
 
@@ -165,7 +165,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 111 | [S1383](slices/S1383.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files |  | - |  | duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 112 | [S1384](slices/S1384.md) | Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 113 | [S1385](slices/S1385.md) | tell the implementer in the brief when the slice branch already holds a committed implementation from an earlier run, so the test-first step is planned for it |  | - |  | discovered from S1225 | done |
-| 114 | [S1386](slices/S1386.md) | before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists |  | - |  | discovered from S983 | — |
+| 114 | [S1386](slices/S1386.md) | before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists |  | - |  | Subsumed by S1385 (landed): both add the same first-round committed-work section with the same merge-base and diff reads; S1386 only narrows it to Files paths on open slices. Branch S1386 kept. · discovered from S983 | retired |
 | 115 | [S1387](slices/S1387.md) | flag a Check whose -run pattern matches no scenario or test as vacuous |  | - |  | Covered by S1481 (adj 1382). | retired |
 | 116 | [S1388](slices/S1388.md) | run gofmt -l on changed Go files in the round check |  | - |  |  | done |
 | 117 | [S1389](slices/S1389.md) | when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error |  | - |  | discovered from S983 | — |
