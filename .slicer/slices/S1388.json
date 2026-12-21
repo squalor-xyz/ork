@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-193650-07b9612f, project slicer-go, item S23:\n\nrun gofmt -l on changed Go files in the round check\n\nEvidence: gofmt -l lists internal/cli/track.go and internal/ops/notes_test.go yet round 3 check passed"
+      "body": "The reviewer filed this as tool feedback (deterministic-check) on ork, from ork run ork-20261205-193650-07b9612f, project slicer-go, item S23. In that run `gofmt -l` listed `internal/cli/track.go` and `internal/ops/notes_test.go`, yet the round 3 check passed. The round check runs only the project's configured command and `slicer check`, plus the S1561 named-test check (`internal/engine/states.go`, `runChecks`). Formatting is a deterministic rule, so ork checks it in code. It does not leave the rule to the project's command or to a reviewer.\n\nThe round check also runs `gofmt -l` on the Go files the slice changed against the merge base. A listed file makes the round red, so the implementer gets the file names in the fix brief. This follows the S1561 block: the same prefixes (`checks`, replay, render), Go worktrees only, and the same log and failure line handling."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/states.go` (`runChecks`, after the S1561 block)\n- `internal/engine/engine_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestRoundCheckFailsOnAnUnformattedGoFile: in a Go worktree (`go.mod` present), round 1 changes a `.go` file that `gofmt -l` lists. The test prints the line \"gofmt -l lists X.go\". Asserts:\n  - the check record of round 1 is not OK;\n  - `checks-1.log` ends with the line `gofmt -l lists x.go; run gofmt -w on it.`;\n  - the round 2 fix brief contains that line;\n  - once the file is formatted, round 2 passes and goes on to review.\n- TestRoundCheckSkipsGofmtOutsideGoWorktrees: a worktree with no `go.mod` and a changed `.go` file gets no gofmt run and no gofmt line in the log. The round passes. This guards the `isGoWorktree` gate, which keeps non-Go projects from going red."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/states.go`, `runChecks`, after the S1561 block, add a block that runs when `state == runrec.StateChecks`, the prefix is `checks`, `replayPrefix` or `renderPrefix`, and `isGoWorktree(rec.Worktree)`. It is not asked for the full check, the landing re-check or a worktree without a `go.mod`.\n2. The block lists the changed paths with `e.branchPaths(ctx, rec)`. It keeps those ending in `.go` that still exist in the worktree and drops deleted ones. A git error or an empty list means the block does nothing.\n3. It runs `gofmt -l` on those paths through the `check` function in the worktree, with the shell-quoted paths after `--`. A non-empty stdout is the list of unformatted files. A gofmt that cannot run is logged and never pauses.\n4. For each listed file, write the line `gofmt -l lists FILE; run gofmt -w on it.` to the log. Set `ok = false` and `staleOnly = false`, and set `failure` to the first such line when it is empty. Do not rerun the check.\n5. In `internal/engine/engine_test.go`, add the two tests from Failing tests next to `TestRoundCheckFailsOnAMissingNamedTest`. They fake gofmt through the harness's fake tools.\n6. In `docs/design.md`, extend a line of the Checks paragraph (do not insert a bare line) to say the round check also fails on a changed Go file that `gofmt -l` lists. Mark it *proposed (S1388)*."
     },
     {
       "heading": "Check",
