@@ -97234,6 +97234,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "abcfa9be-c9be-4d56-8f95-02a8414d4043",
+          "kind": "",
+          "text": "**2026-12-21** — 2026-12-20: run-side variant: ainal S46's owner finding answered via ork finding (adj 105) was raised again next round; the implementer said the brief showed no answer.",
+          "created_at": "2026-12-21T04:05:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
