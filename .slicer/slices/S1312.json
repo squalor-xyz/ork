@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- TestRewrapPhraseWarnings: in `internal/engine/brief_test.go`. It builds a slice JSON with Implement and Check sections and calls `SliceCheckCommandWarnings`. A table covers these cases:\n  - Implement says \"Rewrap the paragraph's last lines\" and Check has ``- `rg -n 'a cited name adj does not find' docs/design.md` ``. Exactly one warning results. It names the entry and says a rewrap can split the phrase across lines.\n  - The same Check with `rg -U -n ...` gives no such warning.\n  - A single-word pattern, ``rg -n 'Symbol' docs/design.md``, gives no such warning.\n  - An Implement with no \"rewrap\" gives no such warning.\n  - A `go test` entry gives no such warning.\n- TestCheckDraftCheckWarnsOnRewrapPhrase: in `internal/engine/specdraft_test.go`. `CheckDraftCheck` is called with a changed Implement section that says \"rewrap\" and a changed Check section with a single-line `rg` phrase. It returns a `SpecDraftProblem` for section Check with the same warning. With Implement `unchanged`, it uses the slice's own Implement text."
+      "body": "- TestRewrapPhraseWarnings: in `internal/engine/brief_test.go`. It builds a slice JSON with Implement and Check sections and calls `SliceCheckCommandWarnings`. A table covers these cases:\n  - Implement says \"Rewrap the paragraph's last lines\" and Check has ``- `rg -n 'a cited name adj does not find' docs/design.md` ``. Exactly one warning results. It names the entry and says a rewrap can split the phrase across lines.\n  - The same Check with `rg -U -n ...` gives no such warning.\n  - A single-word pattern, ``rg -n 'Symbol' docs/design.md``, gives no such warning.\n  - An Implement with no \"rewrap\" gives no such warning.\n  - A `go test` entry gives no such warning.\n  The test prints the line `rewrap warning cases: N` with `t.Logf` so `-v` shows it.\n- TestCheckDraftCheckWarnsOnRewrapPhrase: in `internal/engine/specdraft_test.go`. `CheckDraftCheck` is called with a changed Implement section that says \"rewrap\" and a changed Check section with a single-line `rg` phrase. It returns a `SpecDraftProblem` for section Check with the same warning. With Implement `unchanged`, it uses the slice's own Implement text."
     },
     {
       "heading": "Implement",
@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when Implement says to rewrap and a Check entry runs rg or grep with a phrase that holds a space and no multiline flag, the Check lint prints a warning that names the entry, in both the slice check and the draft check. Entries with -U, a single-word pattern, or no rewrap in Implement draw no such warning.\n\n- `go -C DIR test -v -run TestRewrapPhraseWarnings ./internal/engine` passes and prints the line \"rewrap warning cases\".\n- `go -C DIR test -v -run TestCheckDraftCheckWarnsOnRewrapPhrase ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
