@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2154 items · — 470 · done 1143 · retired 541
+2154 items · — 469 · done 1144 · retired 541
 
 ## v1.6
 
@@ -119,7 +119,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 65 | [S1312](slices/S1312.md) | warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines |  | - |  | discovered from S1309 | — |
 | 66 | [S1316](slices/S1316.md) | the proposed-text check should not flag a step whose text removes a *Proposed* marker, or a step where "proposed" appears only inside a quoted changelog --text argument |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1309 | retired |
 | 67 | [S1317](slices/S1317.md) | allow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe |  | - |  | duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 68 | [S1318](slices/S1318.md) | when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files |  | - |  | discovered from S1233 | — |
+| 68 | [S1318](slices/S1318.md) | when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files |  | - |  | discovered from S1233 | done |
 | 69 | [S1319](slices/S1319.md) | When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 70 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | — |
 | 71 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  | Duplicate of done S1111 (adj 1356). | retired |

@@ -3406,6 +3406,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
     is advisory.
 
+    (S1318, *proposed*): when a slice's `Removed phrases:` line names a phrase,
+    the slice's Files lists a path under `internal/cli/` but not
+    `internal/cli/render_test.go`, and that file holds the phrase (ignoring
+    case), the spec check brief lists each matching line of the file under
+    `## CLI render test bodies`, in line order, so the spec can name the file
+    in Files (`internal/engine/clirenderbodies.go`, `cliRenderBodyFindings`).
+    The list is advisory.
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`
