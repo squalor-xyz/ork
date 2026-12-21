@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-210150-42877009, project ork, item S1225:\n\ntell the implementer in the brief when the slice branch already holds a committed implementation from an earlier run, so the test-first step is planned for it\n\nEvidence: S1225 branch tip 60f92332 \"Merge main into S1225\" (single parent) already contained pretool.go, tests, docs and landed-changed/S1225.md while the brief said \"This is the first round. The slice is not started\"."
+      "body": "The implementer reported this as tool feedback (friction) in ork run ork-20261205-210150-42877009, item S1225. The S1225 branch tip 60f92332 \"Merge main into S1225\" already held `pretool.go`, its tests, docs and `landed-changed/S1225.md`. The brief still said \"This is the first round. The slice is not started\".\n\n`firstRoundBody` (`internal/engine/firstround.go`) names only uncommitted leftovers. It reads `git status`, so work an earlier run committed on the branch is invisible to it. The implementer then plans the test-first step as if no code exists. It writes failing tests for behavior the branch already implements, or it finds the code mid-run.\n\nThis slice adds a brief section that names the product paths the branch already changes against the merge base, when there are any."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/firstround.go`\n- `internal/engine/firstround_test.go`\n- `internal/engine/states.go:470-473`\n- `internal/engine/brief.go:1217-1233`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCommittedBranchBody: the new body function returns \"\" for no paths. For paths it returns text that lists them and tells the implementer that earlier commits already change them and that the failing tests may already pass. It lists at most `maxLeftoverPaths` paths and then \"... and N more\". It also drops `.slicer` tracking paths.\n- TestFirstRoundBriefNamesCommittedWork: the harness routes `git merge-base` and `git diff --name-only` to report a committed path (`internal/engine/pretool.go`). Then the implementer's first-round brief has a \"Committed work\" section that names the path, and the Round body is still the clean first-round text.\n- TestFirstRoundBriefOmitsCommittedWorkWhenNone: with no committed paths, or with a failed git read, the first-round brief has no \"Committed work\" section."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/firstround.go`, add `committedChanges(ctx, rec) []string` on `Engine`. It calls `e.mergeBase`, then `e.gitRead(ctx, rec.Worktree, \"diff\", \"--name-only\", \"-z\", \"--no-renames\", mergeBase, \"HEAD\")`. It splits the output on NUL and filters it with `leftoverProductPaths`. A failed read returns nil, because the read is advisory like `leftoverChanges`.\n2. In `internal/engine/firstround.go`, add `committedBranchBody(paths []string) string`. It returns \"\" for no paths. Otherwise it returns text that says an earlier run already committed changes to these paths on the slice branch, then the listing (capped at `maxLeftoverPaths` with \"... and N more\"). It then says: read them with `git diff` against the merge base before you write tests; some of the failing tests may already pass, so run them first, and write only the tests and code still missing.\n3. In `internal/engine/states.go` (`implement`, the `rec.Feedback == nil` branch), append a `BriefSection{Title: \"Committed work\", Body: ...}` after the Round section when `committedBranchBody` is non-empty. Do not change the Round body. `retriedFirstRound` matches the clean Round body by equality, so the note must stay in its own section.\n4. Add the three tests above to `internal/engine/firstround_test.go`, in the style of `firstRoundBriefForStatus`.\n5. Write the changelog entry with `slicer changelog add S1385 --text '...'`. Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when the slice branch already holds committed product changes, the implementer's first-round brief has a \"Committed work\" section that lists those paths. The Round text is unchanged, and a branch with no committed changes gets no such section.\n\n- `go -C DIR test -v -run TestCommittedBranchBody ./internal/engine`\n- `go -C DIR test -v -run TestFirstRoundBriefNamesCommittedWork ./internal/engine`\n- `go -C DIR test -v -run TestFirstRoundBriefOmitsCommittedWorkWhenNone ./internal/engine`\n- `go -C DIR test -v -run TestRetriedFirstRound ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
