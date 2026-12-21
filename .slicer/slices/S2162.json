@@ -1,0 +1,39 @@
+{
+  "id": "S2162",
+  "title": "report background-task output paths inside the worktree or give the test's final result in the notification",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261218-045938-57a15411, project slipstream, item S21:\n\nreport background-task output paths inside the worktree or give the test's final result in the notification\n\nEvidence: two dotnet test runs passed the 600 s foreground limit and were moved to background; their output file sits in the harness temp directory, outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
