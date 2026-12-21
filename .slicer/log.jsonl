@@ -20280,3 +20280,6 @@
 {"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "add", "from": "", "to": "open", "note": "For .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the worktree holds no Debug build output"}
 {"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T18:40:03Z", "item": "S2167", "action": "add", "from": "", "to": "open", "note": "for .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the default Debug configuration has no build output in the worktree"}
+{"when": "2026-12-21T18:40:03Z", "item": "S2167", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T18:40:05Z", "item": "S2167", "action": "note", "from": "", "to": "", "note": "possible duplicate of S2166", "by": "Jon Robbins"}
