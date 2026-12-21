@@ -182,6 +182,27 @@ func TestSpecOrientationRequest(t *testing.T) {
 	}
 }
 
+// The spec check's role request names its process temp dir, so the claude
+// runner can apply the temp-dir write grant (adj 1390).
+func TestSpecRolesRequestProcessTempDir(t *testing.T) {
+	h := specHarness(t)
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) == 0 {
+		t.Fatal("the spec check ran no role")
+	}
+	for _, req := range reqs {
+		if req.TMPDir == "" || req.TMPDir != req.TempDir {
+			t.Errorf("TMPDir = %q, want the temp dir %q", req.TMPDir, req.TempDir)
+		}
+		if !strings.Contains(req.Brief, "python3 -I TMPDIR/SCRIPT.py") {
+			t.Error("the brief does not name the temp-dir Python form")
+		}
+	}
+}
+
 func TestSpecOrientationPacks(t *testing.T) {
 	h := specHarness(t)
 	cfg := specConfig(h, t)

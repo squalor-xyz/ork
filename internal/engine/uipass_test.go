@@ -1597,6 +1597,77 @@ func TestUIPassBriefFlagsAddedOutputNoFixtureShows(t *testing.T) {
 	}
 }
 
+// tuiRenderViewsFile is the worktree's internal/tui/render_views_test.go: the
+// TUI render test and one renderViews fixture per name (S1398).
+const tuiRenderViewsFile = "package tui\n\nfunc TestRenderTUIViews(t *testing.T) {}\n\nfunc renderViews() []renderView {\n\treturn []renderView{\n\t\t{name: \"rebuild-building\"},\n\t\t{name: \"rebuild-draining\"},\n\t}\n}\n"
+
+func TestUIPassBriefFlagsAddedTUIOutputNoFixtureShows(t *testing.T) {
+	const tuiTitle = "TUI render fixtures for the changed output"
+	const added = "rebuild pending: hold released"
+	diff := "@@ -1,0 +1 @@\n+\tmsg := fmt.Sprintf(\"" + added + "\")\n"
+	files := "- `internal/tui/model.go`"
+	brief := func(t *testing.T, changed []string) (ui, reviewer string) {
+		h := cliDiffHarness(t, files, changed, map[string]string{"internal/tui/render_views_test.go": tuiRenderViewsFile}, func(W string) []clitest.Route {
+			return []clitest.Route{diffU0Route(W, "internal/tui/model.go", diff)}
+		})
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		return cliFixtureBriefs(t, h)
+	}
+	t.Run("no fixture shows the output", func(t *testing.T) {
+		ui, reviewer := brief(t, []string{"internal/tui/model.go"})
+		_, section, ok := strings.Cut(ui, "\n## "+tuiTitle+"\n")
+		if !ok {
+			t.Fatalf("UI brief lacks the section:\n%s", ui)
+		}
+		section, _, _ = strings.Cut(section, "\n## ")
+		for _, want := range []string{`"` + added + `"`, "rebuild-building,rebuild-draining"} {
+			if !strings.Contains(section, want) {
+				t.Errorf("section lacks %q:\n%s", want, section)
+			}
+		}
+		if strings.Contains(reviewer, tuiTitle) || strings.Contains(reviewer, added) {
+			t.Errorf("reviewer brief holds the section:\n%s", reviewer)
+		}
+	})
+	t.Run("render_views_test.go changed", func(t *testing.T) {
+		ui, _ := brief(t, []string{"internal/tui/model.go", "internal/tui/render_views_test.go"})
+		if strings.Contains(ui, tuiTitle) {
+			t.Errorf("UI brief holds the section when the test file changed:\n%s", ui)
+		}
+	})
+}
+
+func TestUIPassBriefFlagsAddedTUIOutputInANewFile(t *testing.T) {
+	// A new file is untracked, so its diff is empty: the brief reads the file.
+	src := "package tui\n\nfunc newView() string {\n\treturn fmt.Sprintf(\"rebuild pending: hold released\")\n}\n"
+	h := cliDiffHarness(t, "- `internal/tui/newview.go`", []string{"internal/tui/newview.go"}, map[string]string{"internal/tui/newview.go": src, "internal/tui/render_views_test.go": tuiRenderViewsFile}, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/tui/newview.go", "")}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	_, section, ok := strings.Cut(ui, "\n## TUI render fixtures for the changed output\n")
+	if !ok {
+		t.Fatalf("UI brief lacks the section:\n%s", ui)
+	}
+	if !strings.Contains(section, `"rebuild pending: hold released"`) {
+		t.Errorf("section lacks the new file's output string:\n%s", section)
+	}
+}
+
+func TestUIPassBriefHasNoTUISectionWhenAnyDiffCannotBeRead(t *testing.T) {
+	// model.go has no diff route, so its read fails; view.go's diff adds output
+	// that the section would flag if the failed read were skipped.
+	const viewDiff = "@@ -1,0 +1 @@\n+\tmsg := fmt.Sprintf(\"rebuild pending: hold released\")\n"
+	h := cliDiffHarness(t, "- `internal/tui/model.go`", []string{"internal/tui/model.go", "internal/tui/view.go"}, map[string]string{"internal/tui/render_views_test.go": tuiRenderViewsFile}, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/tui/view.go", viewDiff)}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	if strings.Contains(ui, "TUI render fixtures for the changed output") {
+		t.Errorf("UI brief holds the section although a diff could not be read:\n%s", ui)
+	}
+}
+
 func TestUIPassBriefNamesTheSlicesNewFixtures(t *testing.T) {
 	added := "@@ -40,0 +41 @@\n+\t\t{name: \"daemon-restart\", text: renderDaemonRestart},\n"
 	h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go", "internal/cli/render_test.go"}, nil, func(W string) []clitest.Route {

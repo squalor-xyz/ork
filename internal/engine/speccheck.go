@@ -480,6 +480,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	renderBodyLines := map[string][]string{}
 	deletedLines := map[string][]string{}
 	helperLines := map[string][]string{}
+	editedLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
 	renderFixtureLines := map[string][]string{}
@@ -541,6 +542,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		fixturePathLines[id] = cliFixturePathFindings(root, string(raw))
 		renderBodyLines[id] = cliRenderBodyFindings(root, string(raw))
 		deletedLines[id] = deletedSymbolFindings(root, string(raw))
+		editedLines[id] = editedSymbolFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
 		renderFixtureLines[id] = renderFixtureTestFindings(root, string(raw))
@@ -663,6 +665,9 @@ entries:
 		if s := portedHelperSection(helperLines); s != nil {
 			sections = append(sections, *s)
 		}
+		if s := editedSymbolSection(editedLines); s != nil {
+			sections = append(sections, *s)
+		}
 		if s := reportSuffixSection(suffixLines); s != nil {
 			sections = append(sections, *s)
 		}
@@ -696,7 +701,7 @@ entries:
 		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
-			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, TMPDir: tempDir, ReportPath: reportPath,
 			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
 			Sections:   sections,
 			CitedPaths: cited, CitedCopies: copies, CheckPaths: granted,
@@ -707,7 +712,7 @@ entries:
 		req := Request{
 			SpecProject: cfg.Project.Name, SpecItems: append([]string(nil), cfg.Items...), ProjectRoot: cfg.Project.Path,
 			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
-			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Brief: brief, Worktree: root, TempDir: tempDir, TMPDir: tempDir, ReportPath: reportPath,
 			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
 			HelpCommand: cfg.Project.HelpCommand, CitedPaths: cited,
 		}

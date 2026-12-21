@@ -97,11 +97,11 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		writeDir = req.TempDir
 		allowlist = engine.CloudUIAllowlist(req.Worktree)
 	}
-	// A reviewer, architect or gate may write its own process temp dir (S510,
-	// S931, S966, adj 541, 895 and 982), as its prompt says. Args adds
-	// the rules to the command line; a claude-local role's approval hook gets
-	// the same rules, because the hook decides there.
-	writeTMP := req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleArchitect || req.Role == engine.RoleGate) && req.TMPDir != ""
+	// A reviewer, architect, gate, spec check or spec draft may write its own
+	// process temp dir (S510, S931, S966, adj 541, 895, 982, 1390 and 1391), as its
+	// prompt says. Args adds the rules to the command line; a claude-local role's
+	// approval hook gets the same rules, because the hook decides there.
+	writeTMP := req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleArchitect || req.Role == engine.RoleGate || req.Role == engine.RoleSpecCheck || req.Role == engine.RoleSpecDraft) && req.TMPDir != ""
 	// The temp slicer writes (adj 634 and 639) stay reviewer-only.
 	if writeTMP && req.Role == engine.RoleReviewer {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
@@ -112,10 +112,11 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleArchitect) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
-	// The temp-dir Python grant (adj 1268, S1130) lets a reviewer or gate run
-	// its own script from its temp dir in isolated mode. The claude-local hook
+	// The temp-dir Python grant (adj 1268, S1130, and adj 1390 and 1391 for the
+	// spec check and spec draft) lets a reviewer, gate, spec check or spec draft
+	// run its own script from its temp dir in isolated mode. The claude-local hook
 	// gets it too, because it is in allowlist when the hook list is built.
-	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
+	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleSpecCheck || req.Role == engine.RoleSpecDraft) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempPython(req.TMPDir)...)
 	}
 	// The temp CLI run grant (S1325, adj 1357) lets a reviewer or gate run the
