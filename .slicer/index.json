@@ -66772,10 +66772,25 @@
       "id": "S1357",
       "title": "extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names",
       "short_title": "extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e0d4e691-b6c9-4653-82bd-353f724d3827",
+          "kind": "",
+          "text": "**2026-12-21** — Reviewer and gate briefs list each changed Go func whose body matches a func of the target package under a ## Duplicate functions section, placed right after ## Ported regexps in both briefs (advisory, never blocks); the full suite, go vet and gofmt pass.",
+          "created_at": "2026-12-21T04:37:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -66793,7 +66808,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
