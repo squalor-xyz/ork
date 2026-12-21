@@ -697,7 +697,7 @@ backticks is flagged the same way. *Proposed (S1007):* so is an entry after a
 backticked commands. *Proposed (S1642):* only a backticked span that starts the
 entry runs; a later span, or a span after words, is prose, and the spec check
 warns when it looks like a command. Rows run from the project folder inside the
-worktree, and `DIR` stays the worktree root.
+worktree, and `DIR` stays the worktree root. *Proposed (S1312):* when Implement says to rewrap, a backticked `rg` or `grep` entry whose pattern has a space and no `-U`, `--multiline` or `-z` flag gets a warning, because a rewrap can split the phrase across lines; match one word, or use `rg -U` with `\s+` between the words. It shows in the run plan and beside a draft section as a note, and it stops neither a run start nor a draft apply (adj 1370, adj 1375).
 
 *Proposed (S666, `checks.dir-placeholder`, adj 724):* `go -C DIR test ...` in a
 Check line runs in the slice's worktree. Before it runs a line, ork replaces an
@@ -1304,7 +1304,7 @@ for 80x24, cut in the middle) and
 project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
 and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
-showing ready, no-spec and Check-finding notes) and
+showing ready, no-spec and Check-finding notes) and `spec-draft-advisory` (S1312, adj 1375, *proposed*; the spec draft with a Check advisory shown as a `Note:` line) and
 `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
 conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and

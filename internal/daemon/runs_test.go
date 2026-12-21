@@ -5085,6 +5085,39 @@ func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T)
 	}
 }
 
+// rewrapPhraseCheckRow is a Check row whose grep phrase holds a space, under an
+// Implement step that says to rewrap (S1312).
+const rewrapPhraseCheckRow = "- `grep -n 'a cited name adj does not find' go.mod`"
+
+// stubGrepOnPATH puts a grep that exits 0 first on PATH, so a Check row that
+// starts with grep is runnable without the real tool.
+func stubGrepOnPATH(t *testing.T) {
+	t.Helper()
+	binDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(binDir, "grep"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// TestRunStartAdmitsARewrapPhraseWarning: the rewrap phrase warning is a plan
+// warning and does not refuse a start (S1312, owner answer adj 1370).
+func TestRunStartAdmitsARewrapPhraseWarning(t *testing.T) {
+	stubGrepOnPATH(t)
+	const want = `Check entry "grep -n 'a cited name adj does not find' go.mod": Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`
+	rig := proposedUntilRig(t, false)
+	goProjectOf(t, rig)
+	writeImplementSlice(t, rig, "S1", "Rewrap the paragraph's last lines.", rewrapPhraseCheckRow)
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("start: %+v %v", rec, err)
+	}
+}
+
 func TestRunStartSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, false)

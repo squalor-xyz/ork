@@ -45,10 +45,12 @@ type SpecDraft struct {
 }
 
 // SpecDraftProblem is a problem with a proposed section, which the owner sees
-// beside it. The daemon refuses to apply a section that has one.
+// beside it. The daemon refuses to apply a section that has one. An advisory
+// problem is a note that never refuses an apply (S1312, adj 1375).
 type SpecDraftProblem struct {
-	Section string `json:"section"`
-	Message string `json:"message"`
+	Section  string `json:"section"`
+	Message  string `json:"message"`
+	Advisory bool   `json:"advisory,omitempty"`
 }
 
 var sectionBlockHeading = regexp.MustCompile(`^## Section (.+?)\s*$`)
@@ -348,10 +350,14 @@ func closedBacktickSpans(entry string) []string {
 // CheckDraftCheck reports non-command entries in a changed Check section.
 // Changed Files replace the current slice's exemptions, including new paths.
 func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDraftProblem {
-	files := sliceChecklistSections(string(raw))["Files"]
+	sections := sliceChecklistSections(string(raw))
+	files, implement := sections["Files"], sections["Implement"]
 	for _, s := range secs {
 		if s.Name == "Files" && !s.Unchanged {
 			files = s.Text
+		}
+		if s.Name == "Implement" && !s.Unchanged {
+			implement = s.Text
 		}
 	}
 	var out []SpecDraftProblem
@@ -359,6 +365,9 @@ func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDra
 		if s.Name == "Check" && !s.Unchanged {
 			for _, warning := range CheckBodyCommandWarnings(s.Text, files, root) {
 				out = append(out, SpecDraftProblem{Section: "Check", Message: warning})
+			}
+			for _, warning := range rewrapPhraseWarnings(implement, checkBodyEntries(s.Text)) {
+				out = append(out, SpecDraftProblem{Section: "Check", Advisory: true, Message: warning})
 			}
 		}
 	}
@@ -454,7 +463,8 @@ func IsSpecMainMoved(err error) bool { return errors.Is(err, errSpecMainMoved) }
 
 // SpecDraftResult is the draft: the sections the role proposed, the problems
 // ork found in them, the Owner needed text, and the fingerprint of the spec
-// that the draft was made against.
+// that the draft was made against. Advisory problems are marked in Problems and
+// never block an apply (S1312, adj 1375).
 type SpecDraftResult struct {
 	Draft       *SpecDraft
 	Problems    []SpecDraftProblem

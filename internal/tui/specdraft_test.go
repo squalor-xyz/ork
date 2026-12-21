@@ -56,6 +56,27 @@ func newSpecDraftLive() *specDraftLive {
 	}
 }
 
+// TestSpecDraftTUIShowsAnAdvisoryAsANote: a Check advisory is shown under its
+// section (S1312, adj 1375).
+func TestSpecDraftTUIShowsAnAdvisoryAsANote(t *testing.T) {
+	const note = "Check entry: a rewrap note"
+	l := newSpecDraftLive()
+	l.result.Sections[4] = daemon.SpecDraftSectionView{Name: "Check", Current: "- go test", Text: "- go test ./...", Command: "slicer edit S90 --section Check --text '- go test ./...' --render", Advisories: []string{note}}
+	h := specDraftHarness(t, l)
+	if v := h.view(); !strings.Contains(v, note) {
+		t.Fatalf("the advisory is not shown:\n%s", v)
+	}
+}
+
+// specDraftAdvisoryModel is the draft view with a Check advisory under its
+// section: the Note line that does not stop an approval (S1312, adj 1375).
+func specDraftAdvisoryModel(t *testing.T) *Model {
+	t.Helper()
+	l := newSpecDraftLive()
+	l.result.Sections[4] = daemon.SpecDraftSectionView{Name: "Check", Current: "- go test", Text: "- go test ./...", Command: "slicer edit S90 --section Check --text '- go test ./...' --render", Advisories: []string{`Check entry "rg 'a b' internal/a.go": Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`}}
+	return specDraftHarness(t, l).m
+}
+
 // specDraftHarness opens the item pane of S90 on the Roadmap, then the draft
 // view with D, and loads the draft's reply.
 func specDraftHarness(t *testing.T, l *specDraftLive) *harness {

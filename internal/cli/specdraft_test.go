@@ -312,6 +312,37 @@ func TestSpecDraftCLIApplyNamesTheSectionOnEachProblemLine(t *testing.T) {
 	}
 }
 
+// TestSpecDraftCLIShowsAnAdvisoryAsANote: an advisory prints as a note and does
+// not stop its section from applying, in the apply and the interactive modes
+// (S1312, adj 1375).
+func TestSpecDraftCLIShowsAnAdvisoryAsANote(t *testing.T) {
+	const note = "Check entry: a rewrap note"
+	const fixture = `{"item":"S1","sections":[
+{"name":"Implement","current":"1. Old.","text":"Rewrap the lines.","command":"slicer edit S1 --section Implement --text 'Rewrap the lines.' --render"},
+{"name":"Check","current":"- go test","text":"- go test ./...","command":"slicer edit S1 --section Check --text '- go test ./...' --render","advisories":["` + note + `"]}]}`
+	t.Run("apply", func(t *testing.T) {
+		code, out, errs, log := draftCLI(t, fixture, "", false, "--apply")
+		if code != ExitOK {
+			t.Fatalf("exit %d: %s %s", code, out, errs)
+		}
+		if !strings.Contains(out, "Note in Check: "+note) {
+			t.Errorf("output lacks the note:\n%s", out)
+		}
+		if want := `spec.draft-apply {"project":"p","item":"S1","sections":["Implement","Check"]}`; len(log.calls) != 2 || log.calls[1] != want {
+			t.Errorf("calls %q, want the note's section applied: %s", log.calls, want)
+		}
+	})
+	t.Run("interactive", func(t *testing.T) {
+		code, out, errs, _ := draftCLI(t, fixture, "n\nn\n", true)
+		if code != ExitOK {
+			t.Fatalf("exit %d: %s %s", code, out, errs)
+		}
+		if !strings.Contains(out, "Note: "+note) {
+			t.Errorf("output lacks the note:\n%s", out)
+		}
+	})
+}
+
 func TestSpecDraftCLIInteractiveKeepsPlainProblemLine(t *testing.T) {
 	code, out, errs, _ := draftCLI(t, draftThreeSections, "n\nn\nn\n", true)
 	if code != ExitOK {

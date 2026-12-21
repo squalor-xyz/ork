@@ -2456,7 +2456,7 @@ the role reads the checkout, which can take minutes, and then, for each section,
 its name, the text the slice has now (`Current:`) and the proposal
 (`Proposed:`). A section the role leaves says `unchanged`. A Files path that is
 not in the checkout (and is not marked `(new)`) is shown as a `Problem:` and the
-section cannot be approved. The role's `Owner needed` text follows the sections.
+section cannot be approved. A `Note:` line is an advisory and does not stop an approval (S1312, adj 1375). The role's `Owner needed` text follows the sections.
 `left` and `right` move between sections, and the screen scrolls so that the
 section under the cursor is at its top; `j`, `k`, `pgup`, `pgdown`, `g` and
 `G` scroll by hand. `y` on a section the daemon can apply asks in the status
@@ -2481,7 +2481,7 @@ close`, and at the question `y apply; n/esc cancel`. Without a daemon, `D` shows
 
 `ork spec draft PROJECT ID` (S179, `cli.spec-draft`) does the same on the
 command line: it calls `spec.draft`, prints each section's current text, then
-its new text and any problem, and asks `Apply NAME? [y/N]` for each section
+its new text, any problem, and any `Note: ...` advisory, and asks `Apply NAME? [y/N]` for each section
 that can be applied. A `y` calls `spec.draft-apply` for that section alone; any
 other answer, Enter, or the end of input skips it. It needs a terminal to ask
 on and refuses without one, before it calls the daemon. `--json` prints the draft
@@ -2489,9 +2489,9 @@ and applies nothing. `--apply` (S729, adj 756, adj 757) writes every section
 that can be applied, without a terminal and without a question, in one
 `spec.draft-apply` call. It prints `NAME: unchanged` for an unchanged section
 and each problem for a section that has one, and skips both. With `--apply`
-each problem line names its section, `Problem in NAME: ...`, because `--apply`
-prints no section header; the interactive mode keeps `Problem: ...` under its
-`== NAME ==` header. It prints `Applied
+each problem and note line names its section, `Problem in NAME: ...` and `Note in NAME: ...`, because `--apply`
+prints no section header; the interactive mode keeps `Problem: ...` and `Note: ...` under its
+`== NAME ==` header. A note does not stop its section applying (S1312, adj 1375). It prints `Applied
 NAME (uncommitted)` for each section written, the `Owner needed:` text and `N of
 M sections applied`. It makes no apply call when no section can be applied, and
 it exits 0 when the apply call succeeds, even with skipped sections. When the

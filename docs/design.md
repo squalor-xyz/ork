@@ -1362,7 +1362,7 @@ slice.
     project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
     no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
-    items showing ready, no-spec and Check-finding notes) or
+    items showing ready, no-spec and Check-finding notes) or `spec-draft-advisory` (S1312, adj 1375, *proposed*; the spec draft with a Check advisory shown as a `Note:` line) or
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
     conflict, with the wrapped reason) or
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
@@ -6149,7 +6149,7 @@ A backticked Check entry whose text outside the backticks has a clause-leading
 warns, naming that command, once for each such command. A clause starts after
 a word ending in `,` or `;`, after a sentence-ending `.`, and after `and` or
 `or`. The refusal, spec check finding and draft problem are the same as for
-the other entry warnings (adj 628).
+the other entry warnings (adj 628). *Proposed (S1312):* when the Implement section says to rewrap, a backticked `rg` or `grep` entry whose pattern holds a space and that has no `-U`, `--multiline` or `-z` flag also warns, once per entry, because a rewrap can split a single-line phrase across two lines; the warning says to match one word or use `rg -U` with `\s+` between the words. Unlike the other entry warnings, it refuses no run start, spec check or draft: it shows in the run plan, and beside a draft section as an `advisories` note that never blocks an apply (adj 1370, adj 1375).
 Check-entry warnings refuse
 `run.start` and the affected member of `wave.start` before a role starts. The
 refusal names the item and each entry and asks the owner to edit Check and

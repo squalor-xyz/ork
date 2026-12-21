@@ -64,6 +64,9 @@ type SpecDraftSectionView struct {
 	Unchanged bool     `json:"unchanged,omitempty"`
 	Command   string   `json:"command,omitempty"`
 	Problems  []string `json:"problems,omitempty"`
+	// Advisories are notes about the proposal that never block an approval (S1312,
+	// adj 1375).
+	Advisories []string `json:"advisories,omitempty"`
 	// CurrentProblems are what the same code checks find in the current text,
 	// for comparing a draft with the spec it would replace (S1588). They never
 	// block an approval.
@@ -294,17 +297,22 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	if err != nil {
 		return nil, err
 	}
-	bySection := func(list []engine.SpecDraftProblem) map[string][]string {
+	// bySection groups the messages whose advisory flag is advisory (S1312,
+	// adj 1375): a blocking problem holds an apply, an advisory never does.
+	bySection := func(list []engine.SpecDraftProblem, advisory bool) map[string][]string {
 		out := map[string][]string{}
 		for _, pr := range list {
-			out[pr.Section] = append(out[pr.Section], pr.Message)
+			if pr.Advisory == advisory {
+				out[pr.Section] = append(out[pr.Section], pr.Message)
+			}
 		}
 		return out
 	}
-	problems, currentProblems := bySection(res.Problems), bySection(res.CurrentProblems)
+	problems, advisories := bySection(res.Problems, false), bySection(res.Problems, true)
+	currentProblems := bySection(res.CurrentProblems, false)
 	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded, Notices: notices, fingerprint: res.Fingerprint}
 	for _, s := range res.Draft.Sections {
-		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name], CurrentProblems: currentProblems[s.Name]}
+		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name], Advisories: advisories[s.Name], CurrentProblems: currentProblems[s.Name]}
 		if !s.Unchanged {
 			v.Text = s.Text
 			v.Command = matrixCommand(slicercli.EditReplaceArgs(p.Item, s.Name, s.Text))

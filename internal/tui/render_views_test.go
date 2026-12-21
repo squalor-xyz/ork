@@ -55,6 +55,8 @@ func renderViews() []renderView {
 	return []renderView{
 		{name: "waves-target", build: wavesTargetModel},
 		{name: "waves-spec-check", build: wavesSpecCheckModel},
+		// S1312, adj 1375: a Check advisory shows as a Note beside its section.
+		{name: "spec-draft-advisory", build: specDraftAdvisoryModel},
 		{name: "overview", general: true, build: func(t *testing.T) *Model {
 			return goldenModel(plainTheme(), 80, 24)
 		}},

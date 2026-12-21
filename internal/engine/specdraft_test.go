@@ -570,6 +570,48 @@ func TestCheckDraftCheckFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
 	}
 }
 
+// TestCheckDraftCheckWarnsOnRewrapPhrase: the draft check gives the rewrap
+// warning of SliceCheckCommandWarnings for a changed Check entry, and reads the
+// Implement text from a changed Implement section, else from the slice (S1312).
+func TestCheckDraftCheckWarnsOnRewrapPhrase(t *testing.T) {
+	stubCommandsOnPATH(t, "rg")
+	tree := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tree, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "docs", "design.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const command = "rg -n 'a cited name adj does not find' docs/design.md"
+	const rewrap = "Rewrap the paragraph's last lines."
+	raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+		{"heading": "Implement", "body": rewrap}, {"heading": "Check", "body": "- `" + command + "`"},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := SpecDraftSection{Name: "Check", Text: "- `" + command + "`"}
+	want := []SpecDraftProblem{{Section: "Check", Advisory: true, Message: fmt.Sprintf(`Check entry %q: Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`, command)}}
+	t.Run("changed Implement", func(t *testing.T) {
+		sections := []SpecDraftSection{{Name: "Implement", Text: rewrap}, check}
+		if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+	t.Run("unchanged Implement uses the slice", func(t *testing.T) {
+		sections := []SpecDraftSection{{Name: "Implement", Unchanged: true}, check}
+		if got := CheckDraftCheck(tree, sections, raw); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+	t.Run("changed Implement without rewrap overrides the slice", func(t *testing.T) {
+		sections := []SpecDraftSection{{Name: "Implement", Text: "Run the check."}, check}
+		if got := CheckDraftCheck(tree, sections, raw); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+}
+
 func TestSpecDraftRefusesACheckEntryThatIsNotACommand(t *testing.T) {
 	for _, tc := range specDraftCheckCases() {
 		t.Run(tc.name, func(t *testing.T) {

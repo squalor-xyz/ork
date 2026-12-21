@@ -310,6 +310,9 @@ func (m *Model) specDraftLines(out *overviewView, st *specDraftState, w int) {
 		for _, problem := range v.Problems {
 			add("Problem:  ", problem, warn)
 		}
+		for _, note := range v.Advisories {
+			add("Note:     ", note, dim)
+		}
 	}
 	if text := strings.TrimSpace(st.result.OwnerNeeded); text != "" {
 		out.body = append(out.body, th.Heading.Render("Owner needed"))

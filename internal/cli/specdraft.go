@@ -150,6 +150,9 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 		for _, p := range s.Problems {
 			fmt.Fprintf(w, "Problem: %s\n", plainLine(p))
 		}
+		for _, n := range s.Advisories {
+			fmt.Fprintf(w, "Note: %s\n", plainLine(n))
+		}
 		if len(s.Problems) > 0 {
 			fmt.Fprintf(w, "%s has a problem and cannot be applied.\n", plainLine(s.Name))
 			continue
@@ -196,6 +199,9 @@ func (a *App) applyDraft(ctx context.Context, o *output, project, item string, d
 		// No == NAME == header here, so each problem line names its section.
 		for _, p := range s.Problems {
 			fmt.Fprintf(w, "Problem in %s: %s\n", plainLine(s.Name), plainLine(p))
+		}
+		for _, n := range s.Advisories {
+			fmt.Fprintf(w, "Note in %s: %s\n", plainLine(s.Name), plainLine(n))
 		}
 		if len(s.Problems) > 0 {
 			fmt.Fprintf(w, "%s has a problem and cannot be applied.\n", plainLine(s.Name))

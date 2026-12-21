@@ -163,6 +163,54 @@ func TestSliceCheckCommandWarningsExemptsAFilesPath(t *testing.T) {
 	}
 }
 
+// TestRewrapPhraseWarnings: a rewrap can split a single-line rg or grep phrase
+// across two lines, so an Implement that says rewrap warns about such a Check
+// entry unless the entry is multiline or its pattern is one word (S1312).
+func TestRewrapPhraseWarnings(t *testing.T) {
+	stubCommandsOnPATH(t, "rg", "grep", "go")
+	tree := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tree, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "docs", "design.md"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const rewrap = "Rewrap the paragraph's last lines."
+	const phrase = "rg -n 'a cited name adj does not find' docs/design.md"
+	warning := func(command string) []string {
+		return []string{fmt.Sprintf(`Check entry %q: Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`, command)}
+	}
+	cases := []struct {
+		name, implement, command string
+		want                     []string
+	}{
+		{"phrase after rewrap", rewrap, phrase, warning(phrase)},
+		{"rewrapping", "Rewrapping the lines.", phrase, warning(phrase)},
+		{"grep", rewrap, "grep -n 'a cited name adj does not find' docs/design.md", warning("grep -n 'a cited name adj does not find' docs/design.md")},
+		{"NAME=value prefix", rewrap, "GOFLAGS=-count=1 " + phrase, warning("GOFLAGS=-count=1 " + phrase)},
+		{"-U", rewrap, "rg -U -n 'a cited name adj does not find' docs/design.md", nil},
+		{"--multiline", rewrap, "rg --multiline -n 'a cited name adj does not find' docs/design.md", nil},
+		{"-z", rewrap, "rg -z -n 'a cited name adj does not find' docs/design.md", nil},
+		{"one-word pattern", rewrap, "rg -n 'Symbol' docs/design.md", nil},
+		{"no rewrap", "Run the check.", phrase, nil},
+		{"go test", rewrap, "go test -run 'TestA B' ./...", nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+				{"heading": "Implement", "body": tc.implement}, {"heading": "Check", "body": "- `" + tc.command + "`"},
+			}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := SliceCheckCommandWarnings(string(raw), tree); !slices.Equal(got, tc.want) {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
+			}
+		})
+	}
+	t.Logf("rewrap warning cases: %d", len(cases))
+}
+
 func checkBodyWarnings(t *testing.T, body string) []string {
 	t.Helper()
 	raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{

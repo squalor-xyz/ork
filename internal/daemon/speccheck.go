@@ -394,7 +394,7 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 		// are not a role result. A project without adj skips the Implement scan.
 		var found []string
 		found = append(found, noCheckFinding(raw)...)
-		found = append(found, engine.SliceCheckCommandWarnings(string(raw), proj.Path)...)
+		found = append(found, engine.SliceCheckBlockingWarnings(string(raw), proj.Path)...)
 		found = append(found, engine.BareOrkCheckWarnings(string(raw), proj.Path)...)
 		found = append(found, d.proposedFindingsFor(ctx, proj, string(raw))...)
 		if len(found) > 0 {

@@ -707,6 +707,18 @@ func TestSpecCheckAppendsAProposedFindingAfterCheckWarnings(t *testing.T) {
 	}
 }
 
+// TestSpecCheckDoesNotHoldARewrapPhraseWarning: the rewrap phrase warning is not
+// a spec-check finding, so the item stays ready (S1312, owner answer adj 1370).
+func TestSpecCheckDoesNotHoldARewrapPhraseWarning(t *testing.T) {
+	stubGrepOnPATH(t)
+	rig := proposedUntilRig(t, false)
+	writeImplementSlice(t, rig, "S1", "Rewrap the paragraph's last lines.", rewrapPhraseCheckRow)
+	held := rig.item(rig.check(t, "S1"), "S1")
+	if !held.Ready || len(held.Findings) != 0 {
+		t.Fatalf("held item: %+v", held)
+	}
+}
+
 func TestSpecCheckFlagsABareOrkCheckLine(t *testing.T) {
 	binDir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(binDir, "ork"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {

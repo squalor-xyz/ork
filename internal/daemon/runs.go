@@ -1248,9 +1248,10 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			}
 			plan.Warnings = append(plan.Warnings, unspecifiedWarning(p.Item, plan.emptyUnspecified, plan.placeholders))
 		}
-		plan.checkFindings = engine.SliceCheckCommandWarnings(string(raw), checkDir)
+		plan.checkFindings = engine.SliceCheckBlockingWarnings(string(raw), checkDir)
 		plan.proposedFindings = d.proposedFindingsFor(ctx, proj, string(raw))
 		plan.Warnings = append(plan.Warnings, plan.checkFindings...)
+		plan.Warnings = append(plan.Warnings, engine.SliceCheckAdvisoryWarnings(string(raw))...)
 		plan.Warnings = append(plan.Warnings, plan.proposedFindings...)
 	}
 	return plan, nil

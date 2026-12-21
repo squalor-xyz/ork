@@ -232,6 +232,31 @@ func TestSpecDraftRefusesAChangedSpec(t *testing.T) {
 	}
 }
 
+// TestSpecDraftRewrapPhraseIsAnAdvisory: a draft whose changed Check holds a
+// rewrap phrase warning gives it as a note, not a problem, and the Check section
+// still applies (S1312, adj 1375).
+func TestSpecDraftRewrapPhraseIsAnAdvisory(t *testing.T) {
+	stubGrepOnPATH(t)
+	const warning = `Check entry "grep -n 'a b' internal/a.go": Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`
+	rig := draftRig(t)
+	rig.draft = strings.Replace(draftReportS1, "1. Do a.", "Rewrap the paragraph's last lines.", 1)
+	rig.draft = strings.Replace(rig.draft, "## Section Check\nunchanged", "## Section Check\nAcceptance: the owner sees the phrase found in the module.\n- `grep -n 'a b' internal/a.go`", 1)
+	res, err := rig.specDraft(t, "S1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := draftSection(res, "Check")
+	if len(check.Problems) != 0 || !reflect.DeepEqual(check.Advisories, []string{warning}) {
+		t.Fatalf("Check problems %q, advisories %q; want none, and the warning as an advisory", check.Problems, check.Advisories)
+	}
+	if _, err := rig.specDraftApply("S1", "Check"); err != nil {
+		t.Fatalf("approval of a section with only an advisory: %v", err)
+	}
+	if edits := rig.edits(); len(edits) != 1 || edits[0][3] != "Check" {
+		t.Fatalf("edits %v", edits)
+	}
+}
+
 // The reply scores the current text with the draft's own code checks, so the two
 // can be compared. Only a problem of the draft refuses an approval (S1588).
 func TestSpecDraftShowsCurrentProblems(t *testing.T) {

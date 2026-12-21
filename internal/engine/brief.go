@@ -1726,14 +1726,73 @@ func SliceCheckDir(ctx context.Context, gitBin, projectPath, worktree string) st
 	return dir
 }
 
-// SliceCheckCommandWarnings flags unrunnable commands and missing path arguments.
-// The caller supplies the worktree, or the checkout before that tree exists.
+// SliceCheckCommandWarnings flags unrunnable commands and missing path arguments,
+// and the advisory rewrap phrase warnings (S1312). The caller supplies the
+// worktree, or the checkout before that tree exists.
 // A first word that names a Files path is exempt only while that path does not
 // exist there.
 func SliceCheckCommandWarnings(raw, worktree string) []string {
+	return append(SliceCheckBlockingWarnings(raw, worktree), SliceCheckAdvisoryWarnings(raw)...)
+}
+
+// SliceCheckBlockingWarnings is SliceCheckCommandWarnings without the advisory
+// warnings. These refuse a run start and hold a spec check (S1312).
+func SliceCheckBlockingWarnings(raw, worktree string) []string {
 	sections := sliceChecklistSections(raw)
 	warnings := checkCommandWarnings(checkBodyEntries(sections["Check"]), sections["Files"], worktree, worktree)
 	return append(warnings, untickedCommandWarnings(sections["Check"])...)
+}
+
+// SliceCheckAdvisoryWarnings returns the warnings that only inform. They appear
+// in the run plan and never refuse a run start or hold a spec check (S1312,
+// adj 1370).
+func SliceCheckAdvisoryWarnings(raw string) []string {
+	sections := sliceChecklistSections(raw)
+	return rewrapPhraseWarnings(sections["Implement"], checkBodyEntries(sections["Check"]))
+}
+
+// rewrapPhraseWarnings warns about each Check entry that runs rg or grep with a
+// phrase holding a space and no multiline flag, when implement says to rewrap:
+// a rewrap can split a single-line phrase across two lines (S1312). It gives one
+// warning per such entry.
+func rewrapPhraseWarnings(implement string, entries []checkEntry) []string {
+	if !strings.Contains(strings.ToLower(implement), "rewrap") {
+		return nil
+	}
+	var warnings []string
+	for _, entry := range entries {
+		if entry.leading && rewrapPhraseCommand(entry.command.command) {
+			warnings = append(warnings, fmt.Sprintf(`Check entry %q: Implement says to rewrap, and a single-line phrase can split across lines; match one word, or use rg -U with \s+ between the words.`, entry.command.command))
+		}
+	}
+	return warnings
+}
+
+// rewrapPhraseCommand reports whether command has a simple rg or grep command
+// with a non-flag word that holds a space, and no -U, --multiline or -z flag.
+func rewrapPhraseCommand(command string) bool {
+	for _, words := range simpleCommands(command) {
+		i := 0
+		for i < len(words) && envAssignment.MatchString(words[i].text) {
+			i++
+		}
+		if i >= len(words) || words[i].text != "rg" && words[i].text != "grep" {
+			continue
+		}
+		args := words[i+1:]
+		multiline := slices.ContainsFunc(args, func(w shellWord) bool {
+			return w.text == "-U" || w.text == "--multiline" || w.text == "-z"
+		})
+		if multiline {
+			continue
+		}
+		for _, w := range args {
+			if !strings.HasPrefix(w.text, "-") && strings.Contains(w.text, " ") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // CheckBodyCommandWarnings checks draft text using the slice-check parser.
