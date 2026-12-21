@@ -3464,7 +3464,11 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     and a listed non-test `.go` file declares it, the spec check brief lists each
     line of a `_test.go` file in that directory that holds the name, under
     `## Edited symbol test lines`, in path and line order. The list is advisory
-    (`internal/engine/editedsymbols.go`, `editedSymbolFindings`).
+    (`internal/engine/editedsymbols.go`, `editedSymbolFindings`). (S1414;
+    adj 1396 decided this) A const named on that line also gets its
+    plain literal value matched in the package's `_test.go` lines, under
+    `## Edited const value test lines` (`internal/engine/editedsymbols.go`,
+    `editedConstValueFindings`). That list is advisory too.
 
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under

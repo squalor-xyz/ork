@@ -69770,10 +69770,25 @@
       "id": "S1414",
       "title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
       "short_title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "72c8ab88-75c4-4673-807a-27f4ba6b5d79",
+          "kind": "",
+          "text": "**2026-12-21** — an Edited symbols line that names a plain-literal const now gets the _test.go lines of its package that hold the literal, listed in the spec check brief under Edited const value test lines; the reviewer's gap in the all-lines and line-order check is closed, and targeted tests and mutation checks are green.",
+          "created_at": "2026-12-21T18:52:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -69791,7 +69806,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

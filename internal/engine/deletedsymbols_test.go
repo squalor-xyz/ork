@@ -14,9 +14,9 @@ import (
 
 // deletedSymProse declares repr and Parser.next. deletedSymProseTest, in the same
 // directory, uses both and is not listed in Files in most cases.
-const deletedSymProse = "package engine\n\nfunc repr(s string) string { return s }\n\ntype Parser struct{}\n\nfunc (p *Parser) next() {}\n"
+const deletedSymProse = "package engine\n\nfunc repr(s string) string { return s }\n\ntype Parser struct{}\n\nfunc (p *Parser) next() {}\nconst reprLimit = 4\n"
 
-const deletedSymProseTest = "package engine\n\nimport \"testing\"\n\nfunc TestProse(t *testing.T) {\n\tif got := repr(\"x\"); got != \"x\" {\n\t\t(&Parser{}).next()\n\t}\n\t_ = repr(\"y\")\n}\n"
+const deletedSymProseTest = "package engine\n\nimport \"testing\"\n\nfunc TestProse(t *testing.T) {\n\tif got := repr(\"x\"); got != \"x\" {\n\t\t(&Parser{}).next()\n\t}\n\t_ = repr(\"y\")\n\tfor range 4 {\n\t}\n}\n"
 
 var deletedSymTree = map[string]string{
 	"internal/engine/prose.go":      deletedSymProse,

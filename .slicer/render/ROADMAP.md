@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2166 items · — 435 · done 1172 · retired 559
+2166 items · — 434 · done 1173 · retired 559
 
 ## v1.6
 
@@ -185,7 +185,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 131 | [S1411](slices/S1411.md) | flag a spec that says no changelog entry when the project requires one per slice, before the run starts |  | - |  | discovered from S1402 | done |
 | 132 | [S1412](slices/S1412.md) | allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section |  | - |  | discovered from S1390 | done |
 | 133 | [S1413](slices/S1413.md) | allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied |  | - |  | Duplicate of done S1564 (adj 1395) · discovered from S1400 | retired |
-| 134 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | — |
+| 134 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | done |
 | 135 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | — |
 | 136 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  |  | — |
 | 137 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | discovered from S1122 | — |

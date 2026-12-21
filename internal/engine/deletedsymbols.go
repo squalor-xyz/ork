@@ -156,6 +156,34 @@ func goDeclaredNames(src []byte) map[string]bool {
 	return names
 }
 
+// goConstLiterals maps each top-level const name in src to the text of its plain
+// literal value, with a string keeping its quotes (S1414). Only a spec with one name
+// and exactly one BasicLit value counts, so an expression, an iota and a typed
+// conversion are skipped. It is nil when src does not parse.
+func goConstLiterals(src []byte) map[string]string {
+	f, err := parser.ParseFile(token.NewFileSet(), "", src, 0)
+	if err != nil {
+		return nil
+	}
+	lits := map[string]string{}
+	for _, decl := range f.Decls {
+		d, ok := decl.(*ast.GenDecl)
+		if !ok || d.Tok != token.CONST {
+			continue
+		}
+		for _, spec := range d.Specs {
+			s, ok := spec.(*ast.ValueSpec)
+			if !ok || len(s.Names) != 1 || len(s.Values) != 1 {
+				continue
+			}
+			if lit, ok := s.Values[0].(*ast.BasicLit); ok {
+				lits[s.Names[0].Name] = lit.Value
+			}
+		}
+	}
+	return lits
+}
+
 // usedLines is the sorted, distinct line numbers of src that hold an identifier
 // equal to one of names. It is nil when src does not parse.
 func usedLines(src []byte, names map[string]bool) []int {
@@ -168,6 +196,29 @@ func usedLines(src []byte, names map[string]bool) []int {
 	ast.Inspect(f, func(n ast.Node) bool {
 		if id, ok := n.(*ast.Ident); ok && names[id.Name] {
 			seen[fset.PositionFor(id.Pos(), false).Line] = true
+		}
+		return true
+	})
+	var lines []int
+	for n := range seen {
+		lines = append(lines, n)
+	}
+	slices.Sort(lines)
+	return lines
+}
+
+// literalLines is the sorted, distinct line numbers of src that hold a basic literal
+// whose text is one of lits (S1414). It is nil when src does not parse.
+func literalLines(src []byte, lits map[string]bool) []int {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "", src, 0)
+	if err != nil {
+		return nil
+	}
+	seen := map[int]bool{}
+	ast.Inspect(f, func(n ast.Node) bool {
+		if lit, ok := n.(*ast.BasicLit); ok && lits[lit.Value] {
+			seen[fset.PositionFor(lit.Pos(), false).Line] = true
 		}
 		return true
 	})
