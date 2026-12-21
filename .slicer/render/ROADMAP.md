@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2152 items · — 468 · done 1143 · retired 541
+2152 items · — 467 · done 1144 · retired 541
 
 ## v1.6
 
@@ -113,7 +113,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 59 | [S1304](slices/S1304.md) | do not flag "Proposed text cites decided" when the decided record appears only in text the step quotes to locate a paragraph, such as "the paragraph that starts" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S993 | retired |
 | 60 | [S1305](slices/S1305.md) | Do not raise the "Proposed text cites decided" line when the word Proposed comes right after a negation such as "No *Proposed* marker" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S993 | retired |
 | 61 | [S1306](slices/S1306.md) | Do not read a phrase like "decided record 12" inside a test fixture description as a cited adj id |  | - |  | discovered from S993 | done |
-| 62 | [S1308](slices/S1308.md) | in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically |  | - |  | discovered from S993 | — |
+| 62 | [S1308](slices/S1308.md) | in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically |  | - |  | discovered from S993 | done |
 | 63 | [S1310](slices/S1310.md) | flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt |  | - |  | discovered from S1008 | — |
 | 64 | [S1311](slices/S1311.md) | skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1309 | retired |
 | 65 | [S1312](slices/S1312.md) | warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines |  | - |  | discovered from S1309 | — |

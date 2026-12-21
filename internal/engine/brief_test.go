@@ -738,17 +738,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S1881 adds the [change] and [keep] option tags to the Question block.
 			// S1899 adds the Routine: yes mark paragraph after the option tags.
 			// S1808 adds the Test run report paragraph and points the sandbox sentence at it.
+			// S1308 adds the several-range form of the Mutation line to the mutation table.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "b93a12d5f47e29c5b9bc7bc53ba40b7fe07da6c8e9edb6a555045c265fcf96cc"
+				want = "1cc1c9b9645698f374336fee0bfa87558125d8929e9fe818e3df7556c96b3598"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "2a70b68f342f65cbf594a85c79d18a71c39f6685e19bb47236e4dc308687454a"
+				want = "1e966a6c4a732d5ad7525a1b5c2232d951ee4afa43334c89c8cf39cdc496ef6f"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "fb2479002a7a6eb67b75683249efb7716c0ee714809af338a3abde3190023b43"
+				want = "a80b58b3960c38eef3113a16d8a005d8f193eb011e36739996b384a85f10cbc5"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

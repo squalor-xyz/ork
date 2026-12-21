@@ -284,7 +284,7 @@ func TestMutationOverlayKeyMatchesThroughASymlinkedWorktree(t *testing.T) {
 	rec.Worktree = link
 
 	// Line 3 is the func A line; the test file still calls A().
-	_, _, problem := env.e.buildMutationOverlay(context.Background(), rec, t.TempDir(), 1, lineDeletion{path: "x/a.go", from: 3, to: 3})
+	_, _, problem := env.e.buildMutationOverlay(context.Background(), rec, t.TempDir(), 1, lineDeletion{path: "x/a.go", ranges: []lineRange{{3, 3}}})
 	if !strings.HasPrefix(problem, "does not build with those lines deleted: ") {
 		t.Errorf("problem = %q", problem)
 	}

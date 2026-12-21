@@ -3683,13 +3683,15 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
     In the test-only case, when the slice's Check has an entry that says to
     delete anchored lines of a non-test Go file (the word delete and
-    `PATH.go:N` or `PATH.go:N-M`), the section lists a `Mutation` entry for
-    each such range, with a ready `go test -overlay` command, before that
-    paragraph. ork writes the copy of the worktree file without those lines and
-    the overlay under the role's temp directory, and runs `go vet -overlay` on
-    it first. It does not run the tests. A range the file does not hold, an
-    unreadable file or a vet failure gives an entry with no command (S697,
-    adj 743).
+    `PATH.go:N`, `PATH.go:N-M`, or a list of several ranges such as
+    `PATH.go:N-M,N-M`), the section lists a `Mutation` entry for each such anchor, with a
+    ready `go test -overlay` command, before that paragraph. One overlay deletes
+    every range of its anchor together. ork writes the copy of the worktree file
+    without those lines and the overlay under the role's temp directory, and runs
+    `go vet -overlay` on it first. It does not run the tests. A range the file
+    does not hold, an unreadable file or a vet failure gives an entry with no
+    command (S697, adj 743). An anchor whose ranges are out of order or overlap
+    is left out.
     *Proposed (S869):* in the test-only case the section also lists a Focused
     test line for each Test function the slice added to a changed test file
     (one the base version lacks), with a ready
@@ -3698,7 +3700,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     mutation table names.
 
     (S949, adj 904): the implementer, lead and part prompts ask for one line
-    per mutation, `Mutation: TEST | PATH:N-M deleted | red`. In the test-only
+    per mutation, `Mutation: TEST | PATH:N-M deleted | red`, or
+    `PATH:N-M,N-M deleted` when several ranges go together. In the test-only
     case ork reads the newest implementer report (else the lead's), marks
     each Focused test line the table names with the deleted range, and lists
     an Implementer mutation line for each deletion with a ready

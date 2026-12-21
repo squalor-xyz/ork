@@ -985,7 +985,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				line := fmt.Sprintf("- Focused test `%s` (`%s`): `go -C %s test -count=1 -run %s %s`", name, f, ShellWord(rec.Worktree), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f)))
 				for _, m := range reported {
 					if top, _, _ := strings.Cut(m.Test, "/"); m.Test == name || top == name {
-						line += " Named in the implementer's mutation table: `" + (lineDeletion{path: m.Path, from: m.From, to: m.To}).label() + "` deleted."
+						line += " Named in the implementer's mutation table: `" + (lineDeletion{path: m.Path, ranges: m.Ranges}).label() + "` deleted."
 						break
 					}
 				}

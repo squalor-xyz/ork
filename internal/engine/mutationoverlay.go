@@ -15,11 +15,12 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
-// lineDeletion is a range of lines (1-based, inclusive) of a non-test Go file
-// that an entry of the slice's Check says to delete (S697, adj 743).
+// lineDeletion is the ranges of lines (1-based, inclusive) of a non-test Go file
+// that an entry of the slice's Check says to delete (S697, adj 743). One
+// entry may list several ranges, so one overlay deletes them together.
 type lineDeletion struct {
-	path     string
-	from, to int
+	path   string
+	ranges []lineRange
 }
 
 // mutationIntro opens the Mutation entries of a test-only change's Base
@@ -28,18 +29,19 @@ const mutationIntro = "Each `Mutation` command runs one package's tests with the
 
 var (
 	deleteWord    = regexp.MustCompile(`(?i)\bdelet(e|es|ed|ing)\b`)
-	deletedAnchor = regexp.MustCompile("([^\\s`'\"(),;:]+\\.go):(\\d+)(?:-(\\d+))?")
+	deletedAnchor = regexp.MustCompile("([^\\s`'\"(),;:]+\\.go):(\\d+(?:-\\d+)?(?:,\\d+(?:-\\d+)?)*)")
 )
 
 // checkLineDeletions reads the anchored non-test Go paths of the Check entries
 // that say delete. An entry is a bullet with its indented continuation lines.
 // A path counts with or without backticks, in order of appearance, once per
-// path and range, up to baseOverlayLimit. A path that is not a plain relative
-// `.go` path, a `_test.go` path or a range other than 1 <= from <= to is left
-// out.
+// path and list of ranges, up to baseOverlayLimit. An anchor lists one or more
+// ranges `N[-M]` separated by commas (see parseLineRanges). A path that is not
+// a plain relative `.go` path, a `_test.go` path, or an anchor whose ranges
+// are invalid is left out.
 func checkLineDeletions(checkBody string) []lineDeletion {
 	var out []lineDeletion
-	seen := make(map[lineDeletion]bool)
+	seen := make(map[string]bool)
 	for _, entry := range checklistEntries(checkBody) {
 		if !deleteWord.MatchString(entry) {
 			continue
@@ -49,21 +51,15 @@ func checkLineDeletions(checkBody string) []lineDeletion {
 			if strings.HasSuffix(p, "_test.go") || !filepath.IsLocal(p) || hasParentElement(p) {
 				continue
 			}
-			from, err := strconv.Atoi(m[2])
-			if err != nil {
+			ranges, ok := parseLineRanges(m[2])
+			if !ok {
 				continue
 			}
-			to := from
-			if m[3] != "" {
-				if to, err = strconv.Atoi(m[3]); err != nil {
-					continue
-				}
-			}
-			d := lineDeletion{path: p, from: from, to: to}
-			if from < 1 || from > to || seen[d] {
+			d := lineDeletion{path: p, ranges: ranges}
+			if seen[d.label()] {
 				continue
 			}
-			seen[d] = true
+			seen[d.label()] = true
 			if out = append(out, d); len(out) == baseOverlayLimit {
 				return out
 			}
@@ -72,13 +68,42 @@ func checkLineDeletions(checkBody string) []lineDeletion {
 	return out
 }
 
+// parseLineRanges parses a comma-separated list of `N` or `N-M` ranges. It
+// reports false when a range has from < 1 or from > to, or when a range starts
+// at or before the end of the range before it (so the list is out of order or
+// overlaps).
+func parseLineRanges(list string) ([]lineRange, bool) {
+	var out []lineRange
+	prevTo := 0
+	for _, item := range strings.Split(list, ",") {
+		fromText, toText, isRange := strings.Cut(item, "-")
+		if !isRange {
+			toText = fromText
+		}
+		from, err := strconv.Atoi(fromText)
+		if err != nil {
+			return nil, false
+		}
+		to, err := strconv.Atoi(toText)
+		if err != nil {
+			return nil, false
+		}
+		if from < 1 || from > to || from <= prevTo {
+			return nil, false
+		}
+		out = append(out, lineRange{from: from, to: to})
+		prevTo = to
+	}
+	return out, true
+}
+
 // reportedMutation is one `Mutation:` line of an implementer (or lead) report
-// that deletes lines From-To (1-based, inclusive) of a product Go file, with
+// that deletes the line ranges (1-based, inclusive) of a product Go file, with
 // the test that went red (S949, adj 904, `report.mutation-lines`).
 type reportedMutation struct {
-	Test     string
-	Path     string
-	From, To int
+	Test   string
+	Path   string
+	Ranges []lineRange
 }
 
 // implementerMutationIntro opens the Implementer mutation entries of a
@@ -93,7 +118,7 @@ var (
 	// reportedMutationLine matches the start of a Mutation line, after the
 	// optional list marker that timedEventLine allows. Group 1 is the rest.
 	reportedMutationLine = regexp.MustCompile(`^(?:(?:[-*+]|\d+[.)])[ \t]+)?Mutation:(.*)$`)
-	reportedDeletion     = regexp.MustCompile(`^(\S+\.go):(\d+)(?:-(\d+))? deleted$`)
+	reportedDeletion     = regexp.MustCompile(`^(\S+\.go):(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*) deleted$`)
 )
 
 // parseReportedMutations reads the Mutation lines of a report, in report order
@@ -101,9 +126,10 @@ var (
 // `PATH:N`), with a plain relative non-test `.go` path and 1 <= N <= M, gives a
 // mutation; an exact duplicate is dropped and at most baseOverlayLimit are
 // kept. Any other line that starts with `Mutation:` is returned trimmed in
-// unparsed.
+// unparsed. The `PATH:` part may list several ranges, as parseLineRanges reads
+// them.
 func parseReportedMutations(report string) (muts []reportedMutation, unparsed []string) {
-	seen := make(map[reportedMutation]bool)
+	seen := make(map[string]bool)
 	for _, line := range strings.Split(report, "\n") {
 		line = strings.TrimSuffix(line, "\r")
 		m := reportedMutationLine.FindStringSubmatch(line)
@@ -115,10 +141,11 @@ func parseReportedMutations(report string) (muts []reportedMutation, unparsed []
 			unparsed = append(unparsed, strings.TrimSpace(line))
 			continue
 		}
-		if seen[mut] || len(muts) == baseOverlayLimit {
+		key := mut.Test + "\x00" + lineDeletion{path: mut.Path, ranges: mut.Ranges}.label()
+		if seen[key] || len(muts) == baseOverlayLimit {
 			continue
 		}
-		seen[mut] = true
+		seen[key] = true
 		muts = append(muts, mut)
 	}
 	return muts, unparsed
@@ -141,20 +168,11 @@ func parseReportedMutationFields(rest string) (reportedMutation, bool) {
 	if strings.HasSuffix(p, "_test.go") || !filepath.IsLocal(p) || hasParentElement(p) {
 		return reportedMutation{}, false
 	}
-	from, err := strconv.Atoi(m[2])
-	if err != nil {
+	ranges, ok := parseLineRanges(m[2])
+	if !ok {
 		return reportedMutation{}, false
 	}
-	to := from
-	if m[3] != "" {
-		if to, err = strconv.Atoi(m[3]); err != nil {
-			return reportedMutation{}, false
-		}
-	}
-	if from < 1 || from > to {
-		return reportedMutation{}, false
-	}
-	return reportedMutation{Test: test, Path: p, From: from, To: to}, true
+	return reportedMutation{Test: test, Path: p, Ranges: ranges}, true
 }
 
 // hasParentElement reports whether a slash path has a ".." element.
@@ -167,12 +185,18 @@ func hasParentElement(p string) bool {
 	return false
 }
 
-// label is the path and range as the Check names them, without backticks.
+// label is the path and the ranges as the Check names them, without backticks,
+// for example `PATH:5-6,9`.
 func (d lineDeletion) label() string {
-	if d.from == d.to {
-		return fmt.Sprintf("%s:%d", d.path, d.from)
+	parts := make([]string, 0, len(d.ranges))
+	for _, r := range d.ranges {
+		if r.from == r.to {
+			parts = append(parts, strconv.Itoa(r.from))
+		} else {
+			parts = append(parts, fmt.Sprintf("%d-%d", r.from, r.to))
+		}
 	}
-	return fmt.Sprintf("%s:%d-%d", d.path, d.from, d.to)
+	return d.path + ":" + strings.Join(parts, ",")
 }
 
 // mutationEntries builds one entry per deletion (S697). For deletion n it
@@ -205,11 +229,11 @@ func (e *Engine) mutationEntry(ctx context.Context, rec runrec.Record, tmpDir st
 
 // buildMutationOverlay writes deletion n's copy under tmpDir/mutation/n and the
 // overlay tmpDir/overlay-mutation-n.json, then runs go vet on the overlay (S697,
-// split out in S949). It returns the first deleted line and the overlay file.
-// When the copy or overlay cannot be built, problem holds the reason and
-// overlayFile is empty; when go vet fails on the overlay, problem is `does not
-// build with those lines deleted: VET` and overlayFile is set. The worktree is
-// not written.
+// split out in S949). The copy lacks every range of d. It returns the first
+// deleted line (the first line of the first range) and the overlay file. When
+// the copy or overlay cannot be built, problem holds the reason and overlayFile
+// is empty; when go vet fails on the overlay, problem is `does not build with
+// those lines deleted: VET` and overlayFile is set. The worktree is not written.
 func (e *Engine) buildMutationOverlay(ctx context.Context, rec runrec.Record, tmpDir string, n int, d lineDeletion) (first, overlayFile, problem string) {
 	source := filepath.Join(rec.Worktree, filepath.FromSlash(d.path))
 	info, err := os.Lstat(source)
@@ -230,15 +254,23 @@ func (e *Engine) buildMutationOverlay(ctx context.Context, rec runrec.Record, tm
 	if lines[len(lines)-1] == "" {
 		lines = lines[:len(lines)-1]
 	}
-	if d.to > len(lines) {
-		return "", "", fmt.Sprintf("the file has %d lines", len(lines))
+	for _, r := range d.ranges {
+		if r.to > len(lines) {
+			return "", "", fmt.Sprintf("the file has %d lines", len(lines))
+		}
 	}
-	first = strings.TrimSpace(lines[d.from-1])
+	first = strings.TrimSpace(lines[d.ranges[0].from-1])
 	if runes := []rune(first); len(runes) > 80 {
 		first = string(runes[:80])
 	}
 	first = strings.NewReplacer("`", "'", "|", "/").Replace(first)
-	kept := append(append([]string{}, lines[:d.from-1]...), lines[d.to:]...)
+	var kept []string
+	next := 0
+	for _, r := range d.ranges {
+		kept = append(kept, lines[next:r.from-1]...)
+		next = r.to
+	}
+	kept = append(kept, lines[next:]...)
 	replacement := filepath.Join(tmpDir, "mutation", strconv.Itoa(n), filepath.FromSlash(d.path))
 	overlay := filepath.Join(tmpDir, fmt.Sprintf("overlay-mutation-%d.json", n))
 	if err := os.MkdirAll(filepath.Dir(replacement), 0o700); err != nil {
@@ -263,7 +295,7 @@ func (e *Engine) buildMutationOverlay(ctx context.Context, rec runrec.Record, tm
 func (e *Engine) implementerMutationEntries(ctx context.Context, rec runrec.Record, tmpDir string, start int, muts []reportedMutation) []string {
 	entries := make([]string, 0, len(muts))
 	for i, m := range muts {
-		d := lineDeletion{path: m.Path, from: m.From, to: m.To}
+		d := lineDeletion{path: m.Path, ranges: m.Ranges}
 		head := "- Implementer mutation `" + m.Test + "`"
 		label := "`" + d.label() + "`"
 		first, overlayFile, problem := e.buildMutationOverlay(ctx, rec, tmpDir, start+i, d)

@@ -21,25 +21,31 @@ func TestCheckLineDeletionsReadsAnchoredDeleteEntries(t *testing.T) {
 		want       []lineDeletion
 	}{
 		{"plain path", "- Mutation check: with internal/daemon/runner.go:86-88 deleted, go test fails",
-			[]lineDeletion{{"internal/daemon/runner.go", 86, 88}}},
+			[]lineDeletion{{"internal/daemon/runner.go", []lineRange{{86, 88}}}}},
 		{"backticks", "- With `internal/x/a.go:5-7` deleted, the tests go red",
-			[]lineDeletion{{"internal/x/a.go", 5, 7}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{5, 7}}}}},
 		{"single line", "- Delete internal/x/a.go:9 and run the tests",
-			[]lineDeletion{{"internal/x/a.go", 9, 9}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{9, 9}}}}},
 		{"leading dot slash", "- With `./internal/x/a.go:3` deleted, the tests go red",
-			[]lineDeletion{{"internal/x/a.go", 3, 3}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{3, 3}}}}},
 		{"continuation line", "- Mutation check: run the tests with\n  internal/x/a.go:2-3 deleted\n- Other entry",
-			[]lineDeletion{{"internal/x/a.go", 2, 3}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{2, 3}}}}},
 		{"same path and range twice", "- Delete internal/x/a.go:1-2, then delete internal/x/a.go:1-2 again\n- Deleting `internal/x/a.go:1-2` shows it",
-			[]lineDeletion{{"internal/x/a.go", 1, 2}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{1, 2}}}}},
 		{"same path other range", "- Delete internal/x/a.go:1-2 and internal/x/a.go:4",
-			[]lineDeletion{{"internal/x/a.go", 1, 2}, {"internal/x/a.go", 4, 4}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{1, 2}}}, {"internal/x/a.go", []lineRange{{4, 4}}}}},
 		{"two ranges in order", "- Deletes internal/x/b.go:7 and internal/x/a.go:1-2",
-			[]lineDeletion{{"internal/x/b.go", 7, 7}, {"internal/x/a.go", 1, 2}}},
+			[]lineDeletion{{"internal/x/b.go", []lineRange{{7, 7}}}, {"internal/x/a.go", []lineRange{{1, 2}}}}},
 		{"each delete word form", "- DELETING a.go:1\n- deletes b.go:2\n- Deleted c.go:3",
-			[]lineDeletion{{"a.go", 1, 1}, {"b.go", 2, 2}, {"c.go", 3, 3}}},
+			[]lineDeletion{{"a.go", []lineRange{{1, 1}}}, {"b.go", []lineRange{{2, 2}}}, {"c.go", []lineRange{{3, 3}}}}},
 		{"trailing punctuation", "- With (internal/x/a.go:5-6), deleted.",
-			[]lineDeletion{{"internal/x/a.go", 5, 6}}},
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{5, 6}}}}},
+		{"list of single lines", "- Delete internal/x/a.go:5,9",
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{5, 5}, {9, 9}}}}},
+		{"list of ranges", "- Delete internal/x/a.go:5-6,9-10",
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{5, 6}, {9, 10}}}}},
+		{"same list twice", "- Delete internal/x/a.go:5-6,9-10, then delete internal/x/a.go:5-6,9-10 again",
+			[]lineDeletion{{"internal/x/a.go", []lineRange{{5, 6}, {9, 10}}}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := checkLineDeletions(tc.body); !reflect.DeepEqual(got, tc.want) {
@@ -62,6 +68,9 @@ func TestCheckLineDeletionsIgnoresOtherEntries(t *testing.T) {
 		"from after to":          "- Delete internal/x/a.go:7-5",
 		"from zero":              "- Delete internal/x/a.go:0-5",
 		"single line zero":       "- Delete internal/x/a.go:0",
+		"list out of order":      "- Delete internal/x/a.go:9,5",
+		"list overlapping":       "- Delete internal/x/a.go:5-7,6",
+		"list from after to":     "- Delete internal/x/a.go:5,9-7",
 		"empty":                  "",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -78,7 +87,7 @@ func TestCheckLineDeletionsStopsAtTheLimit(t *testing.T) {
 		fmt.Fprintf(&body, "- Delete internal/x/a.go:%d\n", i)
 	}
 	got := checkLineDeletions(body.String())
-	if len(got) != baseOverlayLimit || got[len(got)-1].from != baseOverlayLimit {
+	if len(got) != baseOverlayLimit || got[len(got)-1].ranges[0].from != baseOverlayLimit {
 		t.Errorf("deletions = %d, last %+v; want %d ending at line %d", len(got), got[len(got)-1], baseOverlayLimit, baseOverlayLimit)
 	}
 }
@@ -229,6 +238,25 @@ func TestBaseOverlayMutationVetFailureOffersNoCommand(t *testing.T) {
 	}
 	if n := mutationVetCalls(h); n != 1 {
 		t.Errorf("vet calls = %d, want 1", n)
+	}
+}
+
+// A Check mutation with two ranges gives one entry and one overlay whose copy
+// lacks both ranges.
+func TestMutationEntryDeletesEveryRange(t *testing.T) {
+	const check = "- Delete internal/x/x.go:3,5"
+	h := mutationHarness(t, map[string]string{"internal/x/x.go": mutationSix}, 0, "internal/x/x_test.go")
+	tmp, body := mutationSection(t, h, check, "internal/x/x_test.go")
+	lines := mutationLines(body)
+	if len(lines) != 1 || !strings.Contains(lines[0], "`internal/x/x.go:3,5`") || strings.Count(lines[0], " test -overlay ") != 1 {
+		t.Fatalf("mutation lines = %q, want one with label internal/x/x.go:3,5 and one go test -overlay command", lines)
+	}
+	copied, err := os.ReadFile(filepath.Join(tmp, "mutation", "1", "internal", "x", "x.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "package x\n\nfunc B() {}\nfunc D() {}\n"; string(copied) != want {
+		t.Errorf("mutation copy = %q, want %q", copied, want)
 	}
 }
 

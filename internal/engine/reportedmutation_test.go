@@ -22,9 +22,19 @@ func TestParseReportedMutations(t *testing.T) {
 		unparsed []string
 	}{
 		{"range", "Mutation: TestA | internal/x/a.go:3-4 deleted | red",
-			[]reportedMutation{{Test: "TestA", Path: "internal/x/a.go", From: 3, To: 4}}, nil},
+			[]reportedMutation{{Test: "TestA", Path: "internal/x/a.go", Ranges: []lineRange{{3, 4}}}}, nil},
 		{"list marker subtest single line", "- Mutation: TestA/sub | internal/x/a.go:5 deleted | red",
-			[]reportedMutation{{Test: "TestA/sub", Path: "internal/x/a.go", From: 5, To: 5}}, nil},
+			[]reportedMutation{{Test: "TestA/sub", Path: "internal/x/a.go", Ranges: []lineRange{{5, 5}}}}, nil},
+		{"list of single lines", "Mutation: TestA | internal/x/a.go:5,9 deleted | red",
+			[]reportedMutation{{Test: "TestA", Path: "internal/x/a.go", Ranges: []lineRange{{5, 5}, {9, 9}}}}, nil},
+		{"list of ranges", "Mutation: TestA | internal/x/a.go:5-6,9-10 deleted | red",
+			[]reportedMutation{{Test: "TestA", Path: "internal/x/a.go", Ranges: []lineRange{{5, 6}, {9, 10}}}}, nil},
+		{"list out of order", "Mutation: TestA | internal/x/a.go:9,5 deleted | red",
+			nil, []string{"Mutation: TestA | internal/x/a.go:9,5 deleted | red"}},
+		{"list overlapping", "Mutation: TestA | internal/x/a.go:5-7,6 deleted | red",
+			nil, []string{"Mutation: TestA | internal/x/a.go:5-7,6 deleted | red"}},
+		{"list trailing comma", "Mutation: TestA | internal/x/a.go:5,9, deleted | red",
+			nil, []string{"Mutation: TestA | internal/x/a.go:5,9, deleted | red"}},
 		{"not a deletion", "Mutation: TestA | flipped the condition at internal/x/a.go:5 | red  \r",
 			nil, []string{"Mutation: TestA | flipped the condition at internal/x/a.go:5 | red"}},
 		{"test file", "Mutation: TestA | internal/x/a_test.go:5 deleted | red",
@@ -37,7 +47,7 @@ func TestParseReportedMutations(t *testing.T) {
 			nil, []string{"Mutation: TestA | internal/x/a.go:5 deleted | green"}},
 		{"not at line start", "The mutation table: Mutation: TestA | a.go:1 deleted | red", nil, nil},
 		{"duplicate dropped, order kept", "1. Mutation: TestB | b.go:2 deleted | red\n* Mutation: TestA | ./a.go:1 deleted | red\nMutation: TestB | b.go:2 deleted | red",
-			[]reportedMutation{{Test: "TestB", Path: "b.go", From: 2, To: 2}, {Test: "TestA", Path: "a.go", From: 1, To: 1}}, nil},
+			[]reportedMutation{{Test: "TestB", Path: "b.go", Ranges: []lineRange{{2, 2}}}, {Test: "TestA", Path: "a.go", Ranges: []lineRange{{1, 1}}}}, nil},
 		{"test name with a space", "Mutation: Test A | a.go:1 deleted | red", nil, []string{"Mutation: Test A | a.go:1 deleted | red"}},
 		{"four parts", "Mutation: TestA | a.go:1 deleted | red | extra", nil, []string{"Mutation: TestA | a.go:1 deleted | red | extra"}},
 	} {
@@ -56,7 +66,7 @@ func TestParseReportedMutationsStopsAtTheLimit(t *testing.T) {
 		fmt.Fprintf(&report, "Mutation: TestA | a.go:%d deleted | red\n", i)
 	}
 	muts, unparsed := parseReportedMutations(report.String())
-	if len(muts) != baseOverlayLimit || muts[len(muts)-1].From != baseOverlayLimit || len(unparsed) != 0 {
+	if len(muts) != baseOverlayLimit || muts[len(muts)-1].Ranges[0].from != baseOverlayLimit || len(unparsed) != 0 {
 		t.Errorf("mutations = %d, last %+v, unparsed %q; want %d ending at line %d", len(muts), muts[len(muts)-1], unparsed, baseOverlayLimit, baseOverlayLimit)
 	}
 }
@@ -256,6 +266,29 @@ func TestImplementerMutationUnparsedLinesAreListedAsWritten(t *testing.T) {
 	const unparsed = "ork could not build a command for these mutation lines (the shape is `Mutation: TEST | PATH:N-M deleted | red`). Read them as written:\n\n- Mutation: TestNewA | flipped the condition | red\n"
 	if !strings.Contains(body, unparsed) || strings.Index(body, overlayTestOnlyWant) < strings.Index(body, unparsed) {
 		t.Errorf("unparsed lines not listed before the test-only note: %s", body)
+	}
+}
+
+// An implementer mutation with two ranges gives one overlay and one -run command
+// whose copy lacks both ranges.
+func TestImplementerMutationEntriesDeleteEveryRange(t *testing.T) {
+	h := reportedHarness(t)
+	tmp, body := reportedSection(t, h, "run-ranges", "", []roleReport{{RoleImplementer, "Mutation: TestNewA | internal/x/x.go:3,5 deleted | red"}}, "internal/x/x_test.go")
+	lines := implementerMutationLines(body)
+	if len(lines) != 1 {
+		t.Fatalf("implementer mutation lines = %q, want one", lines)
+	}
+	t.Logf("checking entry: %s", lines[0])
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(filepath.Join(tmp, "overlay-mutation-1.json")) + " -count=1 -run TestNewA ./internal/x"
+	if !strings.Contains(lines[0], "`internal/x/x.go:3,5`") || !strings.Contains(lines[0], command) {
+		t.Errorf("implementer mutation line = %q, want label internal/x/x.go:3,5 and command %q", lines[0], command)
+	}
+	copied, err := os.ReadFile(filepath.Join(tmp, "mutation", "1", "internal", "x", "x.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "package x\n\nfunc B() {}\nfunc D() {}\n"; string(copied) != want {
+		t.Errorf("mutation copy = %q, want %q", copied, want)
 	}
 }
 
