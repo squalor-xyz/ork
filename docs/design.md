@@ -4316,8 +4316,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   `Package failed: PACKAGE` line per package that failed with no failed test,
   at most 150 lines (adj 815). It counts top-level tests only; a subtest is
   not counted. `--json` prints the same counts and names. It exits 1 when
-  go test does, and when go test cannot start. It is the one `ork api`
-  subcommand that runs a command; the others are read-only.
+  go test does, and when go test cannot start. It and `ork api run-split` are
+  the `ork api` subcommands that run a command; the others are read-only.
   `Bash(ork api *)` already allows it, so it needs no new permission. The
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
@@ -4333,6 +4333,22 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   symlink to a temporary directory and `GOTMPDIR` unset. It removes the link and
   its directory afterwards, prints a `TMPDIR: symlink to a temporary directory`
   line first (`symlink_tmpdir` in `--json`), and needs no new permission.
+
+  *Decided (adj 1379, adj 1381, S1380):* `ork api run-split CMD` runs CMD in the
+  worktree with no shell (`internal/cli/apirunsplit.go`, `apiRunSplit`). The
+  daemon's Claude round environment holds the role's Bash allowlist in
+  `ORK_ALLOWLIST` (*proposed*), one entry per line (`internal/daemon/runner.go`,
+  `claudeRunner`); a round with no allowlist holds none. CMD runs only when
+  `claude.ApprovalPolicy.Evaluate` allows the same command as a Bash call, so the
+  subcommand adds no power and no allowlist entry. A denied command prints
+  `not run:` and the reason and runs nothing. An admitted command prints
+  `stdout:` with its stdout lines, `stderr:` with its stderr lines and
+  `exit: N`, and exits 1 when N is not 0. A command killed by a signal or past its
+  30 minute timeout keeps the output it printed and prints `exit: -1`; in text
+  mode a `run-split:` line before the streams names the timeout. `--json` prints
+  one object with `stdout`, `stderr` and `exit` instead, when a `--json` comes
+  before CMD. A command that is not run or cannot start still prints its text
+  line, not an object. `ork api worktree` refuses it.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the

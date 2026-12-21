@@ -108,6 +108,22 @@ func TestAPIWorktreeRejectsDisallowedSub(t *testing.T) {
 	}
 }
 
+// TestAPIWorktreeRefusesRunSplit checks that run-split is refused as not a
+// read-only subcommand: a usage error, and go is never called (S1380).
+// ork:passes-on-base
+func TestAPIWorktreeRefusesRunSplit(t *testing.T) {
+	app := apiFixture(t)
+	bin, log, _ := fakeGoBuild(t, 0, "")
+	app.Tools.Go = bin
+	code, _, stderr := run(t, app, "api", "worktree", "run-split", "echo", "hi")
+	if code != ExitUsage || !strings.Contains(stderr, `"run-split" is not a read-only subcommand`) {
+		t.Fatalf("exit %d, stderr %q; want exit %d with a usage message", code, stderr, ExitUsage)
+	}
+	if _, err := os.Stat(log); !os.IsNotExist(err) {
+		t.Fatalf("go was called for run-split: %v", err)
+	}
+}
+
 // TestAPIWorktreeBuildFailure checks that a failed build exits 1, prints the
 // last 20 lines of its stderr (or says it printed none), does not run the inner
 // command, and that a go that cannot start also exits 1 (S1303, adj 1351).

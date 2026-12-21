@@ -2338,8 +2338,10 @@ func TestClaudeLocalEnvCapsBashOutput(t *testing.T) {
 				}
 			}
 			runner := claudeRunner{env: base, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
-				if !reflect.DeepEqual(s.Env, want) {
-					t.Errorf("environment %v, want %v", s.Env, want)
+				// S1380: a read-only round also holds ORK_ALLOWLIST, which the caps do not touch.
+				env := slices.DeleteFunc(slices.Clone(s.Env), func(e string) bool { return strings.HasPrefix(e, "ORK_ALLOWLIST=") })
+				if !reflect.DeepEqual(env, want) {
+					t.Errorf("environment %v, want %v", env, want)
 				}
 				return claude.Round{Class: claude.ClassOK}, nil
 			}}
@@ -2503,6 +2505,43 @@ func TestClaudeRoundEnvNamesCitedPaths(t *testing.T) {
 					return claude.Round{Class: claude.ClassOK}, nil
 				}}
 				req := engine.Request{Vendor: vendor, TempDir: t.TempDir(), ReadOnly: true, CitedPaths: paths}
+				if _, err := runner.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+// S1380 (adj 1379): a Claude round's environment holds ORK_ALLOWLIST, the role's
+// allowlist with one entry per line, for a cloud and a local role. A round with
+// no allowlist holds none, even when the environment it inherits names one.
+func TestRunnerAllowlistEnv(t *testing.T) {
+	allow := []string{"Read", "Bash(echo *)"}
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, list := range [][]string{allow, nil} {
+			name := vendor
+			if list == nil {
+				name += "/none"
+			}
+			t.Run(name, func(t *testing.T) {
+				want := []string{}
+				if list != nil {
+					want = []string{"ORK_ALLOWLIST=" + strings.Join(allow, "\n")}
+				}
+				runner := claudeRunner{env: []string{"KEY=value", "ORK_ALLOWLIST=stale"}, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					var got []string
+					for _, entry := range s.Env {
+						if strings.HasPrefix(entry, "ORK_ALLOWLIST=") {
+							got = append(got, entry)
+						}
+					}
+					if !slices.Equal(got, want) {
+						t.Errorf("environment %q, want %q", got, want)
+					}
+					return claude.Round{Class: claude.ClassOK}, nil
+				}}
+				req := engine.Request{Vendor: vendor, TempDir: t.TempDir(), Allowlist: list}
 				if _, err := runner.Run(context.Background(), req); err != nil {
 					t.Fatal(err)
 				}

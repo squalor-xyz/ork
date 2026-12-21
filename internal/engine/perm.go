@@ -64,7 +64,8 @@ func SpecCheckHelpAllowlist(cmd string) []string {
 // adds no allowlist entry (S2073). `ork api worktree SUB ARGS` builds the
 // worktree's cmd/ork in a temporary directory, runs `ork api SUB ARGS` with it
 // and removes the directory; it adds no flag and no allowlist entry (S1303, adj
-// 1351).
+// 1351). `ork api run-split CMD` runs CMD in the worktree only when this list
+// admits the same command, so it adds no entry of its own (S1380, adj 1379).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",

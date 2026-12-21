@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "tests", "config", "pyinspect", "color", "worktree"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "tests", "config", "pyinspect", "color", "worktree", "run-split"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -79,9 +79,12 @@ func (m *matchFlags) Set(s string) error {
 // contrast ratio; it is pure Go and read-only. `ork api worktree SUB ARGS`
 // (S1303, adj 1351) builds the worktree's cmd/ork into a temporary directory and
 // runs `ork api SUB ARGS` with that binary; SUB is one read-only subcommand and
-// the flags pass through. None dials the daemon.
-// All but tests are read-only; tests runs `go test` and is the one subcommand
-// that is not read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
+// the flags pass through. None dials the daemon. `ork api run-split CMD` (S1380,
+// adj 1379, adj 1381) runs CMD in the worktree with no shell, only when the role's
+// allowlist in ORK_ALLOWLIST admits the same command, and prints its stdout,
+// stderr and exit code apart; it adds no allowlist entry and does not dial the daemon.
+// All but tests and run-split are read-only; tests runs `go test` and run-split
+// runs CMD, so neither is read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
 // with TMPDIR set to a symlink that it makes and removes. Outline, sym, refs,
 // files, changed, moved and tests print at most 150 lines. Spec prints the whole slice. Outline and refs accept --match
 // to filter item names and enclosing names, respectively (S1076). Outline takes
@@ -126,6 +129,34 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 		}
 		return a.apiWorktree(ctx, o, root, inner)
+	}
+	if sub == "run-split" {
+		// Only the flags before CMD are parsed (S1380): the first word starts CMD,
+		// and its own flags pass through. A -- ends the flags and is not CMD.
+		lead := 0
+		for lead < len(rest) && len(rest[lead]) > 1 && rest[lead][0] == '-' {
+			lead++
+			if rest[lead-1] == "--" {
+				break
+			}
+		}
+		// The root command sets o.json from a --json anywhere in the line. BoolVar
+		// with the default false resets it, so only a --json before CMD counts and
+		// the command's own --json passes through (S1380).
+		rflags := flag.NewFlagSet("api run-split", flag.ContinueOnError)
+		rflags.BoolVar(&o.json, "json", false, "print JSON")
+		if _, err := parse(rflags, rest[:lead]); err != nil {
+			return o.usage("api run-split: %v", err)
+		}
+		words := rest[lead:]
+		if len(words) == 0 {
+			return apiUsage(o, "api run-split needs a CMD")
+		}
+		root, err := a.getwd()
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return a.apiRunSplit(ctx, o, root, words)
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")

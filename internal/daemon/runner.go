@@ -207,6 +207,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if len(req.CitedPaths) > 0 {
 		env = roleEnv(env, map[string]string{citedPathsEnv: strings.Join(req.CitedPaths, "\n")})
 	}
+	// A round with no allowlist must hold no ORK_ALLOWLIST, even one it inherited.
+	if len(allowlist) > 0 {
+		env = roleEnv(env, map[string]string{allowlistEnv: strings.Join(allowlist, "\n")})
+	} else {
+		env = slices.DeleteFunc(slices.Clone(env), func(entry string) bool { return strings.HasPrefix(entry, allowlistEnv+"=") })
+	}
 	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, CitedPaths: req.CitedPaths, WriteDir: writeDir, WriteTMP: writeTMP, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
@@ -543,6 +549,12 @@ const refsDirEnv = "ORK_REFS_DIR"
 // can read them (S1135, adj 1273). The name is *proposed*. internal/cli declares
 // the same name.
 const citedPathsEnv = "ORK_CITED_PATHS"
+
+// allowlistEnv names the role's Bash allowlist, one entry per line, in a Claude
+// round's environment, so `ork api run-split` runs a command only when that
+// allowlist admits it (S1380, adj 1379). The name is *proposed*. internal/cli
+// declares the same name.
+const allowlistEnv = "ORK_ALLOWLIST"
 
 // roleEnv returns base (the process environment when nil) with each named
 // variable set to the given value, replacing every inherited entry of that
