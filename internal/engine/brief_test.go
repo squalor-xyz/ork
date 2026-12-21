@@ -944,9 +944,9 @@ func TestBriefTempDirGrantSentences(t *testing.T) {
 	}
 }
 
-// A Claude reviewer or gate with a process temp dir is told it may run its own
-// Python script there in isolated mode (adj 1268, S1130). The architect and the
-// other vendors get no such sentence.
+// A Claude reviewer, gate, spec check or spec draft with a process temp dir is
+// told it may run its own Python script there in isolated mode (adj 1268, S1130,
+// adj 1390, adj 1391). The architect and the other vendors get no such sentence.
 func TestBriefTempPythonSentence(t *testing.T) {
 	const sentence = "python3 -I TMPDIR/SCRIPT.py"
 	for _, tc := range []struct {
@@ -961,6 +961,12 @@ func TestBriefTempPythonSentence(t *testing.T) {
 		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
 		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
 		{"grok gate", "grok", RoleGate, "/state/t/r1/gate-1", false},
+		{"cloud spec check", "claude", RoleSpecCheck, "/state/t/r1/spec-check-1", true},
+		{"local spec check", "claude-local", RoleSpecCheck, "/state/t/r1/spec-check-1", true},
+		{"cloud spec draft", "claude", RoleSpecDraft, "/state/t/r1/spec-draft-1", true},
+		{"local spec draft", "claude-local", RoleSpecDraft, "/state/t/r1/spec-draft-1", true},
+		{"spec check without a process temp dir", "claude", RoleSpecCheck, "", false},
+		{"codex spec check", "codex", RoleSpecCheck, "/state/t/r1/spec-check-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()

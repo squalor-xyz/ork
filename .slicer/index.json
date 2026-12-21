@@ -68816,10 +68816,25 @@
       "id": "S1397",
       "title": "allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim",
       "short_title": "allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cb321442-ace7-46c7-b8cb-f5f7fdf230c7",
+          "kind": "",
+          "text": "**2026-12-21** — Spec check and spec draft roles get the temp-dir write grant and the `python3 -I TMPDIR/SCRIPT.py` grant on claude and claude-local, as adj 1390 and 1391 decide; inline python3 -c stays denied and no other role gains a grant.",
+          "created_at": "2026-12-21T14:58:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -68837,17 +68852,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1398",
       "title": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state",
       "short_title": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f6c719bf-c401-47fe-8bdb-b117bf246558",
+          "kind": "",
+          "text": "**2026-12-21** — The UI pass brief flags output strings that a changed internal/tui source adds when internal/tui/render_views_test.go is unchanged, and lists the existing TUI render fixtures (adj 1392).",
+          "created_at": "2026-12-21T14:52:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -68865,7 +68895,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -69116,7 +69146,7 @@
       "id": "S1404",
       "title": "list the spec's \"Not covered\" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them",
       "short_title": "list the spec's \"Not covered\" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -69133,7 +69163,7 @@
         "key": "tool-feedback-ork-800c421f",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Subsumed by landed S1403 (adj 1393)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -69204,7 +69234,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f2878060-da57-424f-aed4-68779a3da9b8",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T13:50:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -69232,7 +69277,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fc18915b-91e5-4901-9f20-93dd6ebf334c",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T13:50:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

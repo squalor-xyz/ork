@@ -917,6 +917,30 @@ func TestSpecDraftIgnoresNoneAndMarkedKeyLines(t *testing.T) {
 	}
 }
 
+// The spec draft's role request names its process temp dir, so the claude
+// runner can apply the temp-dir write grant (adj 1391).
+func TestSpecDraftRequestProcessTempDir(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	if _, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}}); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) == 0 {
+		t.Fatal("the spec draft ran no role")
+	}
+	for _, req := range reqs {
+		if req.TMPDir == "" || req.TMPDir != req.TempDir {
+			t.Errorf("TMPDir = %q, want the temp dir %q", req.TMPDir, req.TempDir)
+		}
+		if !strings.Contains(req.Brief, "python3 -I TMPDIR/SCRIPT.py") {
+			t.Error("the brief does not name the temp-dir Python form")
+		}
+	}
+}
+
 func implementDraftReport(implement string) string {
 	report := strings.Replace(draftReport, "- `internal/a/a.go`", "unchanged", 1)
 	return strings.Replace(report, "1. Do it.\n\n### Detail\nA level-three heading stays inside the section.", implement, 1)

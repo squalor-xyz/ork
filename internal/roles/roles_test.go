@@ -556,24 +556,30 @@ func TestSpecCheckPromptJudgesNotesRecordedAfterTheSpec(t *testing.T) {
 	}
 }
 
-// The spec check, spec draft and carve rounds get no write grant (adj 1239), and
-// ork saves their report from the final message, so their prompts say they may
-// write no file.
+// The carve round gets no write grant (adj 1239), and ork saves its report from
+// the final message, so its prompt says it may write no file. The spec check and
+// spec draft may write scratch files under their temp dir (adj 1390, adj 1391).
 func TestSpecRoundPromptsClaimNoScratchWrites(t *testing.T) {
 	all := prompts(t)
-	for _, c := range []struct{ name, text string }{
-		{"spec-check", all["spec-check"]},
-		{"spec-draft", all["spec-draft"]},
-		{"carve", CarvePrompt()},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			if !has(c.text, "You may write no file: ork saves your report from your final message.") {
-				t.Errorf("%s does not say it may write no file", c.name)
+	t.Run("carve", func(t *testing.T) {
+		text := CarvePrompt()
+		if !has(text, "You may write no file: ork saves your report from your final message.") {
+			t.Error("carve does not say it may write no file")
+		}
+		for _, bad := range []string{"scratch files", "The only files you may write"} {
+			if has(text, bad) {
+				t.Errorf("carve prompt says %q", bad)
 			}
-			for _, bad := range []string{"scratch files", "The only files you may write"} {
-				if has(c.text, bad) {
-					t.Errorf("%s prompt says %q", c.name, bad)
-				}
+		}
+	})
+	for _, name := range []string{"spec-check", "spec-draft"} {
+		t.Run(name, func(t *testing.T) {
+			text := all[name]
+			if has(text, "You may write no file") {
+				t.Errorf("%s still says it may write no file", name)
+			}
+			if !has(text, "The only files you may write are scratch files in {{temp_dir}}") {
+				t.Errorf("%s does not say its only writes are scratch files in its temp dir", name)
 			}
 		})
 	}

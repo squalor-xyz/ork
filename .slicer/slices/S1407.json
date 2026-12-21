@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1402, project ork, item S1402:\n\nthe absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path\n\nEvidence: S1402 brief flags `/^-` from `awk '/^- \\*\\*Drain\\.\\*\\*/,...'` as an absolute path outside the worktree, while the same brief classifies that line as a Check command ork runs"
+      "body": "The absolute-path scan in the spec-check brief (`absPathCommandFindings`, `internal/engine/abspathcmds.go`) walks every word of a backticked span. It trims quotes and tests `filepath.IsAbs`. For `awk '/^- \\*\\*Drain\\.\\*\\*/,...'` the word `'/^-` becomes `/^-`, which the scan reads as an absolute path outside the worktree. Spec check of S1402 saw this: the \"Absolute paths in commands\" section flagged `/^-`, while the same brief lists that line as a Check command ork runs. The flag is wrong, and it makes the spec writer rework a command that is fine.\n\nThe fix skips words that sit inside the quoted program text of an `awk`, `gawk` or `sed` command. A quoted word in any other command, such as `git -C '/var/x' status`, is still checked. An unquoted path after an awk or sed program, such as the file argument, is still checked."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/abspathcmds.go`\n- `internal/engine/abspathcmds_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestAbsPathCommandFindings, new case \"awk program text\": the span `awk '/^- \\*\\*Drain\\.\\*\\*/,/^- x/' docs/a.md` in a Check section gives no finding.\n- TestAbsPathCommandFindings, new case \"sed program text\": the span `sed -n '/a/,/b/p' docs/a.md` gives no finding.\n- TestAbsPathCommandFindings, new case \"awk path argument\": the span `awk '/^- x/' /etc/x` still gives the finding for `/etc/x`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `absPathCommandFindings` (`internal/engine/abspathcmds.go`), when the first word of the span is `awk`, `gawk` or `sed`, track an open quote while walking the words. A word that starts with `'` or `\"` opens a quote. It closes in the same word if the word is longer than one character and ends with the same quote. Otherwise it closes at the first later word that ends with that quote. Skip every word from the opening word to the closing word, both included, before the trim and `filepath.IsAbs` test.\n2. Leave the walk for every other command as it is, so `git -C '/var/x' status` and `-coverprofile=/tmp/c.out` still give findings. Add a line to the function's doc comment that cites S1407.\n3. Add the three cases from Failing tests to the table in `TestAbsPathCommandFindings` in `internal/engine/abspathcmds_test.go`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec whose Check holds an awk or sed command with a regex such as /^- in its quoted program gets no \"Absolute paths in commands\" finding for it. A real absolute path in any command is still flagged.\n\n- `go -C DIR test -v -run TestAbsPathCommandFindings ./internal/engine`\n- `go -C DIR test -v -run TestSpecCheckBriefListsAbsolutePathCommands ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

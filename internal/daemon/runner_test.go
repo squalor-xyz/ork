@@ -682,9 +682,9 @@ func TestClaudeLocalArgvEditRulesAreInTheApprovalHook(t *testing.T) {
 	}
 }
 
-// A reviewer, architect or gate may write its process temp dir (S510, S931,
-// S966, adj 982). On claude-local the approval hook gets the same rules,
-// because the hook decides there.
+// A reviewer, architect, gate, spec check or spec draft may write its process
+// temp dir (S510, S931, S966, adj 982, adj 1390, adj 1391). On claude-local the
+// approval hook gets the same rules, because the hook decides there.
 func TestClaudeRunnerGivesTheReviewerArchitectAndGateATMPDirWriteGrant(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	rules := claude.EditRules(tmp)
@@ -701,8 +701,12 @@ func TestClaudeRunnerGivesTheReviewerArchitectAndGateATMPDirWriteGrant(t *testin
 		{"cloud architect", "claude", engine.RoleArchitect, tmp, true, true},
 		{"local architect", "claude-local", engine.RoleArchitect, tmp, true, true},
 		{"architect without a process temp dir", "claude", engine.RoleArchitect, "", true, false},
-		{"spec check", "claude", engine.RoleSpecCheck, tmp, true, false},
-		{"spec draft", "claude", engine.RoleSpecDraft, tmp, true, false},
+		{"cloud spec check", "claude", engine.RoleSpecCheck, tmp, true, true},
+		{"local spec check", "claude-local", engine.RoleSpecCheck, tmp, true, true},
+		{"spec check without a process temp dir", "claude", engine.RoleSpecCheck, "", true, false},
+		{"cloud spec draft", "claude", engine.RoleSpecDraft, tmp, true, true},
+		{"local spec draft", "claude-local", engine.RoleSpecDraft, tmp, true, true},
+		{"spec draft without a process temp dir", "claude", engine.RoleSpecDraft, "", true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var spec claude.Spec
@@ -778,9 +782,10 @@ func TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites(t *testing.T) {
 	}
 }
 
-// The temp-dir Python grant (adj 1268, S1130) goes to a read-only reviewer and
-// gate with a process temp dir, on claude or claude-local. The hook allowlist
-// holds it on claude-local. The architect gets none.
+// The temp-dir Python grant (adj 1268, S1130) goes to a read-only reviewer,
+// gate, spec check (adj 1390) and spec draft (adj 1391) with a process temp
+// dir, on claude or claude-local. The hook allowlist holds it on claude-local.
+// The architect, the UI pass and a role with no process temp dir get none.
 func TestClaudeRunnerGivesReviewerAndGateTheTempPython(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	const entry = "Bash(python3 -I " + tmp + "/*)"
@@ -793,7 +798,10 @@ func TestClaudeRunnerGivesReviewerAndGateTheTempPython(t *testing.T) {
 			{"without TMPDir", engine.RoleReviewer, "", true, false},
 			{"gate", engine.RoleGate, tmp, true, true},
 			{"architect", engine.RoleArchitect, tmp, true, false},
-			{"spec check", engine.RoleSpecCheck, tmp, true, false},
+			{"spec check", engine.RoleSpecCheck, tmp, true, true},
+			{"spec check without TMPDir", engine.RoleSpecCheck, "", true, false},
+			{"spec draft", engine.RoleSpecDraft, tmp, true, true},
+			{"spec draft without TMPDir", engine.RoleSpecDraft, "", true, false},
 			{"UI pass", engine.RoleUI, tmp, true, false},
 			{"write reviewer", engine.RoleReviewer, tmp, false, false},
 		} {
