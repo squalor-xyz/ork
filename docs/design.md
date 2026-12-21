@@ -3433,6 +3433,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     in Files (`internal/engine/clirenderbodies.go`, `cliRenderBodyFindings`).
     The list is advisory.
 
+    (S1368, *proposed*): when a slice's `Deleted symbols:` line names a Go symbol
+    and a listed non-test `.go` file declares it, the spec check brief lists each
+    line of a Go file in that directory, `_test.go` files included, that holds the
+    name and is not in Files, under `## Deleted symbol references`, in path and
+    line order. The list is advisory
+    (`internal/engine/deletedsymbols.go`, `deletedSymbolFindings`).
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`

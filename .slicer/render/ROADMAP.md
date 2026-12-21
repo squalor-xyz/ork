@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2158 items · — 454 · done 1157 · retired 547
+2158 items · — 453 · done 1158 · retired 547
 
 ## v1.6
 
@@ -151,7 +151,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 97 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | — |
 | 98 | [S1366](slices/S1366.md) | warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files |  | - |  | duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 99 | [S1367](slices/S1367.md) | the check that flags proposed text citing a decided record should skip an Implement line that quotes an existing paragraph's opening only to place new text (an "after the paragraph that starts" pattern) |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1106 | retired |
-| 100 | [S1368](slices/S1368.md) | when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files |  | - |  |  | — |
+| 100 | [S1368](slices/S1368.md) | when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files |  | - |  |  | done |
 | 101 | [S1369](slices/S1369.md) | do not treat code-style identifiers in a slice lead (such as a config or Python function name in backticks) as adj keys in the Cited decisions check |  | - |  | duplicate of S1294 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 102 | [S1370](slices/S1370.md) | For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 103 | [S1372](slices/S1372.md) | when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output |  | - |  | discovered from S983 | — |

@@ -96,6 +96,11 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    Removed phrases: "open question", "design.md section 10". The line names the old
    strings in double quotes, so ork lists the guidance lines that still contain them,
    and the lines that later commits add.
+   A step that deletes a Go symbol also gets one line that starts with
+   `Deleted symbols:`, with no list marker or step number. The line names each
+   symbol in backticks, for example Deleted symbols: `repr`, `Parser.next`. ork
+   lists the Go files of the declaring package that still use the symbol and are
+   not in Files, so the spec can name them in Files.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 

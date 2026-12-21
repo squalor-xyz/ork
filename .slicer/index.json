@@ -67357,7 +67357,7 @@
       "id": "S1368",
       "title": "when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files",
       "short_title": "when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -67374,6 +67374,20 @@
           "retracted_by": "Jon Robbins",
           "retracted_at": "2026-12-21T02:38:27Z",
           "retracted_reason": "Filed on the wrong item; belongs to S2156."
+        },
+        {
+          "id": "10a3b34e-7797-4767-a8ef-1051a2c3280d",
+          "kind": "",
+          "text": "**2026-12-21** — the spec check lists each Go file of a deleted symbol's declaring directory, _test.go included, that still uses the symbol and is not in Files, under Deleted symbol references; the full suite is green.",
+          "created_at": "2026-12-21T05:17:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -67393,7 +67407,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

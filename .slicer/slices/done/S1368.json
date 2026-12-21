@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/deletedsymbols.go` (new)\n- `internal/engine/deletedsymbols_test.go` (new)\n- `internal/engine/speccheck.go:539`\n- `internal/roles/prompts/spec-draft.md:90`\n- `internal/roles/testdata/golden/spec-draft.md:90`\n- `docs/design.md:3426`"
+      "body": "- `internal/engine/deletedsymbols.go` (new)\n- `internal/engine/deletedsymbols_test.go` (new)\n- `internal/engine/speccheck.go:539`\n- `internal/roles/prompts/spec-draft.md:94`\n- `internal/roles/testdata/golden/spec-draft.md:94`\n- `docs/design.md:3428`"
     },
     {
       "heading": "Failing tests",

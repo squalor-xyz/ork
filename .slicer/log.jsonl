@@ -19955,3 +19955,7 @@
 {"when": "2026-12-21T04:18:03Z", "item": "S1358", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-21T04:26:33Z", "item": "S1358", "action": "note", "from": "", "to": "", "note": "the spec-draft prompt tells the drafter that a Check which g", "by": "Jon Robbins"}
 {"when": "2026-12-21T04:26:34Z", "item": "S1358", "action": "status", "from": "started", "to": "done", "note": "the spec-draft prompt tells the drafter that a Check which greps for a removed or renamed symbol must search the whole tree, not one package; the prompt golden is rewritten and reviewed, and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-12-21T04:51:01Z", "item": "S1368", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T04:51:04Z", "item": "S1368", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T05:17:46Z", "item": "S1368", "action": "note", "from": "", "to": "", "note": "the spec check lists each Go file of a deleted symbol's decl", "by": "Jon Robbins"}
+{"when": "2026-12-21T05:17:46Z", "item": "S1368", "action": "status", "from": "started", "to": "done", "note": "the spec check lists each Go file of a deleted symbol's declaring directory, _test.go included, that still uses the symbol and is not in Files, under Deleted symbol references; the full suite is green.", "by": "Jon Robbins"}
