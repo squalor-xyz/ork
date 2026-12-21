@@ -1,0 +1,39 @@
+{
+  "id": "S2153",
+  "title": "Make `ork api worktree --json` report build failures as JSON",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261220-233844-aec07c09 for S1303 (discovered from S1303):\n\nMake `ork api worktree --json` report build failures as JSON\nCONFIRMED in code. `o.json` is set when `--json` appears anywhere in the arguments (cli.go:707). A failed build still prints plain text to stdout (`go build exited N; last N stderr lines:`, apiworktree.go:45-55), so a JSON reader gets text it cannot parse. `ork api tests` behaves the same way (apitests.go:249, 259), so this follows existing practice and is not a fix for this slice.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nAlso reported by the reviewer in round 1."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

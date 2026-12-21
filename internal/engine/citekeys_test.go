@@ -56,6 +56,19 @@ func TestDecisionIDsReadsListContinuations(t *testing.T) {
 	}
 }
 
+// TestDecisionIDsIgnoresDecidedRecordPhrase is a guard: "decided record 12" is
+// not a citation, because only "adj" and "decision" are read before a number
+// (S1306). The same text with "adj 7" added still reads 7.
+// ork:passes-on-base
+func TestDecisionIDsIgnoresDecidedRecordPhrase(t *testing.T) {
+	if got := decisionIDs("roles.helper-bound (decided record 12)"); got != nil {
+		t.Errorf("decisionIDs(decided record 12) = %q, want nil", got)
+	}
+	if got, want := decisionIDs("roles.helper-bound (decided record 12, adj 7)"), []string{"7"}; !slices.Equal(got, want) {
+		t.Errorf("decisionIDs with adj 7 = %q, want %q", got, want)
+	}
+}
+
 func TestProposedCitedLinesSkipDates(t *testing.T) {
 	got := proposedCitedLines([]decisionLine{{"docs/x.md", "*proposed* (decision 2026-11-17, adj 42)"}})
 	if len(got) != 1 {
@@ -189,6 +202,23 @@ func TestSpecCitedDecisionsKeepsAnIDCitedOutsideBackticksToo(t *testing.T) {
 	// A backticked key such as `changelog.correct-entry` is still checked.
 	if !slices.Contains(*checked, "changelog.correct-entry") {
 		t.Errorf("check did not call changelog.correct-entry: %v", *checked)
+	}
+}
+
+// TestSpecCitedDecisionsIgnoresDecidedRecordPhrase is a guard: a phrase such as
+// "decided record 12" in a Failing tests body (a fixture description) is not a
+// cited adj id, so show is never called for 12 and the section does not list
+// adj 12 (S1306).
+// ork:passes-on-base
+func TestSpecCitedDecisionsIgnoresDecidedRecordPhrase(t *testing.T) {
+	check, show, _, shown := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Failing tests", Body: "- TestX: roles.helper-bound (decided record 12)"}), check, show)
+	t.Log("phrase test ran")
+	if slices.Contains(*shown, 12) {
+		t.Errorf("show called for 12, want no call: %v", *shown)
+	}
+	if sec != nil && strings.Contains(sec.Body, "adj 12") {
+		t.Errorf("section lists adj 12:\n%s", sec.Body)
 	}
 }
 
