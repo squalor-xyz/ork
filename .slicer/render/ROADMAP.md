@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 458 · done 1150 · retired 547
+2155 items · — 457 · done 1151 · retired 547
 
 ## v1.6
 
@@ -130,7 +130,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 76 | [S1332](slices/S1332.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json |  | - |  | Moot: slicer-go parity/ is deleted (slicer-go adj 7); adj 1359. | retired |
 | 77 | [S1333](slices/S1333.md) | let `ork api outline` and `ork api sym` read the read-only reference checkout the brief names |  | - |  | duplicate of S1321 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 78 | [S1334](slices/S1334.md) | When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 79 | [S1337](slices/S1337.md) | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted |  | - |  |  | — |
+| 79 | [S1337](slices/S1337.md) | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted |  | - |  |  | done |
 | 80 | [S1338](slices/S1338.md) | the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox |  | - |  | duplicate of S1419 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1322 | retired |
 | 81 | [S1339](slices/S1339.md) | the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it |  | - |  | Done by S1766 (adj 1361). · discovered from S1289 | retired |
 | 82 | [S1340](slices/S1340.md) | let ork api outline read .js files, since the dashboard script is the main UI file for dashboard slices |  | - |  | Already satisfied: ork api outline reads .js files (adj 1362). · discovered from S1289 | retired |
