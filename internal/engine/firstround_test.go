@@ -164,24 +164,105 @@ func TestFallbackFirstRoundSaysStarted(t *testing.T) {
 	}
 }
 
-func firstRoundBriefForStatus(t *testing.T, status string) string {
+// firstImplementerBrief runs the harness to its first rest and returns the
+// implementer's brief.
+func firstImplementerBrief(t *testing.T, routesFor func(P, W string) []clitest.Route) string {
 	t.Helper()
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--untracked-files=normal", "--porcelain=v1", "-z"}, Stdout: status}}
-		}
-	})
+	h := newHarness(t, func(o *harnessOpts) { o.routesFor = routesFor })
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, req := range h.runner.requests() {
 		if req.Role == RoleImplementer {
-			_, body, ok := strings.Cut(req.Brief, "## Round\n\n")
-			if !ok {
-				t.Fatal("missing Round section")
-			}
-			body, _, _ = strings.Cut(body, "\n\n## ")
-			return strings.TrimSpace(body)
+			return req.Brief
 		}
 	}
 	t.Fatal("missing implementer request")
 	return ""
+}
+
+func firstRoundBriefForStatus(t *testing.T, status string) string {
+	t.Helper()
+	brief := firstImplementerBrief(t, func(P, W string) []clitest.Route {
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--untracked-files=normal", "--porcelain=v1", "-z"}, Stdout: status}}
+	})
+	body, ok := briefSection(brief, "Round")
+	if !ok {
+		t.Fatal("missing Round section")
+	}
+	return strings.TrimSpace(body)
+}
+
+// S1385: the body names the product paths an earlier run committed on the slice
+// branch, drops tracking paths, and caps the listing.
+func TestCommittedBranchBody(t *testing.T) {
+	long := make([]string, 25)
+	for i := range long {
+		long[i] = fmt.Sprintf("path-%02d", i)
+	}
+	want := func(listing string) string {
+		return "Earlier commits on this slice branch already change these paths:\n\n```\n" + listing + "```\n\nRead them with `git diff` against the merge base before you write tests. Some of the failing tests may already pass, so run them first, and write only the tests and code still missing."
+	}
+	for _, tc := range []struct {
+		name  string
+		paths []string
+		want  string
+	}{
+		{"none", nil, ""},
+		{"tracking only", []string{".slicer/index.json", "sub/.slicer/log.jsonl"}, ""},
+		{"one", []string{".slicer/index.json", "internal/engine/pretool.go"}, want("internal/engine/pretool.go\n")},
+		{"limited", long, want(strings.Join(long[:20], "\n") + "\n... and 5 more\n")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := committedBranchBody(tc.paths); got != tc.want {
+				t.Fatalf("committed body = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// S1385: earlier commits on the slice branch are named in their own section,
+// and the Round body stays the clean first-round text.
+func TestFirstRoundBriefNamesCommittedWork(t *testing.T) {
+	brief := firstImplementerBrief(t, func(P, W string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+			{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "base", "HEAD"}, Stdout: "internal/engine/pretool.go\x00"},
+		}
+	})
+	if round, ok := briefSection(brief, "Round"); !ok || strings.TrimSpace(round) != cleanFirstRound {
+		t.Fatalf("Round body = %q, want %q", round, cleanFirstRound)
+	}
+	committed, ok := briefSection(brief, "Committed work")
+	if !ok {
+		t.Fatalf("brief lacks Committed work:\n%s", brief)
+	}
+	if !strings.Contains(committed, "```\ninternal/engine/pretool.go\n```") {
+		t.Fatalf("Committed work does not list the path:\n%s", committed)
+	}
+}
+
+// ork:passes-on-base
+// S1385: with no committed product paths, or a failed git read, the first-round
+// brief has no Committed work section.
+func TestFirstRoundBriefOmitsCommittedWorkWhenNone(t *testing.T) {
+	for _, tc := range []struct {
+		name, mergeBaseOut, diffOut string
+		mergeBaseExit, diffExit     int
+	}{
+		{"none", "base\n", "", 0, 0},
+		{"tracking only", "base\n", ".slicer/index.json\x00", 0, 0},
+		{"merge base fails", "", "", 1, 0},
+		{"diff fails", "base\n", "internal/engine/pretool.go\x00", 0, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			brief := firstImplementerBrief(t, func(P, W string) []clitest.Route {
+				return []clitest.Route{
+					{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: tc.mergeBaseOut, Exit: tc.mergeBaseExit},
+					{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "base", "HEAD"}, Stdout: tc.diffOut, Exit: tc.diffExit},
+				}
+			})
+			if strings.Contains(brief, "## Committed work") {
+				t.Fatalf("brief has a Committed work section:\n%s", brief)
+			}
+		})
+	}
 }

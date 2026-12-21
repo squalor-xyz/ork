@@ -622,6 +622,11 @@ func TestBaseOverlayAndUntestedCallSitesShareOneBranchRead(t *testing.T) {
 			// Reused setup also reads the base branch before roles (S1021).
 			want++
 		}
+		if args[2] != "ls-files" {
+			// The first round reads the merge base and the branch for the Committed
+			// work section (S1385). It reads no untracked files.
+			want++
+		}
 		if reads := h.calls("git", args...); len(reads) != want {
 			t.Errorf("git %v: %d reads for %d implementer, %d reviewer and %d gate rounds, want %d including setup", args, len(reads), implementers, reviewers, gates, want)
 		}

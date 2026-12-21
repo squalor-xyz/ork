@@ -3093,7 +3093,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     before the round and lists those paths (at most 20). It says the slice is
     already started when slicer's status is `started`, not started when it is
     `open`, or to check `slicer show` otherwise. It asks the implementer to read
-    the diff and finish the slice. *Proposed (S1336):* a later attempt of the same first round (a fallback row, a retry or a resume) whose slice is `started` is told an earlier attempt started it;
+    the diff and finish the slice. *Proposed (S1385):* when the slice branch already commits product changes against the merge base, the first round also gets a `## Committed work` section that names those paths (at most 20) and says some failing tests may already pass. *Proposed (S1336):* a later attempt of the same first round (a fallback row, a retry or a resume) whose slice is `started` is told an earlier attempt started it;
 
   - for the implementer, the project check command (when configured) and
     `slicer check`, which ork runs after the round (not the finish step)

@@ -1322,7 +1322,8 @@ func TestAProblemWithNoItemOrAStaleRenderStaysRed(t *testing.T) {
 			}
 			// An implementer round reads the branch twice: once for the empty-round
 			// check (S1452), once for the round's own overlay. A reviewer or gate
-			// round reads it once. The report's own deferral reads nothing.
+			// round reads it once. The first round reads it once more for the
+			// Committed work section (S1385). The report's own deferral reads nothing.
 			implementers, others := 0, 0
 			for _, req := range h.runner.requests() {
 				switch req.Role {
@@ -1332,8 +1333,9 @@ func TestAProblemWithNoItemOrAStaleRenderStaysRed(t *testing.T) {
 					others++
 				}
 			}
-			if reads := h.calls("git", "-C", h.P, "symbolic-ref"); len(reads) != 2*implementers+others {
-				t.Errorf("git is read for each round: %d reads for %d implementer and %d reviewer or gate rounds, want %d: %v", len(reads), implementers, others, 2*implementers+others, reads)
+			reads := h.calls("git", "-C", h.P, "symbolic-ref")
+			if want := 2*implementers + others + 1; len(reads) != want {
+				t.Errorf("git is read for each round: %d reads for %d implementer and %d reviewer or gate rounds, want %d: %v", len(reads), implementers, others, want, reads)
 			}
 		})
 	}

@@ -470,6 +470,10 @@ func (e *Engine) implement(ctx context.Context) error {
 	if rec.Feedback == nil {
 		status, leftover := e.leftoverChanges(ctx, rec)
 		r.sections = []BriefSection{{Title: "Round", Body: firstRoundBody(rec.Item, status, leftover)}}
+		// S1385: name the product paths an earlier run already committed on the slice branch.
+		if body := committedBranchBody(e.committedChanges(ctx, rec)); body != "" {
+			r.sections = append(r.sections, BriefSection{Title: "Committed work", Body: body})
+		}
 	} else {
 		r.task = fmt.Sprintf("%s %s fix round %d", rec.Item, who, rec.Round-1)
 		r.sections = []BriefSection{

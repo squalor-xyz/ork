@@ -47,6 +47,41 @@ func firstRoundBody(item, status string, leftover []string) string {
 	return "This is the first round of this run, but the worktree already holds uncommitted changes from an earlier attempt:\n\n```\n" + listing + "```\n\n" + sentence + " Read `git diff HEAD` and the files above before you change anything; keep what fits the spec and finish the slice."
 }
 
+// committedBranchBody names the product paths an earlier run committed on the
+// slice branch (S1385). It returns "" when there are none.
+func committedBranchBody(paths []string) string {
+	paths = leftoverProductPaths(paths)
+	if len(paths) == 0 {
+		return ""
+	}
+	n := min(len(paths), maxLeftoverPaths)
+	listing := strings.Join(paths[:n], "\n") + "\n"
+	if n < len(paths) {
+		listing += fmt.Sprintf("... and %d more\n", len(paths)-n)
+	}
+	return "Earlier commits on this slice branch already change these paths:\n\n```\n" + listing + "```\n\nRead them with `git diff` against the merge base before you write tests. Some of the failing tests may already pass, so run them first, and write only the tests and code still missing."
+}
+
+// committedChanges returns the product paths the slice branch already changes
+// against the merge base (S1385). A failed read is advisory and returns nil.
+func (e *Engine) committedChanges(ctx context.Context, rec runrec.Record) []string {
+	mergeBase, err := e.mergeBase(ctx, rec)
+	if err != nil {
+		return nil
+	}
+	out, err := e.gitRead(ctx, rec.Worktree, "diff", "--name-only", "-z", "--no-renames", mergeBase, "HEAD")
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for _, p := range strings.Split(out, "\x00") {
+		if p != "" {
+			paths = append(paths, p)
+		}
+	}
+	return leftoverProductPaths(paths)
+}
+
 // startedRetryBody replaces the clean first-round body on a later attempt of
 // the same first round when the slice is already started (S1336).
 const startedRetryBody = "This is the first round of this run, but an earlier attempt already started the slice; do not start it again."
