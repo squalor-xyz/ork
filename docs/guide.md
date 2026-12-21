@@ -1897,6 +1897,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api pyinspect NAME [--source] [--json]
     ork api color HEX... [--against HEX] [--json]
     ork api worktree SUB ARGS
+    ork api run-split [--json] CMD [ARG...]
 
 *Proposed (S2076):* `ork api spec` and `ork api config` take `--root DIR`, which
 must be the worktree or a folder inside it, and read slicer from that folder.
@@ -1906,13 +1907,30 @@ Any other DIR is a usage error.
 `cmd/ork` into a temporary directory with the configured go, then runs
 `ork api SUB ARGS` with that binary in the worktree and returns its exit code.
 SUB is one read-only subcommand: outline, sym, refs, spec, files, changed,
-moved, config, pyinspect or color. tests and worktree are refused with a usage
-error before anything is built. A failed build prints the tail of its stderr and
+moved, config, pyinspect or color. tests, worktree and run-split are refused
+with a usage error before anything is built. A failed build prints the tail of its stderr and
 exits 1 without running the command. Flags after SUB pass through to the built
 binary. A --json before SUB goes to the built binary after SUB. -h and --help
 before SUB print this usage, and any other flag before SUB is a usage error.
 It adds no allowlist entry (`Bash(ork api *)` already admits it) and
 does not dial the daemon (`internal/cli/apiworktree.go`, `apiWorktree`).
+
+*Decided (adj 1379, adj 1381, S1380):* `ork api run-split [--json] CMD [ARG...]`
+runs CMD in the worktree with no shell, and the first word of CMD is the program.
+It runs CMD only when the role's own Bash allowlist would admit the same command,
+so it adds no power and no allowlist entry. The run gives a Claude round that
+allowlist in `ORK_ALLOWLIST` (*proposed*, S1380), one entry per line, and a round
+with no allowlist gets none. A denied command runs nothing; the subcommand prints
+`not run:` and the reason and exits 1. An admitted command prints `stdout:` and
+its stdout lines, then `stderr:` and its stderr lines, then `exit: N`, and exits 1
+when N is not 0. A command that is killed by a signal or passes its 30 minute
+timeout keeps the output it printed, prints `exit: -1`, and exits 1; in text mode a
+`run-split:` line before the streams names the timeout. With `--json` it prints one
+object with `stdout`, `stderr` and `exit`, when a `--json` comes before CMD; one
+after CMD belongs to CMD. A command that is not run or cannot start still prints
+its text line, not an object, and exits 1. The flags after CMD belong to CMD.
+`ork api worktree` refuses the subcommand (`internal/cli/apirunsplit.go`,
+`apiRunSplit`).
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.

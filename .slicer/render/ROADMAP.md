@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2159 items · — 449 · done 1162 · retired 548
+2159 items · — 448 · done 1163 · retired 548
 
 ## v1.6
 
@@ -160,7 +160,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 106 | [S1377](slices/S1377.md) | flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files |  | - |  | duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 107 | [S1378](slices/S1378.md) | name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 108 | [S1379](slices/S1379.md) | Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text |  | - |  | Duplicate of landed S1564 (adj 1378). · discovered from S1354 | retired |
-| 109 | [S1380](slices/S1380.md) | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD |  | - |  |  | — |
+| 109 | [S1380](slices/S1380.md) | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD |  | - |  |  | done |
 | 110 | [S1382](slices/S1382.md) | give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir |  | - |  | duplicate of S1346 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 111 | [S1383](slices/S1383.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files |  | - |  | duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 112 | [S1384](slices/S1384.md) | Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |

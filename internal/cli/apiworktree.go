@@ -19,7 +19,8 @@ import (
 const apiWorktreeTimeout = 10 * time.Minute
 
 // apiWorktreeSubs are the read-only subcommands `ork api worktree` runs with the
-// worktree's own build. tests and worktree are not among them (S1303, adj 1351).
+// worktree's own build. tests, worktree and run-split are not among them (S1303,
+// adj 1351; S1380).
 var apiWorktreeSubs = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "config", "pyinspect", "color"}
 
 // apiWorktree is `ork api worktree SUB ARGS` (S1303, adj 1351). It builds the
