@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #981 was decided to file it:\n\nProposal: Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted\nRole: reviewer\nRun: ork-20261205-132748-ab804ab2\nProject: slicer-go\nItem: S21\nEvidence: ork listed next.go:148-150 as unreached, yet TestNextStart_ClaimsThePick fails at lifecycle_test.go:412 with next.go reverted"
+      "body": "\nA role proposed this as tool feedback, and adj #981 was decided to file it:\n\nProposal: Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted\nRole: reviewer\nRun: ork-20261205-132748-ab804ab2\nProject: slicer-go\nItem: S21\nEvidence: ork listed next.go:148-150 as unreached, yet TestNextStart_ClaimsThePick fails at lifecycle_test.go:412 with next.go reverted\n\nDecided (adj 1360, 2026-12-20): wording only. Keep running only the slice's tests; reword the Unreached changes intro and range line to say that older tests reaching the range by any path, not just a direct call, are not counted. Do not ask this again."
     },
     {
       "heading": "Files",

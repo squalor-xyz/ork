@@ -19853,3 +19853,12 @@
 {"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "add", "from": "", "to": "open", "note": "ork api worktree passes a --json given before the inner subcommand through, as S1303's Failing tests said"}
 {"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "note", "from": "", "to": "", "note": "From S1303 owner finding 1 (2026-12-20): ork api worktree --", "by": "Jon Robbins"}
 {"when": "2026-12-21T01:00:11Z", "item": "S2155", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T01:08:11Z", "item": "S1312", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T01:08:12Z", "item": "S1312", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T01:08:12Z", "item": "S1312", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:10:43Z", "item": "S1339", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:43Z", "item": "S1295", "action": "retire", "from": "retired", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:44Z", "item": "S1342", "action": "retire", "from": "retired", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:44Z", "item": "S1340", "action": "retire", "from": "open", "to": "retired", "note": "Already satisfied: ork api outline reads .js files (adj 1362)."}
+{"when": "2026-12-21T01:10:45Z", "item": "S1343", "action": "retire", "from": "open", "to": "retired", "note": "Delivered by S1134 (adj 1363)."}
+{"when": "2026-12-21T01:10:45Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Why"}
