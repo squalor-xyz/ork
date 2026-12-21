@@ -20257,3 +20257,17 @@
 {"when": "2026-12-21T17:50:20Z", "item": "S1415", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-21T17:50:20Z", "item": "S1415", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-21T17:50:21Z", "item": "S1415", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T17:53:59Z", "item": "S2161", "action": "add", "from": "", "to": "open", "note": "when the landing check fails with a slicer folder or status problem, give the implementer the exact directory the check ran in and the output of `slicer list --all --lean` from that directory, so the failure can be compared with the worktree"}
+{"when": "2026-12-21T17:53:59Z", "item": "S2161", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T17:53:59Z", "item": "S2161", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:53:59Z", "item": "S2162", "action": "add", "from": "", "to": "open", "note": "report background-task output paths inside the worktree or give the test's final result in the notification"}
+{"when": "2026-12-21T17:54:00Z", "item": "S2162", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T17:54:00Z", "item": "S2162", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:54:00Z", "item": "S2163", "action": "add", "from": "", "to": "open", "note": "have the brief list every caller of a changed shared helper, such as ork api refs for C#, so its side effects on other subsystems show up without a manual search"}
+{"when": "2026-12-21T17:54:00Z", "item": "S2163", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T17:54:00Z", "item": "S2163", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:54:18Z", "item": "S2091", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:54:18Z", "item": "S2093", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2091; its report is merged into S2091's Why (2026-12-21)"}
+{"when": "2026-12-21T17:54:19Z", "item": "S2095", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2091; its report is merged into S2091's Why (2026-12-21)"}
+{"when": "2026-12-21T17:54:19Z", "item": "S2096", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2091; its report is merged into S2091's Why (2026-12-21)"}
+{"when": "2026-12-21T17:54:22Z", "item": "S1864", "action": "edit", "from": "", "to": "", "note": "Why"}

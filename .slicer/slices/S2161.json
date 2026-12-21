@@ -1,0 +1,39 @@
+{
+  "id": "S2161",
+  "title": "when the landing check fails with a slicer folder or status problem, give the implementer the exact directory the check ran in and the output of `slicer list --all --lean` from that directory, so the failure can be compared with the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-182916-3b1f098b, project prism, item S112:\n\nwhen the landing check fails with a slicer folder or status problem, give the implementer the exact directory the check ran in and the output of `slicer list --all --lean` from that directory, so the failure can be compared with the worktree\n\nEvidence: rounds 6 and 7 report \"S112: slice file is in the wrong folder for status 'started'\" and \"7 item(s)\" for v0.12.0, while `slicer check` in the S112 worktree on commit 7250edc passes with \"6 item(s)\" and `slicer list` shows S112 as done"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
