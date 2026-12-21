@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-230708-1c781870, project ork, item S1365:\n\nWhen a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state\n\nEvidence: S1365 adds a rebuild state (released) but render_views_test.go has fixtures only for building and draining, so the new status-line text could not be rendered without changing the tree."
+      "body": "\nThe ui reported this as tool feedback (friction) on ork in ork run ork-20261205-230708-1c781870, project ork, item S1365:\n\nWhen a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state\n\nEvidence: S1365 adds a rebuild state (released) but render_views_test.go has fixtures only for building and draining, so the new status-line text could not be rendered without changing the tree.\n\nDecided (adj 1392, 2026-12-21): mirror the CLI rule (S737). Flag added output strings under internal/tui when render_views_test.go is unchanged, and list the existing fixtures. Do not ask this again."
     },
     {
       "heading": "Files",
