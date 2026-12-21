@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a round check in a Go worktree turns red when a changed Go file has a //go:build line or a GOOS file name and the Windows or Darwin vet fails. The log ends with the line \"GOOS=windows go vet ./... fails; fix the build for that OS.\" and the fix brief shows it. The vet runs for no other changed file, and a vet that cannot run never turns the round red or pauses it.\n\n- `go -C DIR test -v -run TestRoundCheckFailsWhenCrossOSVetFails ./internal/engine` passes and prints the last line of the check log, \"GOOS=windows go vet ./... fails; fix the build for that OS.\"\n- `go -C DIR test -v -run TestRoundCheckAsksCrossOSVetOnlyForBuildConstrainedFiles ./internal/engine` passes, with two cases that run both vets and five cases that run neither.\n- `go -C DIR test -v -run TestRoundCheckCrossOSVetNeverPausesOrTurnsRedWhenItCannotRun ./internal/engine` passes.\n- `go -C DIR test -v -run TestDocsInsertionsKeepParagraphsApart ./...` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
