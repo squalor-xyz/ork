@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2158 items · — 453 · done 1158 · retired 547
+2158 items · — 452 · done 1159 · retired 547
 
 ## v1.6
 
@@ -154,7 +154,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 100 | [S1368](slices/S1368.md) | when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files |  | - |  |  | — |
 | 101 | [S1369](slices/S1369.md) | do not treat code-style identifiers in a slice lead (such as a config or Python function name in backticks) as adj keys in the Cited decisions check |  | - |  | duplicate of S1294 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 102 | [S1370](slices/S1370.md) | For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 103 | [S1372](slices/S1372.md) | when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output |  | - |  | discovered from S983 | — |
+| 103 | [S1372](slices/S1372.md) | when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output |  | - |  | discovered from S983 | done |
 | 104 | [S1373](slices/S1373.md) | give the python-ref path in the slice note down to src/slicer/, or list its files in the brief |  | - |  | duplicate of S1346 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 105 | [S1374](slices/S1374.md) | Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path |  | - |  | discovered from S983 | — |
 | 106 | [S1377](slices/S1377.md) | flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files |  | - |  | duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |

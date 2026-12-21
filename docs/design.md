@@ -1325,7 +1325,10 @@ slice.
     `renderViews` and does not change `render_test.go`, gets a `none` line that
     quotes the fragments, says the diff adds no render fixture, and names the
     fixtures the table maps to the file only as "mapped by file" and not known
-    to print them. When the diff adds fixtures to `renderViews`, the section
+    to print them, and names a candidate fixture case (*proposed*, S1372): a new
+    row in `renderViews` that prints the quoted fragments, beside the mapped
+    fixtures when there are any, which the pass reports as a `[later]` finding.
+    When the diff adds fixtures to `renderViews`, the section
     names them, says the table does not list them (or, *proposed (S1047)*,
     that the worktree's table maps them, when it lists every one), and tells
     the pass to render them with `-render-fixture`; the mapped lines stay as
