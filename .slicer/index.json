@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2157,
+  "next_id": 2159,
   "preamble": "",
   "passes": [
     {
@@ -97522,6 +97522,62 @@
         "importance": 2,
         "urgency": 1,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2157",
+      "title": "Read combined and long-form flags in the rewrap phrase check",
+      "short_title": "Read combined and long-form flags in the rewrap phrase check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1312",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261221-013917-96682b79-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2158",
+      "title": "Read every accepted flag form in the blind-confirm guard",
+      "short_title": "Read every accepted flag form in the blind-confirm guard",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1355",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261221-020404-5049cfde-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

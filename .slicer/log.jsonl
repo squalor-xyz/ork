@@ -19933,3 +19933,9 @@
 {"when": "2026-12-21T02:38:27Z", "item": "S1368", "action": "note-retract", "from": "", "to": "", "note": "ae43ada4-0652-4f27-8574-9eac55d138be", "by": "Jon Robbins"}
 {"when": "2026-12-21T02:38:28Z", "item": "S2156", "action": "note", "from": "", "to": "", "note": "Follow-up deferred from S1360 by adj 1373 (2026-12-20); need", "by": "Jon Robbins"}
 {"when": "2026-12-21T02:38:28Z", "item": "S2156", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T03:05:00Z", "item": "S2157", "action": "add", "from": "", "to": "open", "note": "Read combined and long-form flags in the rewrap phrase check"}
+{"when": "2026-12-21T03:05:00Z", "item": "S2157", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T03:05:01Z", "item": "S2157", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-21T03:05:04Z", "item": "S2158", "action": "add", "from": "", "to": "open", "note": "Read every accepted flag form in the blind-confirm guard"}
+{"when": "2026-12-21T03:05:05Z", "item": "S2158", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T03:05:06Z", "item": "S2158", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
