@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1405, project ork, item S1405:\n\nwhen a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them\n\nEvidence: S1405 changes LocalSlotCap 4 to 2; TestLocalReservationWakesQueueWhenRoleSlotFrees and TestLocalSpecCheckSharesTheRolePool use `for range 4` acquires but are not in Files"
+      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1405, project ork, item S1405:\n\nwhen a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them\n\nEvidence: S1405 changes LocalSlotCap 4 to 2; TestLocalReservationWakesQueueWhenRoleSlotFrees and TestLocalSpecCheckSharesTheRolePool use `for range 4` acquires but are not in Files\n\nDecided (adj 1396, 2026-12-21): a const named on the Edited symbols line also gets its literal value matched in the package's _test.go lines, listed under a new section Edited const value test lines; no new marker or prompt change. Do not ask this again."
     },
     {
       "heading": "Files",

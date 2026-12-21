@@ -20237,3 +20237,6 @@
 {"when": "2026-12-21T17:40:20Z", "item": "S1389", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-21T17:40:20Z", "item": "S1389", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-21T17:46:34Z", "item": "S1408", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:47:48Z", "item": "S1413", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of done S1564 (adj 1395)"}
+{"when": "2026-12-21T17:47:49Z", "item": "S1414", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T17:47:50Z", "item": "S1415", "action": "edit", "from": "", "to": "", "note": "Why"}
