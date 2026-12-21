@@ -477,6 +477,42 @@ func TestApprovalOrkAPICitedGuards(t *testing.T) {
 	}
 }
 
+// TestApprovalCitedPathDenialHintsVerbatimCheckLine checks that a Bash command
+// which names a cited path and is not an exact allowlist entry is denied with a
+// reason that tells the role to run the Check line word for word. The same
+// command as an exact entry is allowed, and a denied path that is not cited gets
+// no hint (S1329, adj 1358).
+func TestApprovalCitedPathDenialHintsVerbatimCheckLine(t *testing.T) {
+	root, file, dir, _ := citedAPIFixture(t)
+	other := t.TempDir()
+	cited := []string{file, dir}
+	citedCommand := "SLICER_PY_SRC=" + dir + " go test ./parity/ -run X"
+	for _, tc := range []struct {
+		name, command string
+		allow         []string
+		want          string
+		hint          bool
+	}{
+		{"cited path denied with hint", citedCommand, nil, "deny", true},
+		{"exact entry allowed", citedCommand, []string{"Bash(" + citedCommand + ")"}, "allow", false},
+		{"uncited path no hint", "SLICER_PY_SRC=" + other + " go test ./parity/ -run X", nil, "deny", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, CitedPaths: cited, Allowlist: tc.allow}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%+v, want %s", got, tc.want)
+			}
+			if tc.want == "deny" && !strings.Contains(got.Reason, "outside worktree") {
+				t.Fatalf("%+v, want reason outside worktree", got)
+			}
+			if strings.Contains(got.Reason, "Check line word for word") != tc.hint {
+				t.Fatalf("%+v, want hint %v", got, tc.hint)
+			}
+		})
+	}
+}
+
 func TestApprovalDeniesRemovingOutsideTheWorktree(t *testing.T) {
 	for _, command := range []string{"rm ../other/file", "rm /home/x/file", "git -C /elsewhere rm f"} {
 		t.Run(command, func(t *testing.T) {
