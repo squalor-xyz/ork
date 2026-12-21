@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "\nThe reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-174724-13157673, project ork, item S983:\n\nFlag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path\n\nEvidence: The Unreached changes list showed api.go:367-373 (the json.Compact branch) unreached, which was the first sign that the spec's main path was dead code.\n\nDecided (adj 1377, 2026-12-21): Unreached changes lines only; Base bodies has no line ranges, so it goes to a follow-up slice. Do not ask this again. Also decided (adj 1380): the flag reads only backticked pkg.Name tokens in Implement that occur in the range's lines."
+      "body": "The reviewer of run ork-20261205-174724-13157673 (item S983) found that the Unreached changes list showed `api.go:367-373`, the `json.Compact` branch, as unreached. That was the first sign that the spec's main path was dead code. The section lists the range but does not say that the spec names it as the main path, so a reviewer can read past it.\n\nThe owner decided (adj 1377, 2026-12-21) that this slice covers Unreached changes lines only. Base bodies has no line ranges, so it goes to a follow-up slice. The owner also decided (adj 1380, `brief.unreached-spec-names`) that the flag reads only backticked `pkg.Name` tokens in the slice's Implement section, and only when the token occurs in the range's lines. Both decisions are settled."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/unreached.go`\n- `internal/engine/unreached_test.go`\n- `internal/engine/round.go:1031`\n- `docs/design.md:3838`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestUnreachedChangesSectionFlagsASpecNamedRange: the unreached range holds a line with `guard.Check`, and Implement names `guard.Check` in backticks. The range line gains a note in its parenthetical that the spec's Implement names `guard.Check`.\n- TestSpecNamedTokens: a table over Implement text. A backticked `pkg.Name` is returned. A bare, unbackticked `pkg.Name` is not returned. A backticked non-token (`a b`, `x.go`, `Foo.bar`, a path) is not returned. Duplicates collapse to one entry. The result is in source order.\n- TestUnreachedChangesSectionSpecNameNeedsTheRangeLines: a table of unreached ranges, each with the same Implement text naming `guard.Check`. A range whose lines do not contain the token gets no note. A range that contains it only on a line outside the range, such as the line after, gets no note. Empty Implement text gives the old line unchanged."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/unreached.go`, add `specNamedTokens(implement string) []string`. It returns each backticked span whose whole content matches a lowercase package word, a dot and an exported identifier (`^[a-z][a-z0-9]*\\.[A-Z][A-Za-z0-9_]*$`). Tokens come in source order, with duplicates removed.\n2. Add `specNamesInRange(worktree, file string, r lineRange, tokens []string) []string` in the same file. It reads the worktree file's lines `r.from` to `r.to` and returns the tokens that occur as a substring of those lines. It returns nil when the file cannot be read.\n3. Add a parameter `implement string` to `Engine.unreachedChangesSection`. Compute `tokens := specNamedTokens(implement)` once. For each listed range, append the part \"the spec's Implement names `T`, which this range holds\" to `parts` (the first-line parenthetical), one part per matching token, after the changed-line note. A range with no match, or an empty Implement, keeps today's text.\n4. In `internal/engine/round.go`, pass `sliceChecklistSections(string(sliceJSON))[\"Implement\"]` to `unreachedChangesSection`, as the `baseOverlaySection` call does for Check.\n5. Append one sentence to `unreachedIntro`: a range marked with the spec's Implement naming a symbol it holds is the spec's named path, so a test should reach it. Add the matching clause to the paragraph at `docs/design.md:3838` by extending that line, not inserting a bare line.\n6. In `internal/engine/unreached_test.go`, add a `implement` parameter to the `unreachedSection` helper. Existing callers pass \"\". Add the tests above.\n7. Add the changelog entry with `slicer changelog add S1374 --text '...'`. Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a reviewer brief lists an unreached range that holds a pkg.Name token the slice's Implement names in backticks, that range's line says the spec names it. Other range lines are unchanged.\n\n- `go -C DIR test -v -run TestUnreachedChangesSectionFlagsASpecNamedRange ./internal/engine`\n- `go -C DIR test -v -run TestSpecNamedTokens ./internal/engine`\n- `go -C DIR test -v -run TestUnreachedChangesSectionSpecNameNeedsTheRangeLines ./internal/engine`\n- `go -C DIR test -v -run TestUnreachedChangesSection ./internal/engine` passes, so the existing range-line tests still hold.\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
