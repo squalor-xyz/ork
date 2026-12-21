@@ -3877,6 +3877,15 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     times than the Python pattern; extra Go characters are not reported. The
     check is advisory and does not block the run.
 
+  - *Decided (S1357, adj 1371):* reviewer and gate briefs include
+    `## Duplicate functions` when a changed Go func has the same body as a func of
+    the package the slice targets, under any name (`internal/engine/dupfuncs.go`,
+    `duplicateFuncsSection`). The target packages are the worktree directories
+    that the slice's Files and Implement sections cite, except a directory that
+    holds a changed file. Bodies are compared as token sequences, so whitespace and
+    comments do not matter, and a body under 12 tokens is not compared. At most 20
+    findings are listed. The check is advisory and does not block the run.
+
   - before the reviewer starts, a `## Timed events` section built from the
     `Timed event:` lines of the newest implementer report (S769, adj 800,
     `roles.reviewer-timed-events`). The implementer writes one line for each
