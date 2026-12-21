@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S64, project slicer-go, item S64:\n\nallow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim\n\nEvidence: python3 -I -c probe of Path.is_file on ENOTDIR and EACCES in the spec-check tmp dir was denied with \"This command requires approval\""
+      "body": "\nThe spec-check reported this as tool feedback (friction) on ork in spec check of S64, project slicer-go, item S64:\n\nallow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim\n\nEvidence: python3 -I -c probe of Path.is_file on ENOTDIR and EACCES in the spec-check tmp dir was denied with \"This command requires approval\"\n\nDecided (adj 1390, Jon, 2026-12-21): spec-check roles may write files only under their temp dir, as a reviewer does, and run python3 -I TMPDIR/SCRIPT.py (adj 1268); python3 -c stays classed as a write. Do not ask this again."
     },
     {
       "heading": "Files",
