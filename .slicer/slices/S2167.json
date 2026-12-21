@@ -1,0 +1,39 @@
+{
+  "id": "S2167",
+  "title": "for .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the default Debug configuration has no build output in the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1399 was decided to file it:\n\nProposal: for .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the default Debug configuration has no build output in the worktree\nRole: reviewer\nRun: ork-20261218-184553-746dd1ab\nProject: prism\nItem: S110\nEvidence: the brief's .NET recipe has no -c flag, and ork's own check builds only Release\nRe-asked 2026-12-21: first asked 2026-12-18 as adj 1327 on one PC, under an ID another PC had already used."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
