@@ -142,6 +142,10 @@ func TestAIHookInstallMerges(t *testing.T) {
 			var entry any
 			mustJSON(t, `{"hooks":[{"type":"command","command":"ork wave tick"}]}`, &entry)
 			hooks["SessionStart"] = append(starts, entry)
+			pre, _ := hooks["PreToolUse"].([]any)
+			var guard any
+			mustJSON(t, `{"matcher":"Bash","hooks":[{"type":"command","command":"ork ai hook --guard"}]}`, &guard)
+			hooks["PreToolUse"] = append(pre, guard)
 			raw := readFile(t, path)
 			var got map[string]any
 			mustJSON(t, raw, &got)
@@ -180,40 +184,64 @@ func TestAIHookInstallMerges(t *testing.T) {
 	}
 }
 
+// S1355 (adj 1369): a different ork hook on either event is refused without
+// --force, and --force replaces it and keeps every other setting.
 func TestAIHookRefusesOtherOrkHook(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, ".claude", "settings.json")
-	initial := `{"permissions":{"allow":[]},"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]},{"hooks":[{"type":"command","command":"ork old tick"}]}]}}`
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(initial), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	app := aiApp(t, dir)
-	code, stdout, _ := run(t, app, "ai", "hook", "--install", "--json")
-	if code != ExitFailure {
-		t.Fatalf("refusal exit %d, want 1: %s", code, stdout)
-	}
-	var failure struct {
-		Error struct{ Code, Message string }
-	}
-	mustJSON(t, stdout, &failure)
-	if failure.Error.Code != "file_exists" || !strings.Contains(failure.Error.Message, "ork old tick") {
-		t.Errorf("refusal: %+v", failure)
-	}
-	if readFile(t, path) != initial {
-		t.Error("refusal wrote settings")
-	}
-	code, stdout, stderr := run(t, app, "ai", "hook", "--install", "--force")
-	if code != ExitOK || stderr != "" || stdout != path+"\n" {
-		t.Fatalf("force: exit %d, stdout %q, stderr %q", code, stdout, stderr)
-	}
-	var got, want any
-	mustJSON(t, readFile(t, path), &got)
-	mustJSON(t, strings.Replace(initial, "ork old tick", "ork wave tick", 1), &want)
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("force changed other settings: got %v, want %v", got, want)
+	for _, tc := range []struct{ name, initial, foreign, want string }{
+		{
+			name:    "SessionStart",
+			initial: `{"permissions":{"allow":[]},"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]},{"hooks":[{"type":"command","command":"ork old tick"}]}]}}`,
+			foreign: "ork old tick",
+			want:    `{"permissions":{"allow":[]},"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]},{"hooks":[{"type":"command","command":"ork wave tick"}]}],"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"ork ai hook --guard"}]}]}}`,
+		},
+		{
+			name:    "PreToolUse",
+			initial: `{"permissions":{"allow":[]},"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"ork old guard"}]}]}}`,
+			foreign: "ork old guard",
+			want:    `{"permissions":{"allow":[]},"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"ork ai hook --guard"}]}],"SessionStart":[{"hooks":[{"type":"command","command":"ork wave tick"}]}]}}`,
+		},
+		{
+			name:    "PreToolUse under another matcher",
+			initial: `{"permissions":{"allow":[]},"hooks":{"PreToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"ork old guard"}]}]}}`,
+			foreign: "ork old guard",
+			want:    `{"permissions":{"allow":[]},"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"ork ai hook --guard"}]}],"SessionStart":[{"hooks":[{"type":"command","command":"ork wave tick"}]}]}}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, ".claude", "settings.json")
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(tc.initial), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			app := aiApp(t, dir)
+			code, stdout, _ := run(t, app, "ai", "hook", "--install", "--json")
+			if code != ExitFailure {
+				t.Fatalf("refusal exit %d, want 1: %s", code, stdout)
+			}
+			var failure struct {
+				Error struct{ Code, Message string }
+			}
+			mustJSON(t, stdout, &failure)
+			if failure.Error.Code != "file_exists" || !strings.Contains(failure.Error.Message, tc.foreign) {
+				t.Errorf("refusal: %+v", failure)
+			}
+			if readFile(t, path) != tc.initial {
+				t.Error("refusal wrote settings")
+			}
+			code, stdout, stderr := run(t, app, "ai", "hook", "--install", "--force")
+			if code != ExitOK || stderr != "" || stdout != path+"\n" {
+				t.Fatalf("force: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+			}
+			var got, want any
+			mustJSON(t, readFile(t, path), &got)
+			mustJSON(t, tc.want, &want)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("force changed other settings: got %v, want %v", got, want)
+			}
+		})
 	}
 }
 
@@ -239,12 +267,75 @@ func TestAIHookInvalidJSON(t *testing.T) {
 	}
 }
 
-// ork:passes-on-base
+// S1355 (adj 1369): ork ai hook --guard is the PreToolUse guard. It denies a Bash
+// ork run P ID --yes with no --answer and no --questions while the questions
+// call exits 3.
+func TestAIHookGuardDeniesBlindConfirm(t *testing.T) {
+	app := &App{
+		Input: strings.NewReader(`{"tool_name":"Bash","tool_input":{"command":"ork run p S1 --yes"}}`),
+		Call: func(_ context.Context, _ string, _, result any) error {
+			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":false,"questions":[{"text":"Question?"}]}]}`), result)
+		},
+	}
+	code, stdout, stderr := run(t, app, "ai", "hook", "--guard")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("guard: exit %d, stderr %q", code, stderr)
+	}
+	var got struct {
+		Hook struct {
+			Event    string `json:"hookEventName"`
+			Decision string `json:"permissionDecision"`
+			Reason   string `json:"permissionDecisionReason"`
+		} `json:"hookSpecificOutput"`
+	}
+	mustJSON(t, stdout, &got)
+	if got.Hook.Event != "PreToolUse" || got.Hook.Decision != "deny" || !strings.Contains(got.Hook.Reason, "ork run p S1 --questions") {
+		t.Errorf("deny: %+v", got)
+	}
+}
+
+// The guard blocks only the blind confirm. Every other input prints nothing and
+// exits 0, and a failed questions call is not a block either. A nil check means
+// the guard must not call the daemon.
+func TestAIHookGuardAllows(t *testing.T) {
+	for _, tc := range []struct{ name, input, check string }{
+		{"yes with answer", `{"tool_name":"Bash","tool_input":{"command":"ork run p S1 --yes --answer k=1"}}`, ""},
+		{"questions exit 0", `{"tool_name":"Bash","tool_input":{"command":"ork run p S1 --yes"}}`, `{"items":[{"item":"S1","ready":true}]}`},
+		{"questions call fails", `{"tool_name":"Bash","tool_input":{"command":"ork run p S1 --yes"}}`, "not json"},
+		{"no yes", `{"tool_name":"Bash","tool_input":{"command":"ork run p S1"}}`, ""},
+		{"not an ork run", `{"tool_name":"Bash","tool_input":{"command":"ork wave tick p"}}`, ""},
+		{"non-Bash tool", `{"tool_name":"Edit","tool_input":{"command":"ork run p S1 --yes"}}`, ""},
+		{"malformed stdin", `{`, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := &App{
+				Input: strings.NewReader(tc.input),
+				Call: func(_ context.Context, method string, _, result any) error {
+					if tc.check == "" {
+						t.Errorf("the guard called the daemon with %s", method)
+						return nil
+					}
+					return json.Unmarshal([]byte(tc.check), result)
+				},
+			}
+			code, stdout, stderr := run(t, app, "ai", "hook", "--guard")
+			if code != ExitOK || stdout != "" || stderr != "" {
+				t.Errorf("exit %d, stdout %q, stderr %q; want exit 0 and no output", code, stdout, stderr)
+			}
+		})
+	}
+}
+
+// S1355 (adj 1369): --install and --guard are exclusive, and the usage line lists
+// --guard.
 func TestAIHookUsage(t *testing.T) {
-	for _, args := range [][]string{{"ai", "hook"}, {"ai", "hook", "--force"}, {"ai", "hook", "--install", "project"}} {
-		code, _, _ := run(t, aiApp(t, t.TempDir()), args...)
+	for _, args := range [][]string{{"ai", "hook"}, {"ai", "hook", "--force"}, {"ai", "hook", "--install", "project"}, {"ai", "hook", "--guard", "--install"}} {
+		code, _, stderr := run(t, aiApp(t, t.TempDir()), args...)
 		if code != ExitUsage {
 			t.Errorf("%v: exit %d, want usage", args, code)
+		}
+		if !strings.Contains(stderr, "ork ai hook --guard") {
+			t.Errorf("%v: the usage line does not list --guard: %q", args, stderr)
 		}
 	}
 }
@@ -731,4 +822,28 @@ func TestAIGuideRefersToFeedback(t *testing.T) {
 	if !slices.ContainsFunc(guideCommandLines(), func(l string) bool { return strings.HasPrefix(l, "ork ai feedback") }) {
 		t.Errorf("the guide has no line that starts ork ai feedback")
 	}
+}
+
+// S1355 (adj 1367): the tick guide names each outer-loop rule as a command or a
+// phrase.
+func TestAITickGuideCoversOuterLoop(t *testing.T) {
+	text := readFile(t, "ai_tick.md")
+	rules := []struct{ rule, phrase string }{
+		{"read the questions before a reconfirm", "ork run P ID --questions"},
+		{"land, then push main", "then push main"},
+		{"retry on index.lock and push races", "index.lock"},
+		{"a stopped run's reused worktree", "reused worktree"},
+		{"spec-ahead", "spec-ahead"},
+		{"local-run watching", "ork wait"},
+		{"commit tracking edits promptly", "Commit tracking edits promptly"},
+	}
+	covered := 0
+	for _, r := range rules {
+		if !strings.Contains(text, r.phrase) {
+			t.Errorf("the tick guide does not cover %s: no %q", r.rule, r.phrase)
+			continue
+		}
+		covered++
+	}
+	t.Logf("guide covers %d rules", covered)
 }

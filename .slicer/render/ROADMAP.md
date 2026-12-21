@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 458 · done 1150 · retired 547
+2155 items · — 457 · done 1151 · retired 547
 
 ## v1.6
 
@@ -143,7 +143,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 89 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  | duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 90 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  | Moot: slicer-go parity/ is deleted (adj 1365). | retired |
 | 91 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | Duplicate of done S1352 (adj 1366). · discovered from S1291 | retired |
-| 92 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | — |
+| 92 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | done |
 | 93 | [S1356](slices/S1356.md) | Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper |  | - |  |  | — |
 | 94 | [S1357](slices/S1357.md) | extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names |  | - |  |  | — |
 | 95 | [S1358](slices/S1358.md) | have the slice Check grep also look for private repr or reprList functions in packages other than pytext |  | - |  |  | — |
