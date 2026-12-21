@@ -3280,7 +3280,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     rejects such a command for every role. The list is advisory; the role says
     in its report which ones the spec expects to be runnable. *Proposed
     (S981):* a bare / word, such as a separator in a message template or a Go
-    string, is not listed.
+    string, is not listed. *Proposed (S1407):* the quoted program text of an awk, gawk or sed span is not listed, so a regex such as /^- is not read as a path.
 
     (S1664, *proposed*): the spec check brief lists under
     `## Render tests that render nothing` each part of a Check row that runs

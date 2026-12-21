@@ -17,6 +17,7 @@ import (
 // A word starting with // begins a Go line comment; words from there on are not checked (S908).
 // A bare / is a separator or a Go string, not a path (S981, S989).
 // A span whose first word holds `(` is a Go call, not a command, so its words are not checked (S1144).
+// The quoted program text of an awk, gawk or sed span, from the word that opens its quote to the word that closes it, is not checked, so a regex such as /^- is not read as a path (S1407).
 func absPathCommandFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	var findings []string
@@ -28,7 +29,24 @@ func absPathCommandFindings(root, raw string) []string {
 			if len(words) < 2 || strings.Contains(words[0], "(") || seen[span] {
 				continue
 			}
+			program := slices.Contains([]string{"awk", "gawk", "sed"}, words[0])
+			quote := "" // the quote that closes the program text being skipped
 			for _, word := range words {
+				if program {
+					if quote == "" && (strings.HasPrefix(word, "'") || strings.HasPrefix(word, "\"")) {
+						quote = word[:1]
+						if len(word) > 1 && strings.HasSuffix(word, quote) {
+							quote = ""
+						}
+						continue
+					}
+					if quote != "" {
+						if strings.HasSuffix(word, quote) {
+							quote = ""
+						}
+						continue
+					}
+				}
 				if strings.HasPrefix(word, "//") {
 					break
 				}
