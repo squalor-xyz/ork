@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 460 · done 1150 · retired 545
+2155 items · — 458 · done 1150 · retired 547
 
 ## v1.6
 
@@ -141,8 +141,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 87 | [S1345](slices/S1345.md) | The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds |  | - |  | duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1106 | retired |
 | 88 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | — |
 | 89 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  | duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 90 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  |  | — |
-| 91 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | discovered from S1291 | — |
+| 90 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  | Moot: slicer-go parity/ is deleted (adj 1365). | retired |
+| 91 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | Duplicate of done S1352 (adj 1366). · discovered from S1291 | retired |
 | 92 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | — |
 | 93 | [S1356](slices/S1356.md) | Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper |  | - |  |  | — |
 | 94 | [S1357](slices/S1357.md) | extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names |  | - |  |  | — |
