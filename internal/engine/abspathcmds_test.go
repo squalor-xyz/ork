@@ -78,6 +78,24 @@ func TestAbsPathCommandFindings(t *testing.T) {
 			want: []string{"- `git -C '/var/x' status` holds the absolute path `/var/x`, outside the worktree."},
 		},
 		{
+			name: "awk program text",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Check", "- `awk '/^- \\*\\*Drain\\.\\*\\*/,/^- x/' docs/a.md`"}),
+		},
+		{
+			name: "sed program text",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Check", "- `sed -n '/a/,/b/p' docs/a.md`"}),
+		},
+		{
+			name: "awk path argument",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Check", "- `awk '/^- x/' /etc/x`"}),
+			want: []string{"- `awk '/^- x/' /etc/x` holds the absolute path `/etc/x`, outside the worktree."},
+		},
+		{
+			name: "sed path after program",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Check", "- `sed -n '/a/,/b/p' /etc/x`"}),
+			want: []string{"- `sed -n '/a/,/b/p' /etc/x` holds the absolute path `/etc/x`, outside the worktree."},
+		},
+		{
 			name: "inside root",
 			raw:  implementSliceJSON(t, "S1", "1. Run `git -C /home/u/proj/.worktrees/S1 status`."),
 		},

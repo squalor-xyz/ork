@@ -69303,7 +69303,7 @@
       "id": "S1407",
       "title": "the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path",
       "short_title": "the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -69313,6 +69313,20 @@
           "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-21T13:50:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b3cef2d2-e17a-461f-93c1-2e930b084e98",
+          "kind": "",
+          "text": "**2026-12-21** — the absolute-path scan in the spec check brief skips the quoted program text of awk, gawk and sed spans, so a regex such as /^- is no longer reported; other commands and real absolute paths are still flagged.",
+          "created_at": "2026-12-21T15:38:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -69339,7 +69353,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
