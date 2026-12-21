@@ -470,6 +470,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	callLines := map[string][]string{}
 	hashLines := map[string][]string{}
 	diffLines := map[string][]string{}
+	fakedLines := map[string][]string{}
 	fieldLines := map[string][]string{}
 	wireLines := map[string][]string{}
 	stateLines := map[string][]string{}
@@ -522,6 +523,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		callLines[id] = callCountFindings(root, string(raw))
 		hashLines[id] = pinnedHashTestFindings(root, string(raw))
 		diffLines[id] = twoDotDiffFindings(string(raw))
+		fakedLines[id] = fakedToolFindings(string(raw))
 		fieldLines[id] = structFieldFindings(root, string(raw))
 		wireLines[id] = wireMethodFindings(root, string(raw))
 		stateLines[id] = stateDocFindings(root, string(raw))
@@ -623,6 +625,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := twoDotDiffSection(diffLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := fakedToolSection(fakedLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := structFieldSection(fieldLines); s != nil {

@@ -3379,6 +3379,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     command substitution (S1409) (`internal/engine/twodotdiff.go`,
     `twoDotDiffFindings`). The list is advisory.
 
+    (S1310, *proposed*): the spec check brief lists under
+    `## Faked tools in Check harness` each Failing tests entry that names
+    `requireCheckCommands` with a command other than `go` or `gofmt`, since
+    that harness fakes only those two on PATH
+    (`internal/engine/fakedtools.go`, `fakedToolFindings`). The list is
+    advisory.
+
     (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
     under `## Struct field names` each backticked `Type.Field` span in a
     slice's sections whose Type is a struct declared in a Go path of the
