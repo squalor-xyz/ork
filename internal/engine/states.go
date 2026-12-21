@@ -1033,25 +1033,6 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	for _, p := range deferred {
 		fmt.Fprintf(&log, "deferred to land (branch behind %s): %s\n", base, p)
 	}
-	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
-	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
-	// problems or deferred, never pauses and is never rerun: the installed slicer
-	// check above stays the gate.
-	if sc := e.proj.SlicerCheckCommand; sc != "" {
-		fmt.Fprintf(&log, "\n$ %s%s\n", sc, slicerCheckMarker)
-		if res, err := check(ctx, rec.Worktree, sc, timeout); err != nil {
-			fmt.Fprintf(&log, "could not run: %v\n", err)
-		} else {
-			fmt.Fprintf(&log, "%s\n", tail(res.Output, 30000))
-			if !res.OK {
-				log.WriteString("exit: not zero\n")
-			}
-			if res.TimedOut {
-				log.WriteString("timed out\n")
-			}
-		}
-	}
-
 	// S1561 (*proposed*): a round check is also red when a Go test the slice's
 	// Failing tests names is declared in no _test.go file of the worktree. The
 	// replay of the round check and the check after a render are asked too, so
@@ -1090,6 +1071,26 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			staleOnly = false
 			if failure == "" {
 				failure = line
+			}
+		}
+	}
+
+	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
+	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
+	// problems or deferred, never pauses and is never rerun: the installed slicer
+	// check above stays the gate. It is written after the gofmt and missing-test
+	// lines (S1412), so its advisory section ends the log and cuts none of them.
+	if sc := e.proj.SlicerCheckCommand; sc != "" {
+		fmt.Fprintf(&log, "\n$ %s%s\n", sc, slicerCheckMarker)
+		if res, err := check(ctx, rec.Worktree, sc, timeout); err != nil {
+			fmt.Fprintf(&log, "could not run: %v\n", err)
+		} else {
+			fmt.Fprintf(&log, "%s\n", tail(res.Output, 30000))
+			if !res.OK {
+				log.WriteString("exit: not zero\n")
+			}
+			if res.TimedOut {
+				log.WriteString("timed out\n")
 			}
 		}
 	}

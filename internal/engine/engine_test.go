@@ -1186,6 +1186,24 @@ func TestSlicerCheckCommandOutputDoesNotHideAFailureFromTheFixBrief(t *testing.T
 	})
 }
 
+// S1412: a gofmt line of the round check stays in the fix brief when the project
+// has a slicer_check_command, whose advisory output used to cut the line off.
+func TestRoundCheckKeepsOrkCheckLinesBeforeTheAdvisorySection(t *testing.T) {
+	const line = "gofmt -l lists x.go; run gofmt -w on it."
+	h := goFmtProjectHarness(t, func(p *registry.Project) { p.SlicerCheckCommand = slicerCheckSetting }, nil, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "package y\n")
+	// The round runs the project command, then gofmt, then the advisory command.
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true, Output: "x.go\n"}, {OK: true, Output: "worktree slicer says hi\n"},
+		{OK: true, Output: "ok\n"}, {OK: true}, {OK: true, Output: "worktree slicer says hi\n"},
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, line) {
+		t.Errorf("the fix brief lacks %q:\n%.3000s", line, brief)
+	}
+}
+
 // S1197: with no slicer_check_command a check is what it was.
 //
 // ork:passes-on-base
@@ -3605,6 +3623,28 @@ func TestCheckFailureBodyLeavesOutSlicerWarnings(t *testing.T) {
 		if strings.Contains(checkFailureBody(l, "go test ./...", 1), "left out") {
 			t.Errorf("%s: nothing is left out", name)
 		}
+	}
+}
+
+// S1412: a gofmt line of a check log opens the check body, ahead of the log tail,
+// and the advisory section of slicer_check_command after it does not hide the
+// line. The warnings of the JSON before the line are still left out.
+func TestCheckFailureBodyLeadsWithOrkCheckLines(t *testing.T) {
+	js := `{"ok": false, "problems": [], "warnings": ["S1: warning text number 1"]}`
+	for _, line := range []string{"gofmt -l lists x.go; run gofmt -w on it.", "Failing tests names TestX, which no _test.go file in the worktree declares."} {
+		t.Run(line, func(t *testing.T) {
+			log := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + js + "\n\n" + line + "\n\n$ " + slicerCheckSetting + slicerCheckMarker + "\nworktree slicer noise line\n"
+			body := checkFailureBody(log, "go test ./...", 1)
+			if !strings.HasPrefix(body, "Failed checks:\n"+line+"\n") {
+				t.Errorf("the line does not open the body:\n%.2000s", body)
+			}
+			if strings.Contains(body, "worktree slicer noise line") {
+				t.Errorf("the advisory output is in the body:\n%.2000s", body)
+			}
+			if strings.Contains(body, "warning text number") || !strings.Contains(body, "(1 slicer check warnings left out") {
+				t.Errorf("the warnings are not left out:\n%.2000s", body)
+			}
+		})
 	}
 }
 

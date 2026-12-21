@@ -232,10 +232,9 @@ func beforeSlicerCheckOutput(log string) string {
 // `slicer check --json` output cut out and a line with their count in its
 // place (S1576, *proposed*). The warnings never make the check red, and in a
 // log with hundreds of them they push the failure out of the tail a brief
-// shows. The JSON is the text after the heading up to the next line that
-// starts with `$ ` or `deferred to land (`, or the end. A JSON that does not
-// parse (the tail of a long log cuts it) or has no warnings array with an
-// entry is left as it is.
+// shows. The JSON is the first JSON value after the heading; text after it is
+// kept. A JSON that does not parse (the tail of a long log cuts it) or has no
+// warnings array with an entry is left as it is.
 func withoutSlicerWarnings(log string) string {
 	obj, before, after, found := lastSlicerCheck(log)
 	if !found {
@@ -267,17 +266,14 @@ func lastSlicerCheck(log string) (obj map[string]json.RawMessage, before, after 
 	}
 	start := at + len(heading)
 	rest := log[start:]
-	end := len(rest)
-	for _, stop := range []string{"\n$ ", "\ndeferred to land ("} {
-		if i := strings.Index(rest, stop); i >= 0 && i+1 < end {
-			end = i + 1
-		}
-	}
-	trimmed := strings.TrimRight(rest[:end], " \t\r\n")
-	if err := json.Unmarshal([]byte(trimmed), &obj); err != nil {
+	// S1412: the JSON is the first value of rest. Text after it, such as the
+	// gofmt lines the check log writes after the output, is not part of it.
+	dec := json.NewDecoder(strings.NewReader(rest))
+	if err := dec.Decode(&obj); err != nil {
 		return nil, "", "", false
 	}
-	return obj, log[:start], rest[len(trimmed):], true
+	end := int(dec.InputOffset())
+	return obj, log[:start], rest[end:], true
 }
 
 // slicerCheckForItem reads the last `slicer check --json` output in log for one
@@ -521,8 +517,26 @@ func aloneHeadingAt(s string) int {
 	}
 }
 
+// failedCheckHead is the "Failed checks:" section that opens a check body
+// (S1412): each line of log that names a sub-check the brief must show first,
+// a gofmt file or a test name no _test.go file declares. It is "" when log has
+// no such line.
+func failedCheckHead(log string) string {
+	var lines []string
+	for _, line := range strings.Split(log, "\n") {
+		if strings.HasPrefix(line, "gofmt -l lists ") || strings.HasPrefix(line, "Failing tests names ") {
+			lines = append(lines, line)
+		}
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return "Failed checks:\n" + strings.Join(lines, "\n") + "\n\n"
+}
+
 // checkFailureBody is what a fix-round brief shows of a red check log: the
-// failing tests and assertion lines first, then the end of the log as before.
+// failed checks named in the log first (S1412), then the failing tests and
+// assertion lines, then the end of the log as before.
 // A log of a check that ran twice says so, and names the tests that failed in
 // the first run only. A log with nothing to pick out is shown as it was.
 func checkFailureBody(log, cmd string, attempts int) string {
@@ -532,6 +546,7 @@ func checkFailureBody(log, cmd string, attempts int) string {
 	// S1576, *proposed*: the warnings of `slicer check --json` never make the
 	// check red; they only push the failure out of the tail, so the count shows.
 	log = withoutSlicerWarnings(log)
+	head := failedCheckHead(log)
 	src := log
 	// Only a check recorded as run twice is split: a log of one run is never
 	// read as two, whatever its output says.
@@ -546,7 +561,7 @@ func checkFailureBody(log, cmd string, attempts int) string {
 	excerpt, tests := FailureExcerpt(src, excerptLimit)
 	end := "```\n" + tail(log, 30000) + "\n```"
 	if excerpt == "" {
-		return end
+		return head + end
 	}
 	var b strings.Builder
 	if two {
@@ -567,7 +582,7 @@ func checkFailureBody(log, cmd string, attempts int) string {
 		}
 	}
 	b.WriteString("The failing tests and assertion lines, cut to fit:\n\n```\n" + excerpt + "\n```\n\nThe end of the output:\n\n" + end)
-	return b.String()
+	return head + b.String()
 }
 
 // runLine reads a `=== RUN`, `=== CONT` or `=== NAME` line of go test -v and

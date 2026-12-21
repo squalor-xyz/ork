@@ -1103,7 +1103,7 @@ slice.
   `go.mod`, the round check (and its replay, and the check after a render,
   S1812) is also red when a `TestX` name in the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
   worktree. The log ends with one `Failing tests names TestX, which no _test.go
-  file in the worktree declares.` line per name, and the brief shows it. *Proposed (S1388):* in a project with `go.mod`, the round check (and its replay, and the check after a render) is also red when `gofmt -l` lists a changed Go file that still exists. The log ends with `gofmt -l lists FILE; run gofmt -w on it.` for each such file, and the brief shows it.
+  file in the worktree declares.` line per name, and the brief shows it. *Proposed (S1388):* in a project with `go.mod`, the round check (and its replay, and the check after a render) is also red when `gofmt -l` lists a changed Go file that still exists. The log ends with `gofmt -l lists FILE; run gofmt -w on it.` for each such file, and the brief shows it. *Proposed (S1412):* the brief's check body opens with a `Failed checks:` section that holds those `gofmt -l lists` lines and the `Failing tests names` lines, ahead of the excerpt and the log tail; the advisory section of `slicer_check_command` is written after them, so it no longer cuts them.
 
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch
