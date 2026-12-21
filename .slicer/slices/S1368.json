@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S62, project slicer-go, item S62:\n\nwhen a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files\n\nEvidence: S62 deletes prose.repr, but prose_test.go:94 calls repr and is not in Files"
+      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S62, project slicer-go, item S62:\n\nwhen a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files\n\nEvidence: S62 deletes prose.repr, but prose_test.go:94 calls repr and is not in Files\n\nDecided (adj 1374, 2026-12-20): Implement carries a Deleted symbols: line naming each symbol in backticks, like Removed phrases: (adj 1189); the check counts references in Go files of the declaring package, _test.go included. Do not ask this again."
     },
     {
       "heading": "Files",

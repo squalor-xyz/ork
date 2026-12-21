@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1106, project ork, item S1106:\n\nskip the \"Proposed text cites decided\" line when the cited record appears only inside a quoted anchor string and not in the text the step adds\n\nEvidence: S1106 Implement step 4 was flagged for adj 822 because it quotes the S805 paragraph's opening as a location anchor, but the new paragraph is \"*Proposed (S1106):*\" and cites no record."
+      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1106, project ork, item S1106:\n\nskip the \"Proposed text cites decided\" line when the cited record appears only inside a quoted anchor string and not in the text the step adds\n\nEvidence: S1106 Implement step 4 was flagged for adj 822 because it quotes the S805 paragraph's opening as a location anchor, but the new paragraph is \"*Proposed (S1106):*\" and cites no record.\n\nDecided (adj 1373, 2026-12-20): defer. This slice fixes anchors, marker removal and such-as examples only; the slice-tag and Check-dictated patterns (S1399, S431, S1566, S1648) go to a follow-up slice. Do not ask this again."
     },
     {
       "heading": "Files",

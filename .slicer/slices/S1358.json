@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-163209-a5e817d4, project slicer-go, item S55:\n\nhave the slice Check grep also look for private repr or reprList functions in packages other than pytext\n\nEvidence: config.go:1349, config.go:1381, ids.go:37 and prose.go:286 still define private repr helpers after S55"
+      "body": "\nThe gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-163209-a5e817d4, project slicer-go, item S55:\n\nhave the slice Check grep also look for private repr or reprList functions in packages other than pytext\n\nEvidence: config.go:1349, config.go:1381, ids.go:37 and prose.go:286 still define private repr helpers after S55\n\nDecided (adj 1372, 2026-12-20): a spec-draft prompt rule in internal/roles/prompts/spec-draft.md and its golden: a Check that greps for a removed or renamed symbol must search the whole tree. Prompt text only. Do not ask this again."
     },
     {
       "heading": "Files",
