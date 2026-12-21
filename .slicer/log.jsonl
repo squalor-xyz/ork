@@ -20271,3 +20271,9 @@
 {"when": "2026-12-21T17:54:19Z", "item": "S2095", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2091; its report is merged into S2091's Why (2026-12-21)"}
 {"when": "2026-12-21T17:54:19Z", "item": "S2096", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S2091; its report is merged into S2091's Why (2026-12-21)"}
 {"when": "2026-12-21T17:54:22Z", "item": "S1864", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T18:31:32Z", "item": "S2164", "action": "add", "from": "", "to": "open", "note": "have ork api changed also list the changed functions of Python files, as it does for C#"}
+{"when": "2026-12-21T18:31:32Z", "item": "S2164", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T18:31:32Z", "item": "S2164", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "add", "from": "", "to": "open", "note": "ork spec draft should keep the questions of the last draft when answers are filed, so an answer to a shown question is accepted and recorded in adj"}
+{"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "edit", "from": "", "to": "", "note": "Why"}
