@@ -65675,7 +65675,7 @@
       "id": "S1332",
       "title": "flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json",
       "short_title": "flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65735,7 +65735,7 @@
         "key": "tool-feedback-ork-ec892097",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Moot: slicer-go parity/ is deleted (slicer-go adj 7); adj 1359.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
