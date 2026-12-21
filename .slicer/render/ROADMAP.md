@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2154 items · — 470 · done 1143 · retired 541
+2154 items · — 469 · done 1144 · retired 541
 
 ## v1.6
 
@@ -125,7 +125,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 71 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  | Duplicate of done S1111 (adj 1356). | retired |
 | 72 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
 | 73 | [S1328](slices/S1328.md) | Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 74 | [S1329](slices/S1329.md) | Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it |  | - |  |  | — |
+| 74 | [S1329](slices/S1329.md) | Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it |  | - |  |  | done |
 | 75 | [S1330](slices/S1330.md) | skip a "Proposed text cites decided" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds |  | - |  | duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1315 | retired |
 | 76 | [S1332](slices/S1332.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json |  | - |  |  | — |
 | 77 | [S1333](slices/S1333.md) | let `ork api outline` and `ork api sym` read the read-only reference checkout the brief names |  | - |  | duplicate of S1321 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
