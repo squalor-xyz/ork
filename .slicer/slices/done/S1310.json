@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check of a slice whose Failing tests entry plans requireCheckCommands with a command other than go or gofmt shows a Faked tools in Check harness section naming that command. A slice with only go and gofmt commands shows no such section.\n\n- `go -C DIR test -v -run TestFakedToolFindings ./internal/engine` passes and prints the line --- PASS: TestFakedToolFindings.\n- `go -C DIR test -v -run TestFakedToolSection ./internal/engine` passes and prints the line --- PASS: TestFakedToolSection.\n- `go -C DIR test -v -run TestSpecCheckBriefListsFakedToolCommands ./internal/engine` passes and prints the line --- PASS: TestSpecCheckBriefListsFakedToolCommands.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

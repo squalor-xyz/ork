@@ -470,14 +470,17 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	callLines := map[string][]string{}
 	hashLines := map[string][]string{}
 	diffLines := map[string][]string{}
+	fakedLines := map[string][]string{}
 	fieldLines := map[string][]string{}
 	wireLines := map[string][]string{}
 	stateLines := map[string][]string{}
 	bareLines := map[string][]string{}
 	fixtureLines := map[string][]string{}
 	fixturePathLines := map[string][]string{}
+	renderBodyLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
+	renderFixtureLines := map[string][]string{}
 	rewriteLines := map[string][]string{}
 	missingLines := map[string][]string{}
 	for _, id := range cfg.Items {
@@ -521,6 +524,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		callLines[id] = callCountFindings(root, string(raw))
 		hashLines[id] = pinnedHashTestFindings(root, string(raw))
 		diffLines[id] = twoDotDiffFindings(string(raw))
+		fakedLines[id] = fakedToolFindings(string(raw))
 		fieldLines[id] = structFieldFindings(root, string(raw))
 		wireLines[id] = wireMethodFindings(root, string(raw))
 		stateLines[id] = stateDocFindings(root, string(raw))
@@ -532,8 +536,10 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		bareLines[id] = append(bareLines[id], portedNameFindings(root, string(raw), ownGranted)...)
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 		fixturePathLines[id] = cliFixturePathFindings(root, string(raw))
+		renderBodyLines[id] = cliRenderBodyFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
+		renderFixtureLines[id] = renderFixtureTestFindings(root, string(raw))
 		missing, err := missingCitedPaths(raw, root, worktreePath(cfg.Project, id), filepath.Dir(d.Store.Dir))
 		if err != nil {
 			return nil, err
@@ -623,6 +629,9 @@ entries:
 		if s := twoDotDiffSection(diffLines); s != nil {
 			sections = append(sections, *s)
 		}
+		if s := fakedToolSection(fakedLines); s != nil {
+			sections = append(sections, *s)
+		}
 		if s := structFieldSection(fieldLines); s != nil {
 			sections = append(sections, *s)
 		}
@@ -641,10 +650,16 @@ entries:
 		if s := cliFixturePathSection(fixturePathLines); s != nil {
 			sections = append(sections, *s)
 		}
+		if s := cliRenderBodySection(renderBodyLines); s != nil {
+			sections = append(sections, *s)
+		}
 		if s := reportSuffixSection(suffixLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := templateTestSection(templateLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := renderFixtureTestSection(renderFixtureLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"

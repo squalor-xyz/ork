@@ -200,7 +200,13 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
 				if !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(lsRefs && p.inRefs(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
-					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
+					reason := fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree)
+					// S1329, adj 1358: a cited path in a command that is not an
+					// exact allowlist entry is told the way through: the Check line.
+					if !exact && p.inCited(path) {
+						reason += "; this path is cited by the slice, so run the slice's Check line word for word, with no change, to reach it"
+					}
+					return deny(reason)
 				}
 			}
 		}
@@ -541,6 +547,17 @@ func (p ApprovalPolicy) orkAPILog(command string) string {
 			return "tests"
 		}
 		return "tests " + strings.Join(pos, " ")
+	case "worktree":
+		// The inner subcommand gives the summary. tests and a nested worktree
+		// are refused by the CLI, so they get none (S1303, adj 1351).
+		if len(pos) == 0 || pos[0] == "tests" || pos[0] == "worktree" {
+			return ""
+		}
+		inner := p.orkAPILog("ork api " + strings.Join(pos, " "))
+		if inner == "" {
+			return ""
+		}
+		return "worktree " + inner
 	default:
 		return ""
 	}

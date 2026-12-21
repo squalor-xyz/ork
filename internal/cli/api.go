@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "tests", "config", "pyinspect", "color"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "tests", "config", "pyinspect", "color", "worktree"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -76,7 +76,10 @@ func (m *matchFlags) Set(s string) error {
 // one Python standard library name through `python3 -I -c` with a fixed
 // program; it prints at most 150 lines. `ork api color` (S1228, *proposed*)
 // prints the HSL hue of hex colors and, with --against, each color's WCAG
-// contrast ratio; it is pure Go and read-only. None dials the daemon.
+// contrast ratio; it is pure Go and read-only. `ork api worktree SUB ARGS`
+// (S1303, adj 1351) builds the worktree's cmd/ork into a temporary directory and
+// runs `ork api SUB ARGS` with that binary; SUB is one read-only subcommand and
+// the flags pass through. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
 // that is not read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
 // with TMPDIR set to a symlink that it makes and removes. Outline, sym, refs,
@@ -93,6 +96,36 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	sub, rest := args[0], args[1:]
 	if !slices.Contains(apiSubcommands, sub) {
 		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
+	}
+	if sub == "worktree" {
+		// Only the flags before SUB are parsed here: -h and --help print this block
+		// (S1303), --json moves after SUB for the built binary, and any other flag
+		// before SUB is a flag error. Flags after SUB pass through.
+		lead := 0
+		for lead < len(rest) && len(rest[lead]) > 1 && rest[lead][0] == '-' && rest[lead] != "--" {
+			lead++
+		}
+		wflags := flag.NewFlagSet("api worktree", flag.ContinueOnError)
+		var leadJSON bool
+		wflags.BoolVar(&leadJSON, "json", false, "pass --json to the built binary")
+		if _, err := parse(wflags, rest[:lead]); err != nil {
+			return o.usage("api worktree: %v", err)
+		}
+		inner := rest[lead:]
+		if len(inner) == 0 {
+			return apiUsage(o, "api worktree needs a subcommand")
+		}
+		if !slices.Contains(apiWorktreeSubs, inner[0]) {
+			return apiUsage(o, fmt.Sprintf("api worktree: %q is not a read-only subcommand it runs", inner[0]))
+		}
+		if leadJSON {
+			inner = append(slices.Clone(inner), "--json")
+		}
+		root, err := a.getwd()
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return a.apiWorktree(ctx, o, root, inner)
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")

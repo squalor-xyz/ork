@@ -477,6 +477,42 @@ func TestApprovalOrkAPICitedGuards(t *testing.T) {
 	}
 }
 
+// TestApprovalCitedPathDenialHintsVerbatimCheckLine checks that a Bash command
+// which names a cited path and is not an exact allowlist entry is denied with a
+// reason that tells the role to run the Check line word for word. The same
+// command as an exact entry is allowed, and a denied path that is not cited gets
+// no hint (S1329, adj 1358).
+func TestApprovalCitedPathDenialHintsVerbatimCheckLine(t *testing.T) {
+	root, file, dir, _ := citedAPIFixture(t)
+	other := t.TempDir()
+	cited := []string{file, dir}
+	citedCommand := "SLICER_PY_SRC=" + dir + " go test ./parity/ -run X"
+	for _, tc := range []struct {
+		name, command string
+		allow         []string
+		want          string
+		hint          bool
+	}{
+		{"cited path denied with hint", citedCommand, nil, "deny", true},
+		{"exact entry allowed", citedCommand, []string{"Bash(" + citedCommand + ")"}, "allow", false},
+		{"uncited path no hint", "SLICER_PY_SRC=" + other + " go test ./parity/ -run X", nil, "deny", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, CitedPaths: cited, Allowlist: tc.allow}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%+v, want %s", got, tc.want)
+			}
+			if tc.want == "deny" && !strings.Contains(got.Reason, "outside worktree") {
+				t.Fatalf("%+v, want reason outside worktree", got)
+			}
+			if strings.Contains(got.Reason, "Check line word for word") != tc.hint {
+				t.Fatalf("%+v, want hint %v", got, tc.hint)
+			}
+		})
+	}
+}
+
 func TestApprovalDeniesRemovingOutsideTheWorktree(t *testing.T) {
 	for _, command := range []string{"rm ../other/file", "rm /home/x/file", "git -C /elsewhere rm f"} {
 		t.Run(command, func(t *testing.T) {
@@ -683,6 +719,25 @@ func TestOrkAPILogTests(t *testing.T) {
 		"ork api tests":                                 "tests",
 		"ork api tests --json":                          "tests",
 		"ork api tests -count 1 ./internal/a ./cmd/ork": "tests ./internal/a ./cmd/ork",
+		"ork api worktree outline f.go":                 "worktree outline f.go",
+	} {
+		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+		if got != want {
+			t.Errorf("%s log %q, want %q", command, got, want)
+		}
+	}
+}
+
+// TestPreToolApiWorktreeSummary checks that ork api worktree names the
+// subcommand it runs, without its flags, and that a refused subcommand or a
+// nested worktree gets no summary (S1303, adj 1351).
+func TestPreToolApiWorktreeSummary(t *testing.T) {
+	p := ApprovalPolicy{Worktree: t.TempDir()}
+	for command, want := range map[string]string{
+		"ork api worktree outline --match X f.go": "worktree outline f.go",
+		"ork api worktree tests":                  "",
+		"ork api worktree worktree outline f.go":  "",
+		"ork api worktree":                        "",
 	} {
 		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
 		if got != want {

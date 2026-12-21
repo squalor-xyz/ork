@@ -19808,9 +19808,48 @@
 {"when": "2026-12-20T23:36:40Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-20T23:36:40Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-20T23:37:08Z", "item": "S1320", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-20T23:38:52Z", "item": "S1303", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:58:14Z", "item": "S1303", "action": "note", "from": "", "to": "", "note": "ork api help and usage now list ork api worktree SUB ARGS; -", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:58:14Z", "item": "S1303", "action": "status", "from": "started", "to": "done", "note": "ork api help and usage now list ork api worktree SUB ARGS; -h and --help before SUB print its usage, a --json before SUB reaches the built binary after SUB, and other flags before SUB are usage errors (adj 1351).", "by": "Jon Robbins"}
 {"when": "2026-12-20T23:51:21Z", "item": "S1306", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-20T23:58:51Z", "item": "S1306", "action": "note", "from": "", "to": "", "note": "Both new tests pass on the unchanged code, so \"decided recor", "by": "Jon Robbins"}
 {"when": "2026-12-20T23:58:51Z", "item": "S1306", "action": "status", "from": "started", "to": "done", "note": "Both new tests pass on the unchanged code, so \"decided record 12\" was never read as an adj citation; both are kept as guards and no product code changed.", "by": "Jon Robbins"}
 {"when": "2026-12-21T00:01:36Z", "item": "S1308", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-21T01:02:31Z", "item": "S1308", "action": "note", "from": "", "to": "", "note": "Mutation lines and Check anchors take several line ranges (`", "by": "Jon Robbins"}
 {"when": "2026-12-21T01:02:32Z", "item": "S1308", "action": "status", "from": "started", "to": "done", "note": "Mutation lines and Check anchors take several line ranges (`PATH:N-M,N-M`), and one Base overlay deletes all of them together; the full module passes (7362 tests).", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:04:57Z", "item": "S2153", "action": "add", "from": "", "to": "open", "note": "Make `ork api worktree --json` report build failures as JSON"}
+{"when": "2026-12-21T00:04:57Z", "item": "S2153", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T00:04:58Z", "item": "S2153", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-21T00:04:58Z", "item": "S2154", "action": "add", "from": "", "to": "open", "note": "List `ork api worktree` in the `ork api` usage text in `internal/cli/cli.go`"}
+{"when": "2026-12-21T00:04:59Z", "item": "S2154", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T00:04:59Z", "item": "S2154", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-21T00:05:05Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T00:05:29Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T00:05:29Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T00:05:30Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T00:05:30Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T00:05:31Z", "item": "S1329", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T00:15:09Z", "item": "S1318", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:37:01Z", "item": "S1318", "action": "note", "from": "", "to": "", "note": "The spec check lists each internal/cli/render_test.go line t", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:37:01Z", "item": "S1318", "action": "status", "from": "started", "to": "done", "note": "The spec check lists each internal/cli/render_test.go line that holds a Removed phrases string under a CLI render test bodies section when Files lists a path under internal/cli/ but not that file; full Go suite passes, vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:15:10Z", "item": "S1329", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:22:09Z", "item": "S1329", "action": "note", "from": "", "to": "", "note": "A Bash command that names a cited path and is not a verbatim", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:22:09Z", "item": "S1329", "action": "status", "from": "started", "to": "done", "note": "A Bash command that names a cited path and is not a verbatim admitted Check line is denied with a reason that tells the role to run the Check line word for word; exact allowlist entries and uncited paths behave as before.", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:27:14Z", "item": "S1320", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:43:05Z", "item": "S1320", "action": "note", "from": "", "to": "", "note": "The spec check brief lists each TestRender...Fixture... test", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:43:06Z", "item": "S1320", "action": "status", "from": "started", "to": "done", "note": "The spec check brief lists each TestRender...Fixture... test outside a slice's Files that holds a backticked Implement span of at least 6 bytes from a listed file, under Tests on rendered fixtures; full suite passes (7364 tests).", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:25:46Z", "item": "S1310", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T00:25:47Z", "item": "S1310", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:40:53Z", "item": "S1310", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:53:59Z", "item": "S1310", "action": "note", "from": "", "to": "", "note": "S1310 lists a Failing tests entry that plans requireCheckCom", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:53:59Z", "item": "S1310", "action": "status", "from": "started", "to": "done", "note": "S1310 lists a Failing tests entry that plans requireCheckCommands with a command other than go or gofmt under Faked tools in Check harness in the spec check brief; the full suite passes (7367 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-21T00:56:31Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T00:57:24Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T00:57:24Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T00:57:25Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T00:57:25Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T00:57:33Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T00:58:12Z", "item": "S1332", "action": "retire", "from": "open", "to": "retired", "note": "Moot: slicer-go parity/ is deleted (slicer-go adj 7); adj 1359."}
+{"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "add", "from": "", "to": "open", "note": "ork api worktree passes a --json given before the inner subcommand through, as S1303's Failing tests said"}
+{"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "note", "from": "", "to": "", "note": "From S1303 owner finding 1 (2026-12-20): ork api worktree --", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:00:11Z", "item": "S2155", "action": "promote", "from": "", "to": "", "note": ""}

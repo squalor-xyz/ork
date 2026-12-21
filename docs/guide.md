@@ -1896,10 +1896,23 @@ on a pipe or file line 1 is plain `ork VERSION`.
                   [PKG...] [--json]
     ork api pyinspect NAME [--source] [--json]
     ork api color HEX... [--against HEX] [--json]
+    ork api worktree SUB ARGS
 
 *Proposed (S2076):* `ork api spec` and `ork api config` take `--root DIR`, which
 must be the worktree or a folder inside it, and read slicer from that folder.
 Any other DIR is a usage error.
+
+*Decided (adj 1351), not yet landed (S1303):* `ork api worktree SUB ARGS` builds the worktree's
+`cmd/ork` into a temporary directory with the configured go, then runs
+`ork api SUB ARGS` with that binary in the worktree and returns its exit code.
+SUB is one read-only subcommand: outline, sym, refs, spec, files, changed,
+moved, config, pyinspect or color. tests and worktree are refused with a usage
+error before anything is built. A failed build prints the tail of its stderr and
+exits 1 without running the command. Flags after SUB pass through to the built
+binary. A --json before SUB goes to the built binary after SUB. -h and --help
+before SUB print this usage, and any other flag before SUB is a usage error.
+It adds no allowlist entry (`Bash(ork api *)` already admits it) and
+does not dial the daemon (`internal/cli/apiworktree.go`, `apiWorktree`).
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.

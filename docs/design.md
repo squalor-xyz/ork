@@ -3021,7 +3021,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`admittedCheckLines`), and fails the launch when a cited path does not
     exist (*Decided (adj 1030):* the project root and its ancestors get no
     grant, nor does a file whose parent is the home dir, the project root or
-    an ancestor of either). *Decided (adj 1243):* for a cited file, the hook's Read, Grep and Glob reach the file's directory, the same one `--add-dir` adds (`internal/agent/claude/pretool.go`, `inCitedFileDir`). A missing path inside a double-quoted Go string literal in a code span is skipped; an existing one is still granted (S1787, adj 1148). A missing cited path is also skipped, neither granted nor reported, when it is a word that starts with a slash whose first element is absent at the filesystem root (a root-anchored pattern such as /.tools/) or when a Files line marked (new) names it (S1904). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
+    an ancestor of either). *Decided (S1329, adj 1358):* a denied command that names a cited path and is not a verbatim admitted Check line gets a reason that says to run the Check line word for word. *Decided (adj 1243):* for a cited file, the hook's Read, Grep and Glob reach the file's directory, the same one `--add-dir` adds (`internal/agent/claude/pretool.go`, `inCitedFileDir`). A missing path inside a double-quoted Go string literal in a code span is skipped; an existing one is still granted (S1787, adj 1148). A missing cited path is also skipped, neither granted nor reported, when it is a word that starts with a slash whose first element is absent at the filesystem root (a root-anchored pattern such as /.tools/) or when a Files line marked (new) names it (S1904). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
     `/proc`, `/sys`, `/usr`, `/bin`, `/sbin`, `/run`, `/boot`, `/root`,
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
@@ -3334,6 +3334,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Each line names the test, the span and the template. The list is advisory
     (`internal/engine/templatetests.go`, `templateTestFindings`).
 
+    (S1320, *proposed*): the spec check brief lists under
+    `## Tests on rendered fixtures` each `TestRender...Fixture...` function in a
+    `_test.go` file outside a slice's Files section whose body holds a
+    backticked span of its Implement section, at least 6 bytes long, that occurs
+    in a file the Files section lists. Unlike the S1227 rule, the listed file
+    need not be a template: a rendered command's text can sit in a Go or text
+    file. Each line names the test, its file, the span and the listed file. The
+    list is advisory. The owner decided this span rule in adj 1355
+    (`internal/engine/renderfixturetests.go`, `renderFixtureTestFindings`).
+
     (S1075, *proposed*): the spec check brief lists under
     `## Command reply sequences` each clitest route, in a test file of a
     directory that holds a Files Go path, that answers a command the slice's
@@ -3379,6 +3389,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     command substitution (S1409) (`internal/engine/twodotdiff.go`,
     `twoDotDiffFindings`). The list is advisory.
 
+    (S1310, *proposed*): the spec check brief lists under
+    `## Faked tools in Check harness` each Failing tests entry that names
+    `requireCheckCommands` with a command other than `go` or `gofmt`, since
+    that harness fakes only those two on PATH
+    (`internal/engine/fakedtools.go`, `fakedToolFindings`). The list is
+    advisory.
+
     (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
     under `## Struct field names` each backticked `Type.Field` span in a
     slice's sections whose Type is a struct declared in a Go path of the
@@ -3405,6 +3422,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     that name the table are read, and the table's own file is skipped
     (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
     is advisory.
+
+    (S1318, *proposed*): when a slice's `Removed phrases:` line names a phrase,
+    the slice's Files lists a path under `internal/cli/` but not
+    `internal/cli/render_test.go`, and that file holds the phrase (ignoring
+    case), the spec check brief lists each matching line of the file under
+    `## CLI render test bodies`, in line order, so the spec can name the file
+    in Files (`internal/engine/clirenderbodies.go`, `cliRenderBodyFindings`).
+    The list is advisory.
 
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
