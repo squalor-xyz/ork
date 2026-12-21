@@ -2952,6 +2952,8 @@ text.
 line, one runnable command in backticks per entry, worktree-relative paths and
 the project's closing commands.
 
+*Decided (S1358, adj 1372):* the spec-draft prompt also tells the role that a Check which greps for a removed or renamed symbol (a function, type, field or string) must search the whole tree, not only the package the slice edits, and must not pick a package path as the search scope (`internal/roles/prompts/spec-draft.md`).
+
 The spec draft and spec check prompts ask for an external-checkout Check (one that reads or compares against a checkout outside the worktree) to print the line `touches N of M files`, where N is how many of the checkout's files the test reads and M is how many files of the compared kind the checkout holds, in all its folders, counted apart from the test's own glob (`review.checkout-coverage`, adj 1283). ork itself counts nothing: the test prints the line and the reviewer reports it, or writes `touches unknown` when neither its brief nor its own run shows it (`internal/roles/prompts/reviewer.md`).
 
 Only backtick spans identify commands; prose bullets without backticks are

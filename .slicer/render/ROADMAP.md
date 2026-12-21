@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2158 items · — 456 · done 1155 · retired 547
+2158 items · — 455 · done 1156 · retired 547
 
 ## v1.6
 
@@ -146,7 +146,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 92 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | done |
 | 93 | [S1356](slices/S1356.md) | Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper |  | - |  |  | done |
 | 94 | [S1357](slices/S1357.md) | extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names |  | - |  |  | — |
-| 95 | [S1358](slices/S1358.md) | have the slice Check grep also look for private repr or reprList functions in packages other than pytext |  | - |  |  | — |
+| 95 | [S1358](slices/S1358.md) | have the slice Check grep also look for private repr or reprList functions in packages other than pytext |  | - |  |  | done |
 | 96 | [S1359](slices/S1359.md) | the Proposed-cites-decided detector should skip a Proposed marker that sits inside a quoted anchor such as "the paragraph that starts ..." and should not flag a step whose new text is marked Decided |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S983 | retired |
 | 97 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | — |
 | 98 | [S1366](slices/S1366.md) | warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files |  | - |  | duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
