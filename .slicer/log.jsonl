@@ -20277,3 +20277,6 @@
 {"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "add", "from": "", "to": "open", "note": "ork spec draft should keep the questions of the last draft when answers are filed, so an answer to a shown question is accepted and recorded in adj"}
 {"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-21T18:31:32Z", "item": "S2165", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "add", "from": "", "to": "open", "note": "For .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the worktree holds no Debug build output"}
+{"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-21T18:33:47Z", "item": "S2166", "action": "edit", "from": "", "to": "", "note": "Why"}

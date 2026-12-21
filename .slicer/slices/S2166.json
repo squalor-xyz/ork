@@ -1,0 +1,39 @@
+{
+  "id": "S2166",
+  "title": "For .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the worktree holds no Debug build output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "\nA reviewer reported this as tool feedback (feature) on ork in ork run ork-20261218-184553-746dd1ab, project prism, item S110 (adj 1399).\n\nEvidence: the .NET recipe in the brief has no -c flag, and the check ork runs builds only Release, so --no-build finds no Debug output.\n\nRelated: S2091 changes the same recipe for DOTNET_ROLL_FORWARD."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
