@@ -101,6 +101,11 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    symbol in backticks, for example Deleted symbols: `repr`, `Parser.next`. ork
    lists the Go files of the declaring package that still use the symbol and are
    not in Files, so the spec can name them in Files.
+   A step that edits the behaviour of an existing Go function also gets one line
+   that starts with `Edited symbols:`, with no list marker or step number. The line
+   names each function in backticks, for example Edited symbols: `repr`. ork lists
+   the existing test lines that call it, so the step can say which test rows the
+   change flips.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 

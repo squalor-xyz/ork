@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2160 items · — 442 · done 1164 · retired 554
+2160 items · — 441 · done 1165 · retired 554
 
 ## v1.6
 
@@ -173,7 +173,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 119 | [S1392](slices/S1392.md) | put each decided key's chosen option in the brief's Cited decisions lines, not only its status |  | - |  | Duplicate of S1390 (adj 1384). · discovered from S1371 | retired |
 | 120 | [S1393](slices/S1393.md) | let `ork api outline` take a package directory and list its files with their symbols |  | - |  | Duplicate of S1610 (adj 1385). | retired |
 | 121 | [S1394](slices/S1394.md) | until S1390 lands, the spec check brief cannot show which option a decided record chose, so a slice whose readiness depends on that option (as S1390 depends on adj 1002) cannot be verified without breaking the no-adj-show rule; the brief could add the chosen option for any record a slice's own note names as its readiness gate |  | - |  | Done by S1390 (adj 1387). · discovered from S1390 | retired |
-| 122 | [S1395](slices/S1395.md) | when a spec step says "No other existing test changes", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips |  | - |  | discovered from S1364 | — |
+| 122 | [S1395](slices/S1395.md) | when a spec step says "No other existing test changes", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips |  | - |  | discovered from S1364 | done |
 | 123 | [S1396](slices/S1396.md) | flag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port |  | - |  |  | — |
 | 124 | [S1397](slices/S1397.md) | allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim |  | - |  |  | — |
 | 125 | [S1398](slices/S1398.md) | When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state |  | - |  | discovered from S1365 | — |

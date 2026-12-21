@@ -21,6 +21,13 @@ const deletedSymbolsMarker = "Deleted symbols:"
 // Type.Method (S1368, adj 1374). It returns nil when no such line names a symbol.
 // The sections are read in order, as removedPhrases reads them.
 func deletedSymbols(raw string) []string {
+	return markerSymbols(raw, deletedSymbolsMarker)
+}
+
+// markerSymbols returns the backticked names on the first line of the slice that
+// starts with marker, read section by section in order. It returns nil when the
+// slice is not valid JSON or no such line names a symbol.
+func markerSymbols(raw, marker string) []string {
 	var detail struct {
 		Slice struct {
 			Sections []struct{ Heading, Body string }
@@ -31,7 +38,7 @@ func deletedSymbols(raw string) []string {
 	}
 	for _, section := range detail.Slice.Sections {
 		for _, line := range strings.Split(section.Body, "\n") {
-			rest, ok := strings.CutPrefix(strings.TrimSpace(line), deletedSymbolsMarker)
+			rest, ok := strings.CutPrefix(strings.TrimSpace(line), marker)
 			if !ok {
 				continue
 			}

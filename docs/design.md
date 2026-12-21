@@ -3443,6 +3443,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     line order. The list is advisory
     (`internal/engine/deletedsymbols.go`, `deletedSymbolFindings`).
 
+    (S1395, *proposed*): when a slice's `Edited symbols:` line names a Go symbol
+    and a listed non-test `.go` file declares it, the spec check brief lists each
+    line of a `_test.go` file in that directory that holds the name, under
+    `## Edited symbol test lines`, in path and line order. The list is advisory
+    (`internal/engine/editedsymbols.go`, `editedSymbolFindings`).
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`
