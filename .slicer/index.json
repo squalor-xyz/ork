@@ -69474,7 +69474,7 @@
       "id": "S1411",
       "title": "flag a spec that says no changelog entry when the project requires one per slice, before the run starts",
       "short_title": "flag a spec that says no changelog entry when the project requires one per slice, before the run starts",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -69484,6 +69484,20 @@
           "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-21T15:25:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d6345d4b-9d90-4184-9cd5-d0884497987f",
+          "kind": "",
+          "text": "**2026-12-21** — The spec check brief lists each Implement line that says no changelog under Changelog entry required when slicer config changelog_path is set, and lists nothing when it is empty.",
+          "created_at": "2026-12-21T15:47:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -69510,7 +69524,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

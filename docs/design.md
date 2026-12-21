@@ -3453,6 +3453,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     checkout declares it and the slice text does not name it (adj 1389). The list
     is advisory (`internal/engine/portedhelpers.go`, `portedHelperFindings`).
 
+    (S1411, *proposed*): when the slicer config sets `changelog_path`, the spec
+    check brief lists each Implement line that says no changelog (ignoring case)
+    under `## Changelog entry required`, because the project keeps one entry per
+    slice in `landed-changed/` (adj 404) and the gate fails a slice without it.
+    The list is advisory (`internal/engine/changelogoptout.go`,
+    `changelogOptOutFindings`).
+
     (S1395, *proposed*): when a slice's `Edited symbols:` line names a Go symbol
     and a listed non-test `.go` file declares it, the spec check brief lists each
     line of a `_test.go` file in that directory that holds the name, under

@@ -486,6 +486,8 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	renderFixtureLines := map[string][]string{}
 	rewriteLines := map[string][]string{}
 	missingLines := map[string][]string{}
+	changelogLines := map[string][]string{}
+	changelogOn := changelogRequired(ctx, d, root)
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -544,6 +546,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		deletedLines[id] = deletedSymbolFindings(root, string(raw))
 		editedLines[id] = editedSymbolFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
+		changelogLines[id] = changelogOptOutFindings(changelogOn, string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
 		renderFixtureLines[id] = renderFixtureTestFindings(root, string(raw))
 		missing, err := missingCitedPaths(raw, root, worktreePath(cfg.Project, id), filepath.Dir(d.Store.Dir))
@@ -669,6 +672,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := reportSuffixSection(suffixLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := changelogOptOutSection(changelogLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := templateTestSection(templateLines); s != nil {
