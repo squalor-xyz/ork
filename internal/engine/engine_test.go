@@ -780,6 +780,17 @@ func gofmtCalls(h *harness) []string {
 	return out
 }
 
+// vetCalls is the cross-OS vet commands that ran, in order (S1406).
+func vetCalls(h *harness) []string {
+	var out []string
+	for _, call := range h.checks.calls {
+		if _, command, _ := strings.Cut(call, "|"); strings.HasPrefix(command, "GOOS=") {
+			out = append(out, command)
+		}
+	}
+	return out
+}
+
 // S1388 (*proposed*): a round check in a Go worktree is red when gofmt -l lists a
 // changed Go file. The line names the file in the check log and in the next fix
 // brief, and the round goes on to review once the file is formatted.
@@ -924,6 +935,257 @@ func TestShellQuoteWordKeepsAQuoteInsideTheWord(t *testing.T) {
 		if got := shellQuoteWord(in); got != want {
 			t.Errorf("shellQuoteWord(%q) = %s, want %s", in, got, want)
 		}
+	}
+}
+
+// crossOSCheckout routes the git calls of the merge base checkout that a failing
+// cross-OS vet makes (S1406, adj 1398). addExit is the exit status of the checkout.
+func crossOSCheckout(addExit int) func(W string) []clitest.Route {
+	return func(W string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "git", Args: []string{"-C", W, "worktree", "add"}, Prefix: true, Exit: addExit},
+			{Tool: "git", Args: []string{"-C", W, "worktree", "remove"}, Prefix: true},
+		}
+	}
+}
+
+// S1406 (*proposed*): a round check in a Go worktree is red when the Windows vet of a
+// changed Go file with a //go:build line fails and the same vet passes on the merge
+// base (adj 1398). The line names the OS in the check log and in the next fix brief,
+// and the round goes on once the vet passes.
+func TestRoundCheckFailsWhenCrossOSVetFails(t *testing.T) {
+	const line = "GOOS=windows go vet ./... fails; fix the build for that OS."
+	h := goFmtHarness(t, crossOSCheckout(0), "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true},
+		{OK: false, Output: "x.go:3:1: vet failed\n"}, // windows in the worktree fails
+		{OK: true}, // windows on the merge base passes
+		{OK: true}, // darwin in the worktree
+		{OK: true, Output: "ok\n"}, {OK: true},
+		{OK: true}, {OK: true},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if len(rec.Checks) != 2 || rec.Checks[0].OK || !rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	logLines := strings.Split(strings.TrimRight(log, "\n"), "\n")
+	if last := logLines[len(logLines)-1]; last != line {
+		t.Errorf("the round 1 log does not end with %q:\n%s", line, log)
+	} else {
+		t.Log(last)
+	}
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, line) {
+		t.Errorf("the fix brief lacks %q:\n%.3000s", line, brief)
+	}
+	baseVet := false
+	for _, call := range h.checks.calls {
+		dir, command, _ := strings.Cut(call, "|")
+		baseVet = baseVet || (command == "GOOS=windows go vet ./..." && strings.HasSuffix(dir, filepath.Join("tmp", "cross-os-base-1")))
+	}
+	if !baseVet {
+		t.Errorf("the windows vet did not run in the merge base checkout: %v", h.checks.calls)
+	}
+	if n := len(h.calls("git", "-C", h.W, "worktree", "add")); n != 1 {
+		t.Errorf("the merge base was checked out %d times, want once", n)
+	}
+	if n := len(h.calls("git", "-C", h.W, "worktree", "remove")); n != 1 {
+		t.Errorf("the merge base checkout was removed %d times, want once", n)
+	}
+}
+
+// S1406 (*proposed*, adj 1398): a failing cross-OS vet is red only when the same vet
+// passes on the merge base. A vet that also fails there is logged as advisory, and one
+// that cannot run on the merge base is logged and never red.
+func TestRoundCheckCrossOSVetAgainstTheMergeBase(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		addExit int         // the exit status of the merge base checkout
+		base    CheckOutput // the windows vet on the merge base; the darwin reply when there is no base vet
+		baseErr error
+		want    string // the log line
+	}{
+		{"base also fails", 0, CheckOutput{OK: false, Output: "x.go:3:1: vet failed\n"}, nil, "advisory: GOOS=windows go vet ./... also fails on the merge base"},
+		{"checkout fails", 1, CheckOutput{OK: true}, nil, "could not run: GOOS=windows go vet on the merge base: checkout:"},
+		{"base vet errors", 0, CheckOutput{}, errors.New("no go"), "could not run: GOOS=windows go vet on the merge base: no go"},
+		{"base vet times out", 0, CheckOutput{TimedOut: true}, nil, "could not run: GOOS=windows go vet on the merge base: timed out"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := goFmtHarness(t, crossOSCheckout(tc.addExit), "x.go")
+			writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+			writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+			h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true}, {OK: false, Output: "x.go:3:1: vet failed\n"}, tc.base, {OK: true}}
+			if tc.baseErr != nil {
+				h.checks.errAt = map[int]error{3: tc.baseErr}
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if len(rec.Checks) != 1 || !rec.Checks[0].OK {
+				t.Fatalf("checks: %+v", rec.Checks)
+			}
+			log := h.readReport(rec, "checks-1.log")
+			if !strings.Contains(log, tc.want) {
+				t.Errorf("the log lacks %q:\n%s", tc.want, log)
+			}
+			if strings.Contains(log, "fix the build for that OS.") {
+				t.Errorf("the log asks for a fix the merge base does not need:\n%s", log)
+			}
+		})
+	}
+}
+
+// S1406 (*proposed*): a run cancelled during a cross-OS vet records no check row and
+// does not move on to review.
+func TestRoundCheckCancelledDuringCrossOSVetRecordsNoCheck(t *testing.T) {
+	h := goFmtHarness(t, crossOSCheckout(0), "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+	h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true}, {OK: false, Output: "x.go:3:1: vet failed\n"}, {OK: true}, {OK: true}}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	check := h.checks.Run
+	h.deps.Check = func(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
+		if command == "GOOS=windows go vet ./..." {
+			cancel() // the owner stopped the run during the vet
+		}
+		return check(ctx, dir, command, timeout)
+	}
+	e, err := New(ctx, h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Run: %v, want context.Canceled", err)
+	}
+	if rec := e.run.Snapshot(); rec.State != runrec.StateChecks || len(rec.Checks) != 0 {
+		t.Errorf("state %s with check rows %+v, want checks and no check row", rec.State, rec.Checks)
+	}
+}
+
+// S1406 (*proposed*): the cross-OS vets run only for a changed Go file that still
+// exists in a worktree with a go.mod file and is build-constrained, by its name or by
+// a //go:build line before its package clause. Two cases run both vets, Windows then
+// Darwin, and five run neither.
+func TestRoundCheckAsksCrossOSVetOnlyForBuildConstrainedFiles(t *testing.T) {
+	both := []string{"GOOS=windows go vet ./...", "GOOS=darwin go vet ./..."}
+	for _, tc := range []struct {
+		name    string
+		changed []string
+		files   map[string]string // written in the worktree
+		noGoMod bool
+		want    []string // the GOOS= commands that run
+	}{
+		{"build line", []string{"x.go"}, map[string]string{"x.go": "//go:build linux\n\npackage y\n"}, false, both},
+		{"GOOS file name", []string{"sync_windows.go"}, map[string]string{"sync_windows.go": "package y\n"}, false, both},
+		{"no constraint", []string{"plain.go"}, map[string]string{"plain.go": "package y\n"}, false, nil},
+		{"not a Go file", []string{"notes.md"}, map[string]string{"notes.md": "//go:build linux\n\n# notes\n"}, false, nil},
+		{"file gone", []string{"gone_windows.go"}, nil, false, nil},
+		{"build line after package", []string{"x.go"}, map[string]string{"x.go": "package y\n\n//go:build linux\n"}, false, nil},
+		{"no go.mod", []string{"x.go"}, map[string]string{"x.go": "//go:build linux\n\npackage y\n"}, true, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := goFmtHarness(t, nil, tc.changed...)
+			if !tc.noGoMod {
+				writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+			}
+			for path, text := range tc.files {
+				writeFile(t, filepath.Join(h.W, path), text)
+			}
+			h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true}, {OK: true}, {OK: true}}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if got := vetCalls(h); !slices.Equal(got, tc.want) {
+				t.Errorf("vet calls %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// S1406 (*proposed*): a cross-OS vet that cannot run is logged and never pauses the
+// run or turns the round red.
+func TestRoundCheckCrossOSVetNeverPausesOrTurnsRedWhenItCannotRun(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		vet  CheckOutput
+		want string // the log line
+	}{
+		{"error", errors.New("no go"), CheckOutput{}, "could not run: GOOS=windows go vet: no go"},
+		{"timeout", nil, CheckOutput{TimedOut: true}, "could not run: GOOS=windows go vet: timed out"},
+		{"missing tool", nil, CheckOutput{MissingTool: "go"}, "could not run: GOOS=windows go vet: missing tool go"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := goFmtHarness(t, nil, "x.go")
+			writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+			writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+			h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: true}, tc.vet, {OK: true}}
+			if tc.err != nil {
+				h.checks.errAt = map[int]error{2: tc.err}
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if len(rec.Checks) != 1 || !rec.Checks[0].OK {
+				t.Fatalf("checks: %+v", rec.Checks)
+			}
+			if log := h.readReport(rec, "checks-1.log"); !strings.Contains(log, tc.want) {
+				t.Errorf("the log lacks %q:\n%s", tc.want, log)
+			}
+		})
+	}
+}
+
+// S1406 (*proposed*): the replay of the round check runs the cross-OS vet too, so a
+// round that repeats a red vet after a tree change cannot go on to review on the replay.
+func TestReplayOfTheRoundCheckFailsOnACrossOSVet(t *testing.T) {
+	const line = "GOOS=windows go vet ./... fails; fix the build for that OS."
+	h := goFmtHarness(t, func(W string) []clitest.Route {
+		var seq []clitest.Reply
+		for n := 1; n <= 12; n++ {
+			seq = append(seq, clitest.Reply{Stdout: fmt.Sprintf("diff --git a/x.go b/x.go\n-old\n+value%d\n", n)})
+		}
+		return append([]clitest.Route{{Tool: "git", Args: []string{"-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"}, Seq: seq}}, crossOSCheckout(0)(W)...)
+	}, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+	vetFails := CheckOutput{OK: false, Output: "x.go:3:1: vet failed\n"}
+	passes := CheckOutput{OK: true}
+	h.checks.outputs = []CheckOutput{ // per check: test, gofmt, windows, windows on the merge base, darwin
+		{OK: true, Output: "ok\n"}, {OK: true}, vetFails, passes, passes,
+		{OK: true, Output: "ok\n"}, {OK: true}, vetFails, passes, passes,
+		{OK: true, Output: "ok\n"}, {OK: true}, vetFails, passes, passes,
+	}
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if len(r.Checks) != 3 || r.Checks[2].Log != "checks-replay-2.log" || r.Checks[2].OK {
+		t.Fatalf("check rows: %+v", r.Checks)
+	}
+	if log := h.readReport(r, "checks-replay-2.log"); !strings.Contains(log, line) {
+		t.Errorf("the replay log lacks the line:\n%s", log)
+	}
+	if !strings.Contains(r.Pending.Reason, "("+line+")") {
+		t.Errorf("pause reason %q does not name the vet failure", r.Pending.Reason)
+	}
+}
+
+// S1406 (*proposed*): the check after a stale render runs the cross-OS vet too, so a
+// render that leaves a build-constrained Go file that fails the vet is red, not green.
+func TestStaleRenderCheckFailsOnACrossOSVet(t *testing.T) {
+	const line = "GOOS=windows go vet ./... fails; fix the build for that OS."
+	h := goFmtHarness(t, func(W string) []clitest.Route {
+		return append([]clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 0)}, crossOSCheckout(0)(W)...)
+	}, "x.go")
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(h.W, "x.go"), "//go:build !windows\n\npackage y\n")
+	h.checks.outputs = []CheckOutput{
+		{OK: true, Output: "ok\n"}, {OK: true}, {OK: true}, {OK: true}, // round 1: test, gofmt, windows, darwin
+		{OK: true, Output: "ok\n"}, {OK: true}, {OK: false, Output: "x.go:3:1: vet failed\n"}, {OK: true}, {OK: true}, // render: windows fails, the merge base passes, darwin
+		{OK: true, Output: "ok\n"}, {OK: true}, {OK: true}, {OK: true}, // round 2
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if len(rec.Checks) != 3 || rec.Checks[1].Log != "checks-render-1.log" || rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-render-1.log"); !strings.Contains(log, line) {
+		t.Errorf("the render check's log lacks the line:\n%s", log)
 	}
 }
 

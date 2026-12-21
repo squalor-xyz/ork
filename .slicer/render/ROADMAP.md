@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2160 items · — 434 · done 1171 · retired 555
+2160 items · — 433 · done 1172 · retired 555
 
 ## v1.6
 
@@ -179,7 +179,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 125 | [S1398](slices/S1398.md) | When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state |  | - |  | discovered from S1365 | done |
 | 126 | [S1399](slices/S1399.md) | the "Proposed text cites a decided record" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1365 | retired |
 | 127 | [S1404](slices/S1404.md) | list the spec's "Not covered" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them |  | - |  | Subsumed by landed S1403 (adj 1393) · discovered from S1364 | retired |
-| 128 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | — |
+| 128 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | done |
 | 129 | [S1407](slices/S1407.md) | the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path |  | - |  | discovered from S1402 | done |
 | 130 | [S1408](slices/S1408.md) | allow go list -tags and go env as read-only commands for reviewers |  | - |  |  | — |
 | 131 | [S1411](slices/S1411.md) | flag a spec that says no changelog entry when the project requires one per slice, before the run starts |  | - |  | discovered from S1402 | done |

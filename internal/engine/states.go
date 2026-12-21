@@ -1075,6 +1075,36 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		}
 	}
 
+	// S1406 (*proposed*), adj 1398: a round check in a Go worktree is also red when the
+	// Windows or Darwin vet fails for a changed Go file that is build-constrained and
+	// the same vet passes on the merge base. A vet that fails there too is advisory.
+	// The replay and the check after a render are asked too. A vet that cannot run is
+	// logged and never pauses the run or turns the round red.
+	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) && isGoWorktree(rec.Worktree) {
+		vets := e.crossOSVetFails(ctx, rec, check, timeout)
+		if ctx.Err() != nil {
+			// A cancelled run records no row, and its state stays checks (S1406).
+			return checkRun{}, false, ctx.Err()
+		}
+		for _, vet := range vets {
+			switch {
+			case vet.reason != "":
+				fmt.Fprintf(&log, "\ncould not run: %s\n", vet.reason)
+			case vet.advisory:
+				fmt.Fprintf(&log, "\nadvisory: GOOS=%s go vet ./... also fails on the merge base; the round is not red for it (adj 1398).\n", vet.goos)
+			default:
+				fmt.Fprintf(&log, "\n$ GOOS=%s go vet ./...\n%s\n", vet.goos, tail(vet.output, 30000))
+				line := fmt.Sprintf("GOOS=%s go vet ./... fails; fix the build for that OS.", vet.goos)
+				fmt.Fprintf(&log, "%s\n", line)
+				ok = false
+				staleOnly = false
+				if failure == "" {
+					failure = line
+				}
+			}
+		}
+	}
+
 	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
 	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
 	// problems or deferred, never pauses and is never rerun: the installed slicer
@@ -1125,20 +1155,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 // whose changes cannot be read, or that changed no such file, runs nothing. reason
 // says why gofmt could not run; it is "" when it ran.
 func (e *Engine) goFmtLists(ctx context.Context, rec runrec.Record, check CheckFunc, timeout time.Duration) (listed []string, reason string) {
-	paths, err := e.branchPaths(ctx, rec)
-	if err != nil {
-		return nil, ""
-	}
-	var files []string
-	for _, p := range paths {
-		if !strings.HasSuffix(p, ".go") {
-			continue
-		}
-		if _, err := os.Stat(filepath.Join(rec.Worktree, p)); err != nil {
-			continue
-		}
-		files = append(files, p)
-	}
+	files := e.changedGoFiles(ctx, rec)
 	if len(files) == 0 {
 		return nil, ""
 	}
@@ -1167,10 +1184,183 @@ func (e *Engine) goFmtLists(ctx context.Context, rec runrec.Record, check CheckF
 	return listed, ""
 }
 
+// changedGoFiles is the changed Go files of the branch that still exist in the
+// worktree (S1388, S1406). A branch whose changes cannot be read gives nil.
+func (e *Engine) changedGoFiles(ctx context.Context, rec runrec.Record) []string {
+	paths, err := e.branchPaths(ctx, rec)
+	if err != nil {
+		return nil
+	}
+	var files []string
+	for _, p := range paths {
+		if !strings.HasSuffix(p, ".go") {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(rec.Worktree, p)); err != nil {
+			continue
+		}
+		files = append(files, p)
+	}
+	return files
+}
+
 // shellQuoteWord quotes s as one word for the shell that runs a check command
 // (S1388, *proposed*).
 func shellQuoteWord(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
+}
+
+// crossOSVet is a GOOS vet of crossOSVetFails that did not pass in the worktree
+// (S1406, *proposed*, adj 1398). It is red (output), advisory when the same vet also
+// fails on the merge base, or could not run (reason).
+type crossOSVet struct {
+	goos     string
+	output   string // the worktree output of a red vet
+	reason   string // why a vet could not run, on the worktree or the merge base; "" otherwise
+	advisory bool   // the vet fails on the merge base too: logged, not red
+}
+
+// goosFileSuffixes are the file name endings that Go builds only for some OSes
+// (S1406, *proposed*).
+var goosFileSuffixes = []string{
+	"_windows.go", "_darwin.go", "_linux.go", "_freebsd.go", "_netbsd.go", "_openbsd.go",
+	"_dragonfly.go", "_solaris.go", "_aix.go", "_plan9.go", "_js.go", "_android.go",
+	"_illumos.go", "_ios.go", "_wasip1.go",
+}
+
+// buildConstrained reports whether the Go file path of worktree is constrained to
+// some OSes: its name ends in one of goosFileSuffixes, or a //go:build or // +build
+// line comes before its package clause (S1406, *proposed*). A file that cannot be
+// read is not constrained.
+func buildConstrained(worktree, path string) bool {
+	for _, suffix := range goosFileSuffixes {
+		if strings.HasSuffix(path, suffix) {
+			return true
+		}
+	}
+	text, err := os.ReadFile(filepath.Join(worktree, path))
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(text), "\n") {
+		if strings.HasPrefix(line, "package ") {
+			return false
+		}
+		if strings.HasPrefix(line, "//go:build ") || strings.HasPrefix(line, "// +build ") {
+			return true
+		}
+	}
+	return false
+}
+
+// crossOSVetFails runs `GOOS=windows go vet ./...` and then `GOOS=darwin go vet ./...`
+// in the worktree when a changed Go file that still exists is build-constrained
+// (S1406, *proposed*). A vet that fails there runs once more on the merge base, in a
+// detached checkout that the first such failure makes: the round is red for it only
+// when the same vet passes on the merge base, and it is advisory when that vet fails
+// too (adj 1398). It returns the vets that are red, advisory or could not run, in
+// order. A branch whose changes cannot be read, or that changed no constrained file,
+// runs nothing. It stops once ctx is cancelled.
+func (e *Engine) crossOSVetFails(ctx context.Context, rec runrec.Record, check CheckFunc, timeout time.Duration) []crossOSVet {
+	constrained := false
+	for _, file := range e.changedGoFiles(ctx, rec) {
+		if buildConstrained(rec.Worktree, file) {
+			constrained = true
+			break
+		}
+	}
+	if !constrained {
+		return nil
+	}
+	var out []crossOSVet
+	var baseDir string
+	var removeBase func()
+	var baseErr error
+	baseTried := false
+	defer func() {
+		if removeBase != nil {
+			removeBase()
+		}
+	}()
+	for _, goos := range []string{"windows", "darwin"} {
+		cmd := "GOOS=" + goos + " go vet ./..."
+		res, err := check(ctx, rec.Worktree, cmd, timeout)
+		if ctx.Err() != nil {
+			break
+		}
+		if reason := vetCouldNotRun(goos, "", res, err); reason != "" {
+			out = append(out, crossOSVet{goos: goos, reason: reason})
+			continue
+		}
+		if res.OK {
+			continue
+		}
+		if !baseTried {
+			baseTried = true
+			baseDir, removeBase, baseErr = e.crossOSBase(ctx, rec)
+		}
+		if baseErr != nil {
+			out = append(out, crossOSVet{goos: goos, reason: fmt.Sprintf("GOOS=%s go vet on the merge base: checkout: %v", goos, baseErr)})
+			continue
+		}
+		baseRes, err := check(ctx, baseDir, cmd, timeout)
+		if ctx.Err() != nil {
+			break
+		}
+		if reason := vetCouldNotRun(goos, " on the merge base", baseRes, err); reason != "" {
+			out = append(out, crossOSVet{goos: goos, reason: reason})
+			continue
+		}
+		if baseRes.OK {
+			out = append(out, crossOSVet{goos: goos, output: res.Output})
+		} else {
+			out = append(out, crossOSVet{goos: goos, advisory: true})
+		}
+	}
+	return out
+}
+
+// crossOSBase checks the merge base out at a detached worktree under the run's tmp
+// directory, for the cross-OS vets that fail in the worktree (S1406, adj 1398). It
+// returns the checkout's directory and the func that removes it. A checkout that an
+// earlier round left is removed first, as baseSlicerProblems does.
+func (e *Engine) crossOSBase(ctx context.Context, rec runrec.Record) (string, func(), error) {
+	mergeBase, _, err := e.branchChange(ctx, rec)
+	if err != nil {
+		return "", nil, err
+	}
+	if mergeBase == "" {
+		return "", nil, errors.New("no merge base")
+	}
+	dir := filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("cross-os-base-%d", rec.Round))
+	if _, err := os.Stat(dir); err == nil {
+		_, _ = e.gitWrite(ctx, rec.Worktree, "worktree", "remove", "--force", dir)
+		if err := os.RemoveAll(dir); err != nil {
+			return "", nil, err
+		}
+	}
+	if _, err := e.gitWrite(ctx, rec.Worktree, "worktree", "add", "--detach", dir, mergeBase); err != nil {
+		return "", nil, err
+	}
+	remove := func() {
+		_, _ = e.gitWrite(context.WithoutCancel(ctx), rec.Worktree, "worktree", "remove", "--force", dir)
+	}
+	return dir, remove, nil
+}
+
+// vetCouldNotRun is why a cross-OS vet could not run, or "" when it ran. where is
+// " on the merge base" for the vet of the merge base checkout, and "" in the worktree.
+func vetCouldNotRun(goos, where string, res CheckOutput, err error) string {
+	prefix := "GOOS=" + goos + " go vet" + where + ": "
+	switch {
+	case err != nil:
+		return prefix + err.Error()
+	case res.MissingTool != "":
+		return prefix + "missing tool " + res.MissingTool
+	case res.TimedOut:
+		return prefix + "timed out"
+	}
+	return ""
 }
 
 // rerunAlone is the focused rerun of S701 and S746. output is the second full
