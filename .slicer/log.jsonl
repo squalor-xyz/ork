@@ -19856,3 +19856,17 @@
 {"when": "2026-12-21T01:08:05Z", "item": "S1325", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-21T01:29:46Z", "item": "S1325", "action": "note", "from": "", "to": "", "note": "Reviewers and gates of claude and claude-local may run the w", "by": "Jon Robbins"}
 {"when": "2026-12-21T01:29:47Z", "item": "S1325", "action": "status", "from": "started", "to": "done", "note": "Reviewers and gates of claude and claude-local may run the worktree CLI with go run, pinned by the HOME and XDG prefix and a trailing --root on their own temp dir (adj 1357). The brief names the form, its done-when list makes the one env prefix an exception, and a reviewer's hook allows the pinned form.", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:08:11Z", "item": "S1312", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T01:08:12Z", "item": "S1312", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-21T01:08:12Z", "item": "S1312", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:10:43Z", "item": "S1339", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:43Z", "item": "S1295", "action": "retire", "from": "retired", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:44Z", "item": "S1342", "action": "retire", "from": "retired", "to": "retired", "note": "Done by S1766 (adj 1361)."}
+{"when": "2026-12-21T01:10:44Z", "item": "S1340", "action": "retire", "from": "open", "to": "retired", "note": "Already satisfied: ork api outline reads .js files (adj 1362)."}
+{"when": "2026-12-21T01:10:45Z", "item": "S1343", "action": "retire", "from": "open", "to": "retired", "note": "Delivered by S1134 (adj 1363)."}
+{"when": "2026-12-21T01:10:45Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T01:11:09Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T01:11:09Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-21T01:11:10Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-21T01:11:10Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-21T01:11:11Z", "item": "S1337", "action": "edit", "from": "", "to": "", "note": "Check"}

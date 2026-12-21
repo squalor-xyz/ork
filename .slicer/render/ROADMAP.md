@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 463 · done 1150 · retired 542
+2155 items · — 460 · done 1150 · retired 545
 
 ## v1.6
 
@@ -104,7 +104,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 50 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | Duplicate of done S1283 (adj 1332, Jon 2026-12-19). · discovered from S1210 | retired |
 | 51 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
 | 52 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | done |
-| 53 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | duplicate of S1339 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1279 | retired |
+| 53 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | Done by S1766 (adj 1361). · discovered from S1279 | retired |
 | 54 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | done |
 | 55 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | done |
 | 56 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | done |
@@ -132,11 +132,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 78 | [S1334](slices/S1334.md) | When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 79 | [S1337](slices/S1337.md) | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted |  | - |  |  | — |
 | 80 | [S1338](slices/S1338.md) | the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox |  | - |  | duplicate of S1419 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1322 | retired |
-| 81 | [S1339](slices/S1339.md) | the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it |  | - |  | discovered from S1289 | — |
-| 82 | [S1340](slices/S1340.md) | let ork api outline read .js files, since the dashboard script is the main UI file for dashboard slices |  | - |  | discovered from S1289 | — |
+| 81 | [S1339](slices/S1339.md) | the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it |  | - |  | Done by S1766 (adj 1361). · discovered from S1289 | retired |
+| 82 | [S1340](slices/S1340.md) | let ork api outline read .js files, since the dashboard script is the main UI file for dashboard slices |  | - |  | Already satisfied: ork api outline reads .js files (adj 1362). · discovered from S1289 | retired |
 | 83 | [S1341](slices/S1341.md) | the cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found |  | - |  | duplicate of S1294 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1290 | retired |
-| 84 | [S1342](slices/S1342.md) | give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it |  | - |  | duplicate of S1339 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1290 | retired |
-| 85 | [S1343](slices/S1343.md) | let a slice that has an owner question also carry Finding lines, so path and anchor fixes are not packed into an option summary |  | - |  |  | — |
+| 84 | [S1342](slices/S1342.md) | give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it |  | - |  | Done by S1766 (adj 1361). · discovered from S1290 | retired |
+| 85 | [S1343](slices/S1343.md) | let a slice that has an owner question also carry Finding lines, so path and anchor fixes are not packed into an option summary |  | - |  | Delivered by S1134 (adj 1363). | retired |
 | 86 | [S1344](slices/S1344.md) | flag a Files path under parity/scenarios/ that is not a NAME.json file |  | - |  | duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 87 | [S1345](slices/S1345.md) | The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds |  | - |  | duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1106 | retired |
 | 88 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | — |
