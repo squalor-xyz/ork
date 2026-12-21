@@ -1325,7 +1325,10 @@ slice.
     `renderViews` and does not change `render_test.go`, gets a `none` line that
     quotes the fragments, says the diff adds no render fixture, and names the
     fixtures the table maps to the file only as "mapped by file" and not known
-    to print them. When the diff adds fixtures to `renderViews`, the section
+    to print them, and names a candidate fixture case (*proposed*, S1372): a new
+    row in `renderViews` that prints the quoted fragments, beside the mapped
+    fixtures when there are any, which the pass reports as a `[later]` finding.
+    When the diff adds fixtures to `renderViews`, the section
     names them, says the table does not list them (or, *proposed (S1047)*,
     that the worktree's table maps them, when it lists every one), and tells
     the pass to render them with `-render-fixture`; the mapped lines stay as
@@ -3233,8 +3236,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     *Proposed (S1381):* it also ignores a double-quoted span after starts,
     ends, replace, change, after, before, remove, drop or delete (such as the
     paragraph that starts and a quoted opening), a backticked span after
-    starts, ends, remove, drop or delete, and a proposed word right after no,
-    not or without; since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
+    starts, ends, remove, drop or delete, a double-quoted example after such as, for example, for instance or e.g. (with an optional comma or colon), and a proposed word right after no,
+    not or without, and a step that removes the Proposed marker (remove, drop or delete) does not say proposed; a whole step's citations are read without its quoted anchors (S1360); since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
     when its last part is a symbol `ork api sym` finds in the project, such as
     `watch.touch`, which is the Go method `(*roleWatch).touch`. (S1294, adj 1333, `spec.cited-js-name`): a cited name adj does not find is also left out when a `.js` file in the project holds the whole dotted name as a complete member access, such as `state.from`.
 
@@ -3974,7 +3977,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `## Decision keys not found`: the added diff lines plus the full lines
     of untracked new files, with the same path skips. The line must say
     `proposed` as a word outside any cited key (`reproposed` and a word
-    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
+    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). Text in a quoted anchor, and a double-quoted example after such as, for example, for instance or e.g., does not count, and a step that removes the Proposed marker (remove, drop or delete) does not say proposed (S1360). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
     records are not. *Proposed (S1043):* each listed line gives the

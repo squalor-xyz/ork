@@ -57,6 +57,16 @@ func TestProposedCitedLines(t *testing.T) {
 		{"slice marker with a later proposed word", "it until S1103 (adj 927); ork dashboard (S1101, *proposed*) is the proposed path.", []int{927}, nil},
 		{"group without a slice id", "adj 12 (*proposed*) here.", []int{12}, nil},
 		{"slice marker with lower-case s is not a slice id", "adj 12 (s1, *proposed*).", []int{12}, nil},
+		// S1360: a removed Proposed marker, and a double-quoted example after such as, for example, for instance or e.g.
+		{"drop the marker", "Drop the *Proposed* marker; adj 861 decides it.", nil, nil},
+		{"removes the marker", "Removes the Proposed marker from the paragraph (adj 861).", nil, nil},
+		{"delete the marker", "Delete the *Proposed* marker (adj 861).", nil, nil},
+		{"such as example", `Add a line such as "*Proposed (S1, adj 8):* x." here.`, nil, nil},
+		{"for example", `Add a line, for example "*Proposed (S1, adj 8):* x.", here.`, nil, nil},
+		{"for instance", `Add a line, for instance "*Proposed (S1, adj 8):* x.", here.`, nil, nil},
+		{"e.g.", `Add a line, e.g. "*Proposed (S1, adj 8):* x.", here.`, nil, nil},
+		{"for example with a comma", `Add a line, for example, "*Proposed (S1, adj 8):* x.", here.`, nil, nil},
+		{"such as with a colon", `Add a line such as: "*Proposed (S1, adj 8):* x." here.`, nil, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := proposedCitedLines([]decisionLine{{"docs/x.md", tc.text}})
@@ -92,6 +102,11 @@ func TestProposedStepCitesReadsTheWholeStep(t *testing.T) {
 		{"key in another sentence", "5. Add it (adj a.key). Mark the new text *proposed*.", nil, []string{"a.key"}},
 		{"no proposed word", "5. Add the paragraph (adj 963). Mark the new text.", nil, nil},
 		{"proposed without a citation", "5. Mark the new text *proposed*.", nil, nil},
+		// S1360: the quoted anchor's citation is not the step's citation, and a removed Proposed marker does not say proposed.
+		{"anchor opening cites a record, new paragraph proposed", `5. After the paragraph that starts "x (adj 822)." add a new paragraph: *Proposed (S1106):* y.`, nil, nil},
+		{"anchor cites a record, new sentence cites another", `5. After the paragraph that starts "x (adj 822)." add a new paragraph: *Proposed (S1106):* y cites adj 8.`, []int{8}, nil},
+		{"anchor cites a key, new paragraph proposed", `5. After the paragraph that starts "x (adj a.old-key)." add a new paragraph: *Proposed (S1106):* y.`, nil, nil},
+		{"removes a plain proposed marker", "5. Remove the *Proposed* marker from the paragraph (adj 963).", nil, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := proposedStepCites([]decisionLine{{"S1 Implement", tc.text}})

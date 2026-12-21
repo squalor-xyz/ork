@@ -437,10 +437,13 @@ func cliFixturesSection(paths []string, change cliChange, table []CLIFixtureSour
 				quoted[i] = strconv.Quote(f)
 			}
 			mapped := "Fixtures mapped by file in ork's table: none."
+			beside := ""
 			if len(names) > 0 {
 				mapped = "Fixtures mapped by file in ork's table: " + strings.Join(names, ",") + "; none is known to print them."
+				beside = ", beside " + strings.Join(names, ",")
 			}
-			b.WriteString("none. The diff adds the output strings " + strings.Join(quoted, ", ") + ". It adds no render fixture and does not change `" + cliRenderTestPath + "`, so no fixture is known to print them. " + mapped + " The pass renders the mapped fixtures, searches each text for each string, and names every string no render shows in its report.")
+			candidate := "Candidate fixture case: a new `{name: ...}` row in `renderViews` in `" + cliRenderTestPath + "`" + beside + " that prints these strings, so the approval card shows them; the pass names it as a [later] finding, and writes no render for it."
+			b.WriteString("none. The diff adds the output strings " + strings.Join(quoted, ", ") + ". It adds no render fixture and does not change `" + cliRenderTestPath + "`, so no fixture is known to print them. " + mapped + " The pass renders the mapped fixtures, searches each text for each string, and names every string no render shows in its report. " + candidate)
 			continue
 		}
 		if len(names) > 0 {

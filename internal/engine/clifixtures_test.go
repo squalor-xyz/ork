@@ -289,7 +289,7 @@ func TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows(t *testing.T) {
 	if !strings.HasPrefix(line, "- `"+cli+"`: none") {
 		t.Fatalf("the line for %s does not start with none: %q", cli, line)
 	}
-	for _, want := range []string{`"ork: waiting for the daemon to restart"`, `"the daemon did not answer at"`, "adds no render fixture", "mapped by file"} {
+	for _, want := range []string{`"ork: waiting for the daemon to restart"`, `"the daemon did not answer at"`, "adds no render fixture", "mapped by file", "Candidate fixture case", "renderViews", "[later] finding"} {
 		if !strings.Contains(line, want) {
 			t.Errorf("line lacks %q: %s", want, line)
 		}
@@ -308,12 +308,17 @@ func TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows(t *testing.T) {
 	if strings.HasPrefix(line, "- `"+cli+"`: "+mapped) {
 		t.Errorf("the line is the bare mapped list: %s", line)
 	}
-	// A path with no added fragments keeps its plain mapped line.
+	if !strings.Contains(line, "beside "+mapped) {
+		t.Errorf("the candidate row does not sit beside the mapped fixtures: %s", line)
+	}
+	// A path with no added fragments keeps its plain mapped line, with no candidate sentence.
 	if got, want := pathLine(body, plain), "- `"+plain+"`: spec-draft,spec-draft-apply"; got != want {
 		t.Errorf("the line for %s is %q, want %q", plain, got, want)
 	}
 }
 
+// A path with a new fixture gets no candidate fixture case (S1372).
+// ork:passes-on-base
 func TestCLIFixturesSectionNamesNewFixtures(t *testing.T) {
 	cli := "internal/cli/cli.go"
 	change := cliChange{
@@ -332,6 +337,9 @@ func TestCLIFixturesSectionNamesNewFixtures(t *testing.T) {
 	if strings.Contains(pathLine(body, cli), "none") {
 		t.Errorf("a path with a new fixture is flagged none:\n%s", body)
 	}
+	if strings.Contains(body, "Candidate fixture case") {
+		t.Errorf("a path with a new fixture names a candidate fixture case:\n%s", body)
+	}
 	// Two new fixtures are comma-joined with no space.
 	change.NewFixtures = []string{"daemon-restart", "wait-two"}
 	if body := cliFixturesSection([]string{cli}, change, cliRenderFixtureFiles).Body; !strings.Contains(body, "daemon-restart,wait-two") {
@@ -343,6 +351,8 @@ func TestCLIFixturesSectionNamesNewFixtures(t *testing.T) {
 	}
 }
 
+// A changed render_test.go gets no candidate fixture case (S1372).
+// ork:passes-on-base
 func TestCLIFixturesSectionDoesNotFlagWhenRenderTestChanged(t *testing.T) {
 	cli := "internal/cli/cli.go"
 	change := cliChange{Added: map[string][]string{cli: {"ork: waiting for the daemon to restart"}}, RenderTestChanged: true}
@@ -352,6 +362,9 @@ func TestCLIFixturesSectionDoesNotFlagWhenRenderTestChanged(t *testing.T) {
 	}
 	if strings.Contains(body, "none") {
 		t.Errorf("section holds none:\n%s", body)
+	}
+	if strings.Contains(body, "Candidate fixture case") {
+		t.Errorf("a changed render_test.go names a candidate fixture case:\n%s", body)
 	}
 }
 
