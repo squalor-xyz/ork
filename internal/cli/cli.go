@@ -511,10 +511,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork ai tick                 print the orchestrator tick guide
                               (proposed, S1759); needs no daemon
   ork ai hook --install [--force] [--json]
-                              add a Claude Code SessionStart hook that runs
-                              ork wave tick; keep other settings; replace a
-                              different ork hook only with --force; needs
-                              no daemon
+                              add Claude Code hooks: a SessionStart hook that
+                              runs ork wave tick, and a PreToolUse guard for
+                              Bash (ork ai hook --guard); keep other settings;
+                              replace a different ork hook only with --force;
+                              needs no daemon
+  ork ai hook --guard         the PreToolUse guard: read the hook payload on
+                              stdin and deny a blind ork run P ID --yes while
+                              spec questions remain open (S1355); it asks the
+                              daemon, and allows the command when that fails
   ork ai feedback             print the shared tool feedback entry (proposed,
                               S722); needs no daemon
   ork ai skill [--output PATH | --install] [--force]

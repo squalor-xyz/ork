@@ -128,7 +128,10 @@ func TestUnreachedChangesSectionListsTheGuard(t *testing.T) {
 	if !strings.HasPrefix(section.Body, unreachedIntro) {
 		t.Errorf("body does not open with the intro:\n%s", section.Body)
 	}
-	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	if !strings.Contains(unreachedIntro, "by any path") {
+		t.Errorf("intro does not say an older test reaching a range by any path is not counted:\n%s", unreachedIntro)
+	}
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -144,7 +147,7 @@ func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
-	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -154,7 +157,7 @@ func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
 // not change, that calls the function holding a listed range, is named on the
 // range's line; a range in a function no older test names keeps its text (S1741).
 func TestUnreachedChangesSectionNamesAnOlderCaller(t *testing.T) {
-	plain := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	plain := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	for _, tc := range []struct {
 		name, oldBody, want string
 	}{
@@ -296,7 +299,7 @@ func TestUnreachedChangesSectionCountsAnUntrackedFileAsAllAdded(t *testing.T) {
 	if section == nil {
 		t.Fatal("no Unreached changes section for an untracked product file")
 	}
-	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -383,13 +386,13 @@ func TestUnreachedChangesSectionCapsRangesAndNamesSingleLines(t *testing.T) {
 	if len(lines) != baseOverlayLimit+1 {
 		t.Fatalf("lines = %d, want %d:\n%s", len(lines), baseOverlayLimit+1, section.Body)
 	}
-	if want := "- `internal/x/x.go:2` (first line `var v2 = \"'2'\"`): no test this slice added or changed in ./internal/x reaches it."; lines[0] != want {
+	if want := "- `internal/x/x.go:2` (first line `var v2 = \"'2'\"`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."; lines[0] != want {
 		t.Errorf("first line = %q, want %q", lines[0], want)
 	}
-	if want := "- `internal/x/x.go:4` (first line `var v4 = \"" + strings.Repeat("a", 70) + "`): no test this slice added or changed in ./internal/x reaches it."; lines[1] != want {
+	if want := "- `internal/x/x.go:4` (first line `var v4 = \"" + strings.Repeat("a", 70) + "`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."; lines[1] != want {
 		t.Errorf("long line = %q, want %q", lines[1], want)
 	}
-	if want := "- `internal/x/x.go:40` (first line `var v40 = \"'40'\"`): no test this slice added or changed in ./internal/x reaches it."; lines[baseOverlayLimit-1] != want {
+	if want := "- `internal/x/x.go:40` (first line `var v40 = \"'40'\"`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."; lines[baseOverlayLimit-1] != want {
 		t.Errorf("last range line = %q, want %q", lines[baseOverlayLimit-1], want)
 	}
 	if want := "2 more ranges were left out (ork lists at most 20)."; lines[baseOverlayLimit] != want {
@@ -461,7 +464,7 @@ func TestUnreachedChangesSectionNamesTheChangedLine(t *testing.T) {
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
-	want := "- `internal/x/x.go:2-6` (first line `var v2 = 2`; changed line 4 `var v4 = 4`): no test this slice added or changed in ./internal/x reaches it."
+	want := "- `internal/x/x.go:2-6` (first line `var v2 = 2`; changed line 4 `var v4 = 4`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -497,7 +500,7 @@ func TestUnreachedChangesSectionRunsAtMostThreePackages(t *testing.T) {
 	}
 	var want []string
 	for _, p := range pkgs[:3] {
-		want = append(want, "- `internal/"+p+"/"+p+".go:3` (first line `var V = 1`): no test this slice added or changed in ./internal/"+p+" reaches it.")
+		want = append(want, "- `internal/"+p+"/"+p+".go:3` (first line `var V = 1`): no test this slice added or changed in ./internal/"+p+" reaches it (older tests, by any path, are not counted).")
 	}
 	want = append(want, "1 more packages were not run (ork runs at most 3).")
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, want) {

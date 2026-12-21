@@ -2117,6 +2117,17 @@ registered project, so each session and each resume starts from the tick report.
 It keeps every other setting, leaves a matching hook alone, and refuses to
 replace a different ork hook without `--force`. It needs no daemon.
 
+*Decided (S1355; adj 994, 1367, 1369):* `ork ai hook --install` also adds a
+Claude Code PreToolUse hook for Bash that runs `ork ai hook --guard`. The guard
+denies a Bash `ork run P ID --yes` with no `--answer` while
+`ork run P ID --questions` exits 3, so a plan with open spec questions is not
+confirmed blind. Other commands are allowed, and a failure of the guard never
+blocks. The tick guide that `ork ai tick` prints now also carries the
+outer-loop rules: read the questions before a reconfirm, land then push main,
+retry on index.lock races, commit tracking edits promptly, and watch local runs
+with `ork wait`. Codex and Grok sessions do not run Claude Code hooks, so for
+them only the guide text applies.
+
 *Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
 entry that ork, slicer and adj share: its fields (tool, kind, proposal,
 evidence, source, project, item, run, date, key), its three kinds (`friction`,

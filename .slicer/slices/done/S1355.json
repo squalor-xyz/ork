@@ -1,0 +1,39 @@
+{
+  "id": "S1355",
+  "title": "Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon asked for a skill that helps an AI agent session drive ork across waves (2026-12-05). `ork ai tick` and the `ork-tick` skill already exist (S1759), but `internal/cli/ai_tick.md` is 20 lines. It does not carry the procedure a long orchestrator session needs. Session 1783f04d showed the gaps:\n- A changed plan was reconfirmed without reading the spec-check findings (S1280).\n- A finding was filed that another process had already handled (S1326).\n- index.lock and push races occurred between concurrent orchestrators.\n- A stopped run's reused worktree blocked setup (S1239).\n- The procedure lived in one session's private memory files and a `.scratch` watcher.\n\nDecided: adj 994 (`orchestrator.skill-form` = both). The slice ships a skill that states the rules, and a Claude Code hook that enforces the one that matters most. Decided: adj 1367 (`autopilot.s1355-draft`). Extend `ork-tick` by growing `ai_tick.md`. Keep `ork ai tick` and the `ork-tick` skill. Add no new subcommand. The PreToolUse hook denies `ork run P ID --yes` with no `--answer` while `ork run P ID --questions` exits 3. Decided: adj 1369 (`orchestrator.guard-command`). The hook runs `ork ai hook --guard`, which reads the PreToolUse payload on stdin. `ork ai hook --install` registers it beside the SessionStart hook. Codex and Grok sessions do not run Claude Code hooks, so for them only the skill text applies."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/ai_tick.md`\n- `internal/cli/ai.go`\n- `internal/cli/ai_test.go`\n- `internal/cli/cli.go:513`\n- `testdata/golden/usage.txt:450`\n- `docs/guide.md:2114`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestAITickGuideCoversOuterLoop (in `internal/cli/ai_test.go`): the text of `ai_tick.md` names each outer-loop rule as a command or phrase. The rules are: read `ork run P ID --questions` and the spec-check findings before any `--yes` reconfirm; land then push main; retry on index.lock and push races; a stopped run's reused worktree blocks setup; spec-ahead; local-run watching with `ork wait`; commit tracking edits promptly. The test prints the line `guide covers N rules`.\n- TestAIHookGuardDeniesBlindConfirm: with a Bash payload `ork run p S1 --yes` on stdin and the questions call exiting 3, `ork ai hook --guard` exits 0 and prints a PreToolUse JSON deny. The JSON carries `permissionDecision` `deny` and a reason that names `ork run p S1 --questions`.\n- TestAIHookGuardAllows: `ork ai hook --guard` prints nothing and exits 0 in these cases:\n  - `--yes` with `--answer`.\n  - `--questions` exits 0.\n  - No `--yes`.\n  - A command that is not `ork run`.\n  - A non-Bash tool.\n  - Malformed stdin. The guard only blocks the blind confirm; it never blocks on its own errors.\n- TestAIHookInstallMerges (changed): `ork ai hook --install` writes the SessionStart `ork wave tick` hook and a PreToolUse entry. The entry has matcher `Bash` and command `ork ai hook --guard`. All other settings are kept, and a repeat run is `unchanged`.\n- TestAIHookRefusesOtherOrkHook (extended): a different ork PreToolUse hook is refused without `--force`, and `--force` replaces it.\n- TestAIHookUsage (extended): `ai hook --guard --install` together is a usage error, and the usage line lists `--guard`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/ai_tick.md`, add the outer-loop rules as short plain sentences, ASCII only. `TestAIGuideIsPlainASCII` and `TestAIGuideCommandsAreInUsage` read this text, so every command line in it must be in usage:\n   - Read `ork run P ID --questions` and the spec-check findings before any `--yes` reconfirm of a changed plan. The guard hook enforces this in Claude Code.\n   - Land, then push main. On an index.lock or push race, retry; do not force.\n   - Commit tracking edits promptly, since uncommitted edits on main block landings.\n   - A stopped run's reused worktree blocks setup; name it and ask before removing it.\n   - Do not file a finding another process already filed; check first.\n   - Spec-ahead.\n   - Watch local runs with `ork wait`, and answer only read-only permission asks yourself.\n2. In `internal/cli/ai.go`, add `--guard` to the `hook` case. `--install` and `--guard` are exclusive, and each takes no positional arguments. Update the `aiUsage` text.\n3. Add `guardHook` in `internal/cli/ai.go`. It reads the payload from `App.Input` (os.Stdin when nil). It acts only when `tool_name` is `Bash` and `tool_input.command` splits into `ork run P ID` with `--yes` and with no `--answer` and no `--questions`. For that command it calls `a.Run` with `run P ID --questions --json`, discarding the output. On exit 3 it prints the PreToolUse deny JSON in the shape of `hookOutput` in `cmd/ork/main.go`, with a reason that says to read the questions and pass `--answer`. In every other case it prints nothing and exits 0.\n4. Extend `writeHook` so it also merges a PreToolUse entry `{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"ork ai hook --guard\"}]}`. Reuse the existing logic that keeps other settings, leaves a matching hook alone, refuses a different `ork ` hook without `--force`, and rejects invalid structure.\n5. Update the usage text for `ork ai hook` in `internal/cli/cli.go` and `testdata/golden/usage.txt` (`go test ./internal/cli -update`, then review the diff).\n6. Add the new paragraph in `docs/guide.md` after the S1760 paragraph. Mark it *Proposed (S1355; adj 994, 1367, 1369)*. The docs tests need a blank line before and after it.\n7. Add the changelog entry with `slicer changelog add S1355 --text '...'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the tick guide covers the outer orchestrator loop, and a PreToolUse guard installed by the ai hook install flag denies a blind confirm of a run (yes without answer while open spec questions or findings remain), allows everything else, merges with existing settings, and refuses a foreign ork hook (adj 1367, adj 1369).\n\n- `go -C DIR test -v -run TestAITickGuideCoversOuterLoop ./internal/cli`\n- `go -C DIR test -v -run TestAIHookGuardDeniesBlindConfirm ./internal/cli`\n- `go -C DIR test -v -run TestAIHookGuardAllows ./internal/cli`\n- `go -C DIR test -v -run TestAIHookInstallMerges ./internal/cli`\n- `go -C DIR test -v -run TestAIHookRefusesOtherOrkHook ./internal/cli`\n- `go -C DIR test -v -run TestAIHookUsage ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

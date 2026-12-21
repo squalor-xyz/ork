@@ -1,0 +1,39 @@
+{
+  "id": "S1346",
+  "title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-160844-80c226d0, project slicer-go, item S20. `ls` on the python-ref directory named in the slice note was denied. Two later hand-found cases are absorbed (S1382, S1373). In S1382, `ls` of `python-ref/src/slicer` was denied. In S1373, the note named `python-ref` but the file sat at `python-ref/src/slicer/sync.py`.\n\nToday `RefsDirListings` (`internal/engine/perm.go`) gives an exact `ls` entry to the refs dir and to each directory directly under it only (S1262, adj 1328). Directories deeper in a reference copy stay denied.\n\nJon decided (adj 1364, 2026-12-20, key `autopilot.s1346-draft`, option 1): one exact `ls` entry for each real directory under the refs dir, at any depth, using the existing exact-entry mechanism. This slice does that."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:259-287`\n- `internal/engine/perm_test.go:1083-1112`\n- `docs/design.md:5004-5008`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRefsDirListingsEntries (extended, `internal/engine/perm_test.go`): the refs dir holds `python-ref/src/slicer` as a real directory chain, a file at `python-ref/src/slicer/sync.py`, a symlink to a directory, and a directory named `a,b` with a real directory inside it. It asserts that `RefsDirListings` returns exact `ls` entries in this order and no others: the refs dir, `python-ref`, `python-ref/src`, `python-ref/src/slicer`. The file, the symlink, the comma directory and its children get no entry. The missing-dir case still returns only the refs dir entry, and the unsafe refs dir cases still return nothing. This test fails now because only `python-ref` is listed."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/perm.go`, change `RefsDirListings` to walk the refs dir with `filepath.WalkDir`, which lists parents before children in lexical order and does not follow symlinks. Give the refs dir and every entry where `d.IsDir()` is true an exact entry built with `ExactBash(\"ls\", path)`. Skip a directory whose entry `ExactBash` refuses. Keep the guard that returns nil for a refs dir that is not absolute and clean. Keep the rule that an unreadable refs dir returns only its own entry. Use a walk function that ignores read errors on a subdirectory and returns `fs.SkipDir` for a skipped directory, so a refused comma directory is not walked into.\n2. Update the `RefsDirListings` doc comment: \"at any depth\", not \"directly under it\".\n3. In `internal/engine/perm_test.go`, extend `TestRefsDirListingsEntries` as described under Failing tests.\n4. In `docs/design.md`, reword the paragraph at \"A Claude round with a run refs dir gets exact `ls` entries\" by changing its existing lines, not by inserting a bare line. It says each real directory at any depth gets an entry (S1346, adj 1364). Flags and deeper-than-listed paths do not apply, but files and symlinks still get no entry. Cite (`internal/engine/perm.go`, `RefsDirListings`).\n5. Add the changelog entry with `slicer changelog add S1346 --text '...'`. Do not edit `CHANGELOG.md`.\n\nRemoved phrases: \"for each directory directly under it\", \"each real directory directly under it\""
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a reviewer gets one exact listing entry for every real directory under the refs dir at any depth, in order, with no entry for a file, a symlinked directory or a directory whose name the allowlist cannot hold (adj 1364).\n\n- `go -C DIR test -v -run TestRefsDirListingsEntries ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -52,7 +53,7 @@ const aiSkillFront = "---\n" +
 	"---\n\n"
 
 // aiUsage names the subcommands in every usage error.
-const aiUsage = "usage: ork ai instructions | ork ai tick | ork ai feedback | ork ai skill [--output PATH | --install] [--force] | ork ai hook --install [--force] [--json]"
+const aiUsage = "usage: ork ai instructions | ork ai tick | ork ai feedback | ork ai skill [--output PATH | --install] [--force] | ork ai hook --install [--force] [--json] | ork ai hook --guard"
 
 // aiSkillDirs are the folders, under the current directory, that --install
 // writes ork/SKILL.md and ork-tick/SKILL.md into: Claude Code, Codex and Grok.
@@ -66,8 +67,9 @@ func aiSkill() string { return aiSkillFront + aiGuide }
 
 // ai is `ork ai instructions`, `ork ai feedback` (S722, *proposed*) and `ork ai
 // skill [--output PATH | --install] [--force]` (S233, *proposed*). None needs
-// the daemon.
-func (a *App) ai(_ context.Context, o *output, args []string) int {
+// the daemon, except ork ai hook --guard (S1355), which asks it for the spec
+// questions and allows the command when that call fails.
+func (a *App) ai(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return o.usage("ai needs a subcommand; %s", aiUsage)
 	}
@@ -76,14 +78,18 @@ func (a *App) ai(_ context.Context, o *output, args []string) int {
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	switch sub {
 	case "hook":
-		install := flags.Bool("install", false, "install the Claude Code SessionStart hook")
+		install := flags.Bool("install", false, "install the Claude Code hooks")
+		guard := flags.Bool("guard", false, "run the PreToolUse guard that denies a blind run confirm")
 		force := flags.Bool("force", false, "replace a different ork hook")
 		pos, err := parse(flags, rest)
 		if err != nil {
 			return o.usage("ai hook: %v", err)
 		}
-		if !*install || len(pos) != 0 {
-			return o.usage("ai hook requires --install and takes no arguments; %s", aiUsage)
+		if *install == *guard || len(pos) != 0 {
+			return o.usage("ai hook takes --install or --guard, not both, and no arguments; %s", aiUsage)
+		}
+		if *guard {
+			return a.guardHook(ctx, o)
 		}
 		wd, err := a.getwd()
 		if err != nil {
@@ -157,9 +163,18 @@ func (a *App) ai(_ context.Context, o *output, args []string) int {
 	return o.usage("unknown ai subcommand %q; %s", sub, aiUsage)
 }
 
-// writeHook merges the tick hook into Claude Code settings without a daemon.
+// aiHook is one Claude Code hook that ork ai hook --install writes.
+type aiHook struct{ event, matcher, command string }
+
+// aiHooks are the hooks ork ai hook --install writes: the tick report at session
+// start (S1760), and the guard before each Bash call (S1355, adj 1369).
+var aiHooks = []aiHook{
+	{event: "SessionStart", command: "ork wave tick"},
+	{event: "PreToolUse", matcher: "Bash", command: "ork ai hook --guard"},
+}
+
+// writeHook merges the ork hooks into Claude Code settings without a daemon.
 func (o *output) writeHook(path string, force bool) int {
-	const command = "ork wave tick"
 	settings := map[string]any{}
 	old, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -186,59 +201,25 @@ func (o *output) writeHook(path string, force bool) int {
 		hooks = map[string]any{}
 		settings["hooks"] = hooks
 	}
-	starts, ok := hooks["SessionStart"].([]any)
-	if !ok {
-		if _, exists := hooks["SessionStart"]; exists {
+	var changed bool
+	for _, h := range aiHooks {
+		added, other, valid := mergeHook(hooks, h, force)
+		if !valid {
 			return invalid()
 		}
+		if other != "" {
+			return o.fail(ExitFailure, codeFileExists,
+				fmt.Sprintf("%s holds a different ork hook %q; --force replaces it", path, other))
+		}
+		changed = changed || added
 	}
-	var matching bool
-	var different []map[string]any
-	for _, value := range starts {
-		entry, ok := value.(map[string]any)
-		if !ok {
-			return invalid()
-		}
-		commands, ok := entry["hooks"].([]any)
-		if !ok {
-			return invalid()
-		}
-		for _, value := range commands {
-			hook, ok := value.(map[string]any)
-			if !ok {
-				return invalid()
-			}
-			text, _ := hook["command"].(string)
-			if hook["type"] != "command" || !strings.HasPrefix(text, "ork ") {
-				continue
-			}
-			if text == command {
-				matching = true
-			} else {
-				if !force {
-					return o.fail(ExitFailure, codeFileExists,
-						fmt.Sprintf("%s holds a different ork hook %q; --force replaces it", path, text))
-				}
-				different = append(different, hook)
-			}
-		}
-	}
-	if matching && len(different) == 0 {
+	if !changed {
 		if o.json {
 			return o.printJSON(map[string][]string{"unchanged": {path}})
 		}
 		fmt.Fprintf(o.stdout, "%s (unchanged)\n", path)
 		return ExitOK
 	}
-	for _, hook := range different {
-		hook["command"] = command
-	}
-	if !matching && len(different) == 0 {
-		starts = append(starts, map[string]any{"hooks": []any{map[string]any{
-			"type": "command", "command": command,
-		}}})
-	}
-	hooks["SessionStart"] = starts
 	data, err := json.MarshalIndent(settings, "", "  ")
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
@@ -254,6 +235,165 @@ func (o *output) writeHook(path string, force bool) int {
 	}
 	fmt.Fprintln(o.stdout, path)
 	return ExitOK
+}
+
+// mergeHook adds h to the entries of its event in hooks. It reports whether the
+// entries changed. other is the text of a different ork hook it refused, which
+// is set only when force is false. valid is false when the entries do not have
+// the shape of Claude Code settings. A matching hook is left alone. A different
+// ork hook needs force, and then replaceForeign moves it. h is added in its own
+// entry when no entry with h's matcher already runs it.
+func mergeHook(hooks map[string]any, h aiHook, force bool) (changed bool, other string, valid bool) {
+	starts, ok := hooks[h.event].([]any)
+	if !ok {
+		if _, exists := hooks[h.event]; exists {
+			return false, "", false
+		}
+	}
+	var matching, fitForeign bool
+	var foreign int
+	for _, value := range starts {
+		entry, ok := value.(map[string]any)
+		if !ok {
+			return false, "", false
+		}
+		commands, ok := entry["hooks"].([]any)
+		if !ok {
+			return false, "", false
+		}
+		for _, value := range commands {
+			hook, ok := value.(map[string]any)
+			if !ok {
+				return false, "", false
+			}
+			text, _ := hook["command"].(string)
+			if hook["type"] != "command" || !strings.HasPrefix(text, "ork ") {
+				continue
+			}
+			fits := entryFits(entry, h.matcher)
+			if text == h.command {
+				matching = matching || fits
+				continue
+			}
+			if !force {
+				return false, text, true
+			}
+			foreign++
+			fitForeign = fitForeign || fits
+		}
+	}
+	if matching && foreign == 0 {
+		return false, "", true
+	}
+	if foreign > 0 {
+		starts = replaceForeign(starts, h)
+	}
+	if !matching && !fitForeign {
+		entry := map[string]any{"hooks": []any{map[string]any{"type": "command", "command": h.command}}}
+		if h.matcher != "" {
+			entry["matcher"] = h.matcher
+		}
+		starts = append(starts, entry)
+	}
+	hooks[h.event] = starts
+	return true, "", true
+}
+
+// entryFits reports whether an entry has the matcher that h needs. A hook with
+// no matcher (SessionStart) fits every entry.
+func entryFits(entry map[string]any, matcher string) bool {
+	return matcher == "" || entry["matcher"] == matcher
+}
+
+// replaceForeign gives each different ork hook that sits in an entry with h's
+// matcher the command of h. It removes a different ork hook from an entry with
+// another matcher, and drops an entry that this leaves with no hooks. The
+// entries that keep their hooks keep their matchers. mergeHook has validated
+// the shape of starts already.
+func replaceForeign(starts []any, h aiHook) []any {
+	var kept []any
+	for _, value := range starts {
+		entry := value.(map[string]any)
+		fits := entryFits(entry, h.matcher)
+		var keep []any
+		removed := false
+		for _, value := range entry["hooks"].([]any) {
+			hook := value.(map[string]any)
+			text, _ := hook["command"].(string)
+			if hook["type"] == "command" && strings.HasPrefix(text, "ork ") && text != h.command {
+				if !fits {
+					removed = true
+					continue
+				}
+				hook["command"] = h.command
+			}
+			keep = append(keep, hook)
+		}
+		switch {
+		case !removed:
+			kept = append(kept, entry)
+		case len(keep) > 0:
+			entry["hooks"] = keep
+			kept = append(kept, entry)
+		}
+	}
+	return kept
+}
+
+// guardHook is the PreToolUse guard that ork ai hook --install adds for Bash
+// (S1355, adj 1369). It reads the Claude Code payload from stdin. It denies a
+// Bash `ork run P ID --yes` with no --answer and no --questions when that run's
+// --questions call exits 3, which means spec questions remain open. Every other
+// input prints nothing and exits 0, and a failure of the guard itself never
+// blocks.
+func (a *App) guardHook(ctx context.Context, o *output) int {
+	input := a.Input
+	if input == nil {
+		input = os.Stdin
+	}
+	var payload struct {
+		ToolName  string `json:"tool_name"`
+		ToolInput struct {
+			Command string `json:"command"`
+		} `json:"tool_input"`
+	}
+	if json.NewDecoder(input).Decode(&payload) != nil || payload.ToolName != "Bash" {
+		return ExitOK
+	}
+	project, item, blind := blindConfirm(payload.ToolInput.Command)
+	if !blind {
+		return ExitOK
+	}
+	if a.Run(ctx, []string{"run", project, item, "--questions", "--json"}, io.Discard, io.Discard) != ExitWaitQuestion {
+		return ExitOK
+	}
+	reason := fmt.Sprintf("ork run %[1]s %[2]s --yes would confirm a plan with open spec questions. "+
+		"Read them with `ork run %[1]s %[2]s --questions`, pass --answer for each one, or ask the owner.", project, item)
+	return o.printJSON(map[string]any{"hookSpecificOutput": map[string]string{
+		"hookEventName":            "PreToolUse",
+		"permissionDecision":       "deny",
+		"permissionDecisionReason": reason,
+	}})
+}
+
+// blindConfirm reports whether command is `ork run P ID` with --yes and with no
+// --answer and no --questions, and returns P and ID. P and ID are the first two
+// words after run, as the usage shows them.
+func blindConfirm(command string) (project, item string, blind bool) {
+	words := strings.Fields(command)
+	if len(words) < 4 || words[0] != "ork" || words[1] != "run" || strings.HasPrefix(words[2], "-") || strings.HasPrefix(words[3], "-") {
+		return "", "", false
+	}
+	yes := false
+	for _, w := range words[4:] {
+		switch {
+		case w == "--yes":
+			yes = true
+		case w == "--questions", w == "--answer", strings.HasPrefix(w, "--answer="):
+			return "", "", false
+		}
+	}
+	return words[2], words[3], yes
 }
 
 // getwd is the directory --install writes under.

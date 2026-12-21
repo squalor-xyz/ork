@@ -47,8 +47,9 @@ type ApprovalPolicy struct {
 	// RefsDir is the run's read-only reference copies dir (S1223, adj 959).
 	// Read, Grep and Glob may name a path under it; every other use of such a
 	// path is still outside the worktree. An exact `ls` Allowlist entry may name
-	// it too (S1262, adj 1328): the runner adds one for the dir and each directory
-	// directly under it, and no flag or deeper path matches.
+	// it too (S1262, adj 1328): the runner adds one for the dir and each real
+	// directory under it, at any depth (S1346, adj 1364). A flag or a path with no
+	// entry of its own does not match.
 	RefsDir string
 	// CitedPaths are the files and dirs outside the worktree the slice cites
 	// (adj 1029). Read, Grep and Glob may name them and, for a cited file, its
