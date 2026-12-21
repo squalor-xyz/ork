@@ -480,6 +480,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	renderBodyLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
+	renderFixtureLines := map[string][]string{}
 	rewriteLines := map[string][]string{}
 	missingLines := map[string][]string{}
 	for _, id := range cfg.Items {
@@ -538,6 +539,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		renderBodyLines[id] = cliRenderBodyFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
+		renderFixtureLines[id] = renderFixtureTestFindings(root, string(raw))
 		missing, err := missingCitedPaths(raw, root, worktreePath(cfg.Project, id), filepath.Dir(d.Store.Dir))
 		if err != nil {
 			return nil, err
@@ -655,6 +657,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := templateTestSection(templateLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := renderFixtureTestSection(renderFixtureLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"
