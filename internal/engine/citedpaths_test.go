@@ -419,6 +419,44 @@ func TestCitedPathsAdmitsCheckLines(t *testing.T) {
 	}
 }
 
+// TestCitedPathsAdmitsSlicerPySrcCheckLine checks the Check-line shape with the
+// real SLICER_PY_SRC name: a granted directory is admitted as one exact entry,
+// while an ungranted directory or a PATH= prefix is not (S1356, adj 1368).
+// ork:passes-on-base
+func TestCitedPathsAdmitsSlicerPySrcCheckLine(t *testing.T) {
+	c := newCitedTree(t)
+	abs := citedMkdir(t, filepath.Join(c.sib, "src"))
+	allow := PinGitC(DefaultImplementerAllowlist(""), c.W)
+	const run = " go test ./parity/ -run TestParity/version"
+	good := "SLICER_PY_SRC=" + abs + run
+	type tc struct {
+		name, line string
+		want       bool
+	}
+	for _, tc := range []tc{
+		{"granted SLICER_PY_SRC", good, true},
+		{"ungranted SLICER_PY_SRC", "SLICER_PY_SRC=" + c.sib + run, false},
+		{"PATH in place of SLICER_PY_SRC", "PATH=" + abs + run, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W, c.W)
+			if len(rows) != 1 || rows[0].command != tc.line {
+				t.Fatalf("rows %+v, want one row %q", rows, tc.line)
+			}
+			var want []string
+			if tc.want {
+				want = []string{"Bash(" + tc.line + ")"}
+			}
+			if got := admittedCheckLines(rows, []string{abs}, c.W, allow); !slices.Equal(got, want) {
+				t.Fatalf("admitted %q, want %q", got, want)
+			}
+		})
+	}
+	if !t.Failed() {
+		t.Log("SLICER_PY_SRC check line admitted")
+	}
+}
+
 func TestCitedPathsCheckCommandRunnable(t *testing.T) {
 	const command = "SIB_SRC=/srv/sib go test ./parity/"
 	if !checkCommandRunnable(command, "/w", []string{"Bash(go test*)", "Bash(" + command + ")"}) {

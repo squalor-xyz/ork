@@ -66729,10 +66729,25 @@
       "id": "S1356",
       "title": "Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper",
       "short_title": "Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "062565ed-84b0-4361-80a3-4bbb627aedec",
+          "kind": "",
+          "text": "**2026-12-21** — Merged the duplicate S1329 denial test into TestApprovalSlicerPySrcCheckLineAllowed, which keeps every assertion; both pin tests pass on base, no product code changed, and the full suite passes.",
+          "created_at": "2026-12-21T04:01:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -66750,7 +66765,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
