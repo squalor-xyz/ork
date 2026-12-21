@@ -3835,7 +3835,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
     changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
-    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741), and older tests that reach a listed range by any path are not counted (S1337, adj 1360). *Proposed (S1828):* a range wider than its changed lines also names them, and quotes the line when only one changed.
+    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741), and older tests that reach a listed range by any path are not counted (S1337, adj 1360). *Proposed (S1828):* a range wider than its changed lines also names them, and quotes the line when only one changed. A range whose lines hold a `pkg.Name` token that the slice's Implement names in backticks also says the spec names it, so a test should reach it (S1374, adj 1380).
 
     (S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.
 
