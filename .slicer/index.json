@@ -67284,9 +67284,9 @@
           "verified_by": "",
           "verified_at": "",
           "stale_after": "",
-          "retracted_by": "",
-          "retracted_at": "",
-          "retracted_reason": ""
+          "retracted_by": "Jon Robbins",
+          "retracted_at": "2026-12-21T02:38:27Z",
+          "retracted_reason": "Filed on the wrong item; belongs to S2156."
         }
       ],
       "claim": null,
@@ -97473,9 +97473,24 @@
       "title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
       "short_title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "51c19593-b1a6-4eae-a66a-4f386037a64d",
+          "kind": "",
+          "text": "**2026-12-21** — Follow-up deferred from S1360 by adj 1373 (2026-12-20); needs a design rule for what counts as proposed.",
+          "created_at": "2026-12-21T02:38:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

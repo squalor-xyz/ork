@@ -639,7 +639,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 585 | [S2153](slices/S2153.md) | Make `ork api worktree --json` report build failures as JSON |  | 1 |  | discovered from S1303 | — |
 | 586 | [S2154](slices/S2154.md) | List `ork api worktree` in the `ork api` usage text in `internal/cli/cli.go` |  | 1 |  | discovered from S1303 | — |
 | 587 | [S2155](slices/S2155.md) | ork api worktree passes a --json given before the inner subcommand through, as S1303's Failing tests said |  | - |  |  | — |
-| 588 | S2156 | Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648) |  | - |  |  | — |
+| 588 | [S2156](slices/S2156.md) | Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648) |  | - |  |  | — |
 
 ---
 

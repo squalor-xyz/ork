@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S62, project slicer-go, item S62:\n\nwhen a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files\n\nEvidence: S62 deletes prose.repr, but prose_test.go:94 calls repr and is not in Files\n\nDecided (adj 1374, 2026-12-20): Implement carries a Deleted symbols: line naming each symbol in backticks, like Removed phrases: (adj 1189); the check counts references in Go files of the declaring package, _test.go included. Do not ask this again."
+      "body": "A slice that deletes a Go symbol breaks every file that still uses it, including `_test.go` files of the same package. The spec check of slicer-go S62 found this case. S62 deletes `prose.repr`, but `prose_test.go:94` calls `repr` and is not in Files, so the implementer would not know to edit it.\n\nThe owner decided (adj 1374, 2026-12-20): Implement carries a `Deleted symbols:` line that names each symbol in backticks, like `Removed phrases:` (adj 1189). The check counts references in the Go files of the declaring package, `_test.go` included. This is the follow-up that adj 1373 deferred from S1360."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/deletedsymbols.go` (new)\n- `internal/engine/deletedsymbols_test.go` (new)\n- `internal/engine/speccheck.go:539`\n- `internal/roles/prompts/spec-draft.md:90`\n- `internal/roles/testdata/golden/spec-draft.md:90`\n- `docs/design.md:3426`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestDeletedSymbolFindings: a table over a temp checkout. In each case a listed non-test `.go` file declares the symbol `repr`. Cases:\n  - Another file of the same package, `prose_test.go`, uses `repr` and is not in Files. The result lists it as `- PATH:N: TEXT`, in path and line order.\n  - The same file is listed in Files, with or without a `:N-M` anchor. The result is nil.\n  - A file of a different package, or a different directory, uses the name. The result is nil.\n  - The slice has no `Deleted symbols:` line. The result is nil.\n  - No listed file declares the symbol. The result is nil.\n  - The symbol is written as `Type.Method`. A use of the method name in an unlisted file is found.\n- TestSpecCheckBriefListsDeletedSymbolRefs: a spec-check run over S10, which has a `Deleted symbols:` line. The brief holds one `## Deleted symbol references` section with the S10 finding and no S11 line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/deletedsymbols.go`, add the marker `Deleted symbols:`. Add `deletedSymbols(raw string) []string`, built like `removedPhrases`. It reads the first line that starts with the marker, section by section in order, and returns the backticked names. Each name is an identifier or `Type.Method`. Use the part after the last dot for matching.\n2. Add `deletedSymbolFindings(root, raw string) []string`. It parses the paths in Files with `checkFilesPaths`, which drops line anchors. For each listed non-test `.go` file, it parses that file with `go/parser` and checks whether it declares the symbol (func, method, type, var or const). The package is the directory of that file.\n3. For each declaring directory, parse every `.go` file in it, `_test.go` included. For each file that is not in Files and holds an identifier equal to the name, add `- PATH:N: TEXT`, with the line trimmed and cut to `supersededLineChars`, in path and line order. Return nil when there is no marker, no declaring file, or no unlisted reference. A file that does not parse is skipped.\n4. Add `deletedSymbolSection(findings map[string][]string) *BriefSection`, titled \"Deleted symbol references\", in slice id order. Its closing text says to add each file to Files with an Implement step that updates it, and that the list is advisory. Follow `cliRenderBodySection`.\n5. In `internal/engine/speccheck.go`, add a `deletedLines` map. Fill it with `deletedSymbolFindings(root, string(raw))` beside `renderBodyLines`. Append `deletedSymbolSection(deletedLines)` beside `cliRenderBodySection`.\n6. In `internal/roles/prompts/spec-draft.md`, after the `Removed phrases:` sentence in step 5, say that a step that deletes a Go symbol also gets one line that starts with `Deleted symbols:`. The line has no list marker or step number, and it names each symbol in backticks, for example Deleted symbols: `repr`, `Parser.next`. Say that ork lists the Go files of the declaring package that still use the symbol and are not in Files. Rewrite the golden with `go test ./internal/roles -update` and review the diff.\n7. In `docs/design.md`, after the S1318 paragraph, add a new paragraph (S1368, *proposed*) that describes the `## Deleted symbol references` list (`internal/engine/deletedsymbols.go`, `deletedSymbolFindings`). Put a blank line before and after it."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice's Implement names a deleted Go symbol, the spec-check brief lists each Go file of the declaring package, _test.go included, that still uses it and is not in Files.\n\n- `go -C DIR test -run TestDeletedSymbolFindings -v ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsDeletedSymbolRefs -v ./internal/engine`\n- `go -C DIR test ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
