@@ -1336,7 +1336,11 @@ slice.
     is advisory and static: ork does not run the render test, "none" means no
     fixture is known to print the strings, and the pass still renders the
     fixtures and searches each text for each string. A diff that cannot be read
-    leaves the section as described above.
+    leaves the section as described above. The TUI has the same flag, from the
+    adj 1392 decision: `internal/engine/tuifixtures.go`, `tuiFixturesSection`,
+    names the output strings a changed `internal/tui` source adds when
+    `internal/tui/render_views_test.go` is unchanged, and lists the fixtures in
+    its `renderViews`.
 
     The UI brief also tells the pass that a `go test -run` pattern holds no
     unquoted pipe, because that makes a compound command that the permission

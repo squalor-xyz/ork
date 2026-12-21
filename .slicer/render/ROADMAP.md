@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2160 items · — 441 · done 1164 · retired 555
+2160 items · — 440 · done 1165 · retired 555
 
 ## v1.6
 
@@ -176,7 +176,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 122 | [S1395](slices/S1395.md) | when a spec step says "No other existing test changes", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips |  | - |  | discovered from S1364 | — |
 | 123 | [S1396](slices/S1396.md) | flag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port |  | - |  |  | — |
 | 124 | [S1397](slices/S1397.md) | allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim |  | - |  |  | — |
-| 125 | [S1398](slices/S1398.md) | When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state |  | - |  | discovered from S1365 | — |
+| 125 | [S1398](slices/S1398.md) | When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state |  | - |  | discovered from S1365 | done |
 | 126 | [S1399](slices/S1399.md) | the "Proposed text cites a decided record" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1365 | retired |
 | 127 | [S1404](slices/S1404.md) | list the spec's "Not covered" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them |  | - |  | Subsumed by landed S1403 (adj 1393) · discovered from S1364 | retired |
 | 128 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | — |

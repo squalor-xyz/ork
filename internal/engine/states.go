@@ -1365,6 +1365,13 @@ func (e *Engine) review(ctx context.Context) error {
 			if pathsErr == nil && tuiRender && !onlyTUITestFiles(paths) && !onlyCLITestAndDocFiles(paths) && !onlyTestAndDocFiles(paths) && !webDashboardOnly(paths) && e.tuiViewsUnchanged(ctx, rec, mergeBase, paths) {
 				sections = append(sections, BriefSection{Title: uiTUIUnchangedTitle, Body: uiTUIUnchangedBody})
 			}
+			// S1398, adj 1392: output strings a changed TUI source adds, with no
+			// TUI fixture that shows them, are flagged for the UI pass only.
+			if pathsErr == nil && tuiRender {
+				if section := tuiFixturesSection(e.tuiChangeFor(ctx, rec, mergeBase, paths), tuiFixtureNames(rec.Worktree)); section != nil {
+					sections = append(sections, *section)
+				}
+			}
 			// The slice's own CLI source files name the fixtures that print their
 			// output, whether or not the diff could be read (S678, adj 729). A diff
 			// that cannot be read leaves the zero cliChange (S737).
