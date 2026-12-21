@@ -19847,3 +19847,6 @@
 {"when": "2026-12-21T00:57:25Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-21T00:57:33Z", "item": "S1325", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-21T00:58:12Z", "item": "S1332", "action": "retire", "from": "open", "to": "retired", "note": "Moot: slicer-go parity/ is deleted (slicer-go adj 7); adj 1359."}
+{"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "add", "from": "", "to": "open", "note": "ork api worktree passes a --json given before the inner subcommand through, as S1303's Failing tests said"}
+{"when": "2026-12-21T01:00:10Z", "item": "S2155", "action": "note", "from": "", "to": "", "note": "From S1303 owner finding 1 (2026-12-20): ork api worktree --", "by": "Jon Robbins"}
+{"when": "2026-12-21T01:00:11Z", "item": "S2155", "action": "promote", "from": "", "to": "", "note": ""}
