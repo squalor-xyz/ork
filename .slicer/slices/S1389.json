@@ -12,19 +12,19 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-210232-d0dd0344, project ork, item S983:\n\nwhen a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error\n\nEvidence: internal/cli/api.go:379 json.Unmarshal(val, &s) accepts null; probe printed \"\\n\" for value null"
+      "body": "The reviewer's tool feedback said that decoding a JSON value into a Go `string` with `json.Unmarshal` accepts `null` without error and leaves `\"\"`. Its evidence was `internal/cli/api.go:379`, where `ork api config KEY` printed an empty line for a null value.\n\nThat site is already fixed. `apiConfig` in `internal/cli/api.go` now decodes only when the trimmed value starts with `\"`, and `TestAPIConfigText` covers the null case.\n\nOne site in the tree still has the flagged pattern. In `internal/cli/daemoncmds.go`, the `slicer config` block of `ork projects show` decodes each config value with `json.Unmarshal(raw, &s) == nil`. An unset key (JSON `null`) therefore prints as an empty value, which looks the same as a key set to the empty string.\n\nI read the other `Unmarshal(..., &s)` sites that decode to a string and left them out of scope. `jsonString` in `internal/agent/claude/types.go` documents that it returns `\"\"` when the value holds no string. `errorMessage` in `internal/agent/grok/grok.go` also treats a null message as empty."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/daemoncmds.go:579-588`\n- `internal/cli/cli_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestProjectsShowTextPrintsNullConfigValueAsNull: `ork projects show ork` with a slicer config of `{\"release_target\": null, \"implement_finish\": \"done\", \"empty\": \"\"}` prints the `release_target` line in the `slicer config` block as `release_target null`. It prints `implement_finish done`, and it prints the key set to the empty string as `empty` with no value. Today the null key prints with an empty value, so the test fails."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/cli_test.go`, add `TestProjectsShowTextPrintsNullConfigValueAsNull` next to `TestProjectsShowTextSaysSlicerHasNoConfigKeys`. Copy `showFixture`, set `Slicer.Config` to the JSON above, run `projects show ork`, and read the block with `showBlock`. Assert that the null key and the empty-string key render differently. Use the exact line shape that the existing `block` helper in `internal/cli/daemoncmds.go` produces for the other rows.\n2. In `internal/cli/daemoncmds.go`, in the config loop that fills `rows`, decode a value as a string only when it is a JSON string. That is, trim `raw` and require a leading `\"` before `json.Unmarshal(raw, &s)`, as `apiConfig` in `internal/cli/api.go` does. Any other value, `null` included, keeps `string(raw)`.\n3. Run `go test ./internal/cli`. If a golden view changes, review the diff and rewrite it with `go test ./internal/cli -update`."
     },
     {
       "heading": "Check",
