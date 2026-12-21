@@ -479,6 +479,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	fixturePathLines := map[string][]string{}
 	renderBodyLines := map[string][]string{}
 	deletedLines := map[string][]string{}
+	helperLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
 	renderFixtureLines := map[string][]string{}
@@ -535,6 +536,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 			return nil, err
 		}
 		bareLines[id] = append(bareLines[id], portedNameFindings(root, string(raw), ownGranted)...)
+		helperLines[id] = portedHelperFindings(root, string(raw), ownGranted)
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 		fixturePathLines[id] = cliFixturePathFindings(root, string(raw))
 		renderBodyLines[id] = cliRenderBodyFindings(root, string(raw))
@@ -656,6 +658,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := deletedSymbolSection(deletedLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := portedHelperSection(helperLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := reportSuffixSection(suffixLines); s != nil {

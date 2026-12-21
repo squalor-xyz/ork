@@ -3443,6 +3443,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     line order. The list is advisory
     (`internal/engine/deletedsymbols.go`, `deletedSymbolFindings`).
 
+    (S1396, *proposed*): when a slice names a Python function that a cited `.py`
+    file defines, the spec check brief lists under `## Ported helpers without a Go
+    counterpart` each helper that the function calls, when no Go file in the
+    checkout declares it and the slice text does not name it (adj 1389). The list
+    is advisory (`internal/engine/portedhelpers.go`, `portedHelperFindings`).
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`

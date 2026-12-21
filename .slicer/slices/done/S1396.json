@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a spec check brief for a slice that ports a Python function lists, under Ported helpers without a Go counterpart, each helper it calls that no Go file declares and the slice text does not name. A slice whose helpers are declared or named gets no such section.\n\n- `go -C DIR test -v -run TestPortedHelperFindings ./internal/engine` passes; the table subtests print as PASS.\n- `go -C DIR test -v -run TestSpecCheckBriefListsPortedHelpers ./internal/engine` passes and prints PASS.\n- `go -C DIR test ./internal/engine -run TestDocsInsertionsKeepParagraphsApart` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a spec check brief for a slice that ports a Python function lists, under Ported helpers without a Go counterpart, each helper it calls that no Go file declares and the slice text does not name. A slice whose helpers are declared or named gets no such section.\n\n- `go -C DIR test -v -run TestPortedHelperFindings ./internal/engine` passes; the table subtests print as PASS.\n- `go -C DIR test -v -run TestSpecCheckBriefListsPortedHelpers ./internal/engine` passes and prints PASS.\n- `go -C DIR test ./internal/docscheck -run TestDocsInsertionsKeepParagraphsApart` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
