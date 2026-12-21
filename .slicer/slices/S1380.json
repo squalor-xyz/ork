@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #996 was decided to file it:\n\nProposal: Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD\nRole: implementer\nRun: ork-20261205-185840-8fcbee27\nProject: slicer-go\nItem: S26\nEvidence: no redirects are allowed and the Bash tool merges the streams, so I could not tell which stream Python's sync --check text goes to"
+      "body": "\nA role proposed this as tool feedback, and adj #996 was decided to file it:\n\nProposal: Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD\nRole: implementer\nRun: ork-20261205-185840-8fcbee27\nProject: slicer-go\nItem: S26\nEvidence: no redirects are allowed and the Bash tool merges the streams, so I could not tell which stream Python's sync --check text goes to\n\nDecided (adj 1379, 2026-12-21): ork api run-split runs CMD only when the role's own Bash allowlist would admit the same command; the policy is passed into the CLI. No new power. Do not ask this again."
     },
     {
       "heading": "Files",
