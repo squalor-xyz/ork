@@ -109,16 +109,18 @@ func unreachedHarnessBase(t *testing.T, tmp string, goExit, diffExit int, baseTe
 	return h
 }
 
-func unreachedSection(t *testing.T, h *harness, tmp string, paths ...string) *BriefSection {
+// unreachedSection runs the section for the paths, with implement as the slice's
+// Implement text (S1374).
+func unreachedSection(t *testing.T, h *harness, tmp, implement string, paths ...string) *BriefSection {
 	t.Helper()
 	e := &Engine{d: h.deps, proj: h.proj}
-	return e.unreachedChangesSection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: paths})
+	return e.unreachedChangesSection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: paths}, implement)
 }
 
 func TestUnreachedChangesSectionListsTheGuard(t *testing.T) {
 	tmp := t.TempDir()
 	h := unreachedHarness(t, tmp, 0, 0)
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
@@ -143,7 +145,7 @@ func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
 	tmp := t.TempDir()
 	changed := "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { A(false) }\n"
 	h := unreachedHarnessFor(t, tmp, 0, 0, changed, "TestOld")
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
@@ -170,7 +172,7 @@ func TestUnreachedChangesSectionNamesAnOlderCaller(t *testing.T) {
 			tmp := t.TempDir()
 			base := "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { " + tc.oldBody + " }\n"
 			h := unreachedHarnessBase(t, tmp, 0, 0, base, base+"\nfunc TestNew(t *testing.T) { A(false) }\n", "TestNew")
-			section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+			section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 			if section == nil {
 				t.Fatal("no Unreached changes section")
 			}
@@ -230,7 +232,7 @@ func TestUnreachedChangesSectionIncomplete(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			tmp := t.TempDir()
 			h := unreachedHarness(t, tmp, tc.testExit, tc.diffExit)
-			section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+			section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 			if section == nil {
 				t.Fatal("no Unreached changes section")
 			}
@@ -249,7 +251,7 @@ func TestUnreachedChangesSectionNilWithoutAddedTestsInThePackage(t *testing.T) {
 	tmp := t.TempDir()
 	h := unreachedHarness(t, tmp, 0, 0)
 	ucsWrite(t, h, map[string]string{"internal/y/y_test.go": unreachedTest})
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/y/y_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/y/y_test.go")
 	if section != nil {
 		t.Errorf("section = %+v, want nil", section)
 	}
@@ -266,7 +268,7 @@ func TestUnreachedChangesSectionIncompleteWithoutGoMod(t *testing.T) {
 	if err := os.Remove(filepath.Join(h.W, "go.mod")); err != nil {
 		t.Fatal(err)
 	}
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil || section.Body != "Check incomplete: go.mod could not be read; trace it yourself." {
 		t.Errorf("section = %+v, want the go.mod Check incomplete line", section)
 	}
@@ -295,7 +297,7 @@ func TestUnreachedChangesSectionCountsAnUntrackedFileAsAllAdded(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:3.20,5.2 1 1\nexample.com/m/internal/x/x.go:6.2,8.3 1 0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section for an untracked product file")
 	}
@@ -334,7 +336,7 @@ func TestUnreachedChangesSectionIncompleteWhenAnUntrackedFileCannotBeRead(t *tes
 	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:6.2,8.3 1 0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
@@ -378,7 +380,7 @@ func TestUnreachedChangesSectionCapsRangesAndNamesSingleLines(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte(profile.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
@@ -460,13 +462,132 @@ func TestUnreachedChangesSectionNamesTheChangedLine(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:2.1,6.9 1 0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
 	want := "- `internal/x/x.go:2-6` (first line `var v2 = 2`; changed line 4 `var v4 = 4`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
+	}
+}
+
+// specNamedProduct holds guard.Check on line 7, inside the range 6-8 the harness
+// profile leaves unreached (S1374).
+const specNamedProduct = "package x\n\nfunc A(b bool) int {\n\tif !b { return 0 }\n\t_ = b\n\tif guard := b; guard {\n\t\treturn guard.Check(b)\n\t}\n\treturn 1\n}\n"
+
+// specLineAfterProduct holds guard.Check on line 9, the line after the range 6-8
+// (S1374).
+const specLineAfterProduct = "package x\n\nfunc A(b bool) int {\n\tif !b { return 0 }\n\t_ = b\n\tif guard := b; guard {\n\t\treturn 2\n\t}\n\treturn guard.Check(b)\n}\n"
+
+// implementNamesCheck is a slice Implement text that names guard.Check in
+// backticks (S1374).
+const implementNamesCheck = "1. Call `guard.Check` before the branch."
+
+// TestUnreachedChangesSectionFlagsASpecNamedRange runs a whole slice whose
+// Implement names guard.Check in backticks, and checks that the reviewer brief
+// holds the unreached range line that says the spec names it. The brief
+// reaching the line proves the wiring from the Implement section (S1374).
+func TestUnreachedChangesSectionFlagsASpecNamedRange(t *testing.T) {
+	implSlice := sectionsSliceJSON(t, item, [2]string{"Implement", implementNamesCheck})
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			more := []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: implSlice},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: implSlice},
+				baseOverlayShow(W, "internal/x/x.go", "package x\n"),
+				baseOverlayShow(W, "internal/x/x_test.go", unreachedBaseTest),
+				{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "base", "--", "internal/x/x.go"}, Stdout: "@@ -5,0 +6,3 @@\n+a\n+b\n+c\n"},
+				{Tool: "git", Args: []string{"-C", W, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", "base"}},
+				{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(TestNew)$"}, Prefix: true},
+			}
+			return append(baseOverlayRoutes(W, "internal/x/x.go\x00internal/x/x_test.go\x00", "", more...), ucsWorktree(P, W)...)
+		}
+	})
+	ucsWrite(t, h, map[string]string{
+		"go.mod":               "module example.com/m\n",
+		"internal/x/x.go":      specNamedProduct,
+		"internal/x/x_test.go": unreachedTest,
+	})
+	// The implementer round runs before the reviewer round, and the engine does
+	// not clear the reviewer's process temp directory, so the coverage profile
+	// the reviewer's go test would write is put there first.
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleImplementer {
+			dir := runrec.RoleTMPDir(filepath.Dir(h.store.Dir), req.RunID, RoleReviewer, 1)
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Error(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:6.2,8.3 1 0\n"), 0o600); err != nil {
+				t.Error(err)
+			}
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`; the spec's Implement names `guard.Check`, which this range holds): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	if brief := baseOverlayReviewer(t, h).Brief; !strings.Contains(brief, want) {
+		t.Errorf("reviewer brief lacks the flagged range line %q:\n%s", want, brief)
+	}
+}
+
+// TestUnreachedChangesSectionSpecNameNeedsTheRangeLines: the note comes only when
+// the named token is on the range's own lines, and an empty Implement keeps the
+// line as it was (S1374).
+func TestUnreachedChangesSectionSpecNameNeedsTheRangeLines(t *testing.T) {
+	const plain = "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	const named = "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`; the spec's Implement names `guard.Check`, which this range holds): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	const bare = "- `internal/x/x.go:6-8`: no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	for _, tc := range []struct {
+		name, product, implement string
+		missing                  bool
+		want                     string
+	}{
+		{"token on the range lines", specNamedProduct, implementNamesCheck, false, named},
+		{"no token in the range", unreachedProduct, implementNamesCheck, false, plain},
+		{"token only on the line after", specLineAfterProduct, implementNamesCheck, false, plain},
+		{"empty Implement", specNamedProduct, "", false, plain},
+		{"file cannot be read", specNamedProduct, implementNamesCheck, true, bare},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			h := unreachedHarness(t, tmp, 0, 0)
+			ucsWrite(t, h, map[string]string{"internal/x/x.go": tc.product})
+			if tc.missing {
+				if err := os.Remove(filepath.Join(h.W, "internal", "x", "x.go")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			section := unreachedSection(t, h, tmp, tc.implement, "internal/x/x.go", "internal/x/x_test.go")
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{tc.want}) {
+				t.Errorf("lines = %q, want %q", lines, tc.want)
+			}
+		})
+	}
+}
+
+// TestSpecNamedTokens: only a backticked pkg.Name counts, duplicates collapse, and
+// the tokens keep their source order (S1374).
+func TestSpecNamedTokens(t *testing.T) {
+	for _, tc := range []struct {
+		name, implement string
+		want            []string
+	}{
+		{"backticked token", "Call `guard.Check` first.", []string{"guard.Check"}},
+		{"bare token is not named", "Call guard.Check first.", nil},
+		{"bare token between code spans is not named", "`a.Run`guard.Check`b.Stop`", []string{"a.Run", "b.Stop"}},
+		{"backticked non-tokens", "`a b`, `x.go`, `Foo.bar`, `internal/x.go`", nil},
+		{"duplicates collapse", "`guard.Check` then `guard.Check` again.", []string{"guard.Check"}},
+		{"source order", "`b.Second`, then `a.First`.", []string{"b.Second", "a.First"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := specNamedTokens(tc.implement); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("specNamedTokens = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 
@@ -494,7 +615,7 @@ func TestUnreachedChangesSectionRunsAtMostThreePackages(t *testing.T) {
 		}
 	})
 	ucsWrite(t, h, files)
-	section := unreachedSection(t, h, tmp, paths...)
+	section := unreachedSection(t, h, tmp, "", paths...)
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}

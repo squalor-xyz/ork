@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -25,7 +26,7 @@ import (
 const unreachedPackageLimit = 3
 
 // unreachedIntro opens the Unreached changes section (S965).
-const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, including an older test that reaches a listed range by any path, not just a direct call (through another handler, for example), so a listed range may be covered elsewhere. A line names an older test of the package that calls the function holding the range; check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
+const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, including an older test that reaches a listed range by any path, not just a direct call (through another handler, for example), so a listed range may be covered elsewhere. A line names an older test of the package that calls the function holding the range; check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run. A range marked with the spec's Implement naming a symbol it holds is the spec's named path, so a test should reach it."
 
 // coverBlock is one block of a Go coverage profile, by line (S965).
 type coverBlock struct {
@@ -155,13 +156,52 @@ func unreachedRanges(blocks []coverBlock, added []int) []lineRange {
 	return ranges
 }
 
+// specNamedTokenPattern is a pkg.Name token: a lowercase package word, a dot and
+// an exported identifier (S1374).
+var specNamedTokenPattern = regexp.MustCompile(`^[a-z][a-z0-9]*\.[A-Z][A-Za-z0-9_]*$`)
+
+// specNamedTokens returns the backticked pkg.Name tokens of an Implement text, in
+// source order, each once (S1374). A token outside backticks is not named.
+func specNamedTokens(implement string) []string {
+	var tokens []string
+	// The odd fields of a split on backticks are the code spans.
+	for i, span := range strings.Split(implement, "`") {
+		if i%2 == 1 && specNamedTokenPattern.MatchString(span) && !slices.Contains(tokens, span) {
+			tokens = append(tokens, span)
+		}
+	}
+	return tokens
+}
+
+// specNamesInRange returns the tokens that occur in the worktree file's lines
+// r.from to r.to, in the order given, or nil when the file cannot be read (S1374).
+func specNamesInRange(worktree, file string, r lineRange, tokens []string) []string {
+	data, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	lines := strings.Split(string(data), "\n")
+	from, to := max(r.from, 1), min(r.to, len(lines))
+	var names []string
+	for _, tok := range tokens {
+		for n := from; n <= to; n++ {
+			if strings.Contains(lines[n-1], tok) {
+				names = append(names, tok)
+				break
+			}
+		}
+	}
+	return names
+}
+
 // unreachedChangesSection runs the tests the slice added or changed (S1416), in each package that
 // also holds a changed product file, with coverage, and lists the changed
 // product line ranges none of them reaches (S965). It is reviewer-only and
 // advisory: a failed run gives a Check incomplete line and never pauses the
 // run. It returns nil when no package qualifies, so no `go test` runs. The
-// profiles go to tmpDir, the role's process temp directory.
-func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult) *BriefSection {
+// profiles go to tmpDir, the role's process temp directory. implement is the
+// slice's Implement text, which names the spec's main path (S1374).
+func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, implement string) *BriefSection {
 	const title = "Unreached changes"
 	mergeBase := change.MergeBase
 	if change.Err != nil || mergeBase == "" {
@@ -277,6 +317,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	slices.SortStableFunc(entries, func(a, b entry) int {
 		return cmp.Or(cmp.Compare(a.file, b.file), cmp.Compare(a.r.from, b.r.from))
 	})
+	tokens := specNamedTokens(implement)
 	var body strings.Builder
 	body.WriteString(unreachedIntro + "\n")
 	leftOut := 0
@@ -295,6 +336,9 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		}
 		if note := changedNote(rec.Worktree, en.file, en.r, en.changed); note != "" {
 			parts = append(parts, note)
+		}
+		for _, tok := range specNamesInRange(rec.Worktree, en.file, en.r, tokens) {
+			parts = append(parts, "the spec's Implement names `"+tok+"`, which this range holds")
 		}
 		first := ""
 		if len(parts) > 0 {

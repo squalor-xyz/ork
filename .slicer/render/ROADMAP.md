@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2159 items · — 450 · done 1161 · retired 548
+2159 items · — 449 · done 1162 · retired 548
 
 ## v1.6
 
@@ -156,7 +156,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 102 | [S1370](slices/S1370.md) | For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 103 | [S1372](slices/S1372.md) | when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output |  | - |  | discovered from S983 | done |
 | 104 | [S1373](slices/S1373.md) | give the python-ref path in the slice note down to src/slicer/, or list its files in the brief |  | - |  | duplicate of S1346 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 105 | [S1374](slices/S1374.md) | Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path |  | - |  | discovered from S983 | — |
+| 105 | [S1374](slices/S1374.md) | Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path |  | - |  | discovered from S983 | done |
 | 106 | [S1377](slices/S1377.md) | flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files |  | - |  | duplicate of S1332 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 107 | [S1378](slices/S1378.md) | name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 108 | [S1379](slices/S1379.md) | Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text |  | - |  | Duplicate of landed S1564 (adj 1378). · discovered from S1354 | retired |
