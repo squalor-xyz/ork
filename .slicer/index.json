@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2153,
+  "next_id": 2155,
   "preamble": "",
   "passes": [
     {
@@ -97188,6 +97188,62 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2153",
+      "title": "Make `ork api worktree --json` report build failures as JSON",
+      "short_title": "Make `ork api worktree --json` report build failures as JSON",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1303",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261220-233844-aec07c09-later-2",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2154",
+      "title": "List `ork api worktree` in the `ork api` usage text in `internal/cli/cli.go`",
+      "short_title": "List `ork api worktree` in the `ork api` usage text in `internal/cli/cli.go`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1303",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261220-233844-aec07c09-later-3",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
         "effort": 1,
         "attempts": 0
       }

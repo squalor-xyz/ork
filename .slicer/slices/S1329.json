@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-132748-ab804ab2, project slicer-go, item S21:\n\nAllow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it\n\nEvidence: SLICER_PY_SRC=... go test ./parity/ -run TestParity/lifecycle was denied by the hook as a token outside the worktree"
+      "body": "\nThe implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-132748-ab804ab2, project slicer-go, item S21:\n\nAllow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it\n\nEvidence: SLICER_PY_SRC=... go test ./parity/ -run TestParity/lifecycle was denied by the hook as a token outside the worktree\n\nDecided (adj 1358, 2026-12-20): denial hint. Keep adj 1029; when the hook denies a cited-path command that is not a verbatim admitted Check line, the reason says to run the Check line word for word. Do not ask this again."
     },
     {
       "heading": "Files",
