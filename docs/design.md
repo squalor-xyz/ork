@@ -3866,6 +3866,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
     (S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.
 
+    (S1415, adj 1397): the reviewer brief lists, under `## Other callers`, each package-qualified call in a changed Go file whose callee is a top-level function of another package of the module and has a caller in an unchanged file. Each row names up to 3 of those unchanged callers, including callers in the callee's own directory that call it without a package name. The list is advisory and never blocks the run (`internal/engine/othercallers.go`, `otherCallersSection`).
+
   - before the reviewer and the gate start, a `## Stale doc references` section
     when `docs/` still names a command that the branch removed from role
     prompt text (S569, adj 598, adj 599, `review.stale-doc-command-name`). A

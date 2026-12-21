@@ -69813,10 +69813,25 @@
       "id": "S1415",
       "title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
       "short_title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "13161204-6ede-4ef4-8c7b-b200cb32d57c",
+          "kind": "",
+          "text": "**2026-12-21** — reviewer briefs now hold an advisory `## Other callers` section that lists each package-qualified call in a changed Go file that unchanged files also make; the three new test groups and the engine package pass, and the one full-suite failure is sandbox-limited (internal/daemon).",
+          "created_at": "2026-12-21T19:26:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -69834,7 +69849,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
