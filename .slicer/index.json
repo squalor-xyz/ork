@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2160,
+  "next_id": 2161,
   "preamble": "",
   "passes": [
     {
@@ -98161,6 +98161,49 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2160",
+      "title": "A run stopped as refuted retires its slice even after the owner answered hold (ainal S61 retired on main after 'land S50 first')",
+      "short_title": "A run stopped as refuted retires its slice even after the owner answered hold (ainal S61 retired on main after 'land S50 first')",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "102d84d7-bcf4-451d-95d6-6f2193c9d7ad",
+          "kind": "",
+          "text": "**2026-12-21** — Evidence 2026-12-21: ainal log.jsonl line 726 retires S61 at 12:58Z with note 'refuted (ork run ork-20261221-081142-0c6001e9)'; the owner's answer was '1 hold: land S50 first, then implement S61'. Hold means wait for the dependency, not refute. Recovery needed a hand merge plus git mv out of slices/retired/; slicer has no unretire command.",
+          "created_at": "2026-12-21T13:35:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
