@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-230602-0d01a480, project slicer-go, item S64:\n\nallow go list -tags and go env as read-only commands for reviewers\n\nEvidence: go list -tags windows and go env GOROOT were both denied, so the Windows build could not be checked"
+      "body": "\nThe reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-230602-0d01a480, project slicer-go, item S64:\n\nallow go list -tags and go env as read-only commands for reviewers\n\nEvidence: go list -tags windows and go env GOROOT were both denied, so the Windows build could not be checked\n\nDecided (adj 1394, 2026-12-21, Jon): go list* and go -C * list* as globs, with the -toolexec/-exec risk recorded in globFlagRisks; go env only as the exact forms (plain, GOROOT, GOPATH, GOOS, GOARCH), so -w and -u stay denied. Do not ask this again."
     },
     {
       "heading": "Files",
