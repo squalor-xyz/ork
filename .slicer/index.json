@@ -66815,10 +66815,25 @@
       "id": "S1358",
       "title": "have the slice Check grep also look for private repr or reprList functions in packages other than pytext",
       "short_title": "have the slice Check grep also look for private repr or reprList functions in packages other than pytext",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b665f1e5-16d4-4cc3-8957-666f6582fcac",
+          "kind": "",
+          "text": "**2026-12-21** — the spec-draft prompt tells the drafter that a Check which greps for a removed or renamed symbol must search the whole tree, not one package; the prompt golden is rewritten and reviewed, and the full suite is green.",
+          "created_at": "2026-12-21T04:26:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -66836,7 +66851,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

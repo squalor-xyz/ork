@@ -81,6 +81,10 @@ the brief and this prompt disagree, the brief wins; say so in your report.
      `-v`).
    - The Check item names the line in plain prose, not in backticks, and Failing tests
      and Implement say that the test prints it.
+   - A Check that greps for a removed or renamed symbol (a function, type, field or
+     string) must search the whole tree, not only the package the slice edits. Do not
+     pick a package path as the search scope: a private helper with the same role can
+     sit in another package, and a Check limited to one package misses it.
 5. **Implement**: the steps in order, naming the symbols and files. Leave no design
    choice that is the owner's open in the text: interfaces, data models, new
    components and tradeoffs. Ask the owner about them in `## Owner needed` instead and
