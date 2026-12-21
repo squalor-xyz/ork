@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-210232-d0dd0344, project ork, item S983:\n\nbefore starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists\n\nEvidence: commit 3c417122 \"Merge main into S983\" (one parent) already held the full S983 diff, while the brief said \"This is the first round. The slice is not started\"."
+      "body": "The implementer reported this as tool feedback (friction) in ork run ork-20261205-210232-d0dd0344, item S983. Commit 3c417122 \"Merge main into S983\" already held the full S983 diff, while the brief said \"This is the first round. The slice is not started\". The implementer could not tell that the code existed.\n\n`implement` (`internal/engine/states.go`) builds the first-round brief from `leftoverChanges`, which reads only uncommitted changes (`git status`). It never looks at commits the branch holds beyond main. A slice still tracked as `open` can therefore start with its Files already committed on the branch, for example after an earlier run or a merge of main into the branch. This slice adds an advisory brief section that names those paths. It does not change the Round text and does not refuse the run."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/firstround.go`\n- `internal/engine/firstround_test.go`\n- `internal/engine/states.go:470-472`\n- `internal/engine/brief.go:1217-1233`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCommittedFilesTouched: given a Files body (backticked paths, `:N` anchors, a `(new)` line, a directory path) and a list of changed paths, it returns the Files paths that equal a changed path or hold one, in Files order, each once. It returns nil when none match.\n- TestCommittedCodeSection: when the slice status is `open` and the committed diff against the merge base touches a Files path, the implement first-round brief carries an \"Existing commits\" section that names each such path in backticks and says the code may already exist, so the implementer reads `git log` and `git diff` against main before it writes. The Round section is unchanged and still says \"The slice is not started\".\n- TestCommittedCodeSectionSkipped: the brief carries no such section when the slice status is `started`, when the committed diff touches no Files path, when a git or slicer read fails, or on a fix round."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/firstround.go`, add `committedFilesTouched(filesBody string, changed []string) []string`. It reads each backticked list line of the Files body with `filesLine` and strips the anchor with `lineAnchor`. It keeps the paths that equal a changed path or are a directory that holds one, as `touchesPaths` defines it, in Files order and each once.\n2. In `internal/engine/firstround.go`, add `(e *Engine) committedCodeSection(ctx, rec) *BriefSection`. It reads the slice with `e.d.Slicer.ShowRaw` (as `leftoverChanges` does) and returns nil unless `sliceStatus` is `open`. It then calls `e.mergeBase` and runs `git diff --name-only -z --no-renames --no-relative MERGEBASE HEAD` through `e.gitRead`, so only commits count and uncommitted changes are left to `leftoverChanges`. It passes the paths and `filesBodyFromSlice` to `committedFilesTouched`. Any read error returns nil, because the section is advisory. A non-empty result gives a section titled \"Existing commits\". It names the paths in backticks, says the branch already holds commits that change them beyond main, and says the slice's code may already exist: read `git log` and `git diff` against main before changing anything, keep what fits the spec and finish the slice.\n3. In `implement` (`internal/engine/states.go`), when `rec.Feedback == nil`, append the section from step 2 after the Round section. Leave `firstRoundBody` and `retriedFirstRound` as they are.\n4. Add the tests named under Failing tests to `internal/engine/firstround_test.go`, with `clitest` routes for git and slicer as `TestFirstRoundLeftoverReadFailures` does. The brief tests print their result with `-v`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: an implementer first-round brief for a not-started slice whose branch already commits a Files path beyond main names that path in an \"Existing commits\" section. The brief is unchanged in every other case.\n\n- `go -C DIR test -v -run TestCommittedFilesTouched ./internal/engine`\n- `go -C DIR test -v -run TestCommittedCodeSection ./internal/engine`\n- `go -C DIR test -v -run TestFirstRound ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
