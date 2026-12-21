@@ -326,6 +326,14 @@ func finalMessageReport(in BriefInput) bool {
 	return in.ReadOnly || in.Vendor == "codex" || in.Vendor == "codex-local"
 }
 
+// tempCLIRunBrief reports whether the brief gives a claude or claude-local reviewer
+// or gate the go run smoke-test form (S1325, adj 1357): a final-message report with
+// a process temp dir. The sentence under Your files and the done-when exception
+// both follow it.
+func tempCLIRunBrief(in BriefInput) bool {
+	return finalMessageReport(in) && in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleGate) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
+}
+
 // maxRefFiles caps the files a Reference copies section lists (S1223).
 const maxRefFiles = 60
 
@@ -339,6 +347,10 @@ func refsBriefRole(role string) bool {
 const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
 
 const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
+
+// tempCLIRunException is the one env prefix a brief excepts from deniedCommandForms,
+// for the go run smoke-test form the brief names under Your files (S1325, adj 1357).
+const tempCLIRunException = "The one env prefix allowed is the `go run` smoke-test form under Your files."
 
 // grepToolLine tells a read-only Claude role how to search (S650, S662, S677).
 // adj 594 (roles.reviewer-git-grep) decided no allowlist change: `git grep -O`
@@ -729,6 +741,9 @@ func BuildBrief(in BriefInput) (string, error) {
 			if in.Role == RoleReviewer || in.Role == RoleGate {
 				b.WriteString(" You may run your own Python script from your temp directory with `python3 -I TMPDIR/SCRIPT.py ARGS`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The arguments may name reference and cited paths. The command may hold no `..`.")
 			}
+			if tempCLIRunBrief(in) {
+				fmt.Fprintf(&b, " To smoke-test the worktree's CLI you may run `HOME=TMPDIR XDG_CONFIG_HOME=TMPDIR XDG_STATE_HOME=TMPDIR go -C %s run ./cmd/NAME ARGS --root TMPDIR`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The command must end in `--root` and that path.", in.Worktree)
+			}
 			b.WriteString("\n\n")
 		}
 	} else {
@@ -908,7 +923,11 @@ func doneWhen(in BriefInput) string {
 	}
 	if in.ReadOnly || readOnlyRole(in.Role) {
 		add("You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.")
-		add(deniedCommandForms)
+		denied := deniedCommandForms
+		if tempCLIRunBrief(in) {
+			denied += " " + tempCLIRunException
+		}
+		add(denied)
 		if in.Vendor == "claude" || in.Vendor == "claude-local" {
 			add(grepToolLine)
 			add(grepScopeLine)

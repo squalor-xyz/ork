@@ -172,6 +172,28 @@ func ReviewerTempPython(tmpDir string) []string {
 	return []string{"Bash(python3 -I " + tmpDir + "/*)"}
 }
 
+// ReviewerTempCLIRun lets a reviewer or gate run the worktree's CLI with
+// `go run ./cmd/NAME ARGS --root TMPDIR` to smoke-test its behaviour (S1325,
+// adj 1357, autopilot.s1325-draft). It is one entry, `Bash(HOME=T
+// XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/* --root T)`, with T the
+// role's temp dir and W the worktree. The env prefix keeps the CLI's own config
+// and state under T, and the entry ends in `--root T`, so a command with any
+// other tail does not match, and a go build or go test form does not match. The
+// runner grants it to a claude or claude-local reviewer and gate only (adj 1357).
+//
+// Residual risk, which the owner accepted (adj 1357): the program is arbitrary
+// code and the pin does not confine it to the temp dir, the same risk as
+// ReviewerTempPython (adj 1268) and ImplementerGoRun (adj 1010). Unsafe paths
+// grant nothing. Each call returns its own slice.
+func ReviewerTempCLIRun(worktree, tmpDir string) []string {
+	for _, p := range []string{worktree, tmpDir} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{"Bash(HOME=" + tmpDir + " XDG_CONFIG_HOME=" + tmpDir + " XDG_STATE_HOME=" + tmpDir + " go -C " + worktree + " run ./cmd/* --root " + tmpDir + ")"}
+}
+
 // ReviewerTempCopies lets a reviewer, gate (S966, adj 982) or architect
 // (S1456, adj 1025) copy a file from its worktree into its process temp dir
 // with `cp WORKTREE/PATH TMPDIR`, the first step of a revert probe: copy,

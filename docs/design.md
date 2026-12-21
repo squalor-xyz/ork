@@ -4898,7 +4898,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `git ls-files` (also with `git -C`). `rg` stays out because `rg --pre`
   runs a program (adj 520, adj 457); roles use Grep instead. Every read-only
   brief names the denied forms: pipes, `&&` and `;` chains, redirects,
-  command substitution, shell variables, env prefixes and `cd`. It directs
+  command substitution, shell variables, env prefixes and `cd`. A claude or
+  claude-local reviewer or gate with a process temp dir gets one exception, the
+  `go run` smoke-test form (S1325, adj 1357). It directs
   roles to use literal absolute paths with `git -C` and `go -C`. The line also
   says a `go test -run` pattern must not end in `$`, because that command is
   denied before it runs. It gives `-run NAME` with the full test name and no
@@ -4933,6 +4935,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the arguments too), and the claude-local hook denies a `..` in the script path.
   The owner accepted the residual risk: the script is arbitrary code and is not
   confined to reads or to the temp dir, and the `*` admits any arguments.
+
+  A claude or claude-local reviewer or gate may also run the worktree's CLI with
+  `go run` to smoke-test its behaviour (S1325, adj 1357). The runner grants the
+  one entry `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/* --root T)`,
+  with T the role's process temp dir and W the worktree, to these two roles only
+  (`internal/engine/perm.go`, `ReviewerTempCLIRun`). The env prefix keeps the
+  CLI's own config and state under T, and the entry ends in `--root T`, so a
+  command with any other tail does not match. The brief names the form. The
+  owner accepted the residual risk: the program is arbitrary code, and the pin
+  does not confine it to the temp dir.
 
   Under the same temp-dir condition (S510) a reviewer, gate (S966, adj 982) or architect
   (S1456, adj 1025) may run `cp WORKTREE/PATH TMPDIR`, to

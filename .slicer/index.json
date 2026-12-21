@@ -65406,10 +65406,25 @@
       "id": "S1325",
       "title": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test",
       "short_title": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "894ce812-06d5-4320-8dc7-d88464be609f",
+          "kind": "",
+          "text": "**2026-12-21** — Reviewers and gates of claude and claude-local may run the worktree CLI with go run, pinned by the HOME and XDG prefix and a trailing --root on their own temp dir (adj 1357). The brief names the form, its done-when list makes the one env prefix an exception, and a reviewer's hook allows the pinned form.",
+          "created_at": "2026-12-21T01:29:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65427,7 +65442,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

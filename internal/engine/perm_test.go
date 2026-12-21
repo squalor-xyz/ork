@@ -825,6 +825,48 @@ func TestReviewerTempPythonPinsTheTempDir(t *testing.T) {
 	}
 }
 
+// A reviewer or gate may run the worktree's CLI with go run, pinned to its own
+// temp dir by the HOME and XDG prefix and a trailing --root (S1325, adj 1357).
+// The entry admits a CLI package and its arguments before --root, and nothing
+// else: no other prefix, worktree, root, tail or go form.
+func TestReviewerTempCLIRunPinsWorktreeAndTempDir(t *testing.T) {
+	const tmp = "/t/run/reviewer-1"
+	list := ReviewerTempCLIRun("/w", tmp)
+	if !slices.Equal(list, []string{"Bash(HOME=/t/run/reviewer-1 XDG_CONFIG_HOME=/t/run/reviewer-1 XDG_STATE_HOME=/t/run/reviewer-1 go -C /w run ./cmd/* --root /t/run/reviewer-1)"}) {
+		t.Fatalf("ReviewerTempCLIRun = %q", list)
+	}
+	pre := "HOME=" + tmp + " XDG_CONFIG_HOME=" + tmp + " XDG_STATE_HOME=" + tmp + " "
+	for _, command := range []string{
+		pre + "go -C /w run ./cmd/slicer init --root " + tmp,
+		pre + "go -C /w run ./cmd/slicer init --json --root " + tmp,
+	} {
+		if len(matchingEntries(list, command)) == 0 {
+			t.Errorf("no entry matches %q", command)
+		}
+	}
+	for _, command := range []string{
+		"go -C /w run ./cmd/slicer init --root " + tmp,
+		pre + "go -C /x run ./cmd/slicer init --root " + tmp,
+		"HOME=/u XDG_CONFIG_HOME=" + tmp + " XDG_STATE_HOME=" + tmp + " go -C /w run ./cmd/slicer init --root " + tmp,
+		pre + "go -C /w run ./cmd/slicer init --root /t/run/reviewer-2",
+		pre + "go -C /w run ./cmd/slicer init --root " + tmp + " extra",
+		pre + "go -C /w build ./cmd/slicer --root " + tmp,
+		pre + "go -C /w test ./internal/engine --root " + tmp,
+	} {
+		if got := matchingEntries(list, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+	for _, bad := range []string{"t/run", "/t/../u", "/a b", "/a*b"} {
+		if got := ReviewerTempCLIRun(bad, tmp); len(got) != 0 {
+			t.Errorf("unsafe worktree %q: %q", bad, got)
+		}
+		if got := ReviewerTempCLIRun("/w", bad); len(got) != 0 {
+			t.Errorf("unsafe temp dir %q: %q", bad, got)
+		}
+	}
+}
+
 func TestReviewerTempCopiesPinWorktreeAndTempDir(t *testing.T) {
 	list := ReviewerTempCopies("/w", "/t/run/reviewer-1")
 	for _, command := range []string{

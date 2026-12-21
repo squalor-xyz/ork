@@ -824,6 +824,53 @@ func TestClaudeRunnerGivesReviewerAndGateTheTempPython(t *testing.T) {
 	}
 }
 
+// The temp CLI run grant (S1325, adj 1357) goes to a read-only reviewer and gate
+// with a process temp dir and a worktree, on claude or claude-local. The hook
+// allowlist holds it on claude-local. The architect, the spec check, the UI pass
+// and a write reviewer get none.
+func TestClaudeRunnerGivesReviewerAndGateTheTempCLIRun(t *testing.T) {
+	const tmp = "/state/t/run/role-1"
+	const entry = "Bash(HOME=" + tmp + " XDG_CONFIG_HOME=" + tmp + " XDG_STATE_HOME=" + tmp + " go -C /work/tree run ./cmd/* --root " + tmp + ")"
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, tc := range []struct {
+			name, role, tmp string
+			readOnly, want  bool
+		}{
+			{"reviewer", engine.RoleReviewer, tmp, true, true},
+			{"without TMPDir", engine.RoleReviewer, "", true, false},
+			{"gate", engine.RoleGate, tmp, true, true},
+			{"architect", engine.RoleArchitect, tmp, true, false},
+			{"spec check", engine.RoleSpecCheck, tmp, true, false},
+			{"UI pass", engine.RoleUI, tmp, true, false},
+			{"write reviewer", engine.RoleReviewer, tmp, false, false},
+		} {
+			t.Run(vendor+"/"+tc.name, func(t *testing.T) {
+				var spec claude.Spec
+				var hook []string
+				r := claudeRunner{
+					approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+						hook = slices.Clone(allow)
+						return "hook", func() []runrec.DeniedCommand { return nil }, nil
+					},
+					round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+						spec = s
+						return claude.Round{Class: claude.ClassOK}, nil
+					},
+				}
+				if _, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Role: tc.role, ReadOnly: tc.readOnly, Worktree: "/work/tree", TempDir: t.TempDir(), TMPDir: tc.tmp, Brief: "brief"}); err != nil {
+					t.Fatal(err)
+				}
+				if got := slices.Contains(spec.Allowlist, entry); got != tc.want {
+					t.Errorf("Spec allowlist contains %s = %v, want %v", entry, got, tc.want)
+				}
+				if got, want := slices.Contains(hook, entry), tc.want && vendor == "claude-local"; got != want {
+					t.Errorf("hook allowlist contains %s = %v, want %v", entry, got, want)
+				}
+			})
+		}
+	}
+}
+
 // The temp-dir copy grant (S668, adj 726) goes to a read-only reviewer, gate
 // (S966, adj 982) or architect (S1456, adj 1025) with a process temp dir, on
 // claude or claude-local. The hook allowlist holds it on claude-local.

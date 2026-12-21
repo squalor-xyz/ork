@@ -929,6 +929,46 @@ func TestBriefTempPythonSentence(t *testing.T) {
 	}
 }
 
+// A Claude reviewer or gate with a process temp dir is told how to smoke-test
+// the worktree's CLI with go run, pinned to its temp dir (S1325, adj 1357). The
+// architect and the other vendors and roles get no such sentence.
+func TestBriefTempCLIRunSentence(t *testing.T) {
+	const worktree = "/work/tree"
+	const sentence = "go -C " + worktree + " run ./cmd/NAME ARGS --root TMPDIR"
+	// The done-when item of the same brief makes the one env prefix an exception
+	// (S1325, adj 1357), so a granted brief does not also forbid it.
+	const exception = "The one env prefix allowed is the `go run` smoke-test form under Your files."
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"cloud gate", "claude", RoleGate, "/state/t/r1/gate-1", true},
+		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
+		{"cloud architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok gate", "grok", RoleGate, "/state/t/r1/gate-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir, in.Worktree = tc.vendor, tc.role, true, tc.tmp, worktree
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if present := strings.Contains(got, sentence); present != tc.want {
+				t.Errorf("sentence %q present = %v, want %v", sentence, present, tc.want)
+			}
+			if present := strings.Contains(got, exception); present != tc.want {
+				t.Errorf("exception %q present = %v, want %v", exception, present, tc.want)
+			}
+		})
+	}
+}
+
 func TestLocalBriefHasTargetedReads(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude", "codex", "grok"} {
 		for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleUI} {

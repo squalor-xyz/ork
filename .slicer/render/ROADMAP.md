@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 464 · done 1149 · retired 542
+2155 items · — 463 · done 1150 · retired 542
 
 ## v1.6
 
@@ -123,7 +123,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 69 | [S1319](slices/S1319.md) | When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 70 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | done |
 | 71 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  | Duplicate of done S1111 (adj 1356). | retired |
-| 72 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
+| 72 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | done |
 | 73 | [S1328](slices/S1328.md) | Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 74 | [S1329](slices/S1329.md) | Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it |  | - |  |  | done |
 | 75 | [S1330](slices/S1330.md) | skip a "Proposed text cites decided" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds |  | - |  | duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1315 | retired |
