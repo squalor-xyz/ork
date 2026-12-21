@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S56, project slicer-go, item S56:\n\nflag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port\n\nEvidence: S56 ports _begin_write, which calls ops.heal_render (ops.py:1736). Go has no heal function (internal/render/plan.go has only Plan, Compare and WriteAtomic), and Files lists only internal/cli and parity."
+      "body": "\nThe spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S56, project slicer-go, item S56:\n\nflag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port\n\nEvidence: S56 ports _begin_write, which calls ops.heal_render (ops.py:1736). Go has no heal function (internal/render/plan.go has only Plan, Compare and WriteAtomic), and Files lists only internal/cli and parity.\n\nDecided (adj 1389, 2026-12-21): the check reads the cited Python function body and flags called helpers with no Go declaration of the same name (case and underscores ignored) in the checkout, unless the slice text already names them. Do not ask this again."
     },
     {
       "heading": "Files",

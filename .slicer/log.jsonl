@@ -20120,3 +20120,6 @@
 {"when": "2026-12-21T12:54:44Z", "item": "S1393", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1610 (adj 1385)."}
 {"when": "2026-12-21T13:35:28Z", "item": "S2160", "action": "add", "from": "", "to": "open", "note": "A run stopped as refuted retires its slice even after the owner answered hold (ainal S61 retired on main after 'land S50 first')"}
 {"when": "2026-12-21T13:35:29Z", "item": "S2160", "action": "note", "from": "", "to": "", "note": "Evidence 2026-12-21: ainal log.jsonl line 726 retires S61 at", "by": "Jon Robbins"}
+{"when": "2026-12-21T13:36:01Z", "item": "S1394", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1390 (adj 1387)."}
+{"when": "2026-12-21T13:36:01Z", "item": "S1395", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-21T13:36:02Z", "item": "S1396", "action": "edit", "from": "", "to": "", "note": "Why"}
