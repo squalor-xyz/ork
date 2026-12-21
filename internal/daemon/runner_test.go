@@ -977,11 +977,11 @@ func TestClaudeRunnerGivesTheReviewerTheRefsCompare(t *testing.T) {
 	}
 }
 
-// TestClaudeRunnerListsRefsDirs (S1262, adj 1328): a Claude round with a refs
-// dir gets exact ls entries for the dir and each directory directly under it, on
-// claude and claude-local, for a read-only reviewer and a write implementer. A
-// file, a deeper directory and a directory whose name holds a comma get none, and
-// a round without a refs dir gets none. The hook allowlist holds them wherever
+// TestClaudeRunnerListsRefsDirs (S1262, adj 1328; S1346, adj 1364): a Claude
+// round with a refs dir gets exact ls entries for the dir and each real directory
+// under it, at any depth, on claude and claude-local, for a read-only reviewer and
+// a write implementer. A file and a directory whose name holds a comma get none,
+// and a round without a refs dir gets none. The hook allowlist holds them wherever
 // the round has a hook.
 func TestClaudeRunnerListsRefsDirs(t *testing.T) {
 	refs := t.TempDir()
@@ -995,7 +995,7 @@ func TestClaudeRunnerListsRefsDirs(t *testing.T) {
 		}
 	}
 	const worktree = "/work/tree"
-	entries := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")"}
+	entries := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")", "Bash(ls " + filepath.Join(refs, "python-ref", "src") + ")"}
 	lsEntries := func(list []string) []string {
 		var out []string
 		for _, entry := range list {

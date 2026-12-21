@@ -1,6 +1,6 @@
 {
-  "id": "S1346",
-  "title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
+  "id": "S2156",
+  "title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-160844-80c226d0, project slicer-go, item S20:\n\nname the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy\n\nEvidence: ls on the python-ref directory named in the slice note was denied; only /home/jon/code/squalor-xyz/slicer was readable"
+      "body": ""
     },
     {
       "heading": "Files",

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2156,
+  "next_id": 2159,
   "preamble": "",
   "passes": [
     {
@@ -65961,10 +65961,25 @@
       "id": "S1337",
       "title": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted",
       "short_title": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f229a5ea-f81a-48c0-b25d-34c7eaee638f",
+          "kind": "",
+          "text": "**2026-12-21** — Unreached changes intro and every range line say that older tests reaching a listed range by any path are not counted; the Unreached tests and the full suite pass.",
+          "created_at": "2026-12-21T02:07:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65982,7 +65997,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -66258,7 +66273,7 @@
       "id": "S1346",
       "title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
       "short_title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66268,6 +66283,20 @@
           "text": "**2026-12-20** — absorbed hand-found duplicates: S1382 (give the reviewer read access to the python-ref copy or copy it into the reviewer temp dir; ls of python-ref/src/slicer denied); S1373 (distinct: the slice note gave .../python-ref but sync.py is at python-ref/src/slicer/sync.py, so also name the path down to src/slicer/ or list its files in the brief) (Jon 2026-12-19 interactive question)",
           "created_at": "2026-12-20T04:35:36Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5059a2d2-bcb1-419c-8f31-4866b4cf355f",
+          "kind": "",
+          "text": "**2026-12-21** — RefsDirListings gives an exact ls entry to the refs dir and to each real directory under it at any depth, with no entry for files, symlinks or comma-named directories; the comments in runner_test.go, runner.go and pretool.go now say so.",
+          "created_at": "2026-12-21T02:46:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -66294,7 +66323,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -67272,7 +67301,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ae43ada4-0652-4f27-8574-9eac55d138be",
+          "kind": "",
+          "text": "**2026-12-21** — Follow-up deferred from S1360 by adj 1373 (2026-12-20); needs a design rule for what counts as proposed.",
+          "created_at": "2026-12-21T02:35:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "Jon Robbins",
+          "retracted_at": "2026-12-21T02:38:27Z",
+          "retracted_reason": "Filed on the wrong item; belongs to S2156."
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -67413,7 +67457,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c193e40-6b02-4368-a84c-7e65b9dee0bf",
+          "kind": "",
+          "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-21T02:31:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -97434,6 +97493,105 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2156",
+      "title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
+      "short_title": "Proposed-cites check: skip a cited record when the line's tag names a different slice, and rule on wording the slice itself dictates (S1399, S431, S1566, S1648)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "51c19593-b1a6-4eae-a66a-4f386037a64d",
+          "kind": "",
+          "text": "**2026-12-21** — Follow-up deferred from S1360 by adj 1373 (2026-12-20); needs a design rule for what counts as proposed.",
+          "created_at": "2026-12-21T02:38:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2157",
+      "title": "Read combined and long-form flags in the rewrap phrase check",
+      "short_title": "Read combined and long-form flags in the rewrap phrase check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1312",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261221-013917-96682b79-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2158",
+      "title": "Read every accepted flag form in the blind-confirm guard",
+      "short_title": "Read every accepted flag form in the blind-confirm guard",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1355",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261221-020404-5049cfde-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

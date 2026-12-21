@@ -25,7 +25,7 @@ import (
 const unreachedPackageLimit = 3
 
 // unreachedIntro opens the Unreached changes section (S965).
-const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, but a line names an older test of the package that calls the function holding the range, so a listed range may be covered elsewhere: check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
+const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, including an older test that reaches a listed range by any path, not just a direct call (through another handler, for example), so a listed range may be covered elsewhere. A line names an older test of the package that calls the function holding the range; check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
 
 // coverBlock is one block of a Go coverage profile, by line (S965).
 type coverBlock struct {
@@ -304,7 +304,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		if test, fn := olderCaller(rec.Worktree, en.file, en.r.from, added[path.Dir(en.file)]); test != "" {
 			ending = fmt.Sprintf("; older test `%s` calls `%s`, so it may reach it.", test, fn)
 		}
-		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it%s", label, first, en.pkg, ending)
+		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it (older tests, by any path, are not counted)%s", label, first, en.pkg, ending)
 	}
 	if leftOut > 0 {
 		fmt.Fprintf(&body, "\n\n%d more ranges were left out (ork lists at most %d).", leftOut, baseOverlayLimit)

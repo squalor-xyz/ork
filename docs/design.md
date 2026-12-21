@@ -3823,7 +3823,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
     changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
-    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741). *Proposed (S1828):* a range wider than its changed lines also names them, and quotes the line when only one changed.
+    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741), and older tests that reach a listed range by any path are not counted (S1337, adj 1360). *Proposed (S1828):* a range wider than its changed lines also names them, and quotes the line when only one changed.
 
     (S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.
 
@@ -5002,10 +5002,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   does not yet refuse them.
 
   A Claude round with a run refs dir gets exact `ls` entries for that dir and
-  for each directory directly under it (S1262, adj 1328), built by
-  `RefsDirListings` (`internal/engine/perm.go`, `RefsDirListings`). Flags and
-  deeper paths stay denied, and a file or symlink under the refs dir gets no
-  entry.
+  for each real directory under it, at any depth (S1262, adj 1328; S1346,
+  adj 1364), built by `RefsDirListings` (`internal/engine/perm.go`,
+  `RefsDirListings`). Flags stay denied, and a file or symlink under the refs
+  dir gets no entry.
 
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a

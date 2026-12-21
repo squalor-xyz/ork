@@ -1,0 +1,39 @@
+{
+  "id": "S2158",
+  "title": "Read every accepted flag form in the blind-confirm guard",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261221-020404-5049cfde for S1355 (discovered from S1355):\n\nRead every accepted flag form in the blind-confirm guard\n`blindConfirm` (`internal/cli/ai.go:337-352`) needs P and ID directly after `run`, and only the exact word `--yes`. The CLI also accepts mixed flag order (`internal/cli/cli.go:695-711`) and Go's `-yes` and `--yes=true`. In my probe the guard let through `ork run --yes p S1`, `ork run p S1 -yes`, `ork run p S1 --yes=true`, `ork run p S1 --yes; echo done` and `cd /x && ork run p S1 --yes`. It also wrongly denied `ork run p S1 --yes -answer k=1`.\nThe impact is low. Without a terminal, `ork run` itself holds an item with open questions and exits 3 (`internal/cli/wave.go:899-927`). The slice text describes only the plain form, so this is not a defect against the spec.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

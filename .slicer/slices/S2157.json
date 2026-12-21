@@ -1,0 +1,39 @@
+{
+  "id": "S2157",
+  "title": "Read combined and long-form flags in the rewrap phrase check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261221-013917-96682b79 for S1312 (discovered from S1312):\n\nRead combined and long-form flags in the rewrap phrase check\nMy probe of `rewrapPhraseCommand` shows that `rg -nU 'a b' f` and `rg -Un 'a b' f` still warn, although both are multiline. It also shows that `rg --regexp='a b' f` and `git grep -n 'a b'` give no warning. The slice specifies exact flag words, and the warning blocks nothing, so this can wait.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
