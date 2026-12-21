@@ -4960,10 +4960,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
 
-  A claude or claude-local reviewer or gate may also run its own Python script
+  A claude or claude-local reviewer, gate, spec check or spec draft may also run its own Python script
   from its process temp dir in isolated mode, `python3 -I TMPDIR/SCRIPT.py ARGS`
-  (adj 1268, S1130). The runner grants the one entry `Bash(python3 -I TMPDIR/*)`
-  to these two roles only, not to the architect, the other read-only roles or a
+  (adj 1268, S1130, adj 1390, adj 1391). The runner grants the one entry `Bash(python3 -I TMPDIR/*)`
+  to these four roles only, not to the architect, the UI pass or a
   write role (`internal/engine/perm.go`, `ReviewerTempPython`). Its arguments may
   name the run's refs dir and the paths the slice cites, as a plain word or after
   `=`; the approval hook lets them through only for that command form. The
@@ -5116,21 +5116,21 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   redirects and other argument forms retain the role allowlist rules.
   Reads of another run's directory remain denied by the hard path boundary,
   even when a Bash allowlist entry matches the command.
-  A reviewer (S510, adj 541), architect (S931, adj 895) or gate (S966, adj 982) on cloud
+  A reviewer (S510, adj 541), architect (S931, adj 895), gate (S966, adj 982), spec check or spec draft (adj 1390, adj 1391) on cloud
   Claude or claude-local may write its own process TMPDIR (the temp directory
-  its brief names). A Codex or Grok reviewer, architect or gate gets no such grant.
+  its brief names). A Codex or Grok reviewer, architect, gate, spec check or spec draft gets no such grant.
   On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
-  The brief of a claude or claude-local reviewer, architect or gate tells it that
+  The brief of a claude or claude-local reviewer, architect, gate, spec check or spec draft tells it that
   it may write there, and nowhere else; the brief of a Codex or Grok reviewer,
-  architect or gate does not.
+  architect, gate, spec check or spec draft does not.
   The copy grant goes to the reviewer, the gate (S966, adj 982) and the
   architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
-  Spec check, spec draft and carve get no such grant, and their prompts tell them to write no file (adj 1239). The reviewer prompt
+  The spec check and spec draft get the temp-dir write grant and the Python grant on claude and claude-local, but not the copy, temp slicer or CLI-run grants (adj 1390, adj 1391), and their prompts say their only writes are scratch files in the temp directory. The carve round gets none of these grants, and its prompt tells it to write no file (adj 1239). The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;

@@ -25,10 +25,11 @@ type briefGrantPair struct {
 // TestBriefGrantSitesNameLiveCode can check it.
 var briefGrantPairs = []briefGrantPair{
 	{
-		// The gate joins the reviewer and architect (S966, adj 982).
-		name:     "Reviewer, architect and gate temp-write",
+		// The gate joins the reviewer and architect (S966, adj 982); the spec
+		// check and spec draft join them (adj 1390, adj 1391).
+		name:     "Reviewer, architect, gate, spec check and spec draft temp-write",
 		sentence: "You may create and change files under your temp directory with Edit or Write",
-		roles:    []string{RoleReviewer, RoleArchitect, RoleGate}, grantSite: "internal/daemon/runner.go (claudeRunner.Run, writeTMP)",
+		roles:    []string{RoleReviewer, RoleArchitect, RoleGate, RoleSpecCheck, RoleSpecDraft}, grantSite: "internal/daemon/runner.go (claudeRunner.Run, writeTMP)",
 		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()

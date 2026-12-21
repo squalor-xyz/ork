@@ -691,7 +691,7 @@ entries:
 		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
-			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, TMPDir: tempDir, ReportPath: reportPath,
 			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
 			Sections:   sections,
 			CitedPaths: cited, CitedCopies: copies, CheckPaths: granted,
@@ -702,7 +702,7 @@ entries:
 		req := Request{
 			SpecProject: cfg.Project.Name, SpecItems: append([]string(nil), cfg.Items...), ProjectRoot: cfg.Project.Path,
 			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
-			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Brief: brief, Worktree: root, TempDir: tempDir, TMPDir: tempDir, ReportPath: reportPath,
 			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
 			HelpCommand: cfg.Project.HelpCommand, CitedPaths: cited,
 		}

@@ -431,11 +431,11 @@ func BuildBrief(in BriefInput) (string, error) {
 		return "", fmt.Errorf("brief for %s: prompt keeps a placeholder near %q", in.Role, prompt[i:min(len(prompt), i+24)])
 	}
 
-	// A reviewer, architect or gate may write its own process temp dir (S510,
-	// S931, S966, adj 541, 895 and 982); the daemon's claude runner
-	// grants it under the same condition. Codex and Grok roles get no
-	// write grant, so their brief must not say they may write.
-	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect || in.Role == RoleGate) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
+	// A reviewer, architect, gate, spec check or spec draft may write its own
+	// process temp dir (S510, S931, S966, adj 541, 895, 982, 1390 and 1391); the
+	// daemon's claude runner grants it under the same condition. Codex and Grok
+	// roles get no write grant, so their brief must not say they may write.
+	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 
 	var b strings.Builder
 	b.WriteString(strings.TrimRight(prompt, "\n"))
@@ -738,7 +738,7 @@ func BuildBrief(in BriefInput) (string, error) {
 			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
 				b.WriteString(" You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.")
 			}
-			if in.Role == RoleReviewer || in.Role == RoleGate {
+			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft {
 				b.WriteString(" You may run your own Python script from your temp directory with `python3 -I TMPDIR/SCRIPT.py ARGS`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The arguments may name reference and cited paths. The command may hold no `..`.")
 			}
 			if tempCLIRunBrief(in) {

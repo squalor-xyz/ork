@@ -16,7 +16,7 @@ the brief and this prompt disagree, the brief wins; say so in your report.
   in the worktree, no git writes (commit, add, stash, checkout, reset, restore), and
   no tracking writes (no `slicer note`, `set`, `edit`, `start`, `handoff` or `done`).
   Use the shell for reading only.
-- You may write no file: ork saves your report from your final message.
+- The only files you may write are scratch files in {{temp_dir}}. ork saves your report from your final message.
   ork sets TMPDIR to {{temp_dir}} for Claude and Codex roles. Do not prefix commands
   with `env TMPDIR=` and do not create the directory: it exists.
 - Work only in {{worktree}}. Use absolute paths. Never change directory. Do not read

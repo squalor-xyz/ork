@@ -95,7 +95,7 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 // the trailing `*` admits any unittest flag, none of which writes outside the
 // test run. python3 with any other first argument stays denied in this list;
 // the runner adds the one further form `python3 -I TMPDIR/*` for a claude or
-// claude-local reviewer and gate (ReviewerTempPython, adj 1268).
+// claude-local reviewer, gate, spec check and spec draft (ReviewerTempPython, adj 1268, adj 1390, adj 1391).
 // Each call returns its own slice.
 func ReviewerGateReadOnlyAllowlist(worktree string) []string {
 	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
@@ -151,12 +151,13 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 	return out
 }
 
-// ReviewerTempPython lets a reviewer or gate run its own Python script from its
-// process temp dir in isolated mode, `python3 -I TMPDIR/SCRIPT.py ARGS` (adj
-// 1268, S1130, launch.reviewer-temp-python). It is one entry, `Bash(python3 -I
+// ReviewerTempPython lets a reviewer, gate, spec check or spec draft run its own
+// Python script from its process temp dir in isolated mode, `python3 -I
+// TMPDIR/SCRIPT.py ARGS` (adj 1268, S1130, launch.reviewer-temp-python; adj 1390
+// and adj 1391 for the spec roles). It is one entry, `Bash(python3 -I
 // TMPDIR/*)`, so the script's arguments may name reference and cited paths. The
-// runner grants it to a claude or claude-local reviewer and gate only, and the
-// approval hook lets such an argument pass (ApprovalPolicy).
+// runner grants it to a claude or claude-local reviewer, gate, spec check or spec
+// draft only, and the approval hook lets such an argument pass (ApprovalPolicy).
 //
 // Residual risk, which the owner accepted (adj 1268): the script is arbitrary
 // code and is not confined to reads or to the temp dir. The `*` admits any
