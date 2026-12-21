@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a reviewer gets one exact listing entry for every real directory under the refs dir at any depth, in order, with no entry for a file, a symlinked directory or a directory whose name the allowlist cannot hold (adj 1364).\n\n- `go -C DIR test -v -run TestRefsDirListingsEntries ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
