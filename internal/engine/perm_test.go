@@ -1080,16 +1080,19 @@ func TestReviewerRefsComparePinRefsAndWorktree(t *testing.T) {
 	}
 }
 
-// RefsDirListings gives the refs dir and each real directory directly under it an
-// exact ls entry (S1262, adj 1328). A file, a symlink (even one to a dir), a
-// directory whose name holds a comma and an unsafe refs dir get none. An
-// unreadable dir keeps its own entry only.
+// RefsDirListings gives the refs dir and each real directory under it, at any
+// depth, an exact ls entry (S1262, adj 1328, S1346, adj 1364). A file, a symlink
+// (even one to a dir), a directory whose name holds a comma (and what is under
+// it) and an unsafe refs dir get none. An unreadable dir keeps its own entry only.
 func TestRefsDirListingsEntries(t *testing.T) {
 	refs := t.TempDir()
-	for _, dir := range []string{"python-ref/src", "a,b"} {
+	for _, dir := range []string{"python-ref/src/slicer", "a,b/inner"} {
 		if err := os.MkdirAll(filepath.Join(refs, dir), 0o700); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.WriteFile(filepath.Join(refs, "python-ref", "src", "slicer", "sync.py"), []byte("x\n"), 0o600); err != nil {
+		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(refs, "top.txt"), []byte("x\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -1097,7 +1100,12 @@ func TestRefsDirListingsEntries(t *testing.T) {
 	if err := os.Symlink(filepath.Join(refs, "python-ref"), filepath.Join(refs, "link")); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"Bash(ls " + refs + ")", "Bash(ls " + filepath.Join(refs, "python-ref") + ")"}
+	want := []string{
+		"Bash(ls " + refs + ")",
+		"Bash(ls " + filepath.Join(refs, "python-ref") + ")",
+		"Bash(ls " + filepath.Join(refs, "python-ref", "src") + ")",
+		"Bash(ls " + filepath.Join(refs, "python-ref", "src", "slicer") + ")",
+	}
 	if got := RefsDirListings(refs); !slices.Equal(got, want) {
 		t.Errorf("RefsDirListings(%q) = %q, want %q", refs, got, want)
 	}

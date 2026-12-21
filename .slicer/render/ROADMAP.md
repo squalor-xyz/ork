@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2155 items · — 457 · done 1151 · retired 547
+2155 items · — 456 · done 1152 · retired 547
 
 ## v1.6
 
@@ -139,7 +139,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 85 | [S1343](slices/S1343.md) | let a slice that has an owner question also carry Finding lines, so path and anchor fixes are not packed into an option summary |  | - |  | Delivered by S1134 (adj 1363). | retired |
 | 86 | [S1344](slices/S1344.md) | flag a Files path under parity/scenarios/ that is not a NAME.json file |  | - |  | duplicate of S1332 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 87 | [S1345](slices/S1345.md) | The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds |  | - |  | duplicate of S1360 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1106 | retired |
-| 88 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | — |
+| 88 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | done |
 | 89 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  | duplicate of S1301 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 90 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  | Moot: slicer-go parity/ is deleted (adj 1365). | retired |
 | 91 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | Duplicate of done S1352 (adj 1366). · discovered from S1291 | retired |

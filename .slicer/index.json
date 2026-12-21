@@ -66273,7 +66273,7 @@
       "id": "S1346",
       "title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
       "short_title": "name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66283,6 +66283,20 @@
           "text": "**2026-12-20** — absorbed hand-found duplicates: S1382 (give the reviewer read access to the python-ref copy or copy it into the reviewer temp dir; ls of python-ref/src/slicer denied); S1373 (distinct: the slice note gave .../python-ref but sync.py is at python-ref/src/slicer/sync.py, so also name the path down to src/slicer/ or list its files in the brief) (Jon 2026-12-19 interactive question)",
           "created_at": "2026-12-20T04:35:36Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5059a2d2-bcb1-419c-8f31-4866b4cf355f",
+          "kind": "",
+          "text": "**2026-12-21** — RefsDirListings gives an exact ls entry to the refs dir and to each real directory under it at any depth, with no entry for files, symlinks or comma-named directories; the comments in runner_test.go, runner.go and pretool.go now say so.",
+          "created_at": "2026-12-21T02:46:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -66309,7 +66323,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

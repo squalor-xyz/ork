@@ -4,7 +4,7 @@ package engine
 
 import (
 	"fmt"
-	"os"
+	"io/fs"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -256,13 +256,14 @@ func ReviewerRefsCompare(refsDir, worktree string) []string {
 	}
 }
 
-// RefsDirListings lets a Claude role list its run refs dir and each directory
-// directly under it with a plain ls (S1262, adj 1328). It is one exact entry per
-// dir, built with ExactBash, so flags and deeper paths do not match. It returns
-// nil unless refsDir is absolute and clean. Files and symlinks get no entry, and
-// a directory ExactBash refuses (one whose name holds a comma) is skipped. When
-// the dir cannot be read, only the refs dir entry is returned. Each call returns
-// its own slice.
+// RefsDirListings lets a Claude role list its run refs dir and each real
+// directory under it, at any depth, with a plain ls (S1262, adj 1328, S1346,
+// adj 1364). It is one exact entry per dir, built with ExactBash, so flags and
+// deeper paths do not match. It returns nil unless refsDir is absolute and
+// clean. Files and symlinks get no entry, and a directory ExactBash refuses (one
+// whose name holds a comma) is skipped with what is under it. When the dir
+// cannot be read, only the refs dir entry is returned. Each call returns its own
+// slice.
 func RefsDirListings(refsDir string) []string {
 	if !filepath.IsAbs(refsDir) || filepath.Clean(refsDir) != refsDir {
 		return nil
@@ -271,18 +272,20 @@ func RefsDirListings(refsDir string) []string {
 	if entry, ok := ExactBash("ls", refsDir); ok {
 		out = append(out, entry)
 	}
-	entries, err := os.ReadDir(refsDir)
-	if err != nil {
-		return out
-	}
-	for _, e := range entries {
-		if !e.IsDir() {
-			continue
+	// WalkDir visits a dir before its children, in lexical order, and does not
+	// follow a symlink. A read error below the refs dir is ignored, so an
+	// unreadable subdir keeps the entry it got on its first visit.
+	_ = filepath.WalkDir(refsDir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == refsDir || !d.IsDir() {
+			return nil
 		}
-		if entry, ok := ExactBash("ls", filepath.Join(refsDir, e.Name())); ok {
-			out = append(out, entry)
+		entry, ok := ExactBash("ls", p)
+		if !ok {
+			return fs.SkipDir
 		}
-	}
+		out = append(out, entry)
+		return nil
+	})
 	return out
 }
 
