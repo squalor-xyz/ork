@@ -7,28 +7,28 @@
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | r8 | Implementer | sliver | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r27 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | 2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14) |
 | r41 | Implementer | sliver | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
 | r42 | Implementer | sliver | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
 | r4 | Implementer | split part | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r29 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | 2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14) |
 | r43 | Implementer | split part | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
 | r44 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
 | r51 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14) |
 | r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
-| r26 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | S or M, effort 1-2; ahead of sol (owner 2026-12-14) |
-| r9 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-sol | medium | S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14) |
-| r12 | Implementer | whole slice, not a sliver, effort 3, size S | Codex | OpenAI | gpt-6.1-sol | medium | S, effort 3 (owner 2026-12-14) |
-| r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | M, effort 3 (owner 2026-12-14) |
-| r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | L, effort 1-2 (owner 2026-12-14) |
-| r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | L, effort 3 (owner 2026-12-14) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
+| r27 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r29 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r26 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r9 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-sol | medium | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21); Codex sandbox cannot bind Unix sockets, rerun socket tests outside it |
+| r12 | Implementer | whole slice, not a sliver, effort 3, size S | Codex | OpenAI | gpt-6.1-sol | medium | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
 | r14 | Reviewer | every slice | Claude Code | Claude | opus | medium | UI pass, only for a slice that touches the UI (u10) (owner 2026-12-14) |
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u11); not a reviewer fallback (owner 2026-12-14) |
-| r38 | Gate | every slice | Claude Code | Claude | opus | low | 1st choice (owner 2026-12-14) |
-| r50 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | fallback (owner 2026-12-14) |
+| r50 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | 1st choice, trial over about 10 slices; read-only, so it judges from the diff and the check log (owner 2026-12-21) |
+| r38 | Gate | every slice | Claude Code | Claude | opus | low | fallback when codex is out (owner 2026-12-21) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |
 
@@ -40,7 +40,7 @@
 - u5: Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice.
 - u6: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen.
 - u7: Slivers share the parent's worktree and branch, run one after another, and land once (record 124); `ork run PARENT --slivers` runs the chain.
-- u8: Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed).
+- u8: Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21).
 - u10: A slice that touches the UI (internal/tui and its golden views, docs/tui.md, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/tui.md, docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921). The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave.
 - u11: The spec check before a wave runs the Spec check row (r16): one read-only pass over every ticked slice, answered in one sitting. The matrix has no spec-check or ui role (slicer's ledger records them as roles spec-check and ui, but a row is a reviewer row), so r14 and r16 are reviewer rows with notes; they are never a fallback of the reviewer or the gate, and the reviewer's rule u1 does not apply to the spec check because it reads specs and writes no code.
 - u13: Before a local row escalates, the orchestrator checks whether the failure came from the local setup (context, tools, permissions); if so it fixes that and retries first (owner 2026-12-07).
