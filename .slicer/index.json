@@ -97665,7 +97665,7 @@
       "title": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude",
       "short_title": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {

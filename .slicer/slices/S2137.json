@@ -1,0 +1,39 @@
+{
+  "id": "S2137",
+  "title": "Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "R5 of docs/review-2026-12-20-local-concurrency.md: diagnose the `codex-local` no-output stalls (S1791, S1898; qwen3.6-35b-a3b). The hypothesis is that the model prints a tool call as text that the server does not parse. Capturing one raw response from a stalled round tests it. codex-local is paused until this slice captures a stall (adj 1343, `ork status` 2026-12-27).\n\nS1218 does not cover it today:\n- A S1797 stall is a round whose vendor exited ok. `codexRunner.Run` (`internal/daemon/runner.go`) builds `Result.ExitTail` only when the round did not exit ok, so a stalled round has no exit tail and `runRound` (`internal/engine/round.go`) writes no exit log for it.\n- Even for a failed round, the codex exit tail holds only the agent messages it streamed (S1732), not the raw `--json` event stream. The adapter already keeps that stream whole in `codex.Round.Stdout` (`internal/agent/codex/codex.go`, `stream.raw`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/runner.go`: a new `Result.Events` field, not persisted.\n- `internal/daemon/runner.go`: `codexRunner.Run` fills `Events` for `codex-local`; a new bound constant.\n- `internal/daemon/runner_test.go`: `TestCodexLocalRunnerKeepsTheRedactedEventStream`.\n- `internal/engine/round.go`: the S1797 stall branch writes the events into the round's exit log.\n- `internal/engine/round_test.go`: `TestLocalStallExitLogHoldsTheEventStream`.\n- `docs/design.md`: the S1218 exit-log paragraph.\n- `docs/state.md`: the S1218 exit-log row.\n- `landed-changed/S2137.md`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCodexLocalRunnerKeepsTheRedactedEventStream` in `internal/daemon/runner_test.go`, with a fake `round` as in `TestCodexRunnerKeepsExitTail`:\n  - For vendor `codex-local`, a round that exits ok with `Stdout` holding JSONL lines, one of which contains a secret env value (a `*_TOKEN` of 8 or more runes), returns `Result.Events` equal to that stdout with the secret replaced by `[redacted]`.\n  - A stdout longer than the bound keeps only its last bound bytes, cut at a line start, and the secret is still absent when it straddled the cut.\n  - For vendor `codex`, `Result.Events` is empty.\n  - It fails before the change: the field does not exist.\n- `TestLocalStallExitLogHoldsTheEventStream` in `internal/engine/round_test.go`, built like `TestImplementerErrorExitWritesTheExitLog` and the S1797 stall tests in `internal/engine/fallback_test.go`:\n  - A `codex-local` implementer round that returns `ExitOK`, no report, no tree change and `Events` \"E\" is classed a stall as today, and its role row names an exit log whose file contains a `raw events` header followed by \"E\".\n  - A stall with empty `Events` and empty `ExitTail` writes no exit log, as today.\n  - A non-stalled `codex-local` round that exits ok writes no exit log, whatever `Events` holds.\n  - It fails before the change: a stall writes no exit log."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/runner.go`, add `Events string` to `Result`: the redacted, bounded raw vendor event stream of a local round, kept for a stall's exit log (S2137, *proposed*). Not persisted in run.json.\n2. In `internal/daemon/runner.go`:\n   - Add `const localEventsBytes = 256 << 10` (*proposed*), with a doc comment naming S2137.\n   - In `codexRunner.Run`, when `req.Vendor == \"codex-local\"`, set `result.Events` from `round.Stdout`: redact every value of `secretValues(r.env)` over the whole text first, then keep the last `localEventsBytes` bytes, advanced to the byte after the first newline so the log starts on a whole line. Do this whatever the exit class.\n3. In `internal/engine/round.go`, in the S1797 stall branch of `runRound` (where `LocalNoOutputReason` is set), keep a local flag that the round stalled. In the exit-log block below it, the text for a stalled round is `res.ExitTail` (when not empty), then a header line `--- raw events (S2137) ---`, then `res.Events`, when `res.Events` is not empty. Keep today's text and condition for every other round. The file name and the role's `ExitLog` field are unchanged, so `ork show RUN NAME` already prints it.\n4. Docs, changing existing lines only (AGENTS.md, Editing):\n   - `docs/design.md`: in the *Proposed (S1218)* exit-log sentence, add that a codex-local S1797 stall also keeps an exit log with the redacted last 256 KiB of the raw `--json` event stream (S2137).\n   - `docs/state.md`: in the S1218 exit-log row, add the same.\n5. Record the changelog entry: `slicer changelog add S2137 --text 'A codex-local round flagged as a no-output stall now keeps the redacted end of its raw --json event stream in its exit log, shown by ork show.'`\n\nNot in this slice: claude-local and grok-local streams; the server-side tool-call parser check of R5; changing the codex-local pause (adj 1343)."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when a codex-local implementer or part round is flagged as a no-output stall (S1797), its exit log, named on the role row and printed by `ork show RUN NAME`, holds the redacted end (at most 256 KiB) of the round's raw `--json` event stream; secrets are redacted; other vendors and other rounds keep today's exit-log behavior.\n\n- `go -C DIR test -run TestCodexLocalRunnerKeepsTheRedactedEventStream -v ./internal/daemon` prints `--- PASS: TestCodexLocalRunnerKeepsTheRedactedEventStream`\n- `go -C DIR test -run TestLocalStallExitLogHoldsTheEventStream -v ./internal/engine` prints `--- PASS: TestLocalStallExitLogHoldsTheEventStream`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

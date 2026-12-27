@@ -620,7 +620,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 566 | [S2134](slices/S2134.md) | check a spec's Removed phrases against the diff's docs and code before review and list the hits in the brief |  | - |  | discovered from S2098 | — |
 | 567 | [S2135](slices/S2135.md) | compare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches |  | - |  | discovered from S2098 | — |
 | 568 | S2136 | Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show | M | - |  |  | — |
-| 569 | S2137 | Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude | S | - |  |  | — |
+| 569 | [S2137](slices/S2137.md) | Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude | S | - |  |  | — |
 | 570 | S2138 | Make the local slot cap a daemon setting, default 2 | S | - |  |  | — |
 | 571 | S2139 | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | — |
 | 572 | S2140 | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | - |  |  | — |
