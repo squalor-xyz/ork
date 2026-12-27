@@ -5308,7 +5308,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   resolved name for a `FAMILY@latest` row (S244, *proposed*). MODE is `workspace-write` for write roles and
   `read-only` for read-only roles. Resume runs from the worktree as
   `codex exec resume ID -m MODEL --json -c model_reasoning_effort=LEVEL
-  -c 'sandbox_mode="MODE"' PROMPT`, with no `-s` or `-C` (S89 probe 08).
+  -c 'sandbox_mode="MODE"' PROMPT`, with no `-s` or `-C` (S89 probe 08). *Proposed (S2169):* a prompt longer than 64 KiB is passed as `-` in both shapes and ork writes it to the process's stdin, as for Claude (S1088), so a long gate brief does not hit the kernel's argument limit (`testdata/vendors/codex/exec-stdin-help.txt`). A prompt of 64 KiB or less stays the last argument with no stdin.
   For write roles, a fresh round adds `--add-dir TEMP` after `-C WORKTREE`
   (`testdata/vendors/codex/11-fresh-add-dir.stdout`).
   A resumed write role adds

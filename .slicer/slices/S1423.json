@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: when a slice cites a directory, every role of every vendor finds a read-only copy of each regular file under it in its temp dir under `cited/`, the brief names the directory's copy on one line, a link inside the directory is not followed, a directory with no regular file adds nothing, and cited files are copied as before.\n\n- `go -C DIR test -run 'TestCitedDirIsCopied|TestStageCitedCopiesCopiesDirFiles|TestNoCitedFileNoSection|TestStageCitedCopies' -v ./internal/engine` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/engine`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: when a slice cites a directory, every role of every vendor finds a read-only copy of each regular file under it in its temp dir under cited/, the brief names the directory's copy on one line, a link inside the directory is not followed, a directory with no regular file adds nothing, and cited files are copied as before.\n\n- `go -C DIR test -run 'TestCitedDirIsCopied|TestStageCitedCopiesCopiesDirFiles|TestNoCitedFileNoSection|TestStageCitedCopies' -v ./internal/engine` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/engine`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

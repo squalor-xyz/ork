@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `ork projects show P` prints a null slicer config value as `null`, a JSON string value as its text (an empty string as nothing), and every other value as its raw JSON; no brief rule or check is added (adj 1403).\n\n- `go -C DIR test -run TestProjectsShowTextPrintsNullConfigValueAsNull -v ./internal/cli` prints `--- PASS: TestProjectsShowTextPrintsNullConfigValueAsNull`\n- `go -C DIR test ./internal/cli`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
+      "body": "- Acceptance: ork projects show P prints a null slicer config value as null, a JSON string value as its text (an empty string as nothing), and every other value as its raw JSON; no brief rule or check is added (adj 1403).\n\n- `go -C DIR test -run TestProjectsShowTextPrintsNullConfigValueAsNull -v ./internal/cli` prints `--- PASS: TestProjectsShowTextPrintsNullConfigValueAsNull`\n- `go -C DIR test ./internal/cli`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

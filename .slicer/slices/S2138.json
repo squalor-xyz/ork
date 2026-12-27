@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `ork settings set --local-slot-cap N` stores the local pool size in the registry and the daemon admits up to N local rounds at once, at once for a raised value and for queued rounds; unset or 0 keeps the default 2; a negative value is refused; `ork settings` shows the stored and effective value; a restarted daemon keeps the stored value.\n\n- `go -C DIR test -run TestVendorsLocalCapIsSettable -v ./internal/engine` prints `--- PASS: TestVendorsLocalCapIsSettable`\n- `go -C DIR test -run TestSettingsLocalSlotCap -v ./internal/daemon` prints `--- PASS: TestSettingsLocalSlotCap`\n- `go -C DIR test ./internal/cli`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
+      "body": "- Acceptance: ork settings set --local-slot-cap N stores the local pool size in the registry and the daemon admits up to N local rounds at once, at once for a raised value and for queued rounds; unset or 0 keeps the default 2; a negative value is refused; ork settings shows the stored and effective value; a restarted daemon keeps the stored value.\n\n- `go -C DIR test -run TestVendorsLocalCapIsSettable -v ./internal/engine` prints `--- PASS: TestVendorsLocalCapIsSettable`\n- `go -C DIR test -run TestSettingsLocalSlotCap -v ./internal/daemon` prints `--- PASS: TestSettingsLocalSlotCap`\n- `go -C DIR test ./internal/cli`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
     },
     {
       "heading": "Git",

@@ -2,10 +2,14 @@
 {
   "id": 1408,
   "title": "Where does ork read the served model id of a local round (S2140)?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.local-model.served-model-source",
   "asked_by": "spec-ahead worker (Claude)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
+  "via": "ork orchestrator session 2026-12-27",
   "created": "2026-12-27",
+  "decided_at": "2026-12-27",
   "context": "S2140 records the row model plus the id the server reports on each local round. ork's adapters parse no model field today (internal/agent/claude, internal/agent/codex: no 'model' key is read). Since adj 1404 (2026-12-27) the Studio serves several models at once on oMLX (agents repo, llmnode/local-model-setup.md), so the row model and the served model can differ. Unverified here: whether claude-local's stream-json assistant messages carry the server's message.model, and whether codex-local's --json events carry a model at all. S2140 also depends on S2136 (per-round metrics, now specced).",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "stream",
     "reasoning": "It needs no new network surface, and one captured stream settles whether codex-local can report it."
   },
+  "decision": "stream",
+  "rationale": "Recommendation taken under Jon's standing delegation (answer-or-fable; take-recommendations) in ork orchestrator session 2026-12-27; routine: no new dependency, grant or reversal",
   "refs": [
     "S2140",
     "S2136"
@@ -36,6 +42,10 @@
     {
       "date": "2026-12-27",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-27",
+      "event": "decide"
     }
   ]
 }

@@ -1,0 +1,39 @@
+{
+  "id": "S2173",
+  "title": "Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon on 2026-12-27: \"yes file ork slice for grok-local-run\" and \"have all of the *-local 's in there, wherever appropriate/best-suited\" (adj 1411).\n\nEvidence:\n- ork's matrix adapters know only grok-local (`internal/daemon/runs.go`, `matrixAdapters`), so a row with agent grok-local-run would be skipped.\n- The llmnode docs say unattended Grok runs must use grok-local-run, not grok-local (agents repo, llmnode/docs/agents.md, section grok-local-run).\n- llmnode verification T37: with the final allow rules, the Go fix passed 14 of 14.\n- T38 (bubblewrap 0.9.0, local-run profile): 10 of 13. Two runs asked for a command outside the allow list. A sandboxed start beside an unsandboxed one was refused 4 of 4 times (exit 1); with a retry, 6 of 6 runs then succeeded. The stock workspace profile failed go test on the Go cache.\n\nOpen for the spec: whether grok-local-run is a new adapter name mapped to the grok runner with Bin grok-local-run, and how ork retries the refused first sandboxed start. After it lands, a size S implementer row needs an ork slice trial first (T28 method)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

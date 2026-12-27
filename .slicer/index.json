@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2172,
+  "next_id": 2174,
   "preamble": "",
   "passes": [
     {
@@ -55,6 +55,49 @@
     }
   ],
   "items": [
+    {
+      "id": "S2169",
+      "title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
+      "short_title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "57e5293f-aa50-412e-b79d-bf0d8cca7bb6",
+          "kind": "",
+          "text": "**2026-12-27** — A codex or codex-local prompt longer than 64 KiB is passed as `-` and written to stdin, so a long gate brief no longer fails with argument list too long; a prompt of 64 KiB or less keeps today's command. Full suite: 7461 passed, 1 failed (TestClaudeRoundEnvSetsTMPDIR/inherit, environment-dependent, not in the codex path).",
+          "created_at": "2026-12-27T17:06:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ork-new-a4bbe061a2f56eec",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 1
+      }
+    },
     {
       "id": "S1897",
       "title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
@@ -98936,34 +98979,6 @@
       }
     },
     {
-      "id": "S2169",
-      "title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
-      "short_title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
-      "status": "open",
-      "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
-      "claim": null,
-      "fields": {
-        "size": "S",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "ork-new-a4bbe061a2f56eec",
-        "pass": "v1.6",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
       "id": "S2170",
       "title": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache",
       "short_title": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache",
@@ -99017,9 +99032,7 @@
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [
           "daemon"
         ],
@@ -99035,6 +99048,77 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2172",
+      "title": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory",
+      "short_title": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ddeb4ad8-06cf-472e-b544-7ead7be45576",
+          "kind": "",
+          "text": "**2026-12-27** — 2026-12-27 spec-ahead subagent: the 16:13 UTC ork pass skipped S2136, S1389, S2137 and S2138 with reason 'finding'. ork auto status --json carries only {item, reason}; the findings are in ~/.local/state/ork/spec-checks/ork/<item>/spec-check.md (internal/daemon/speccheck.go), outside the workspace, and no ork command prints them (ork help lists none). A spec writer cannot fix the spec without them.",
+          "created_at": "2026-12-27T16:24:18Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2173",
+      "title": "Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows",
+      "short_title": "Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

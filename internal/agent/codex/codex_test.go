@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -28,6 +29,15 @@ func TestMain(m *testing.M) {
 				Dir  string
 				Args []string
 			}{dir, os.Args[1:]})
+			if err := os.WriteFile(path, b, 0600); err != nil {
+				os.Exit(99)
+			}
+		}
+		if path := os.Getenv("ORK_CODEX_STDIN_LOG"); path != "" {
+			b, err := io.ReadAll(os.Stdin)
+			if err != nil {
+				os.Exit(99)
+			}
 			if err := os.WriteFile(path, b, 0600); err != nil {
 				os.Exit(99)
 			}
