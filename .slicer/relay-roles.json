@@ -2,24 +2,6 @@
   "version": 3,
   "rows": [
     {
-      "id": "r8",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": true
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
-    },
-    {
       "id": "r41",
       "role": "implementer",
       "when": {
@@ -35,7 +17,43 @@
       "vendor": "Local",
       "model": "glimmer15",
       "reasoning": "low",
-      "note": "local, when haiku is out; Glimmer 1.5 on oMLX, untested on this piece type (adj 1405, owner 2026-12-27); never an escalation step (owner 2026-12-14)"
+      "note": "1st choice for a sliver (Jon 2026-12-27: \"we really would like to push as much as possible to local implementers\"); Glimmer 1.5 on Splash in oMLX; slivers approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step"
+    },
+    {
+      "id": "r53",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": true
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "glimmer15",
+      "reasoning": "low",
+      "note": "local, after r41; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step"
+    },
+    {
+      "id": "r8",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": true
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "cloud 1st choice for a sliver, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27)"
     },
     {
       "id": "r42",
@@ -56,24 +74,6 @@
       "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
-      "id": "r4",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
-    },
-    {
       "id": "r43",
       "role": "implementer",
       "when": {
@@ -89,7 +89,43 @@
       "vendor": "Local",
       "model": "glimmer15",
       "reasoning": "low",
-      "note": "local, when haiku is out; Glimmer 1.5 on oMLX, untested on this piece type (adj 1405, owner 2026-12-27); never an escalation step (owner 2026-12-14)"
+      "note": "1st choice for a split part (Jon 2026-12-27: \"we really would like to push as much as possible to local implementers\"); Glimmer 1.5 on Splash in oMLX; split parts approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step"
+    },
+    {
+      "id": "r54",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "glimmer15",
+      "reasoning": "low",
+      "note": "local, after r43; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step"
+    },
+    {
+      "id": "r4",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "cloud 1st choice for a split part, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27)"
     },
     {
       "id": "r44",
@@ -130,7 +166,30 @@
       "vendor": "Local",
       "model": "glimmer15",
       "reasoning": "low",
-      "note": "1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on oMLX (adj 1404, adj 1405, owner 2026-12-27)"
+      "note": "1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on Splash in oMLX: T28 6/6 (76-140 s), T35 6/6 twice (28-85 s), T29 full relays 2/2 (adj 1404, adj 1405, owner 2026-12-27); size S only, no trial above S (owner 2026-12-27)"
+    },
+    {
+      "id": "r52",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "glimmer15",
+      "reasoning": "low",
+      "note": "local, 2nd choice when claude-local's slots are full or it is out; Glimmer 1.5 on Splash in oMLX via codex-local: T28 6/6 (90-185 s), T35 6/6 (30-149 s), logs and recovers from the T30 decimal tool-call error; 2 gate fails: haiku high; never an escalation step"
     },
     {
       "id": "r51",
@@ -544,6 +603,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 52,
+  "next_row": 55,
   "next_rule": 17
 }
