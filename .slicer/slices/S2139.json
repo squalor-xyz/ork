@@ -1,0 +1,39 @@
+{
+  "id": "S2139",
+  "title": "Give a local run's slot back during approval waits and pauses; fix rounds keep it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1341 (`roles.local-model.slot-release`, Jon, 2026-12-20) decided `free-during-waits` and supersedes adj 242's whole-run reservation (S1405): a local-primary run gives its local slot back while it waits for approval or is paused, and keeps it through its active rounds, fix rounds included, so a fix round never queues behind new work. Source: docs/review-2026-12-20-local-concurrency.md, R3.\n\nSeen in a trial on 2026-12-27 (ork v1.4.0, two local relays): runs waiting for approval held both local slots, and the queued relays did not start for about 30 minutes, until the waiting runs were approved (agents repo, llmnode/verification.md T29, per the note on this row).\n\nCode today (`internal/engine/engine.go`): `advance` calls `reserveLocal` when the state is not resting and defers `releaseLocalIfFinal`, which releases only in a final state. The `ReleaseLocal` comment says \"Pauses, approval waits and cloud fallback rounds keep the reservation\". `TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits` (`internal/daemon/runs_test.go`) pins that for the awaiting-approval and paused phases."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/engine.go`: `releaseLocalIfFinal` becomes a release on every rest but queued; `advance` does not reserve for `finish` and `land`; the `ReleaseLocal` comment.\n- `internal/daemon/runs_test.go`: split `TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits`; add `TestLocalRunGivesItsSlotBackWhileItWaits`.\n- `docs/design.md`: the S1405 local reservation text.\n- `landed-changed/S2139.md`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits` in `internal/daemon/runs_test.go` keeps only its reviewer and gate phases (rename it `TestLocalRunReservationLastsThroughCloudRoles`): while a cloud reviewer or gate of a local-primary run runs, the run still holds its local slot and a second local run over the cap stays queued. It passes before and after.\n- `TestLocalRunGivesItsSlotBackWhileItWaits` in `internal/daemon/runs_test.go`, built on the same `newWaveRig` and `localLaunchers` setup, for the phases awaiting approval and paused (an implementer report with an Owner needed question, as the old test does):\n  - With the local pool full of local-primary runs and one more local run queued, once a running run reaches the phase it holds no reservation (`HasLocalReservation` false), `HeldLocal` drops by one, and the queued run starts.\n  - Answering the paused run's question, or approving and landing the waiting run, does not wait for a local slot to land; a resumed paused run takes a slot again before its next role, and waits for one in order when the pool is full, before any queued run (adj 177).\n  - A fix round after a gate or reviewer finding keeps the slot: between the review and the fix the run's reservation is never released.\n  - It fails before the change: the waiting run keeps its slot and the queued run does not start."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/engine.go`:\n   - Replace `releaseLocalIfFinal` with `releaseLocalIfWaiting`: release the reservation when the state is final, awaiting approval or paused (adj 1341, S2139). Keep every existing call site (`advance`, `Reject`, `Stop` and the one at line ~735).\n   - In `advance`, reserve the local slot at the start only when the state is not resting and is not `StateFinish` or `StateLand`. A local role run in any state still reserves through `acquireRoleSlot`, which calls `reserveLocal` first.\n   - Update the `ReleaseLocal` comment: approval waits and pauses give the slot back (adj 1341 supersedes adj 242); cloud fallback rounds and fix rounds keep it.\n2. Leave the daemon's admission code unchanged: a resumed paused run already takes a slot with `TryReserveLocal` in `startResumesLocked` before queued runs (adj 177), and `watchLocalSlots` admits queued runs when a slot frees.\n3. Change the tests as Failing tests says.\n4. In `docs/design.md`, change the existing lines that describe the S1405 whole-run local reservation to say that the slot is given back during approval waits and pauses and taken again on resume, and that fix rounds keep it (adj 1341, S2139).\n5. Record the changelog entry: `slicer changelog add S2139 --text 'A local run now gives its local slot back while it waits for approval or is paused, so queued local runs can start; fix rounds keep the slot.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a local-primary run that waits for approval or is paused holds no local slot, so a queued local run starts; a resumed run takes a slot again before its next role, ahead of queued runs; approval and landing do not wait for a local slot; a run keeps its slot through cloud rounds and fix rounds.\n\n- `go -C DIR test -run 'TestLocalRunGivesItsSlotBackWhileItWaits|TestLocalRunReservationLastsThroughCloudRoles|TestLocalReservation|TestLocalRunOverCapQueuesUntilReservationReleased' -v ./internal/daemon` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/engine ./internal/daemon`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

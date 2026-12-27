@@ -97751,7 +97751,7 @@
       "title": "Give a local run's slot back during approval waits and pauses; fix rounds keep it",
       "short_title": "Give a local run's slot back during approval waits and pauses; fix rounds keep it",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
