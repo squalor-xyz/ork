@@ -97622,7 +97622,7 @@
       "title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
       "short_title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
