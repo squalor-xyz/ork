@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2170 items · — 437 · done 1174 · retired 559
+2170 items · — 435 · done 1174 · retired 561
 
 ## v1.6
 
@@ -187,8 +187,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 133 | [S1413](slices/S1413.md) | allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied |  | - |  | Duplicate of done S1564 (adj 1395) · discovered from S1400 | retired |
 | 134 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | done |
 | 135 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | done |
-| 136 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  |  | — |
-| 137 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | discovered from S1122 | — |
+| 136 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  | Duplicate of S1388 (adj 1400, Jon 2026-12-27) | retired |
+| 137 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122 | retired |
 | 138 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | — |
 | 139 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
 | 140 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
