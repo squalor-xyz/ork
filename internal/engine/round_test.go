@@ -2674,6 +2674,196 @@ func TestCodexLocalContextTokensKeepTheLastTurn(t *testing.T) {
 	}
 }
 
+// metricsEpoch is the start of the clock a round-metrics test moves.
+var metricsEpoch = time.Date(2026, 12, 27, 12, 0, 0, 0, time.UTC)
+
+// roundClock is a clock the test moves by hand, so a round's events land at the
+// times the test sets.
+type roundClock struct {
+	mu sync.Mutex
+	t  time.Time
+}
+
+func (c *roundClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.t
+}
+
+// at sets the clock to d after metricsEpoch.
+func (c *roundClock) at(d time.Duration) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.t = metricsEpoch.Add(d)
+}
+
+// S2136 (adj 1416, 1417): a local round records its usage split, the time from
+// its start to its first model output, its output rate and the local roles
+// running when it started. A cloud round records none of it.
+// S2136: a codex-local round keeps its own share of its session's running total,
+// which is the total less what the session's earlier rounds already hold.
+func TestCodexShareSumsTheEarlierRoundsOfTheSession(t *testing.T) {
+	earlier := []runrec.RoleRecord{
+		{Session: "s", Local: &runrec.LocalMetrics{InputTokens: 1000, CachedTokens: 600, OutputTokens: 50}},
+		{Session: "s", Local: &runrec.LocalMetrics{InputTokens: 500, CachedTokens: 100, OutputTokens: 30}},
+		{Session: "other", Local: &runrec.LocalMetrics{InputTokens: 9000, CachedTokens: 9000, OutputTokens: 9000}},
+		{Session: "s"},
+	}
+	for _, tc := range []struct {
+		name  string
+		total RoundUsage
+		want  RoundUsage
+	}{
+		{"third round keeps its own share", RoundUsage{Input: 1800, Cached: 750, Output: 90}, RoundUsage{Input: 300, Cached: 50, Output: 10}},
+		{"a total below the earlier rounds is 0", RoundUsage{Input: 100}, RoundUsage{}},
+	} {
+		if got := codexShare(tc.total, earlier, "s"); got != tc.want {
+			t.Errorf("%s: codexShare = %+v, want %+v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestLocalRoundRecordsItsMetrics(t *testing.T) {
+	t.Run("codex-local round", func(t *testing.T) {
+		h := newHarness(t)
+		clock := &roundClock{t: metricsEpoch}
+		h.deps.Now = clock.Now
+		h.deps.Vendors = NewVendors(nil)
+		_, endOther := h.deps.Vendors.StartLocal() // another local role running at the start
+		defer endOther()
+		release, ok := h.deps.Vendors.TryAcquire("codex-local") // a slot held with no process running
+		if !ok {
+			t.Fatal("TryAcquire refused the first local slot")
+		}
+		defer release()
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role != RoleImplementer {
+				return Result{}, nil
+			}
+			clock.at(time.Second)
+			req.OnEvent()
+			clock.at(2 * time.Second)
+			req.OnOutput()
+			clock.at(12 * time.Second)
+			res := defaultResult(req)
+			res.Usage = RoundUsage{Input: 1000, Cached: 600, Output: 50}
+			return res, nil
+		}
+		rec := h.start().Snapshot()
+		want := runrec.LocalMetrics{InputTokens: 1000, CachedTokens: 600, OutputTokens: 50, FirstEventMS: 2000, OutputTokPerSec: 5, LocalRoles: 2}
+		if got := rec.Roles[0].Local; got == nil || *got != want {
+			t.Fatalf("local = %+v, want %+v", got, want)
+		}
+		// The round has given its own count back: only the other role and this probe run.
+		n, done := h.deps.Vendors.StartLocal()
+		done()
+		if n != 2 {
+			t.Errorf("local roles after the round = %d, want 2: the other role and this probe", n)
+		}
+	})
+
+	t.Run("resumed codex session stores its own share", func(t *testing.T) {
+		h := newHarness(t)
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+		// Codex reports the session's running total on each round (S380).
+		totals := []RoundUsage{{Input: 1000, Cached: 600, Output: 50}, {Input: 1500, Cached: 700, Output: 80}}
+		reviews, rounds := 0, 0
+		h.runner.script = func(req Request, n int) (Result, error) {
+			switch req.Role {
+			case RoleReviewer:
+				if reviews++; reviews == 1 {
+					return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+				}
+			case RoleImplementer:
+				res := defaultResult(req)
+				res.Session = "codex-session"
+				res.Usage = totals[min(rounds, len(totals)-1)]
+				rounds++
+				return res, nil
+			}
+			return Result{}, nil
+		}
+		e := h.start()
+		requireState(t, e, runrec.StateAwaitingApproval)
+		var impl []runrec.RoleRecord
+		for _, r := range e.Snapshot().Roles {
+			if r.Role == RoleImplementer {
+				impl = append(impl, r)
+			}
+		}
+		if len(impl) != 2 {
+			t.Fatalf("implementer rounds = %d, want 2", len(impl))
+		}
+		if got, want := impl[1].Local, (runrec.LocalMetrics{InputTokens: 500, CachedTokens: 100, OutputTokens: 30, LocalRoles: 1}); got == nil || *got != want {
+			t.Errorf("fix round local = %+v, want its share %+v", got, want)
+		}
+	})
+
+	t.Run("claude-local round that restarts its session", func(t *testing.T) {
+		h := newHarness(t, withChangedFirstStat, withDiff)
+		clock := &roundClock{t: metricsEpoch}
+		h.deps.Now = clock.Now
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+		hr := &hangRunner{silent: onlyRole(RoleImplementer)}
+		sessions := 0
+		hr.script = func(ctx context.Context, req Request) (Result, error) {
+			sessions++
+			if sessions == 1 {
+				clock.at(2 * time.Second)
+				req.OnOutput()
+				req.OnContext(30000)
+				req.OnContext(70001) // over the fresh-session threshold, so ork ends this session
+				return Result{Session: "local-session", Usage: RoundUsage{Input: 100, Cached: 40, Output: 10}}, ctx.Err()
+			}
+			clock.at(5 * time.Second)
+			req.OnOutput()
+			clock.at(12 * time.Second)
+			res := defaultResult(req)
+			res.Usage = RoundUsage{Input: 200, Cached: 10, Output: 20}
+			return res, nil
+		}
+		h.deps.Runner = hr
+		rec := h.start().Snapshot()
+		// The sum of both sessions, and the first model output of the round, which
+		// the second session does not move: 30 tokens over the 10 s from 2 s to 12 s.
+		want := runrec.LocalMetrics{InputTokens: 300, CachedTokens: 50, OutputTokens: 30, FirstEventMS: 2000, OutputTokPerSec: 3, LocalRoles: 1}
+		if role := rec.Roles[0]; len(role.Restarts) != 1 || role.Local == nil || *role.Local != want {
+			t.Fatalf("restarts %d, local %+v; want one restart and local %+v", len(role.Restarts), role.Local, want)
+		}
+	})
+
+	t.Run("round with no model output", func(t *testing.T) {
+		h := newHarness(t)
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role != RoleImplementer {
+				return Result{}, nil
+			}
+			res := defaultResult(req)
+			res.Usage = RoundUsage{Input: 1000, Cached: 600, Output: 50}
+			return res, nil
+		}
+		rec := h.start().Snapshot()
+		want := runrec.LocalMetrics{InputTokens: 1000, CachedTokens: 600, OutputTokens: 50, LocalRoles: 1}
+		if got := rec.Roles[0].Local; got == nil || *got != want {
+			t.Errorf("local = %+v, want %+v with first event 0 and 0 tok/s", got, want)
+		}
+	})
+
+	t.Run("cloud round", func(t *testing.T) {
+		h := newHarness(t)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			res.Usage = RoundUsage{Input: 1000, Cached: 600, Output: 50}
+			return res, nil
+		}
+		if rec := h.start().Snapshot(); rec.Roles[0].Local != nil {
+			t.Errorf("cloud round local = %+v, want none", rec.Roles[0].Local)
+		}
+	})
+}
+
 // S1417 (adj 1010, temp-home): the implementer round of a go-preset project
 // gets the one go run entry, with its own worktree and process TMPDIR, in the
 // runner's allowlist and in its brief. The read-only reviewer gets none.

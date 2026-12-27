@@ -261,6 +261,23 @@ func TestRunShowDenyReasonsFollowTheShownDenials(t *testing.T) {
 	}
 }
 
+// S2136: a local round's metrics reach the show reply of its role, and no other.
+func TestRunShowCarriesTheLocalMetrics(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	want := runrec.LocalMetrics{InputTokens: 1000, CachedTokens: 600, OutputTokens: 50, FirstEventMS: 2000, OutputTokPerSec: 5, LocalRoles: 2}
+	_, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateReview, Roles: []runrec.RoleRecord{
+		{Role: "implementer", Round: 1, Local: &want},
+		{Role: "reviewer", Round: 1},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if r := got.Roles[0]; r.Local == nil || *r.Local != want || got.Roles[1].Local != nil {
+		t.Errorf("local metrics %+v and %+v, want %+v on the implementer only", r.Local, got.Roles[1].Local, want)
+	}
+}
+
 func TestRunShowNamesTheLatestReportOfThePendingRole(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	roles := []runrec.RoleRecord{

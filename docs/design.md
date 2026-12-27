@@ -4114,7 +4114,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   whose first turn is already over the fresh threshold ends the round with the
   reason `local prompt is N tokens, over the 70,000-token threshold` and no
   restart, because a fresh session would start from the same prompt. The
-  round's first context is kept as the role's `prompt_tokens`. The fresh
+  round's first context is kept as the role's `prompt_tokens`. A local round also records its input, cached and output tokens, its time to first model output, its output tokens per second and the local roles running when it started (S2136; adj 1416 counts running local processes, adj 1417 ends the first-event time at model output), and `ork show RUN` prints them. The fresh
   session after a threshold restart starts from the original brief, which holds
   the S1244 handoff, with the progress note, the read log and a new diff stat
   after it.
@@ -6427,7 +6427,7 @@ command `ork show RUN [NAME] [--json]` calls it and `run.report`: with no NAME
 it prints the header (`ID ITEM STATE`), the pause (kind, role and round) with
 its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
-report name, a `cause:` line when the attempt ended in an exit other than ok
+report name, a `local:` line for a local round that has metrics (S2136), a `cause:` line when the attempt ended in an exit other than ok
 and its cause was recorded (S864, *proposed*), and, when it had denials,
 `denied N:` and the first three, each with a `reason N:` line when the hook gave one (*proposed*, S1731), the
 checks with their log names, the findings with their text (an answer ork gave prints as `answer (ork):`), the pausing questions ork answered under `questions answered by ork:` and, for a paused
