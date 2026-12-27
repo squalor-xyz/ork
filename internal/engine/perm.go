@@ -174,6 +174,27 @@ func ReviewerTempPython(tmpDir string) []string {
 	return []string{"Bash(python3 -I " + tmpDir + "/*)"}
 }
 
+// ReviewerTempGoRun lets a claude or claude-local architect, reviewer or gate run
+// probe.go from its process temp dir with go run, `go run TMPDIR/probe.go` (S1263,
+// adj 1329, launch.reviewer-temp-go). It is one exact entry, built with ExactBash,
+// so the argv holds the fixed file name probe.go and nothing after it: no program
+// argument, no second source file and no other file name matches it.
+//
+// Residual risk, which the owner accepted (adj 1329): the probe is arbitrary code
+// and is not confined to reads or to the temp dir. The exact argv limits which
+// command runs, not what the program does. Unsafe paths grant nothing. Each call
+// returns its own slice.
+func ReviewerTempGoRun(tmpDir string) []string {
+	if !filepath.IsAbs(tmpDir) || filepath.Clean(tmpDir) != tmpDir || ShellWord(tmpDir) != tmpDir {
+		return nil
+	}
+	entry, ok := ExactBash("go", "run", tmpDir+"/probe.go")
+	if !ok {
+		return nil
+	}
+	return []string{entry}
+}
+
 // ReviewerTempCLIRun lets a reviewer or gate run the worktree's CLI with
 // `go run ./cmd/NAME ARGS --root TMPDIR` to smoke-test its behaviour (S1325,
 // adj 1357, autopilot.s1325-draft). It is one entry, `Bash(HOME=T

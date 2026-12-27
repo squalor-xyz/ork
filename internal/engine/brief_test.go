@@ -1023,6 +1023,41 @@ func TestBriefTempCLIRunSentence(t *testing.T) {
 	}
 }
 
+// A Claude architect, reviewer or gate with a process temp dir is told it may run
+// probe.go from that dir with go run (S1263, adj 1329). The spec check, the other
+// vendors and a role with no process temp dir get no such sentence.
+func TestBriefTempGoRunSentence(t *testing.T) {
+	const sentence = "go run TMPDIR/probe.go"
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"cloud gate", "claude", RoleGate, "/state/t/r1/gate-1", true},
+		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
+		{"cloud architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"local architect", "claude-local", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok gate", "grok", RoleGate, "/state/t/r1/gate-1", false},
+		{"cloud spec check", "claude", RoleSpecCheck, "/state/t/r1/spec-check-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if present := strings.Contains(got, sentence); present != tc.want {
+				t.Errorf("sentence %q present = %v, want %v", sentence, present, tc.want)
+			}
+		})
+	}
+}
+
 func TestLocalBriefHasTargetedReads(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude", "codex", "grok"} {
 		for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleUI} {

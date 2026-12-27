@@ -5008,6 +5008,17 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The owner accepted the residual risk: the script is arbitrary code and is not
   confined to reads or to the temp dir, and the `*` admits any arguments.
 
+  A claude or claude-local architect, reviewer or gate may also run
+  `go run TMPDIR/probe.go` to probe how Go behaves, where `probe.go` is a file in
+  its process temp dir (adj 1329, S1263). The runner grants the one exact entry
+  `Bash(go run TMPDIR/probe.go)` (`internal/engine/perm.go`,
+  `ReviewerTempGoRun`), built with the exact-argument builder. The argv holds
+  the fixed file name and nothing after it: a program argument, a second source
+  file, another file name, a sub-directory or a flag before the path does not
+  match. The owner accepted the residual risk (adj 1329): the probe is arbitrary
+  code, and the exact argv limits which command runs, not what the program does,
+  so the probe is not confined to reads or to the temp dir.
+
   A claude or claude-local reviewer or gate may also run the worktree's CLI with
   `go run` to smoke-test its behaviour (S1325, adj 1357). The runner grants the
   one entry `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/* --root T)`,

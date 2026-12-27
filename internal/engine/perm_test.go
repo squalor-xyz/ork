@@ -825,6 +825,39 @@ func TestReviewerTempPythonPinsTheTempDir(t *testing.T) {
 	}
 }
 
+// A claude or claude-local architect, reviewer or gate may run probe.go from its
+// process temp dir with go run (S1263, adj 1329). The entry is one exact argv: no
+// program argument, second source, other file name, sub-directory, `..` path,
+// worktree file or flag before the path matches it.
+func TestReviewerTempGoRunIsOneExactEntry(t *testing.T) {
+	const tmp = "/t/run/reviewer-1"
+	list := ReviewerTempGoRun(tmp)
+	if !slices.Equal(list, []string{"Bash(go run /t/run/reviewer-1/probe.go)"}) {
+		t.Errorf("ReviewerTempGoRun = %q", list)
+	}
+	if len(matchingEntries(list, "go run "+tmp+"/probe.go")) == 0 {
+		t.Errorf("no entry matches the probe command")
+	}
+	for _, command := range []string{
+		"go run " + tmp + "/probe.go arg",
+		"go run " + tmp + "/probe.go " + tmp + "/other.go",
+		"go run " + tmp + "/other.go",
+		"go run " + tmp + "/sub/probe.go",
+		"go run " + tmp + "/../reviewer-1/probe.go",
+		"go run /w/probe.go",
+		"go run -race " + tmp + "/probe.go",
+	} {
+		if got := matchingEntries(list, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+	for _, bad := range []string{"t/run", "/t/../u", "/a b", "/a*b"} {
+		if got := ReviewerTempGoRun(bad); len(got) != 0 {
+			t.Errorf("unsafe temp dir %q: %q", bad, got)
+		}
+	}
+}
+
 // A reviewer or gate may run the worktree's CLI with go run, pinned to its own
 // temp dir by the HOME and XDG prefix and a trailing --root (S1325, adj 1357).
 // The entry admits a CLI package and its arguments before --root, and nothing

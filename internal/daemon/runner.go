@@ -125,6 +125,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCLIRun(req.Worktree, req.TMPDir)...)
 	}
+	// The temp Go run grant (S1263, adj 1329) lets a read-only architect, reviewer
+	// or gate run probe.go from its temp dir with go run. writeTMP also covers the
+	// spec roles, which get none of this. The claude-local hook gets it too.
+	if writeTMP && (req.Role == engine.RoleArchitect || req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempGoRun(req.TMPDir)...)
+	}
 	// The compare grant (S1243, owner decision of 2026-12-11) lets a read-only
 	// reviewer with a run refs dir run cmp or diff from a reference copy to a
 	// worktree file. The claude-local hook gets the same entries here.
