@@ -2,10 +2,14 @@
 {
   "id": 1409,
   "title": "Is S2141 (local eval replay and A/B table) still wanted after adj 1404?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.local-model.eval-replay",
   "asked_by": "spec-ahead worker (Claude)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
+  "via": "ork orchestrator session 2026-12-27",
   "created": "2026-12-27",
+  "decided_at": "2026-12-27",
   "context": "S2141 was filed for the adj 1344 A/B (qwen3.6-35b-a3b vs Muse Glimmer 1.5) with the adj 1345 eval set (an S364-style micro-task plus about 6 recent local-fit slices incl. S1791). adj 1344 is superseded by adj 1404 (2026-12-27): glimmer15 through claude-local on oMLX implements small slices, chosen on 12 of 12 passing runs. Qwen3.6 has not been served since 2026-12-26 (agents repo, llmnode/local-model-setup.md:73). The slice also says it needs the owner's design of the output table if unclear, and it builds on S2136 metrics.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "defer",
     "reasoning": "The A/B it served is decided; the replay is useful only at the next swap, and the output design is still open."
   },
+  "decision": "defer",
+  "rationale": "Recommendation taken under Jon's standing delegation (answer-or-fable; take-recommendations) in ork orchestrator session 2026-12-27; routine: no new dependency, grant or reversal",
   "refs": [
     "S2141"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-27",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-27",
+      "event": "decide"
     }
   ]
 }
