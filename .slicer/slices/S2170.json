@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a Codex reviewer or gate can run `go test` against the worktree, and cannot write to the worktree.\n\n- `go -C DIR test -v -run TestCodexRunnerStartsReviewersInTheTempDir ./internal/daemon` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexArgsSkipGitCheck ./internal/agent/codex` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexReviewerBriefNamesItsStartDirectory ./internal/engine` passes with each subtest listed as PASS.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a Codex reviewer or gate can run go test against the worktree, and cannot write to the worktree.\n\n- `go -C DIR test -v -run TestCodexRunnerStartsReviewersInTheTempDir ./internal/daemon` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexArgsSkipGitCheck ./internal/agent/codex` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexReviewerBriefNamesItsStartDirectory ./internal/engine` passes with each subtest listed as PASS.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

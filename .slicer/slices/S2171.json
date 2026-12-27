@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: an autopilot pass drafts `no_files` slices, including roadmap rows with no slice file (promoted first), when a project has fewer ready slices than its buffer; within the global cap, one pass gives every auto-on project a draft before any project gets a second (as adj 1407 decides); held, blocked, claimed and non-open slices are still never drafted.\n\n- `go -C DIR test -run 'TestSpecAheadPickRules|TestSpecAheadPromotesARowBeforeItsDraft|TestSpecAheadSharesThePassAcrossProjects' -v ./internal/daemon` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/daemon`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: an autopilot pass drafts no_files slices, including roadmap rows with no slice file (promoted first), when a project has fewer ready slices than its buffer; within the global cap, one pass gives every auto-on project a draft before any project gets a second (as adj 1407 decides); held, blocked, claimed and non-open slices are still never drafted.\n\n- `go -C DIR test -run 'TestSpecAheadPickRules|TestSpecAheadPromotesARowBeforeItsDraft|TestSpecAheadSharesThePassAcrossProjects' -v ./internal/daemon` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/daemon`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
