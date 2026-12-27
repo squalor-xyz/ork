@@ -98942,11 +98942,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c58e3cc3-68f1-4422-bf74-da9d9b577c82",
+          "kind": "",
+          "text": "**2026-12-27** — Held for adj 1407 (autopilot.spec-ahead-project-share). When it is decided, record it with slicer decide S2171 and, if the choice is not round-robin, edit Implement step 4 and its test.",
+          "created_at": "2026-12-27T16:08:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [
           "daemon"
         ],

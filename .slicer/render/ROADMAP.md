@@ -2271,7 +2271,7 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 2165 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
-| 2166 | [S2171](slices/S2171.md) | Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects | M | 2 | daemon |  | — |
+| 2166 | [S2171](slices/S2171.md) | Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects | M `[needs-owner]` | 2 | daemon |  | — |
 
 ---
 
