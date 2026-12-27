@@ -38,8 +38,17 @@ type Spec struct {
 	OnEvent                                                         func(Event)
 }
 
+// promptArgMax (S2169, S1088) is the longest prompt passed as an argument. A
+// longer prompt goes on stdin: Linux refuses one argument over 128 KiB and macOS
+// an argument list over 1 MiB, and a gate brief from round 2 on can pass both.
+const promptArgMax = 64 << 10
+
+func (s Spec) promptOnStdin() bool { return len(s.Prompt) > promptArgMax }
+
 // Args follows the measured exec and resume shapes in probes 05 and 08.
 // Resume has no -s or -C; Run also sets the process working directory.
+// A prompt longer than promptArgMax is passed as `-` and Run writes it to
+// stdin (S2169).
 func (s Spec) Args() ([]string, error) {
 	if strings.TrimSpace(s.Prompt) == "" {
 		return nil, errors.New("codex: empty prompt")
@@ -95,6 +104,9 @@ func (s Spec) Args() ([]string, error) {
 				}
 			}
 		}
+	}
+	if s.promptOnStdin() {
+		return append(args, "-"), nil
 	}
 	return append(args, s.Prompt), nil
 }
@@ -242,6 +254,10 @@ func Run(ctx context.Context, s Spec) (round Round, err error) {
 	cmd.Env = s.Env
 	cmd.Stdout = out
 	cmd.Stderr = &stderr
+	if s.promptOnStdin() {
+		// nil stdin is /dev/null, so a short prompt gets no <stdin> block.
+		cmd.Stdin = strings.NewReader(s.Prompt)
+	}
 	cmd.WaitDelay = 2 * time.Second
 	clirun.OwnProcessGroup(cmd)
 	runErr := cmd.Start()

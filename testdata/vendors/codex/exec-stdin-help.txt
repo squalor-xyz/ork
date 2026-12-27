@@ -1,0 +1,5 @@
+# codex-cli 0.175.0, codex exec --help and codex exec resume --help, 2026-12-27 (S2169 spec check)
+codex exec [OPTIONS] [PROMPT]
+codex exec resume [OPTIONS] [SESSION_ID] [PROMPT]
+If not provided as an argument (or if `-` is used), instructions are read from stdin. If stdin is piped and a prompt is also provided, stdin is appended as a `<stdin>` block
+Prompt to send after resuming the session. If `-` is used, read from stdin
