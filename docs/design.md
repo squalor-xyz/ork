@@ -4957,11 +4957,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `slicer show`, `slicer goals`, `slicer list`, `slicer deps`, `slicer find`,
   `slicer check` (adj 504, including `slicer check --root DIR`),
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
-  with `go -C`), `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
+  with `go -C`), `go list` (also with `go -C`; S1408, adj 1394), the exact `go env`, `go env GOROOT`, `go env GOPATH`, `go env GOOS` and `go env GOARCH` forms, `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
   see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
   wildcards, including `adj lint --root DIR`. The trailing `*` of the `gofmt -l`
   and `gofmt -d` entries admits a later `-w`, which formats the file in place,
-  and `-cpuprofile`, which writes a CPU profile to any path (S773).
+  and `-cpuprofile`, which writes a CPU profile to any path (S773). The trailing `*` of `go list` admits `-toolexec` and `-exec`, which run a program; the owner accepted that risk (S1408, adj 1394). `go env` is exact, so `go env -w` and `go env -u` stay denied.
   S358 adds an exact-file Edit/Write exception for
   the local progress note described under Roles.
   adj 519 adds plain `slicer COMMAND --help` (the command must end in

@@ -1045,6 +1045,38 @@ func TestLocalReadOnlyAllowlistCommentNamesEveryGofmtFlag(t *testing.T) {
 	}
 }
 
+// The trailing * of go list* admits the build flags -toolexec and -exec, which
+// run a program. The comment on LocalReadOnlyAllowlist must name each flag the
+// go table in globflags.go lists, and must name that table (S1408, adj 1394).
+func TestLocalReadOnlyAllowlistCommentNamesEveryGoFlag(t *testing.T) {
+	src, err := os.ReadFile("perm.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	at := strings.Index(text, "func LocalReadOnlyAllowlist(")
+	if at < 0 {
+		t.Fatal("perm.go has no LocalReadOnlyAllowlist")
+	}
+	doc := text[:at]
+	doc = doc[strings.LastIndex(doc, "\n\n")+2:]
+	risks := globFlagsFor("go")
+	if len(risks) == 0 {
+		t.Fatal("the go table is empty, so the comment check proves nothing")
+	}
+	for _, risk := range risks {
+		for _, flag := range risk.Flags {
+			// A flag is a whole word: `-exec` must not match inside `-toolexec`.
+			if !regexp.MustCompile(`(^|[^A-Za-z0-9-])` + regexp.QuoteMeta(flag) + `($|[^A-Za-z0-9-])`).MatchString(doc) {
+				t.Errorf("the LocalReadOnlyAllowlist comment does not name the go flag %q:\n%s", flag, doc)
+			}
+		}
+	}
+	if !strings.Contains(doc, "globFlagRisks") {
+		t.Errorf("the LocalReadOnlyAllowlist comment does not name globFlagRisks:\n%s", doc)
+	}
+}
+
 func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
 	bads := []string{"", "t", "rel/t", "/t/../u", "/a b", "/a*b", "/a,b", "/a'b", `/a"b`, "/a(b", "/a)b"}
 	for _, bad := range bads {
@@ -1373,6 +1405,42 @@ func TestReadOnlyAllowlistPinsGoCToTheWorktree(t *testing.T) {
 			if strings.HasPrefix(entry, "Bash(go -C *") {
 				t.Errorf("%s: unpinned entry %s", name, entry)
 			}
+		}
+	}
+}
+
+func TestReadOnlyAllowlistIncludesGoListAndEnv(t *testing.T) {
+	for name, list := range map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")} {
+		for _, entry := range []string{"Bash(go list*)", "Bash(go -C /w list*)", "Bash(go env)", "Bash(go env GOROOT)", "Bash(go env GOPATH)", "Bash(go env GOOS)", "Bash(go env GOARCH)"} {
+			if !slices.Contains(list, entry) {
+				t.Errorf("%s missing %s", name, entry)
+			}
+		}
+		for _, command := range []string{"go list -tags windows ./...", "go -C /w list -tags windows ./...", "go env", "go env GOROOT", "go env GOPATH", "go env GOOS", "go env GOARCH"} {
+			if len(matchingEntries(list, command)) == 0 {
+				t.Errorf("%s: no entry matches %q", name, command)
+			}
+		}
+		for _, entry := range list {
+			if strings.HasPrefix(entry, "Bash(go -C *") {
+				t.Errorf("%s: unpinned %s", name, entry)
+			}
+		}
+	}
+}
+
+// It asserts that writes stay denied, so it passes on the base by design. It
+// guards against a grant (go env*, or go -C * list*) that admits a write.
+// ork:passes-on-base
+func TestReadOnlyAllowlistRefusesGoEnvWritesAndGoWritesEndingInList(t *testing.T) {
+	for name, list := range map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")} {
+		commands := append(goWritesEndingIn("list"), "go env -w GOFLAGS=x", "go env -u GOFLAGS", "go env GOROOT GOPATH", "go env -json", "go env GOFLAGS", "go -C /other list ./x", "go -C /w/sub list ./x")
+		for _, command := range commands {
+			t.Run(name+"/"+command, func(t *testing.T) {
+				if got := matchingEntries(list, command); len(got) != 0 {
+					t.Errorf("entries %q match %q", got, command)
+				}
+			})
 		}
 	}
 }
