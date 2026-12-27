@@ -13,7 +13,7 @@
 | r43 | Implementer | split part | codex-local | Local | qwen3.6-35b-a3b | low | local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14) |
 | r44 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
 | r51 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14) |
-| r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | qwen3.6-35b-a3b | low | local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14) |
+| r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | claude-local | Local | glimmer15 | low | local, when haiku is out; Glimmer 1.5 on oMLX (adj 1404, owner 2026-12-27); never an escalation step (owner 2026-12-14) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
 | r27 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |

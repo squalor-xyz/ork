@@ -2,7 +2,7 @@
 {
   "id": 1344,
   "title": "Which local models are trialled?",
-  "status": "decided",
+  "status": "superseded",
   "key": "roles.local-model.served-model",
   "asked_by": "Claude",
   "decided_by": "Jon",
@@ -24,6 +24,7 @@
   },
   "decision": "qwen-vs-glimmer",
   "rationale": "Jon chose this option in an AskUserQuestion batch on the local-concurrency brief (docs/review-2026-12-20-local-concurrency.md).",
+  "superseded_by": 1404,
   "refs": [
     "S2137"
   ],
@@ -35,6 +36,11 @@
     {
       "date": "2026-12-20",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-27",
+      "event": "supersede",
+      "note": "by 1404"
     }
   ]
 }

@@ -20325,3 +20325,9 @@
 {"when": "2026-12-21T20:13:04Z", "item": "S1389", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-21T20:13:05Z", "item": "S1389", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-21T20:13:05Z", "item": "S1389", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-27T14:16:22Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "agent,model,note", "note": "set"}
+{"when": "2026-12-27T14:16:44Z", "item": "S2169", "action": "add", "from": "", "to": "open", "note": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts"}
+{"when": "2026-12-27T14:16:44Z", "item": "S2169", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-27T14:16:45Z", "item": "S2170", "action": "add", "from": "", "to": "open", "note": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache"}
+{"when": "2026-12-27T14:16:46Z", "item": "S2170", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-27T14:16:46Z", "item": "S2139", "action": "note", "from": "", "to": "", "note": "2026-12-27: seen again in a trial (ork v1.4.0, separate tria", "by": "Jon Robbins"}

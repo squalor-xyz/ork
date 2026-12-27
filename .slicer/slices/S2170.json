@@ -1,0 +1,39 @@
+{
+  "id": "S2170",
+  "title": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A codex-local reviewer under -s read-only ran go test and got 'read-only file system' on the Go build cache, so it could not run any test and spent turns trying. Evidence: trial run on 2026-12-27 (ork v1.4.0, separate trial home, slice S1941, qwen4-35b-a3b on codex-local). The trial set GOCACHE itself; not checked with the default cache, which is also outside a read-only sandbox's writable area. Related: matrix row r50 already notes that the codex gate is read-only and judges from the diff and the check log. The cheap fix may be to say so in the reviewer brief. Which way is an owner choice."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

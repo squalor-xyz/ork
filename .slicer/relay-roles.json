@@ -144,11 +144,11 @@
         "split": false,
         "sliver": false
       },
-      "agent": "codex-local",
+      "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
+      "model": "glimmer15",
       "reasoning": "low",
-      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
+      "note": "local, when haiku is out; Glimmer 1.5 on oMLX (adj 1404, owner 2026-12-27); never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r3",
