@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2170 items · — 435 · done 1174 · retired 561
+2170 items · — 434 · done 1174 · retired 562
 
 ## v1.6
 
@@ -102,7 +102,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 48 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path | M | 2 |  | discovered from S1240 | done |
 | 49 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | Covered by done S1254 (adj 1331, Jon 2026-12-19). · discovered from S949 | retired |
 | 50 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | Duplicate of done S1283 (adj 1332, Jon 2026-12-19). · discovered from S1210 | retired |
-| 51 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
+| 51 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | Duplicate of done S1284 (text render delivered); adj 1336 decided option 1 retire-duplicate (ui.pass-dashboard-render-residual). Retired by spec-ahead worker 2026-12-27. · discovered from S1210 | retired |
 | 52 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | done |
 | 53 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | Done by S1766 (adj 1361). · discovered from S1279 | retired |
 | 54 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | done |

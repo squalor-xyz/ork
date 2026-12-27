@@ -20349,3 +20349,4 @@
 {"when": "2026-12-27T16:00:10Z", "item": "S1389", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-27T16:00:35Z", "item": "S1419", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1388 (adj 1400, Jon 2026-12-27)"}
 {"when": "2026-12-27T16:00:36Z", "item": "S1422", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1401, Jon 2026-12-27)"}
+{"when": "2026-12-27T16:04:14Z", "item": "S1293", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of done S1284 (text render delivered); adj 1336 decided option 1 retire-duplicate (ui.pass-dashboard-render-residual). Retired by spec-ahead worker 2026-12-27."}

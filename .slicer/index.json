@@ -64154,7 +64154,7 @@
       "id": "S1293",
       "title": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source",
       "short_title": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64186,7 +64186,7 @@
         "key": "tool-feedback-ork-5e0674cf",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of done S1284 (text render delivered); adj 1336 decided option 1 retire-duplicate (ui.pass-dashboard-render-residual). Retired by spec-ahead worker 2026-12-27.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
