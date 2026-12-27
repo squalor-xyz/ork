@@ -3186,6 +3186,18 @@ func TestProjectsShowTextSaysSlicerHasNoConfigKeys(t *testing.T) {
 	}
 }
 
+func TestProjectsShowTextPrintsNullConfigValueAsNull(t *testing.T) {
+	res := showFixture
+	res.Slicer.Config = json.RawMessage(`{"release_target": null, "implement_finish": "done", "empty": ""}`)
+	code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d\nstderr: %s", code, stderr)
+	}
+	if block := showBlock(t, stdout, "slicer config"); !reflect.DeepEqual(block, []string{"empty", "implement_finish done", "release_target null"}) {
+		t.Errorf("block %q, want the null value printed as null", block)
+	}
+}
+
 func TestProjectsShowJSONIsTheWireResult(t *testing.T) {
 	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork", "--json")
 	if code != ExitOK || stderr != "" {

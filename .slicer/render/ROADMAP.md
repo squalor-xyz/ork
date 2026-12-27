@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2173 items · — 436 · done 1175 · retired 562
+2173 items · — 435 · done 1176 · retired 562
 
 ## v1.6
 
@@ -169,7 +169,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 115 | [S1386](slices/S1386.md) | before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists |  | - |  | Subsumed by S1385 (landed): both add the same first-round committed-work section with the same merge-base and diff reads; S1386 only narrows it to Files paths on open slices. Branch S1386 kept. · discovered from S983 | retired |
 | 116 | [S1387](slices/S1387.md) | flag a Check whose -run pattern matches no scenario or test as vacuous |  | - |  | Covered by S1481 (adj 1382). | retired |
 | 117 | [S1388](slices/S1388.md) | run gofmt -l on changed Go files in the round check |  | - |  |  | done |
-| 118 | [S1389](slices/S1389.md) | when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error |  | - |  | discovered from S983 | — |
+| 118 | [S1389](slices/S1389.md) | when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error |  | - |  | discovered from S983 | done |
 | 119 | [S1391](slices/S1391.md) | Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show |  | - |  | Done by S1390 (adj 1383). · discovered from S1354 | retired |
 | 120 | [S1392](slices/S1392.md) | put each decided key's chosen option in the brief's Cited decisions lines, not only its status |  | - |  | Duplicate of S1390 (adj 1384). · discovered from S1371 | retired |
 | 121 | [S1393](slices/S1393.md) | let `ork api outline` take a package directory and list its files with their symbols |  | - |  | Duplicate of S1610 (adj 1385). | retired |

@@ -579,7 +579,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 	for _, key := range slices.Sorted(maps.Keys(config)) {
 		value, raw := "", config[key]
 		var s string
-		if json.Unmarshal(raw, &s) == nil {
+		if strings.HasPrefix(strings.TrimSpace(string(raw)), `"`) && json.Unmarshal(raw, &s) == nil {
 			value = s
 		} else {
 			value = string(raw)

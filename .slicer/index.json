@@ -68281,7 +68281,7 @@
       "id": "S1389",
       "title": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error",
       "short_title": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -68718,6 +68718,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "6eafd2e2-bf15-4177-8c34-b53c3740ccb1",
+          "kind": "",
+          "text": "**2026-12-27** — ork projects show prints a null slicer config value as null, TestProjectsShowTextPrintsNullConfigValueAsNull passes, go test ./internal/cli, go vet ./... and gofmt are clean; the one remaining go test failure is internal/daemon TestClaudeRoundEnvSetsTMPDIR/inherit, which also fails under CI-style PATH and does not involve this diff.",
+          "created_at": "2026-12-27T17:46:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -68737,7 +68751,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
