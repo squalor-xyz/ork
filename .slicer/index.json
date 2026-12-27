@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2173,
+  "next_id": 2174,
   "preamble": "",
   "passes": [
     {
@@ -55,6 +55,34 @@
     }
   ],
   "items": [
+    {
+      "id": "S2169",
+      "title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
+      "short_title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ork-new-a4bbe061a2f56eec",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
     {
       "id": "S1897",
       "title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
@@ -98922,34 +98950,6 @@
       }
     },
     {
-      "id": "S2169",
-      "title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
-      "short_title": "Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts",
-      "status": "open",
-      "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
-      "claim": null,
-      "fields": {
-        "size": "S",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "ork-new-a4bbe061a2f56eec",
-        "pass": "v1.6",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
       "id": "S2170",
       "title": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache",
       "short_title": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache",
@@ -99064,6 +99064,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2173",
+      "title": "Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows",
+      "short_title": "Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

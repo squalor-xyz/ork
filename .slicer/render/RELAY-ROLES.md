@@ -6,13 +6,16 @@
 
 | ID | Role | When | Agent | Vendor | Model | Reasoning | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| r8 | Implementer | sliver | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r41 | Implementer | sliver | claude-local | Local | glimmer15 | low | local, when haiku is out; Glimmer 1.5 on oMLX, untested on this piece type (adj 1405, owner 2026-12-27); never an escalation step (owner 2026-12-14) |
+| r41 | Implementer | sliver | claude-local | Local | glimmer15 | low | 1st choice for a sliver (Jon 2026-12-27: "we really would like to push as much as possible to local implementers"); Glimmer 1.5 on Splash in oMLX; slivers approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step |
+| r53 | Implementer | sliver | codex-local | Local | glimmer15 | low | local, after r41; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step |
+| r8 | Implementer | sliver | Claude Code | Claude | haiku | high | cloud 1st choice for a sliver, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27) |
 | r42 | Implementer | sliver | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
-| r4 | Implementer | split part | Claude Code | Claude | haiku | high | 1st choice; 2 gate fails: sonnet high (owner 2026-12-14) |
-| r43 | Implementer | split part | claude-local | Local | glimmer15 | low | local, when haiku is out; Glimmer 1.5 on oMLX, untested on this piece type (adj 1405, owner 2026-12-27); never an escalation step (owner 2026-12-14) |
+| r43 | Implementer | split part | claude-local | Local | glimmer15 | low | 1st choice for a split part (Jon 2026-12-27: "we really would like to push as much as possible to local implementers"); Glimmer 1.5 on Splash in oMLX; split parts approved (Jon 2026-12-27; adj 1412); 2 gate fails: haiku high; never an escalation step |
+| r54 | Implementer | split part | codex-local | Local | glimmer15 | low | local, after r43; Glimmer 1.5 on Splash in oMLX via codex-local (T28, T35, whole size S slices); 2 gate fails: haiku high; never an escalation step |
+| r4 | Implementer | split part | Claude Code | Claude | haiku | high | cloud 1st choice for a split part, after the local rows; 2 gate fails: sonnet high (owner 2026-12-14, 2026-12-27) |
 | r44 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
-| r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | claude-local | Local | glimmer15 | low | 1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on oMLX (adj 1404, adj 1405, owner 2026-12-27) |
+| r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | claude-local | Local | glimmer15 | low | 1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on Splash in oMLX: T28 6/6 (76-140 s), T35 6/6 twice (28-85 s), T29 full relays 2/2 (adj 1404, adj 1405, owner 2026-12-27); size S only, no trial above S (owner 2026-12-27) |
+| r52 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | glimmer15 | low | local, 2nd choice when claude-local's slots are full or it is out; Glimmer 1.5 on Splash in oMLX via codex-local: T28 6/6 (90-185 s), T35 6/6 (30-149 s), logs and recovers from the T30 decimal tool-call error; 2 gate fails: haiku high; never an escalation step |
 | r51 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice r40 does not take, and r40's fallback; 2 gate fails: next cloud row (owner 2026-12-14; adj 1405) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |

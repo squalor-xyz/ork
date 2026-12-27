@@ -2,10 +2,14 @@
 {
   "id": 1407,
   "title": "How should autopilot spec-ahead share the global cap across projects in one pass?",
-  "status": "open",
+  "status": "decided",
   "key": "autopilot.spec-ahead-project-share",
   "asked_by": "spec-ahead worker (Claude)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
+  "via": "AskUserQuestion, ork orchestrator session 2026-12-27",
   "created": "2026-12-27",
+  "decided_at": "2026-12-27",
   "context": "autoPassFor (internal/daemon/auto.go) runs projects in registry order; each specAhead drafts up to autoSpecBatch (5) slices, each holding one global_cap slot (takeSpecAheadSlot). When the cap is full the step stops for that project, and every later project meets the same full cap; when it is free, the first project's batch runs before any other project drafts. The owner's earlier rule is that spec-ahead counts against the global cap (2026-12-13). On 2026-12-27 the owner asked that spec-ahead for the queue be built into ork. S2171 implements the chosen option.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "round-robin",
     "reasoning": "It fixes the per-pass starvation without changing the owner's cap rule; own-slot is a usage decision for the owner."
   },
+  "decision": "round-robin",
+  "rationale": "Jon 2026-12-27: 'Round-robin (Recommended)'",
   "refs": [
     "S2171"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-27",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-27",
+      "event": "decide"
     }
   ]
 }
