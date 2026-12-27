@@ -97708,7 +97708,7 @@
       "title": "Make the local slot cap a daemon setting, default 2",
       "short_title": "Make the local slot cap a daemon setting, default 2",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {

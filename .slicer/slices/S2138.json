@@ -1,0 +1,39 @@
+{
+  "id": "S2138",
+  "title": "Make the local slot cap a daemon setting, default 2",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1342 (`roles.local-model.slot-cap-setting`, Jon, 2026-12-20) decided option `setting-default-2`: the local slot cap becomes a daemon setting, default 2, raised only after S2136 data shows turns well under the 30 min timeout. Today it is a constant, `LocalSlotCap` in `internal/engine/vendors.go` (S1405, adj 1008), read by `Vendors.limitLocked` and by the slot report in `internal/daemon/runs.go`. Source: docs/review-2026-12-20-local-concurrency.md, R4.\n\nThe setting follows the file-level `global_cap` pattern of `ork settings` (S174): stored in the registry, 0 or absent means the default, set with `ork settings set`, and a raised value takes effect at once."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/vendors.go`: `LocalSlotCap` becomes `DefaultLocalSlotCap`; `Vendors` gets a settable local cap.\n- `internal/engine/vendors_test.go`: `TestVendorsLocalCapIsSettable`.\n- `internal/registry/registry.go`: a file-level `local_slot_cap` key.\n- `internal/daemon/wire.go`: `SetSettingsParams.LocalSlotCap`, `SettingsResult.LocalSlotCap` and `EffectiveLocalSlotCap`.\n- `internal/daemon/settings.go`: `settingsResult` and `setSettings` read and write it and apply it to the daemon's `Vendors`.\n- `internal/daemon/runs.go`: apply the stored cap where the daemon makes its `Vendors`; the two `engine.LocalSlotCap` reads use the effective cap.\n- `internal/daemon/settings_test.go`: `TestSettingsLocalSlotCap`.\n- `internal/cli/settings.go`: `--local-slot-cap N` on `ork settings set`, the `local-slot-cap` key on get, and its line in the full print.\n- `internal/cli/settings_test.go`: extend the settings print test with the new line.\n- `docs/state.md`: the registry example and the file-level keys list.\n- `docs/guide.md`: the `ork settings` paragraph.\n- `landed-changed/S2138.md`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestVendorsLocalCapIsSettable` in `internal/engine/vendors_test.go`:\n  - A new `Vendors` admits 2 local rounds across `claude-local`, `codex-local` and `grok-local`, and a third waits (the default).\n  - `SetLocalCap(3)` grants that waiting round at once, without a release.\n  - `SetLocalCap(1)` with 3 held revokes nothing; a new local round waits until the held count drops below 1.\n  - `SetLocalCap(0)` restores the default 2.\n  - It fails before the change: `SetLocalCap` does not exist.\n- `TestSettingsLocalSlotCap` in `internal/daemon/settings_test.go`:\n  - `settings.set` with `local_slot_cap` 3 stores 3 in the registry, and `settings` returns `local_slot_cap` 3 and `effective_local_slot_cap` 3; the daemon's `Vendors` admits 3 local rounds.\n  - 0 clears it: stored 0, effective 2. A negative value is refused with `local_slot_cap must not be negative`.\n  - A daemon started on a registry with `local_slot_cap` 3 admits 3 local rounds.\n  - It fails before the change: the key is unknown.\n- The `ork settings` print test in `internal/cli/settings_test.go` expects a `local_slot_cap=unset (effective 2)` line after `global_cap`, and `ork settings local-slot-cap` prints the effective value. Rewrite a golden only with `go test ./internal/cli -update` after review."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/vendors.go`:\n   - Rename the constant to `DefaultLocalSlotCap = 2` and keep its comment, adding adj 1342 and S2138.\n   - Add a `localCap int` field to `Vendors` (0 means `DefaultLocalSlotCap`), a `LocalCap() int` that returns the effective cap under the lock, and `SetLocalCap(n int)`. `SetLocalCap` stores n; when the effective cap rose, it grants queued local waiters oldest first while held is under the new cap, the same way `releaser` hands a slot to a waiter; a lowered cap revokes nothing.\n   - `limitLocked` returns the effective local cap for the local pool.\n2. In `internal/registry/registry.go`, add `LocalSlotCap int` with tag `json:\"local_slot_cap,omitempty\"` to the current `File`, next to `GlobalCap`, with a comment that zero means unset (default 2, adj 1342). Check whether the registry's versioned decode needs a version bump for a new key, as for `daemon_idle_minutes` (`fileV1`, `fileV2`), and follow what the newest added file-level key did.\n3. In `internal/daemon/wire.go`, add `LocalSlotCap *int` (`local_slot_cap,omitempty`) to `SetSettingsParams`, and `LocalSlotCap` and `EffectiveLocalSlotCap` (`local_slot_cap`, `effective_local_slot_cap`) to `SettingsResult`.\n4. In `internal/daemon/settings.go`:\n   - `settingsResult` fills both fields; the effective value is `engine.DefaultLocalSlotCap` when unset.\n   - `setSettings` accepts the field: count it in the \"sets no field\" check, refuse a negative value in the same loop as `global_cap`, store it, and after the save call `deps.Vendors.SetLocalCap` with the stored value, then start the queued runs that now fit as it does for `global_cap`.\n5. In `internal/daemon/runs.go`, where the daemon makes its `Vendors` with `engine.NewVendors`, call `SetLocalCap` with the registry's stored value (a registry read error leaves the default and does not stop the daemon). Replace the two `engine.LocalSlotCap` reads with `d.runs.deps.Vendors.LocalCap()`.\n6. In `internal/cli/settings.go`, add `--local-slot-cap N` to `settings set` (0 clears it, negative refused as for `--global-cap`), the `local-slot-cap` key to the single-key print, and `local_slot_cap=%s (effective %d)` after the `global_cap` line of the full print. `increase` and `decrease` are not changed.\n7. Docs, changing existing lines only (AGENTS.md, Editing): `docs/state.md` adds `local_slot_cap` to the file-level keys list and its zero-means-unset list; `docs/guide.md` names `--local-slot-cap` and its default 2 in the `ork settings` paragraph (adj 1342, S2138).\n8. Record the changelog entry: `slicer changelog add S2138 --text 'The local slot cap is now a setting: ork settings set --local-slot-cap N (default 2; 0 restores the default).'`\n\nNot in this slice: raising the cap (adj 1342: only after S2136 data); a per-vendor local cap."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: `ork settings set --local-slot-cap N` stores the local pool size in the registry and the daemon admits up to N local rounds at once, at once for a raised value and for queued rounds; unset or 0 keeps the default 2; a negative value is refused; `ork settings` shows the stored and effective value; a restarted daemon keeps the stored value.\n\n- `go -C DIR test -run TestVendorsLocalCapIsSettable -v ./internal/engine` prints `--- PASS: TestVendorsLocalCapIsSettable`\n- `go -C DIR test -run TestSettingsLocalSlotCap -v ./internal/daemon` prints `--- PASS: TestSettingsLocalSlotCap`\n- `go -C DIR test ./internal/cli`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
