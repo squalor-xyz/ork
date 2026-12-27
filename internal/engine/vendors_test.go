@@ -136,6 +136,63 @@ func TestLocalVendorsShareTwoSlots(t *testing.T) {
 	got.release()
 }
 
+// S2138 (adj 1342): SetLocalCap sets the local pool size, whose default is
+// DefaultLocalSlotCap. A raised cap grants queued rounds at once; a lowered cap
+// revokes nothing, and a new round waits until the held count is under the cap.
+func TestVendorsLocalCapIsSettable(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	v := NewVendors(nil)
+	first, waited, err := v.Acquire(ctx, "claude-local")
+	if err != nil || waited {
+		t.Fatalf("first default local slot: waited=%v err=%v", waited, err)
+	}
+	second, waited, err := v.Acquire(ctx, "codex-local")
+	if err != nil || waited {
+		t.Fatalf("second default local slot: waited=%v err=%v", waited, err)
+	}
+	third := acquireAsync(ctx, v, "grok-local")
+	mustNotReturn(t, third, "third local round under the default cap")
+
+	v.SetLocalCap(3)
+	got := mustReturn(t, third, "third local round after SetLocalCap(3)")
+	if got.err != nil || !got.waited {
+		t.Fatalf("third local round after a raise: waited=%v err=%v", got.waited, got.err)
+	}
+	if held := v.HeldLocal(); held != 3 {
+		t.Fatalf("HeldLocal() = %d after the raise, want 3", held)
+	}
+
+	v.SetLocalCap(1)
+	if held := v.HeldLocal(); held != 3 {
+		t.Fatalf("HeldLocal() = %d after a lowered cap, want 3: a lowered cap revokes nothing", held)
+	}
+	fourth := acquireAsync(ctx, v, "claude-local")
+	first()
+	mustNotReturn(t, fourth, "local round with 2 held under a cap of 1")
+	second()
+	mustNotReturn(t, fourth, "local round with 1 held under a cap of 1")
+	got.release()
+	granted := mustReturn(t, fourth, "local round once the held count is 0")
+	if granted.err != nil || !granted.waited {
+		t.Fatalf("local round after the lowered cap: waited=%v err=%v", granted.waited, granted.err)
+	}
+	granted.release()
+
+	v.SetLocalCap(0)
+	if got := v.LocalCap(); got != DefaultLocalSlotCap {
+		t.Fatalf("LocalCap() = %d after SetLocalCap(0), want %d", got, DefaultLocalSlotCap)
+	}
+	for i := range DefaultLocalSlotCap {
+		if _, ok := v.TryAcquire("claude-local"); !ok {
+			t.Fatalf("local slot %d refused under the restored default", i+1)
+		}
+	}
+	if _, ok := v.TryAcquire("claude-local"); ok {
+		t.Fatal("a local slot past the restored default was granted")
+	}
+}
+
 // vendorClock is a clock the test moves by hand.
 type vendorClock struct {
 	mu sync.Mutex

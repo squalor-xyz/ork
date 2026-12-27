@@ -679,6 +679,7 @@ func (p SetProjectParams) fieldsReadByARun() []string {
 type SetSettingsParams struct {
 	GlobalCap         *int    `json:"global_cap,omitempty"`
 	DaemonIdleMinutes *int    `json:"daemon_idle_minutes,omitempty"`
+	LocalSlotCap      *int    `json:"local_slot_cap,omitempty"` // S2138; adj 1342: 0 clears it
 	Owner             *string `json:"owner,omitempty"`
 	FileAnswers       *bool   `json:"file_answers,omitempty"`
 	DashboardArtifact *string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty clears it
@@ -698,6 +699,8 @@ type SettingsResult struct {
 	DaemonIdleMinutes          int    `json:"daemon_idle_minutes"`
 	EffectiveGlobalCap         int    `json:"effective_global_cap"`
 	EffectiveDaemonIdleMinutes int    `json:"effective_daemon_idle_minutes"`
+	LocalSlotCap               int    `json:"local_slot_cap"`
+	EffectiveLocalSlotCap      int    `json:"effective_local_slot_cap"`
 	Owner                      string `json:"owner,omitempty"`
 	FileAnswers                bool   `json:"file_answers"`
 	DashboardArtifact          string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty means unset

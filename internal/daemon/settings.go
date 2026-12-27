@@ -202,6 +202,7 @@ func settingsResult(f *registry.File) SettingsResult {
 	res := SettingsResult{
 		GlobalCap: f.GlobalCap, DaemonIdleMinutes: f.DaemonIdleMinutes,
 		EffectiveGlobalCap: f.GlobalCap, EffectiveDaemonIdleMinutes: f.DaemonIdleMinutes,
+		LocalSlotCap: f.LocalSlotCap, EffectiveLocalSlotCap: f.LocalSlotCap,
 		Owner: f.Owner, FileAnswers: f.FileAnswersOn(),
 		DashboardArtifact: f.DashboardArtifact,
 		VendorOutMinutes:  maps.Clone(f.VendorOutMinutes),
@@ -215,6 +216,9 @@ func settingsResult(f *registry.File) SettingsResult {
 	}
 	if res.EffectiveDaemonIdleMinutes == 0 {
 		res.EffectiveDaemonIdleMinutes = registry.DefaultDaemonIdleMinutes
+	}
+	if res.EffectiveLocalSlotCap <= 0 {
+		res.EffectiveLocalSlotCap = engine.DefaultLocalSlotCap
 	}
 	return res
 }
@@ -239,7 +243,7 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	bad := func(format string, args ...any) error {
 		return &ipc.Error{Code: CodeBadParams, Message: fmt.Sprintf(format, args...)}
 	}
-	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil && len(p.VendorOutMinutes) == 0 {
+	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.LocalSlotCap == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil && len(p.VendorOutMinutes) == 0 {
 		return SettingsResult{}, bad("settings.set sets no field")
 	}
 	for _, vendor := range slices.Sorted(maps.Keys(p.VendorOutMinutes)) {
@@ -267,7 +271,7 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	for _, n := range []struct {
 		name string
 		v    *int
-	}{{"global_cap", p.GlobalCap}, {"daemon_idle_minutes", p.DaemonIdleMinutes}} {
+	}{{"global_cap", p.GlobalCap}, {"daemon_idle_minutes", p.DaemonIdleMinutes}, {"local_slot_cap", p.LocalSlotCap}} {
 		if n.v != nil && *n.v < 0 {
 			return SettingsResult{}, bad("%s must not be negative, got %d", n.name, *n.v)
 		}
@@ -286,6 +290,9 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	}
 	if p.DaemonIdleMinutes != nil {
 		f.DaemonIdleMinutes = *p.DaemonIdleMinutes
+	}
+	if p.LocalSlotCap != nil {
+		f.LocalSlotCap = *p.LocalSlotCap
 	}
 	if p.Owner != nil {
 		f.Owner = owner
@@ -324,6 +331,9 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	}
 	if len(p.VendorOutMinutes) != 0 {
 		d.runs.deps.Vendors.SetOutMinutes(f.VendorOutMinutes)
+	}
+	if p.LocalSlotCap != nil {
+		d.runs.deps.Vendors.SetLocalCap(f.LocalSlotCap)
 	}
 	d.runs.lastRegistry = f
 	d.startQueuedLocked(f)

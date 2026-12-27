@@ -497,9 +497,10 @@ func (p Project) AutoLandOn() bool { return p.AutoLand == nil || *p.AutoLand }
 
 // File is the content of projects.json.
 type File struct {
-	Version   int       `json:"version"`
-	GlobalCap int       `json:"global_cap,omitempty"`
-	Projects  []Project `json:"projects"`
+	Version      int       `json:"version"`
+	GlobalCap    int       `json:"global_cap,omitempty"`
+	LocalSlotCap int       `json:"local_slot_cap,omitempty"` // zero means unset: DefaultLocalSlotCap, 2 (S2138; adj 1342)
+	Projects     []Project `json:"projects"`
 
 	// DaemonIdleMinutes is new in version 2. Zero means unset.
 	DaemonIdleMinutes int `json:"daemon_idle_minutes,omitempty"`
@@ -617,6 +618,9 @@ func (f *File) Validate() error {
 	}
 	if f.GlobalCap < 0 {
 		return errors.New("global_cap must not be negative")
+	}
+	if f.LocalSlotCap < 0 {
+		return errors.New("local_slot_cap must not be negative")
 	}
 	if f.DaemonIdleMinutes < 0 {
 		return errors.New("daemon_idle_minutes must not be negative")

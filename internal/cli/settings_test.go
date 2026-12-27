@@ -36,7 +36,7 @@ func TestSettingsSetAndShow(t *testing.T) {
 	}
 
 	code, stdout, stderr = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=6 (effective 6)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
+	if code != 0 || stdout != "global_cap=6 (effective 6)\nlocal_slot_cap=unset (effective 2)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
 		t.Fatalf("show: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 
@@ -64,7 +64,7 @@ func TestSettingsSetAndShow(t *testing.T) {
 		t.Fatalf("clear: exit %d: %q", code, stdout)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
+	if code != 0 || stdout != "global_cap=unset (effective 2)\nlocal_slot_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
 		t.Fatalf("show after clear: exit %d: %q", code, stdout)
 	}
 
@@ -95,6 +95,20 @@ func TestSettingsSetAndShow(t *testing.T) {
 	if code == 0 || !strings.Contains(stderr, "gemini") {
 		t.Fatalf("unknown vendor: exit %d: %q", code, stderr)
 	}
+
+	// --local-slot-cap is stored and shown; a negative value is refused (S2138; adj 1342).
+	code, stdout, _ = run(t, w.app, "settings", "set", "--local-slot-cap", "3")
+	if code != 0 || stdout != "updated settings: local_slot_cap=3\n" {
+		t.Fatalf("set local-slot-cap: exit %d: %q", code, stdout)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "show", "local-slot-cap")
+	if code != 0 || stdout != "3\n" {
+		t.Fatalf("show local-slot-cap: exit %d: %q", code, stdout)
+	}
+	code, _, stderr = run(t, w.app, "settings", "set", "--local-slot-cap", "-1")
+	if code == 0 || !strings.Contains(stderr, "--local-slot-cap must not be negative") {
+		t.Fatalf("negative local-slot-cap: exit %d: %q", code, stderr)
+	}
 }
 
 // outLineDefault is the settings show line when no length is stored (S1533).
@@ -103,6 +117,7 @@ const outLineDefault = "vendor_out_minutes=unset (effective claude=60 claude-loc
 // withOutDefaults sets the effective lengths of a result with nothing stored.
 func withOutDefaults(r daemon.SettingsResult) daemon.SettingsResult {
 	r.EffectiveVendorOutMinutes = map[string]int{"claude": 60, "claude-local": 60, "codex": 120, "codex-local": 60, "grok": 60, "grok-local": 60}
+	r.EffectiveLocalSlotCap = 2
 	return r
 }
 
@@ -148,6 +163,7 @@ func TestSettingsShowKey(t *testing.T) {
 	for _, tc := range []struct{ key, want string }{
 		{"global-cap", "2\n"},
 		{"daemon-idle-minutes", "10\n"},
+		{"local-slot-cap", "2\n"},
 		{"owner", "Jon\n"},
 		{"file-answers", "on\n"},
 		{"dashboard-artifact", "unset\n"},
@@ -171,7 +187,7 @@ func TestSettingsShowKey(t *testing.T) {
 	if code != 2 {
 		t.Errorf("unknown key: exit %d", code)
 	}
-	for _, k := range []string{"global-cap", "daemon-idle-minutes", "owner", "file-answers", "dashboard-artifact", "vendor-out-minutes"} {
+	for _, k := range []string{"global-cap", "daemon-idle-minutes", "local-slot-cap", "owner", "file-answers", "dashboard-artifact", "vendor-out-minutes"} {
 		if !strings.Contains(stderr, k) {
 			t.Errorf("unknown key message lacks %s: %q", k, stderr)
 		}
@@ -242,7 +258,7 @@ func TestSettingsUsage(t *testing.T) {
 	}{
 		{[]string{"settings"}, "settings needs show, set, increase or decrease"},
 		{[]string{"settings", "nope"}, `unknown settings command "nope"`},
-		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact, --vendor-out-minutes)"},
+		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --local-slot-cap, --owner, --file-answers, --dashboard-artifact, --vendor-out-minutes)"},
 		{[]string{"settings", "set", "--vendor-out-minutes", "codex"}, "want VENDOR=N"},
 		{[]string{"settings", "set", "--vendor-out-minutes", "codex=x"}, "want VENDOR=N with N a whole number"},
 		{[]string{"settings", "set", "--vendor-out-minutes", "codex=-5"}, "want VENDOR=N with N a whole number"},

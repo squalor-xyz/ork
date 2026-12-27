@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -171,7 +172,7 @@ func TestSettingsGetReportsEffectiveValues(t *testing.T) {
 	}
 	// The wire names are the registry's keys.
 	b, _ := json.Marshal(settingsCall(t, d, MethodSettingsGet, ""))
-	if string(b) != `{"global_cap":6,"daemon_idle_minutes":25,"effective_global_cap":6,"effective_daemon_idle_minutes":25,"file_answers":true,"effective_vendor_out_minutes":{"claude":60,"claude-local":60,"codex":120,"codex-local":60,"grok":60,"grok-local":60}}` {
+	if string(b) != `{"global_cap":6,"daemon_idle_minutes":25,"effective_global_cap":6,"effective_daemon_idle_minutes":25,"local_slot_cap":0,"effective_local_slot_cap":2,"file_answers":true,"effective_vendor_out_minutes":{"claude":60,"claude-local":60,"codex":120,"codex-local":60,"grok":60,"grok-local":60}}` {
 		t.Fatalf("wire: %s", b)
 	}
 }
@@ -287,6 +288,7 @@ func withOutDefaults(r SettingsResult) SettingsResult {
 		r.EffectiveVendorOutMinutes[name] = 60
 	}
 	r.EffectiveVendorOutMinutes["codex"] = 120
+	r.EffectiveLocalSlotCap = 2
 	return r
 }
 
@@ -380,6 +382,102 @@ func TestSetSettingsVendorOutMinutes(t *testing.T) {
 	}
 	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
 		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+// local_slot_cap is a file-level setting (S2138; adj 1342): 0 or unset means
+// DefaultLocalSlotCap, a set value is stored and reported, the daemon's shared
+// Vendors admits that many local rounds at once, and a negative value is refused.
+func TestSettingsLocalSlotCap(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	seedSetFixture(t, d)
+	admits := func() int {
+		t.Helper()
+		var releases []func()
+		for len(releases) < 10 {
+			release, ok := d.runs.deps.Vendors.TryAcquire("claude-local")
+			if !ok {
+				break
+			}
+			releases = append(releases, release)
+		}
+		for _, release := range releases {
+			release()
+		}
+		return len(releases)
+	}
+	saved := func() int {
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.LocalSlotCap
+	}
+
+	res := settingsCall(t, d, MethodSettingsSet, `{"local_slot_cap":3}`)
+	if res.LocalSlotCap != 3 || res.EffectiveLocalSlotCap != 3 || saved() != 3 || admits() != 3 {
+		t.Fatalf("set 3: result %+v, saved %d, admits %d", res, saved(), admits())
+	}
+	if got := settingsCall(t, d, MethodSettingsGet, ""); got.LocalSlotCap != 3 || got.EffectiveLocalSlotCap != 3 {
+		t.Fatalf("get: %+v", got)
+	}
+
+	// With the size at 3, the slot report and the blocked reason of a local run
+	// name 3: three local slots are taken, and a fourth run waits for one.
+	var holds []func()
+	for range 3 {
+		release, ok := d.runs.deps.Vendors.TryAcquire("claude-local")
+		if !ok {
+			t.Fatal("no local slot under a size of 3")
+		}
+		holds = append(holds, release)
+	}
+	cur, loadErr := registry.Load(d.registryPath())
+	if loadErr != nil {
+		t.Fatal(loadErr)
+	}
+	waiting := runrec.Record{Lineup: map[string][]runrec.LineupEntry{engine.RoleImplementer: {{Vendor: "claude-local"}}}}
+	d.runs.mu.Lock()
+	reason := d.recordBlockedByLocked(cur, waiting, false)
+	use := d.slotUseLocked(cur)
+	d.runs.mu.Unlock()
+	for _, release := range holds {
+		release()
+	}
+	if reason != "local pool cap 3" || use.LocalCap != 3 || use.LocalUsed != 3 {
+		t.Fatalf("blocked reason %q, slots %+v: want the cap of 3 named", reason, use)
+	}
+
+	res = settingsCall(t, d, MethodSettingsSet, `{"local_slot_cap":0}`)
+	if res.LocalSlotCap != 0 || res.EffectiveLocalSlotCap != 2 || saved() != 0 || admits() != 2 {
+		t.Fatalf("clear: result %+v, saved %d, admits %d", res, saved(), admits())
+	}
+	if raw, _ := os.ReadFile(d.registryPath()); strings.Contains(string(raw), "local_slot_cap") {
+		t.Fatalf("a cleared value was written:\n%s", raw)
+	}
+
+	before, _ := os.ReadFile(d.registryPath())
+	_, err := d.handle(context.Background(), MethodSettingsSet, json.RawMessage(`{"local_slot_cap":-1}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "local_slot_cap must not be negative") {
+		t.Fatalf("negative: %v, want bad_params naming local_slot_cap", err)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+
+	// A daemon that starts reads the stored value into its Vendors.
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.LocalSlotCap = 3
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	d.initRunManager()
+	if got := admits(); got != 3 {
+		t.Fatalf("admits after a start with local_slot_cap 3: %d", got)
 	}
 }
 

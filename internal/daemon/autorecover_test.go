@@ -479,7 +479,7 @@ func TestAutoRecoverRespectsTheCaps(t *testing.T) {
 			stoppedOnExit("connection", "claude-local")(r)
 			r.Lineup[engine.RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen", Effort: "medium"}}
 		})
-		for range engine.LocalSlotCap {
+		for range engine.DefaultLocalSlotCap {
 			release, ok := rig.d.runs.deps.Vendors.TryAcquire("claude-local")
 			if !ok {
 				t.Fatal("no local slot to hold")

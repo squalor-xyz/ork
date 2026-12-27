@@ -52,9 +52,10 @@ func IsLocalVendor(vendor string) bool {
 	return vendor == "claude-local" || vendor == "codex-local" || vendor == "grok-local"
 }
 
-// LocalSlotCap is the size of the one local pool shared by the three local
-// launchers and every project (S1405, adj 1008; supersedes adj 187's four).
-const LocalSlotCap = 2
+// DefaultLocalSlotCap is the default size of the one local pool shared by the
+// three local launchers and every project (S1405, adj 1008; supersedes adj 187's
+// four). The daemon's local_slot_cap setting replaces it (S2138, adj 1342).
+const DefaultLocalSlotCap = 2
 const localPoolName = "\x00local"
 
 // IsLocalRun uses the admitted primary implementer, never the active fallback.
@@ -94,7 +95,10 @@ type Vendors struct {
 	out   map[string]VendorOut
 	// outMinutes is the stored length of an automatic mark by vendor (S1533).
 	outMinutes map[string]int
-	changed    chan struct{} // one daemon admission watcher; notifications coalesce
+	// localCap is the size of the local pool set with SetLocalCap; 0 means
+	// DefaultLocalSlotCap (S2138, adj 1342).
+	localCap int
+	changed  chan struct{} // one daemon admission watcher; notifications coalesce
 }
 
 // vendorWaiter is one round that waits for a vendor slot. granted is closed
@@ -105,7 +109,8 @@ type vendorWaiter struct {
 
 // NewVendors returns a Vendors with the given cloud slot caps by vendor. A
 // cloud vendor with no cap is unlimited. The three local launchers always
-// share LocalSlotCap slots (adj 187; S1405, adj 1008).
+// share the local pool: DefaultLocalSlotCap slots until SetLocalCap sets
+// another size (adj 187; S1405, adj 1008; S2138, adj 1342).
 func NewVendors(caps map[string]int) *Vendors {
 	return &Vendors{
 		caps:    maps.Clone(caps),
@@ -141,9 +146,58 @@ func (v *Vendors) Acquire(ctx context.Context, vendor string) (release func(), w
 
 func (v *Vendors) limitLocked(pool string) int {
 	if pool == localPoolName {
-		return LocalSlotCap
+		return v.localCapLocked()
 	}
 	return v.caps[pool]
+}
+
+// localCapLocked is the size of the local pool now (S2138, adj 1342). The caller
+// holds mu.
+func (v *Vendors) localCapLocked() int {
+	if v.localCap > 0 {
+		return v.localCap
+	}
+	return DefaultLocalSlotCap
+}
+
+// LocalCap is the size of the local pool now: the size SetLocalCap stored, else
+// DefaultLocalSlotCap. It is safe on a nil *Vendors.
+func (v *Vendors) LocalCap() int {
+	if v == nil {
+		return DefaultLocalSlotCap
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.localCapLocked()
+}
+
+// SetLocalCap sets the size of the local pool (S2138, adj 1342); 0 restores
+// DefaultLocalSlotCap. A raised size grants the queued local rounds, oldest
+// first, while the held count is under it. A lowered size revokes nothing: the
+// held rounds keep their slots, and a queued round waits until the held count
+// is under the new size. It is safe on a nil *Vendors.
+func (v *Vendors) SetLocalCap(n int) {
+	if v == nil {
+		return
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	before := v.localCapLocked()
+	v.localCap = n
+	after := v.localCapLocked()
+	if after <= before {
+		return
+	}
+	for len(v.queue[localPoolName]) > 0 && v.held[localPoolName] < after {
+		w := v.queue[localPoolName][0]
+		v.queue[localPoolName] = v.queue[localPoolName][1:]
+		v.held[localPoolName]++
+		close(w.granted) // the slot is held now, by the waiter
+	}
+	select {
+	case v.changed <- struct{}{}:
+	default:
+	}
 }
 
 // HasSlot is a read-only admission check. TryAcquire must still claim the slot.
@@ -252,7 +306,10 @@ func (v *Vendors) releaser(vendor string) func() {
 					}
 				}
 			}()
-			if q := v.queue[vendor]; len(q) > 0 {
+			// A slot goes to the oldest waiter only while the held count is within
+			// the size: a lowered local size makes the release count down first
+			// (S2138, adj 1342).
+			if q := v.queue[vendor]; len(q) > 0 && v.held[vendor] <= v.limitLocked(vendor) {
 				v.queue[vendor] = q[1:]
 				close(q[0].granted) // the slot stays held, now by the waiter
 				return
