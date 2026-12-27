@@ -19,6 +19,32 @@ func withQuestion(report string) string {
 	return strings.Replace(report, "## Owner needed\n\nnone\n", "## Owner needed\n\n"+question+"\n", 1)
 }
 
+// TestALocalRunWaitingInTheEngineHoldsNoSlot pins adj 1341 inside the engine: a
+// local-primary run that pauses on an owner question, or waits for approval, has
+// no local reservation when Run returns, so the daemon's job end is not what frees
+// the slot (S2139).
+func TestALocalRunWaitingInTheEngineHoldsNoSlot(t *testing.T) {
+	question := func(req Request, n int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess-implementer", Report: withQuestion(implReport)}, nil
+	}
+	for _, tc := range []struct {
+		state  string
+		script func(Request, int) (Result, error)
+	}{{runrec.StatePaused, question}, {runrec.StateAwaitingApproval, nil}} {
+		t.Run(tc.state, func(t *testing.T) {
+			h := newHarness(t)
+			h.deps.Vendors = NewVendors(nil)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}}
+			h.runner.script = tc.script
+			e := h.start()
+			requireState(t, e, tc.state)
+			if e.HasLocalReservation() {
+				t.Fatalf("a run waiting in %s still holds its local slot", tc.state)
+			}
+		})
+	}
+}
+
 func TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {

@@ -1051,14 +1051,14 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 
 A paused frontier-primary run holds no slot, so other runs start while it waits
 for you. A paused local-primary run (the first implementer row of its admitted
-plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
-shared local pool of two through pauses, approval waits and cloud review and
-gate rounds, until it stops or commits. It takes no global or project slot
-(`docs/design.md:434-444`). Answering or retrying it reuses that reservation
-and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
-(the notice, the `ork status` line, the queued-ahead start and the refusal of a
-second answer) applies to frontier-primary runs only; a local-primary resume or
-approval reuses its held reservation (`docs/design.md:486`). When you then
+plan is `claude-local`, `codex-local` or `grok-local`) gives its slot in the
+shared local pool of two back while it is paused or waits for your approval, so
+a queued local run can start. It keeps its slot through cloud review and gate
+rounds and through fix rounds, and it takes no global or project slot
+(`docs/design.md:434-444`). Answering or retrying it takes a local slot again;
+with the pool full it waits for one, ahead of queued runs, and the same notice,
+`ork status` line and refusal of a second answer apply to it as to a
+frontier-primary run (`docs/design.md:486`). When you then
 answer or retry a frontier-primary run, other than a retry of one paused at its land
 step (adj 760), and the project cap or the global cap leaves no room (S274, *proposed*),
 the command replies at once with `resume waits for a slot; it starts before queued

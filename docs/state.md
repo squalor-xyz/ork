@@ -1476,16 +1476,17 @@ write drops it. The cloud slot cap (`codex` 1, `claude` unlimited) and the
 shared two slots across `claude-local`, `codex-local` and `grok-local` are
 built in, not registry fields. Each local vendor has its own out mark,
 independent of its cloud twin. A run whose admitted primary implementer is
-local reserves one shared local slot until it stops or commits, including
-cloud review/gate rounds, pauses and approval waits. Its local roles use
+local reserves one shared local slot until it stops or commits, except while it
+waits for approval or is paused: it gives the slot back then, and a resume takes
+one again (adj 1341, S2139). Its local roles use
 that slot one at a time. It takes no global/project cap slot. A
 frontier-primary run still uses the global/project caps after local fallback;
 each local role in that run takes a shared slot of its own. The cap class is
 derived from the stored implementer lineup's first entry, never from the
 currently executing role. Reservation handles and the serial local-role
 queue are daemon memory. Shutdown cancels and joins roles before releasing
-handles; recovery restores reservations for unfinished local runs before
-starting queued runs. No new stored field or registry setting is needed.
+handles; recovery takes no local reservation, since an interrupted run comes
+back paused and a resume takes a slot again (adj 1341, S2139). No new stored field or registry setting is needed.
 Local fixture candidates use their launcher
 name as the vendor directory. Local launchers inherit the daemon environment,
 with no local endpoint, key or model setting in `projects.json`; a cloud
