@@ -20331,3 +20331,8 @@
 {"when": "2026-12-27T14:16:45Z", "item": "S2170", "action": "add", "from": "", "to": "open", "note": "Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache"}
 {"when": "2026-12-27T14:16:46Z", "item": "S2170", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-27T14:16:46Z", "item": "S2139", "action": "note", "from": "", "to": "", "note": "2026-12-27: seen again in a trial (ork v1.4.0, separate tria", "by": "Jon Robbins"}
+{"when": "2026-12-27T14:22:50Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-27T14:22:50Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "8", "to": "7", "note": "move"}
+{"when": "2026-12-27T14:22:50Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-27T14:22:51Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "", "to": "agent,model,note", "note": "set"}
+{"when": "2026-12-27T14:22:51Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "agent,model,note", "note": "set"}
