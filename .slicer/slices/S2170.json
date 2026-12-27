@@ -8,27 +8,27 @@
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the architect, spec check and spec draft roles, which stay on `-s read-only`; Codex write roles; Grok roles; long prompts on stdin (S2169).",
   "sections": [
     {
       "heading": "Why",
-      "body": "A codex-local reviewer under -s read-only ran go test and got 'read-only file system' on the Go build cache, so it could not run any test and spent turns trying. Evidence: trial run on 2026-12-27 (ork v1.4.0, separate trial home, slice S1941, qwen4-35b-a3b on codex-local). The trial set GOCACHE itself; not checked with the default cache, which is also outside a read-only sandbox's writable area. Related: matrix row r50 already notes that the codex gate is read-only and judges from the diff and the check log. The cheap fix may be to say so in the reviewer brief. Which way is an owner choice."
+      "body": "A Codex reviewer or gate runs under `-s read-only`, where `go test` fails with 'read-only file system' because it cannot create its work directory. The role then cannot run any test and spends turns trying (trial run 2026-12-27, ork v1.4.0, slice S1941, qwen4-35b-a3b on codex-local).\n\nOwner decision (adj 1406, 2026-12-27): start the role in its temp directory with `-s workspace-write`, so only its temp directories are writable. The Codex UI pass already works this way (S670; adj 685, 851, 852).\n\nProbe on 2026-12-27 (codex-cli 0.175.0, codex-local, a scratch Go repo, `-C TEMP --add-dir TEMP --add-dir TMPDIR`, GOCACHE and TMPDIR set as `codexEnv` and the runner do):\n- Fresh round: `cd WORKTREE && go test ./...` passed, `git status` and `git log` worked, and `touch WORKTREE/BAD1` was refused.\n- Resumed round with `sandbox_workspace_write.writable_roots`: the tests passed again. The model asked to run the write outside the sandbox, that request was rejected, and no file was made.\n- Without `--skip-git-repo-check`, both `codex exec` and `codex exec resume` stopped with 'Not inside a trusted directory and --skip-git-repo-check was not specified', because the temp directory is not in a Git repository. ork passes that flag nowhere today, so the Codex UI pass may stop the same way; that was not tested."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runner.go:428-441`\n- `internal/daemon/runner_test.go:1966`\n- `internal/agent/codex/codex.go:31-100`\n- `internal/agent/codex/codex_test.go:414`\n- `internal/engine/brief.go:433-438`\n- `internal/engine/brief.go:589-592`\n- `internal/engine/brief.go:728-746`\n- `internal/engine/uihelpers_test.go:36-66`\n- `docs/design.md:1417`\n- `docs/design.md:3054`\n- `docs/design.md:5270`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCodexRunnerStartsReviewersInTheTempDir (table: codex and codex-local; reviewer and gate; fresh and resume): with `ReadOnly` true and a `TempDir`, the spec has `Dir` equal to `TempDir`, `ReadOnly` false, `AddDir` equal to `TempDir` and `SkipGitCheck` true. With an empty `TempDir` it keeps `Dir` equal to the worktree and `ReadOnly` true. Fails now: `Dir` is the worktree and `ReadOnly` is true.\n- TestCodexArgsSkipGitCheck (table: fresh and resume): `SkipGitCheck` true puts `--skip-git-repo-check` in the arguments once, before the prompt; false leaves it out. Fails now: the field does not exist.\n- TestCodexReviewerBriefNamesItsStartDirectory (table: codex and codex-local; reviewer and gate): the Helpers section says the run starts in the temp directory and tells the role to begin a worktree command with `cd WORKTREE &&`; the Your files section says the temp directory is the only place it may write. Fails now: Helpers says the current directory is the worktree."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/codex/codex.go`, add `SkipGitCheck bool` to `Spec`. In `Args`, add `--skip-git-repo-check` when it is set, for a fresh round and for a resume.\n2. In `codexRunner.Run` (`internal/daemon/runner.go`), when `req.ReadOnly` is true, `req.TempDir` is not empty and the role is `RoleReviewer` or `RoleGate`, set `dir` to `req.TempDir`, `readOnly` to false and `SkipGitCheck` to true. The round already creates the directory. Also set `SkipGitCheck` for the UI pass, which starts in `TempDir/renders`.\n3. In `BuildBrief` (`internal/engine/brief.go`), for the same roles, vendors and condition, add to the Helpers text that the run starts in the temp directory, that the role begins each worktree command, `ork api` included, with `cd WORKTREE &&` (the path quoted with `ShellWord`), and that the worktree is read-only. Keep the rest of the Helpers text, but not its claim that the current directory is the worktree. Leave the UI pass text as it is.\n4. In the Your files section, tell these roles that they may write only under the temp directory. Do not give them the `cp` and Edit or Write wording, which is about Claude tools. Correct the comment above `writesTMP`, which says Codex roles get no write grant.\n5. In `TestCodexRunnerGivesTheUIPassTheRendersRoot`, change the `reviewer` variant to the new values. In `TestUIHelpersKeepWorktreeForOtherRuns`, replace the `codex reviewer` row with a `codex architect` row.\n6. Update `docs/design.md` where it says a read-only Codex role runs with `-s read-only`: a reviewer or gate with a temp directory now runs with `-s workspace-write -C TempDir`. Cite this slice and the decision."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Codex reviewer or gate can run `go test` against the worktree, and cannot write to the worktree.\n\n- `go -C DIR test -v -run TestCodexRunnerStartsReviewersInTheTempDir ./internal/daemon` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexArgsSkipGitCheck ./internal/agent/codex` passes with each subtest listed as PASS.\n- `go -C DIR test -v -run TestCodexReviewerBriefNamesItsStartDirectory ./internal/engine` passes with each subtest listed as PASS.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
