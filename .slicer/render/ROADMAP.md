@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2170 items · — 434 · done 1174 · retired 562
+2171 items · — 435 · done 1174 · retired 562
 
 ## v1.6
 
@@ -2271,13 +2271,14 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 2165 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
+| 2166 | [S2171](slices/S2171.md) | Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects | M | 2 | daemon |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 2166 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
-| 2167 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
-| 2168 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
-| 2169 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | done |
-| 2170 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |
+| 2167 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 2168 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
+| 2169 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
+| 2170 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | done |
+| 2171 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |

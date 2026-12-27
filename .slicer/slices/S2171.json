@@ -1,0 +1,39 @@
+{
+  "id": "S2171",
+  "title": "Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Autopilot's spec-ahead step drafts only slices that slicer lists as unspecified and that have a slice file. It never drafts a slice whose only gap is an empty Files section, or a roadmap row with no slice file yet. Those are the `no_files` slices of `ork auto status --json` (`free.slices`), and they are most of the queue.\n\nEvidence, 2026-12-27:\n- The 15:59 UTC pass drafted only S1389 in ork (and that draft failed with \"spec-draft changed the tree\"). The ork queue was otherwise all `no_files`: `slicer plan-parallel --json` listed 19 unplaced items, all with reason `no_files` (S2136-S2142, S1437, S1794, S1802, S1902, S1914, S1920, S1921, S2043, S2120, S2123, S2160, S2168); 18 of them have no slice file.\n- The same pass drafted nothing in slicer-go (free: S160, S162-S165, all `no_files`, none with a slice file), adjudicate (S67 `no_files`, no slice file) or ainal (S52 `no_files`).\n- The outer session had to run a separate spec-ahead subagent by hand to fill these, which the owner asked to have built into ork (2026-12-27 chat: \"this should be built into ork automagically\").\n\nCode today:\n- `SpecAheadPick` (`internal/daemon/specahead.go`) picks only items with `HasSlice` that `plan.Unspecified` lists; `plan.Unplaced` items with reason `no_files` are never picked.\n- `specDraft` (`internal/daemon/specdraft.go`) refuses an item with no slice file: \"has no slice spec to draft into; run slicer promote ID first\" (`engine.ErrNoSpec`).\n- `autoPassFor` (`internal/daemon/auto.go`) runs projects in registry order and each project's `specAhead` drafts up to `autoSpecBatch` (5) slices. Each draft and spec check takes one `global_cap` slot (`takeSpecAheadSlot`); when the cap is full the step stops for that project, and every later project in the pass meets the same full cap. With `global_cap` 1, one running relay stops spec-ahead in every project, and when the cap is free the first project's batch of 5 runs before any other project drafts.\n\nHow the global cap is shared across projects is an open owner question (adj 1407, `autopilot.spec-ahead-project-share`); the Implement steps for that part follow its recommendation until it is decided."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/specahead.go`: `SpecAheadPick` also picks `no_files` items; `specAhead` promotes a row with no slice file before its draft, and the per-pass project share.\n- `internal/daemon/specahead_test.go`: extend `TestSpecAheadPickRules`; add the promote and project-share tests.\n- `internal/daemon/auto.go`: the pass gives each project a spec-ahead turn (adj 1407).\n- `internal/slicercli/write.go`: reuse `Promote`; no change expected.\n- `docs/design.md`: the autopilot spec-ahead paragraph (S1619).\n- `landed-changed/S2171.md`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecAheadPickRules` in `internal/daemon/specahead_test.go` gains cases:\n  - an open, unclaimed item in `plan.Unplaced` with reason `no_files` is picked, with or without a slice file;\n  - an unplaced item with another reason, a held, blocked or claimed `no_files` item, and a non-open one are not;\n  - unspecified items with a slice keep their list-order place, and the batch limit counts both kinds.\n  - It fails before the change: `no_files` items are never picked.\n- `TestSpecAheadPromotesARowBeforeItsDraft` in `internal/daemon/specahead_test.go`: a picked item with no slice file is promoted with `slicer promote ID --file FILE --render --json --lean` before its draft, with a one-item outline whose Why is the row's lead body, then drafted, applied and spec-checked as any slice. A promote error is returned like any daemon error. It fails before the change: the draft is refused with \"run slicer promote\".\n- `TestSpecAheadSharesThePassAcrossProjects` in `internal/daemon/specahead_test.go` (adj 1407, recommended option): with three auto-on projects that each have unspecced slices and a global cap with one free slot, one pass drafts one slice in each project before any project drafts a second, and the next pass starts from the project after the last one served. It fails before the change: the first project drafts its whole batch first."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `SpecAheadPick` (`internal/daemon/specahead.go`), also treat as pickable an item of `plan.Unplaced` whose `Reason` is `no_files`, with the same open, unclaimed, not held and not blocked rules. Keep list order and the batch limit. The ready count is unchanged (S1457: unplaced items are not ready).\n2. In `specAhead`, before the draft of a picked item whose `HasSlice` is false, promote it: read the row with `slicer show ID --json --lean`, write a one-item outline (`## ID` and a `### Why` holding the row's lead body) to the spec dir, and run `deps.Slicer.Promote`. Verify the outline shape against `slicer promote --help` and `slicer import --skeleton` before relying on it. The promote runs under `specMu` and is committed with the draft by `recordSpecAhead` when wake_commit is on.\n3. The drafter already drafts Files (`engine.DraftSections`), and `CheckDraftShape` already requires a backticked path per Files item, so a `no_files` draft needs no new section rule.\n4. Project share (adj 1407; this step follows its recommendation, round-robin, until decided): in `autoPassFor` (`internal/daemon/auto.go`), run spec-ahead as a separate loop after every project's land, wake, recover and refill steps. Each round of the loop drafts at most one slice per auto-on project, starting with the project after the one that drafted last in the previous pass (kept in memory in `d.auto`), and the loop repeats rounds until no project has a pick, every project reached its buffer or batch, or the cap is full. A full cap ends the loop for the pass, as today.\n5. In `docs/design.md`, change the existing lines of the autopilot spec-ahead paragraph (S1619) to say that spec-ahead also drafts `no_files` slices, promoting a row first, and how a pass shares drafts across projects. Mark it *proposed*.\n6. Record the changelog entry: `slicer changelog add S2171 --text 'Autopilot spec-ahead now drafts slices with no Files section, promoting a roadmap row first, and shares each pass across the auto-on projects.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an autopilot pass drafts `no_files` slices, including roadmap rows with no slice file (promoted first), when a project has fewer ready slices than its buffer; within the global cap, one pass gives every auto-on project a draft before any project gets a second (as adj 1407 decides); held, blocked, claimed and non-open slices are still never drafted.\n\n- `go -C DIR test -run 'TestSpecAheadPickRules|TestSpecAheadPromotesARowBeforeItsDraft|TestSpecAheadSharesThePassAcrossProjects' -v ./internal/daemon` prints a `--- PASS` line for each\n- `go -C DIR test ./internal/daemon`\n- `go -C DIR test ./...`\n- `go -C DIR vet ./...`\n- `gofmt -l DIR` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
