@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go`: add `ReviewerTempGoRun` next to `ReviewerTempPython`.\n- `internal/engine/perm_test.go`: `TestReviewerTempGoRunIsOneExactEntry`.\n- `internal/daemon/runner.go`: append the entry in `claudeRunner.Run` when `writeTMP` is true.\n- `internal/daemon/runner_test.go`: `TestClaudeRunnerGivesTheTempGoRun`.\n- `internal/engine/brief.go`: one sentence in the `writesTMP` block.\n- `internal/engine/brief_test.go`: `TestBriefTempGoRunSentence`.\n- `docs/design.md`: one new paragraph after the temp-dir Python paragraph.\n- `landed-changed/S1263.md`: written by `slicer changelog add`."
     },
     {
       "heading": "Failing tests",
