@@ -610,9 +610,8 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 			d.runs.mu.Unlock()
 			continue
 		}
-		// Restore local reservations for nonterminal runs, including owner
-		// waits. A run that cannot reserve waits on its next active job.
-		e.TryReserveLocal()
+		// No local slot is taken here (adj 1341, S2139): Reconcile leaves a run
+		// paused or awaiting approval, and a resume takes a slot when it starts.
 		d.runs.mu.Lock()
 		d.runs.runs[rec.ID] = &managedRun{engine: e}
 		d.runs.mu.Unlock()
@@ -2376,14 +2375,16 @@ func landingOnly(rec runrec.Record) bool {
 }
 
 func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held bool) string {
+	// A landing takes no slot, local or cap (adj 760, S2139): it is checked first,
+	// so a local run paused at landing does not wait for a local slot.
+	if landingOnly(rec) {
+		return ""
+	}
 	if engine.IsLocalRun(rec.Lineup) {
 		if held || d.runs.deps.Vendors.HasSlot("claude-local") {
 			return ""
 		}
 		return fmt.Sprintf("local pool cap %d", engine.LocalSlotCap)
-	}
-	if landingOnly(rec) {
-		return ""
 	}
 	return d.blockedByLocked(f, rec.Project)
 }
@@ -2639,14 +2640,20 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 		if _, ok := find(f, w.rec.Project); !ok || d.runBlockedByLocked(f, w.r.engine) != "" {
 			continue
 		}
+		// A landing takes no local slot (adj 760, S2139), so its resume starts
+		// even when the pool is full. Any other resume takes one first.
 		held := w.r.engine.HasLocalReservation()
-		if !w.r.engine.TryReserveLocal() {
-			continue
+		took := false
+		if !landingOnly(w.rec) {
+			if !w.r.engine.TryReserveLocal() {
+				continue
+			}
+			took = !held
 		}
 		// The request leaves the record first: a start the engine refuses is
 		// not tried again at the next free slot.
 		if err := w.r.engine.ClearResume(); err != nil {
-			if !held {
+			if took {
 				w.r.engine.ReleaseLocal()
 			}
 			fmt.Fprintf(os.Stderr, "start waiting resume %s: %v\n", w.rec.ID, err)
@@ -2873,7 +2880,9 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 			r.failure = err
 		}
 		result.record = r.engine.Snapshot()
-		if runrec.IsFinal(result.record.State) {
+		// A job that ends waiting gives its local slot back (adj 1341, S2139), also
+		// when a resume ended before the engine's advance released it.
+		if state := result.record.State; runrec.IsFinal(state) || state == runrec.StateAwaitingApproval || state == runrec.StatePaused {
 			r.engine.ReleaseLocal()
 		}
 		if !result.record.LandedAt.IsZero() {

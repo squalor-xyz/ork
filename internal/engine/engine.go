@@ -258,7 +258,8 @@ func (e *Engine) reserveLocal(ctx context.Context) error {
 }
 
 // ReleaseLocal is called after terminal work or daemon shutdown has joined all
-// roles. Pauses, approval waits and cloud fallback rounds keep the reservation.
+// roles. Approval waits and pauses give the slot back (adj 1341 supersedes adj
+// 242); cloud fallback rounds and fix rounds keep it.
 func (e *Engine) ReleaseLocal() {
 	e.localMu.Lock()
 	release := e.localRelease
@@ -269,8 +270,11 @@ func (e *Engine) ReleaseLocal() {
 	}
 }
 
-func (e *Engine) releaseLocalIfFinal() {
-	if runrec.IsFinal(e.Snapshot().State) {
+// releaseLocalIfWaiting gives the slot back when the run is final, waits for
+// approval or is paused (adj 1341, S2139). A queued run holds none.
+func (e *Engine) releaseLocalIfWaiting() {
+	switch state := e.Snapshot().State; {
+	case runrec.IsFinal(state), state == runrec.StateAwaitingApproval, state == runrec.StatePaused:
 		e.ReleaseLocal()
 	}
 }
@@ -614,9 +618,11 @@ func (e *Engine) Run(ctx context.Context) error {
 // error means the engine could not go on at all (the context ended or the run
 // record cannot be written); a stop or a pause is not an error.
 func (e *Engine) advance(ctx context.Context) error {
-	defer e.releaseLocalIfFinal()
+	defer e.releaseLocalIfWaiting()
 	defer e.ownerWait(context.WithoutCancel(ctx))
-	if !resting(e.Snapshot().State) {
+	// The finish and land steps take no slot up front (adj 1341, S2139); a local
+	// role run in them still reserves in acquireRoleSlot.
+	if state := e.Snapshot().State; !resting(state) && state != runrec.StateFinish && state != runrec.StateLand {
 		if err := e.reserveLocal(ctx); err != nil {
 			return err
 		}
@@ -732,7 +738,7 @@ func (e *Engine) accept(ctx context.Context) error {
 func (e *Engine) Reject(ctx context.Context, why string) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	defer e.releaseLocalIfFinal()
+	defer e.releaseLocalIfWaiting()
 	if state := e.run.Snapshot().State; state != runrec.StateAwaitingApproval {
 		return refusef("the slice is %s, not awaiting approval", state)
 	}
@@ -1175,7 +1181,7 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 func (e *Engine) Stop(ctx context.Context, why string) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	defer e.releaseLocalIfFinal()
+	defer e.releaseLocalIfWaiting()
 	if state := e.run.Snapshot().State; runrec.IsFinal(state) {
 		return refusef("the slice is already %s", state)
 	}

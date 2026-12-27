@@ -662,14 +662,18 @@ ork (TUI)  ork status --json (CLI)
    run's lifetime (S301, owner answer 2026-11-09, PRIMARY). A local-primary
    run instead reserves one slot in the shared local pool of two (S1405, adj 1008), taking
    no global or project slot (adj 192). This reservation covers cloud
-   fallback, review and gate rounds, pauses and approval waits. Its local
-   roles use that reservation one at a time (RESERVED-ONE); cloud roles
+   fallback, review and gate rounds, and the fix rounds that follow them. An
+   approval wait or a pause gives the slot back, so a queued local run can
+   start. A resume takes a slot again before its next role, and waits for one
+   in order when the pool is full (adj 1341 supersedes adj 242; adj 177; S2139).
+   Its local roles use that reservation one at a time (RESERVED-ONE); cloud roles
    still obey their cloud vendor caps. A third local run stays queued until
    a local slot is free. Frontier-primary runs retain their cap class even
    when they fall back to a local role; that role takes an ordinary shared
-   local slot. A stop or committed result releases the lifetime reservation.
-   Daemon shutdown joins roles before freeing reservations, and recovery
-   restores unfinished local reservations before admitting queued work.
+   local slot. A stop or committed result releases the reservation.
+   Daemon shutdown joins roles before freeing reservations. Recovery takes no
+   local slot: an interrupted run comes back paused, and a resume takes one
+   again before its next role (adj 1341, S2139).
    Several waves,
    each in one project, may run at once (`wave.scope`). An item over a cap
    waits as a queued run and starts, oldest first, as a slot frees.
@@ -718,7 +722,9 @@ ork (TUI)  ork status --json (CLI)
    first, oldest request first, and then the queued runs. A second answer or
    retry, of either kind, is refused while one waits; `ork stop` ends the run
    and clears the request. A restart keeps it. Approve and stop still bypass
-   frontier caps; a local resume or approval reuses its held reservation.
+   frontier caps. A local resume takes a local slot again (adj 1341), and an
+   approval takes none unless its finish step is an implementer round, which
+   takes one like any local role (S2139).
    Beside the run caps there is a vendor cap (S169, *proposed*, owner decision
    2026-10-29): one `codex` role at a time over all runs of the daemon, and
    `claude` unlimited. It is built in; the registry has no field for it. It

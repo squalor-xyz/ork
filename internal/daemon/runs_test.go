@@ -2579,8 +2579,12 @@ func localCapReport(role string) engine.Result {
 	return engine.Result{Exit: engine.ExitOK, Report: report}
 }
 
-func TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits(t *testing.T) {
-	for _, phase := range []string{engine.RoleReviewer, engine.RoleGate, runrec.StateAwaitingApproval, runrec.StatePaused} {
+// TestLocalRunReservationLastsThroughCloudRoles pins that a local-primary run
+// keeps its reservation through its cloud reviewer and gate rounds. Approval
+// waits and pauses give it back (adj 1341); TestLocalRunGivesItsSlotBackWhileItWaits
+// covers those. ork:passes-on-base
+func TestLocalRunReservationLastsThroughCloudRoles(t *testing.T) {
+	for _, phase := range []string{engine.RoleReviewer, engine.RoleGate} {
 		t.Run(phase, func(t *testing.T) {
 			w := newWaveRig(t, 10, 10)
 			localLaunchers(t)
@@ -2593,11 +2597,7 @@ func TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits(t *testing.T) {
 					case <-w.free:
 					}
 				}
-				res := localCapReport(req.Role)
-				if phase == runrec.StatePaused && req.Role == engine.RoleImplementer {
-					res.Report = "Tests: 1 passed, 0 failed\n\n## Owner needed\nQuestion: Continue?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"
-				}
-				return res, nil
+				return localCapReport(req.Role), nil
 			})
 			var recs []runrec.Record
 			var ids []string
@@ -2606,39 +2606,243 @@ func TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits(t *testing.T) {
 				ids = append(ids, id)
 				recs = append(recs, w.startLocal(t, id))
 			}
-			if phase == engine.RoleReviewer || phase == engine.RoleGate {
-				w.expectStarts(t, ids...)
-			} else {
-				for _, rec := range recs {
-					waitState(t, w.store, rec.ID, phase)
-					waitIdle(t, w.d, rec.ID)
-				}
-			}
+			w.expectStarts(t, ids...)
 			over := fmt.Sprintf("S%d", engine.LocalSlotCap+1)
 			fifth := w.startLocal(t, over)
 			if fifth.State != runrec.StateQueued {
 				t.Fatalf("over-cap local run during %s is %s, want queued", phase, fifth.State)
 			}
-			if phase == runrec.StatePaused {
-				answered, err := w.d.ownerRun(context.Background(), MethodRunAnswer, RunAction{Run: recs[0].ID, Text: "YES"})
-				if err != nil || answered.Resume != nil {
-					t.Fatalf("local answer waited on its own reservation: %+v, %v", answered.Resume, err)
-				}
-			}
-			method := MethodRunStop
-			if phase == runrec.StateAwaitingApproval {
-				method = MethodRunApprove
-			}
-			if _, err := w.d.ownerRun(context.Background(), method, RunAction{Run: recs[0].ID}); err != nil {
+			if _, err := w.d.ownerRun(context.Background(), MethodRunStop, RunAction{Run: recs[0].ID}); err != nil {
 				t.Fatal(err)
 			}
-			if phase == engine.RoleReviewer || phase == engine.RoleGate {
-				w.expectStart(t, over)
-			} else {
-				waitState(t, w.store, fifth.ID, phase)
-			}
+			w.expectStart(t, over)
 		})
 	}
+}
+
+// localHeld reports whether a run holds a local reservation.
+func localHeld(w *waveRig, id string) bool {
+	w.d.runs.mu.Lock()
+	defer w.d.runs.mu.Unlock()
+	return w.d.runs.runs[id].engine.HasLocalReservation()
+}
+
+// ownerWithin is ownerRun, failing the test if the owner action does not return
+// within testWait: an action that waits for a local slot would hang here.
+func ownerWithin(t *testing.T, d *Daemon, method string, action RunAction) runrec.Record {
+	t.Helper()
+	type result struct {
+		rec runrec.Record
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		rec, err := d.ownerRun(context.Background(), method, action)
+		done <- result{rec, err}
+	}()
+	select {
+	case got := <-done:
+		if got.err != nil {
+			t.Fatalf("%s %s: %v", method, action.Run, got.err)
+		}
+		return got.rec
+	case <-time.After(testWait):
+		t.Fatalf("%s %s waited for a local slot", method, action.Run)
+	}
+	return runrec.Record{}
+}
+
+// slotRig is the pool of the local slot tests. S1 is the run under test, S2
+// holds a local slot until the daemon closes, and S3 queues behind them. The
+// first implementer round of each run holds until the test frees it. S1's
+// second implementer round (the resume, or the fix round) holds at atSecond
+// until the test sends on proceed.
+type slotRig struct {
+	*waveRig
+	holds    map[string]chan struct{}
+	atSecond chan struct{}
+	proceed  chan struct{}
+}
+
+// newSlotRig returns the rig for phase: S1 pauses on a question when phase is
+// paused, and its first gate fails when phase is fix-round.
+func newSlotRig(t *testing.T, phase string) *slotRig {
+	t.Helper()
+	const question = "Tests: 1 passed, 0 failed\n\n## Owner needed\nQuestion: Continue?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"
+	const gateFail = "VERDICT: FAIL\n\n- engine.go:10 missing nil check\nTests: 1 passed, 0 failed\n\n## Owner needed\nnone\n"
+	var routes []clitest.Route
+	if phase == runrec.StateAwaitingApproval {
+		// Approval of a plain v13 run finishes in ork: no implementer round, so no slot.
+		routes = append(routes,
+			clitest.Route{Tool: "slicer", Args: []string{"ai", "relay"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v13.json")},
+			clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{"id":"S1","added":true}`},
+			clitest.Route{Tool: "slicer", Args: []string{"done"}, Prefix: true, Stdout: `{}`})
+	}
+	w := newWaveRigRoutes(t, 10, 10, routes...)
+	localLaunchers(t)
+	s := &slotRig{
+		waveRig:  w,
+		holds:    map[string]chan struct{}{"S1": make(chan struct{}), "S2": make(chan struct{}), "S3": make(chan struct{})},
+		atSecond: make(chan struct{}),
+		proceed:  make(chan struct{}),
+	}
+	var mu sync.Mutex
+	implementer := map[string]int{}
+	gate := 0
+	w.d.runs.deps.Runner = roundRunner(func(ctx context.Context, req engine.Request) (engine.Result, error) {
+		item := filepath.Base(req.Worktree)
+		round, gateRound := 0, 0
+		mu.Lock()
+		if req.Role == engine.RoleImplementer {
+			implementer[item]++
+			round = implementer[item]
+		}
+		if req.Role == engine.RoleGate && item == "S1" {
+			gate++
+			gateRound = gate
+		}
+		mu.Unlock()
+		if round == 1 {
+			w.started <- item
+			select {
+			case <-ctx.Done():
+				return engine.Result{}, ctx.Err()
+			case <-s.holds[item]:
+			}
+		}
+		if item == "S1" && round == 2 {
+			select {
+			case s.atSecond <- struct{}{}:
+			case <-ctx.Done():
+				return engine.Result{}, ctx.Err()
+			}
+			select {
+			case <-s.proceed:
+			case <-ctx.Done():
+				return engine.Result{}, ctx.Err()
+			}
+		}
+		res := localCapReport(req.Role)
+		if phase == runrec.StateAwaitingApproval && req.Role == engine.RoleImplementer {
+			res.Report = "Outcome: the slice works\n" + res.Report
+		}
+		if phase == runrec.StatePaused && item == "S1" && round == 1 {
+			res.Report = question
+		}
+		if phase == "fix-round" && item == "S1" && gateRound == 1 {
+			res.Report = gateFail
+		}
+		return res, nil
+	})
+	return s
+}
+
+// fillPool starts S1 and S2, which hold their slots, and queues S3 behind them.
+// It then frees S1, so S1 runs on to its rest or to its fix round.
+func (s *slotRig) fillPool(t *testing.T) (s1, s3 runrec.Record) {
+	t.Helper()
+	s1 = s.startLocal(t, "S1")
+	s.expectStart(t, "S1")
+	s.startLocal(t, "S2")
+	s.expectStart(t, "S2")
+	s3 = s.startLocal(t, "S3")
+	if s3.State != runrec.StateQueued {
+		t.Fatalf("local run over the full pool is %s, want queued", s3.State)
+	}
+	s.expectNoStart(t)
+	close(s.holds["S1"])
+	return s1, s3
+}
+
+// awaitSecond waits until S1's second implementer round has begun.
+func (s *slotRig) awaitSecond(t *testing.T, what string) {
+	t.Helper()
+	select {
+	case <-s.atSecond:
+	case <-time.After(testWait):
+		t.Fatalf("timed out waiting for %s", what)
+	}
+}
+
+// TestLocalRunGivesItsSlotBackWhileItWaits covers adj 1341 (S2139): a local-primary
+// run that waits for approval or is paused holds no local slot, so a queued local
+// run starts. Approval does not wait for a slot, and a resume takes one again
+// before its next role, and waits for one in order when the pool is full.
+func TestLocalRunGivesItsSlotBackWhileItWaits(t *testing.T) {
+	for _, phase := range []string{runrec.StateAwaitingApproval, runrec.StatePaused} {
+		t.Run(phase, func(t *testing.T) {
+			s := newSlotRig(t, phase)
+			s1, _ := s.fillPool(t)
+			waitState(t, s.store, s1.ID, phase)
+			waitIdle(t, s.d, s1.ID)
+			if localHeld(s.waveRig, s1.ID) {
+				t.Fatalf("run waiting in %s still holds its local slot", phase)
+			}
+			s.expectStart(t, "S3")
+			if got := s.d.runs.deps.Vendors.HeldLocal(); got != engine.LocalSlotCap {
+				t.Fatalf("HeldLocal = %d after the queued run started, want %d", got, engine.LocalSlotCap)
+			}
+			if phase == runrec.StateAwaitingApproval {
+				ownerWithin(t, s.d, MethodRunApprove, RunAction{Run: s1.ID})
+				waitState(t, s.store, s1.ID, runrec.StateCommitted)
+				waitIdle(t, s.d, s1.ID)
+				if got := s.record(t, s1.ID); got.LandedAt.IsZero() {
+					t.Fatal("approved run did not land while the pool was full")
+				}
+				if got := s.d.runs.deps.Vendors.HeldLocal(); got != engine.LocalSlotCap {
+					t.Fatalf("HeldLocal = %d after approval and landing, want %d", got, engine.LocalSlotCap)
+				}
+				return
+			}
+			answered := ownerWithin(t, s.d, MethodRunAnswer, RunAction{Run: s1.ID, Text: "YES"})
+			if answered.Resume == nil {
+				t.Fatal("answer with the pool full did not wait for a slot")
+			}
+			s4 := s.startLocal(t, "S4")
+			if s4.State != runrec.StateQueued {
+				t.Fatalf("local run over the full pool is %s, want queued", s4.State)
+			}
+			close(s.holds["S3"])
+			s.awaitSecond(t, "the resumed round")
+			if got := recordState(t, s.store, s4.ID); got != runrec.StateQueued {
+				t.Fatalf("queued run is %s when the resumed run takes its slot, want queued", got)
+			}
+			if got := s.d.runs.deps.Vendors.HeldLocal(); got != engine.LocalSlotCap {
+				t.Fatalf("HeldLocal = %d during the resumed round, want %d", got, engine.LocalSlotCap)
+			}
+			close(s.proceed)
+		})
+	}
+}
+
+// TestLocalRunFixRoundKeepsItsSlot pins that a fix round after a failed gate keeps
+// the local slot its run holds, so a queued local run does not start between the
+// gate and the fix (adj 1341). The base passes too, since it never released a slot
+// in a fix round. ork:passes-on-base
+func TestLocalRunFixRoundKeepsItsSlot(t *testing.T) {
+	s := newSlotRig(t, "fix-round")
+	s1, s3 := s.fillPool(t)
+	s.awaitSecond(t, "the fix round")
+	if !localHeld(s.waveRig, s1.ID) {
+		t.Fatal("fix round released the local slot")
+	}
+	if got := s.d.runs.deps.Vendors.HeldLocal(); got != engine.LocalSlotCap {
+		t.Fatalf("HeldLocal = %d during the fix round, want %d", got, engine.LocalSlotCap)
+	}
+	if got := recordState(t, s.store, s3.ID); got != runrec.StateQueued {
+		t.Fatalf("queued run is %s during the fix round, want queued", got)
+	}
+	close(s.proceed)
+}
+
+// recordState reads a run's state from its record.
+func recordState(t *testing.T, store *runrec.Store, id string) string {
+	t.Helper()
+	run, err := store.Open(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run.Snapshot().State
 }
 
 func TestPrimaryLocalRunKeepsCapClassAfterCloudFallback(t *testing.T) {
@@ -2719,23 +2923,36 @@ func TestLocalReservationsReleasedAfterDaemonJoinsRoles(t *testing.T) {
 	}
 }
 
-func TestLocalReservationsRecoveredBeforeQueuedRuns(t *testing.T) {
+// TestLocalReservationOfInterruptedRunIsNotRestored pins adj 1341 across a restart:
+// a local run that was mid-round when the daemon closed comes back paused, holds no
+// local slot, and so a queued local run starts (S2139).
+func TestLocalReservationOfInterruptedRunIsNotRestored(t *testing.T) {
 	w := newWaveRig(t, 10, 10)
 	localLaunchers(t)
-	w.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
+	// S1 and S2 are mid-round when the daemon closes. S3 is the queued run: it
+	// pauses for an answer once it starts.
+	w.d.runs.deps.Runner = roundRunner(func(ctx context.Context, req engine.Request) (engine.Result, error) {
+		if item := filepath.Base(req.Worktree); item != "S3" {
+			w.started <- item
+			<-ctx.Done()
+			return engine.Result{}, ctx.Err()
+		}
 		res := localCapReport(req.Role)
 		res.Report = "Tests: 1 passed, 0 failed\n\n## Owner needed\nQuestion: Continue?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"
 		return res, nil
 	})
 	var recs []runrec.Record
+	var ids []string
 	for i := 1; i <= engine.LocalSlotCap; i++ {
-		recs = append(recs, w.startLocal(t, fmt.Sprintf("S%d", i)))
+		id := fmt.Sprintf("S%d", i)
+		ids = append(ids, id)
+		recs = append(recs, w.startLocal(t, id))
 	}
-	for _, rec := range recs {
-		waitState(t, w.store, rec.ID, runrec.StatePaused)
-		waitIdle(t, w.d, rec.ID)
-	}
+	w.expectStarts(t, ids...)
 	fifth := w.startLocal(t, fmt.Sprintf("S%d", engine.LocalSlotCap+1))
+	if fifth.State != runrec.StateQueued {
+		t.Fatalf("over-cap local run is %s, want queued", fifth.State)
+	}
 	w.d.closeRuns()
 	deps, cfg := w.d.runs.deps, w.d.cfg
 	cfg.Engine = &deps
@@ -2747,17 +2964,77 @@ func TestLocalReservationsRecoveredBeforeQueuedRuns(t *testing.T) {
 	if err := recovered.recoverRuns(ctx); err != nil {
 		t.Fatal(err)
 	}
-	run, err := w.store.Open(fifth.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := run.Snapshot().State; got != runrec.StateQueued {
-		t.Fatalf("recovered fifth local run is %s, want queued", got)
-	}
-	if _, err := recovered.ownerRun(context.Background(), MethodRunStop, RunAction{Run: recs[0].ID}); err != nil {
-		t.Fatal(err)
+	for _, rec := range recs {
+		if got := recordState(t, w.store, rec.ID); got != runrec.StatePaused {
+			t.Fatalf("interrupted run %s is %s after recovery, want paused", rec.ID, got)
+		}
+		recovered.runs.mu.Lock()
+		m := recovered.runs.runs[rec.ID]
+		recovered.runs.mu.Unlock()
+		if m == nil || m.engine == nil {
+			t.Fatalf("run %s was not recovered", rec.ID)
+		}
+		if m.engine.HasLocalReservation() {
+			t.Fatalf("recovered paused run %s holds a local slot", rec.ID)
+		}
 	}
 	waitState(t, w.store, fifth.ID, runrec.StatePaused)
+}
+
+// TestLocalRunRecoveredWhileItWaitsHoldsNoSlot pins adj 1341 across a restart: a
+// local-primary run that waits for approval or is paused holds no local slot once
+// the daemon has recovered it (S2139).
+func TestLocalRunRecoveredWhileItWaitsHoldsNoSlot(t *testing.T) {
+	const question = "Tests: 1 passed, 0 failed\n\n## Owner needed\nQuestion: Continue?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"
+	for _, phase := range []string{runrec.StateAwaitingApproval, runrec.StatePaused} {
+		t.Run(phase, func(t *testing.T) {
+			w := newWaveRig(t, 10, 10)
+			localLaunchers(t)
+			w.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
+				res := localCapReport(req.Role)
+				if phase == runrec.StatePaused && req.Role == engine.RoleImplementer {
+					res.Report = question
+				}
+				return res, nil
+			})
+			var recs []runrec.Record
+			for i := 1; i <= engine.LocalSlotCap; i++ {
+				recs = append(recs, w.startLocal(t, fmt.Sprintf("S%d", i)))
+			}
+			for _, rec := range recs {
+				waitState(t, w.store, rec.ID, phase)
+				waitIdle(t, w.d, rec.ID)
+			}
+			if got := w.d.runs.deps.Vendors.HeldLocal(); got != 0 {
+				t.Fatalf("runs waiting in %s hold %d local slots before the restart, want 0", phase, got)
+			}
+			w.d.closeRuns()
+			deps, cfg := w.d.runs.deps, w.d.cfg
+			cfg.Engine = &deps
+			recovered := New(cfg)
+			t.Cleanup(recovered.cache.Close)
+			t.Cleanup(recovered.closeRuns)
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			if err := recovered.recoverRuns(ctx); err != nil {
+				t.Fatal(err)
+			}
+			if got := recovered.runs.deps.Vendors.HeldLocal(); got != 0 {
+				t.Fatalf("recovered runs waiting in %s hold %d local slots, want 0", phase, got)
+			}
+			for _, rec := range recs {
+				recovered.runs.mu.Lock()
+				m := recovered.runs.runs[rec.ID]
+				recovered.runs.mu.Unlock()
+				if m == nil || m.engine == nil {
+					t.Fatalf("run %s was not recovered", rec.ID)
+				}
+				if m.engine.HasLocalReservation() {
+					t.Fatalf("recovered run %s waiting in %s holds a local slot", rec.ID, phase)
+				}
+			}
+		})
+	}
 }
 
 func TestDefaultGlobalCapQueuesTheThirdRunUntilASlotFrees(t *testing.T) {
@@ -3462,6 +3739,113 @@ func (w *waveRig) record(t *testing.T, id string) runrec.Record {
 		t.Fatal(err)
 	}
 	return r.Snapshot()
+}
+
+// mkLocalPaused is mkPaused for a local-primary run, whose admitted implementer
+// is claude-local.
+func (w *waveRig) mkLocalPaused(t *testing.T, id, item string, pending *runrec.Pending, resume *runrec.ResumeRequest) {
+	t.Helper()
+	if _, err := w.store.Create(runrec.Record{ID: id, Project: "p", Item: item, State: runrec.StatePaused, Pending: pending, Resume: resume,
+		Worktree: filepath.Join(w.p.Path, ".worktrees", item), Lineup: map[string][]runrec.LineupEntry{
+			engine.RoleImplementer: {{Vendor: "claude-local", Model: "qwen3.8-27b"}}}}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// holdLocalPool takes every local slot, so a local run over the pool waits. The
+// releases run at cleanup; a test may free one earlier.
+func holdLocalPool(t *testing.T, d *Daemon) []func() {
+	t.Helper()
+	var holds []func()
+	for range engine.LocalSlotCap {
+		release, ok := d.runs.deps.Vendors.TryAcquire("claude-local")
+		if !ok {
+			t.Fatal("the local pool has no free slot to hold")
+		}
+		holds = append(holds, release)
+	}
+	t.Cleanup(func() {
+		for _, release := range holds {
+			release()
+		}
+	})
+	return holds
+}
+
+// TestRetryOfALocalLandPauseStartsUnderAFullPool pins that a retry of a local run
+// paused at landing takes no local slot, so it starts while the pool is full
+// (adj 760, adj 1341, S2139).
+func TestRetryOfALocalLandPauseStartsUnderAFullPool(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	localLaunchers(t)
+	w.mkLocalPaused(t, "s1", "S1", &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: "seeded"}, nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	holdLocalPool(t, w.d)
+	reply := w.retryNoWait(t, "s1")
+	if reply.Resume != nil || strings.Contains(reply.Message, "waits for a slot") {
+		t.Fatalf("reply resume %+v message %q, want the land retry to start at once", reply.Resume, reply.Message)
+	}
+	waitFor(t, "landing ran and paused again", func() bool {
+		got := w.record(t, "s1")
+		return got.Pending != nil && got.Pending.Reason != "seeded"
+	})
+	if got := w.record(t, "s1"); got.Resume != nil {
+		t.Errorf("stored resume %+v, want none", got.Resume)
+	}
+}
+
+// TestStoredLandResumeStartsUnderAFullPool pins that a landing resume stored
+// while the pool was full (before a landing took no slot) starts with the pool
+// still full (adj 760, S2139).
+func TestStoredLandResumeStartsUnderAFullPool(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	localLaunchers(t)
+	w.mkLocalPaused(t, "s1", "S1", &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: "seeded"},
+		&runrec.ResumeRequest{Method: runrec.ResumeRetry, At: time.Now()})
+	holdLocalPool(t, w.d)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "stored landing resume ran with the pool full", func() bool {
+		got := w.record(t, "s1")
+		return got.Resume == nil && got.Pending != nil && got.Pending.Reason != "seeded"
+	})
+}
+
+// TestRefusedRetryOfALocalRunGivesItsSlotBack pins that a retry which ends before
+// its advance, because a queued owner question is asked first, leaves the run
+// paused with no local slot: the resume took one to start, and the job end gives
+// it back (adj 1341, S2139).
+func TestRefusedRetryOfALocalRunGivesItsSlotBack(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	localLaunchers(t)
+	w.mkLocalPaused(t, "s1", "S1", errorPause(), nil)
+	run, err := w.store.Open("s1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := run.Update(func(r *runrec.Record) { r.QueuedQuestions = []runrec.Pending{*questionPause()} }); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	holds := holdLocalPool(t, w.d)
+	reply := w.retryNoWait(t, "s1")
+	if reply.Resume == nil {
+		t.Fatal("retry with the pool full did not wait for a slot")
+	}
+	holds[0]()
+	waitFor(t, "the resume was taken from the record", func() bool { return w.record(t, "s1").Resume == nil })
+	waitIdle(t, w.d, "s1")
+	if got := w.record(t, "s1"); got.State != runrec.StatePaused || got.Pending == nil || got.Pending.Kind != runrec.PendingQuestion {
+		t.Fatalf("after the refused resume: state %s pending %+v, want the queued question", got.State, got.Pending)
+	}
+	if got := w.d.runs.deps.Vendors.HeldLocal(); got != engine.LocalSlotCap-1 {
+		t.Fatalf("HeldLocal = %d after the refused resume ended, want %d", got, engine.LocalSlotCap-1)
+	}
 }
 
 func TestRetryOfAPausedRunWaitsForTheProjectSlot(t *testing.T) {
