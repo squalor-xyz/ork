@@ -20373,3 +20373,6 @@
 {"when": "2026-12-27T16:12:21Z", "item": "S2140", "action": "note", "from": "", "to": "", "note": "Spec waits on adj 1408 (roles.local-model.served-model-sourc", "by": "Jon Robbins"}
 {"when": "2026-12-27T16:12:21Z", "item": "S2141", "action": "note", "from": "", "to": "", "note": "Spec waits on adj 1409 (roles.local-model.eval-replay): adj ", "by": "Jon Robbins"}
 {"when": "2026-12-27T16:12:21Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "Spec waits on adj 1410 (autopilot.routine-delegation: how a ", "by": "Jon Robbins"}
+{"when": "2026-12-27T16:24:17Z", "item": "S2172", "action": "add", "from": "", "to": "open", "note": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory"}
+{"when": "2026-12-27T16:24:18Z", "item": "S2172", "action": "note", "from": "", "to": "", "note": "2026-12-27 spec-ahead subagent: the 16:13 UTC ork pass skipp", "by": "Jon Robbins"}
+{"when": "2026-12-27T16:24:20Z", "item": "S2172", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
