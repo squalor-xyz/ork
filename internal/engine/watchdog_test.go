@@ -21,13 +21,15 @@ import (
 // 30 minutes or starts a vendor binary.
 
 const (
-	// testHungAfter is long enough for several 20ms events and short enough
-	// that a silent role is killed within a fraction of a second.
+	// testHungAfter is for roles that must be killed: long enough for several
+	// 20ms events and short enough that a silent role is killed within a
+	// fraction of a second.
 	testHungAfter = 250 * time.Millisecond
-	// testWakeHungAfter is the limit for the wake tests. They need hundreds of
-	// milliseconds of margin under it, because a busy runner under -race can
-	// delay a role's timers by tens of milliseconds. The watchdog looks every
-	// quarter of the limit, so a check comes about every 250ms.
+	// testWakeHungAfter is for roles that must live, including the wake tests.
+	// They need hundreds of milliseconds of margin under it, because a busy
+	// runner under -race can delay a role's timers by tens of milliseconds.
+	// The watchdog looks every quarter of the limit, so a check comes about
+	// every 250ms.
 	testWakeHungAfter = time.Second
 	// testEventEvery is how often a lively fake role emits.
 	testEventEvery = 20 * time.Millisecond
@@ -337,12 +339,12 @@ func TestSilentRoleIsKilledAfterTheLimitAndTheRunPausesAsLost(t *testing.T) {
 	}
 }
 
-// liveRunner calls emit every testEventEvery for 3 * testHungAfter, which is
-// longer than the limit, and then returns a good report. A role that emits is
-// never cancelled.
+// liveRunner calls emit every testEventEvery for testWakeHungAfter * 3 / 2,
+// which is longer than the limit, and then returns a good report. A role that
+// emits is never cancelled.
 func liveRunner(emit func(Request), cancelled *atomic.Bool) func(context.Context, Request) (Result, error) {
 	return func(ctx context.Context, req Request) (Result, error) {
-		deadline := time.Now().Add(3 * testHungAfter)
+		deadline := time.Now().Add(testWakeHungAfter * 3 / 2)
 		for time.Now().Before(deadline) {
 			select {
 			case <-ctx.Done():
@@ -359,7 +361,7 @@ func liveRunner(emit func(Request), cancelled *atomic.Bool) func(context.Context
 func TestEventsKeepARoleAlive(t *testing.T) {
 	var cancelled atomic.Bool
 	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: liveRunner(func(req Request) { req.OnEvent() }, &cancelled)}
-	h := hungHarness(t, testHungAfter, hr)
+	h := hungHarness(t, testWakeHungAfter, hr)
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if cancelled.Load() {
@@ -373,7 +375,7 @@ func TestEventsKeepARoleAlive(t *testing.T) {
 func TestLiveTextCountsAsAnEvent(t *testing.T) {
 	var cancelled atomic.Bool
 	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: liveRunner(func(req Request) { req.OnLive(Live{Text: "thinking"}) }, &cancelled)}
-	h := hungHarness(t, testHungAfter, hr)
+	h := hungHarness(t, testWakeHungAfter, hr)
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if cancelled.Load() {

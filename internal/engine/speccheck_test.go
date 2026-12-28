@@ -919,7 +919,7 @@ func TestSpecCheckLivelyCloudRoleIsNotKilled(t *testing.T) {
 		if req.OnEvent == nil {
 			return Result{}, errors.New("the cloud spec-check round has no event hook")
 		}
-		deadline := time.Now().Add(600 * time.Millisecond)
+		deadline := time.Now().Add(testWakeHungAfter * 3 / 2)
 		for time.Now().Before(deadline) {
 			select {
 			case <-ctx.Done():
@@ -931,6 +931,7 @@ func TestSpecCheckLivelyCloudRoleIsNotKilled(t *testing.T) {
 		}
 		return Result{Exit: ExitOK, Report: specReport}, nil
 	})
+	h.deps.HungAfter = testWakeHungAfter
 	cfg := specConfig(h, t)
 	cfg.Lineup = []runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}, cfg.Lineup[0]}
 	res, err := RunSpecCheck(context.Background(), h.deps, cfg)
