@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2175 items · — 430 · done 1182 · retired 563
+2175 items · — 429 · done 1183 · retired 563
 
 ## v1.6
 
@@ -656,7 +656,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 602 | [S2170](slices/S2170.md) | Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache | S | - |  |  | done |
 | 603 | S2172 | Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory |  | 2 |  |  | — |
 | 604 | [S2173](slices/S2173.md) | Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows | S | - |  |  | — |
-| 605 | [S2174](slices/S2174.md) | Accept a finished, valid carve, spec-check or spec-draft report when a command was denied | S | 2 |  |  | — |
+| 605 | [S2174](slices/S2174.md) | Accept a finished, valid carve, spec-check or spec-draft report when a command was denied | S | 2 |  |  | done |
 | 606 | [S2175](slices/S2175.md) | File decided tool feedback in the background, so ork status does not wait for it | S | 2 |  |  | — |
 
 ---
