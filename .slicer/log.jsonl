@@ -20499,3 +20499,17 @@
 {"when": "2026-12-28T16:35:42Z", "item": "S2179", "action": "add", "from": "", "to": "open", "note": "Show the carve role's owner question when a command was also denied"}
 {"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T16:45:53Z", "item": "S2180", "action": "add", "from": "", "to": "open", "note": "Pick no_files slices in SpecAheadPick"}
+{"when": "2026-12-28T16:45:54Z", "item": "S2180", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:55Z", "item": "S2181", "action": "add", "from": "", "to": "open", "note": "Keep ork wave spec-ahead from picking rows with no slice file"}
+{"when": "2026-12-28T16:45:55Z", "item": "S2181", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:56Z", "item": "S2182", "action": "add", "from": "", "to": "open", "note": "Promote a row with no slice file before its spec-ahead draft"}
+{"when": "2026-12-28T16:45:57Z", "item": "S2182", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:58Z", "item": "S2183", "action": "add", "from": "", "to": "open", "note": "Split specAhead into a pick step and a one-item step"}
+{"when": "2026-12-28T16:45:58Z", "item": "S2183", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:59Z", "item": "S2184", "action": "add", "from": "", "to": "open", "note": "Add a round-robin spec-ahead over several projects"}
+{"when": "2026-12-28T16:46:00Z", "item": "S2184", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:46:00Z", "item": "S2185", "action": "add", "from": "", "to": "open", "note": "Run spec-ahead as a shared step of the autopilot pass"}
+{"when": "2026-12-28T16:46:01Z", "item": "S2185", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "add", "from": "", "to": "open", "note": "Document the new spec-ahead behavior and add the changelog entry"}
+{"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "promote", "from": "", "to": "", "note": ""}
