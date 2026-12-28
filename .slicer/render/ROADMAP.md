@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2198 items · — 427 · done 1200 · retired 571
+2198 items · — 424 · done 1203 · retired 571
 
 ## v1.6
 
@@ -191,7 +191,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 137 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  | Duplicate of S1388 (adj 1400, Jon 2026-12-27) | retired |
 | 138 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122 | retired |
 | 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | done |
-| 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
+| 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | done |
 | 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | done |
 | 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  | Duplicate of the landed S1452 (adj 1422). | retired |
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
@@ -210,12 +210,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 156 | [S1446](slices/S1446.md) | In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage |  | - |  | Duplicate of S1433 (adj 1431) | retired |
 | 157 | [S1447](slices/S1447.md) | when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
 | 158 | [S1448](slices/S1448.md) | stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change |  | - |  | Duplicate of S1452 (adj 1433) · discovered from S1275 | retired |
-| 159 | [S1450](slices/S1450.md) | before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty |  | - |  | discovered from S1284 | — |
+| 159 | [S1450](slices/S1450.md) | before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty | S | 1 |  | discovered from S1284 | — |
 | 160 | [S1451](slices/S1451.md) | before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1061 | retired |
-| 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | — |
+| 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | done |
 | 162 | [S1455](slices/S1455.md) | when the brief points to Earlier reports and there is no implementer report, say so in the brief |  | - |  | discovered from S1061 | — |
 | 163 | [S1459](slices/S1459.md) | when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go |  | - |  | duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1431 | retired |
-| 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand |  | - |  | discovered from S1431 | — |
+| 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | — |
 | 165 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
 | 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture |  | - |  | discovered from S1431 | — |
 | 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths |  | - |  | discovered from S1457 | — |
@@ -663,7 +663,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 609 | [S2178](slices/S2178.md) | Check paths in a new Files folder | S | 1 |  |  | done |
 | 610 | [S2179](slices/S2179.md) | Show the carve role's owner question when a command was also denied |  | 1 |  | discovered from S2174 | — |
 | 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | done |
-| 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | — |
+| 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | done |
 | 613 | [S2182](slices/S2182.md) | Promote a row with no slice file before its spec-ahead draft | S | 1 |  | sliver of S2171 | — |
 | 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | — |
 | 615 | [S2184](slices/S2184.md) | Add a round-robin spec-ahead over several projects | S | 1 |  | sliver of S2171 | — |

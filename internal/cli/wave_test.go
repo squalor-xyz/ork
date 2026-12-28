@@ -2095,6 +2095,25 @@ func TestWaveSpecAheadDraftsANoFilesSlice(t *testing.T) {
 	}
 }
 
+func TestWaveSpecAheadSkipsARowWithNoSliceFile(t *testing.T) {
+	app, _, _ := specAheadApp(t, map[string]string{"S2": `{"item":"S2","sections":[],"owner_needed":"Question: x?"}`})
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "/project/p"}, Stdout: `{"width":2,"waves":[],"unplaced":[{"id":"S8","title":"Eight","reason":"no_files"},{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[],"unspecified":[]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", "/project/p"}, Stdout: `[{"id":"S8","status":"open","has_slice":false},{"id":"S2","status":"open","has_slice":true}]`},
+		clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`})
+	app.Tools = Tools{Slicer: fake.Bin("slicer")}
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "1")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "drafting S2") {
+		t.Errorf("output lacks drafting S2:\n%s", out)
+	}
+	if strings.Contains(out, "S8") {
+		t.Errorf("output mentions S8:\n%s", out)
+	}
+}
+
 // A draft that applies no section (every section has a problem, or is
 // unchanged) is checked but gets no note: the note says ork applied the spec
 // (Implement step 4). It is not a question either, and it is not counted as
