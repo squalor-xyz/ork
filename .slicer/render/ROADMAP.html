@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2201 items · — 420 · done 1204 · retired 577</p>
+<p class="summary">2201 items · — 412 · done 1212 · retired 577</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -218,7 +218,7 @@
 <tr class="open"><td>164</td><td>S1460</td><td>list a Command reply sequences line only when the slice&#x27;s Files change code that makes the call, not for a command the implementer runs by hand</td><td>S</td><td>1</td><td></td><td>discovered from S1431</td><td class="status">—</td></tr>
 <tr class="open"><td>165</td><td>S1461</td><td>at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence</td><td></td><td>-</td><td></td><td>discovered from S1456</td><td class="status">—</td></tr>
 <tr class="open"><td>166</td><td>S1462</td><td>spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture</td><td>S</td><td>1</td><td></td><td>discovered from S1431</td><td class="status">—</td></tr>
-<tr class="open"><td>167</td><td>S1465</td><td>before starting a reviewer, stop the round when the branch diff touches none of the slice&#x27;s Files paths</td><td></td><td>-</td><td></td><td>discovered from S1457</td><td class="status">—</td></tr>
+<tr class="open"><td>167</td><td>S1465</td><td>before starting a reviewer, stop the round when the branch diff touches none of the slice&#x27;s Files paths</td><td>S</td><td>2</td><td></td><td>discovered from S1457</td><td class="status">—</td></tr>
 <tr class="retired"><td>168</td><td>S1466</td><td>include the Earlier reports section, or say that the implementer left no report</td><td></td><td>-</td><td></td><td>Covered by S1454 and S1455 (adj 1442) · discovered from S1457</td><td class="status">retired</td></tr>
 <tr class="retired"><td>169</td><td>S1467</td><td>before starting a reviewer, fail the round when the diff touches none of the slice&#x27;s Files paths, and run the slice&#x27;s rg Check lines in the round check</td><td></td><td>-</td><td></td><td>duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1432</td><td class="status">retired</td></tr>
 <tr class="retired"><td>170</td><td>S1468</td><td>Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none</td><td></td><td>-</td><td></td><td>Duplicate of S1452 (adj 1443) · discovered from S1457</td><td class="status">retired</td></tr>
@@ -662,13 +662,13 @@
 <tr class="done"><td>608</td><td>S2177</td><td>Spec draft proposes the slice&#x27;s size and effort, and ork sets them when they are empty</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>609</td><td>S2178</td><td>Check paths in a new Files folder</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>610</td><td>S2179</td><td>Show the carve role&#x27;s owner question when a command was also denied</td><td></td><td>1</td><td></td><td>discovered from S2174</td><td class="status">—</td></tr>
-<tr class="open"><td>611</td><td>S2180</td><td>Pick no_files slices in SpecAheadPick</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>612</td><td>S2181</td><td>Keep ork wave spec-ahead from picking rows with no slice file</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>613</td><td>S2182</td><td>Promote a row with no slice file before its spec-ahead draft</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>614</td><td>S2183</td><td>Split specAhead into a pick step and a one-item step</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>615</td><td>S2184</td><td>Add a round-robin spec-ahead over several projects</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>616</td><td>S2185</td><td>Run spec-ahead as a shared step of the autopilot pass</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
-<tr class="open"><td>617</td><td>S2186</td><td>Document the new spec-ahead behavior and add the changelog entry</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">—</td></tr>
+<tr class="done"><td>611</td><td>S2180</td><td>Pick no_files slices in SpecAheadPick</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>612</td><td>S2181</td><td>Keep ork wave spec-ahead from picking rows with no slice file</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>613</td><td>S2182</td><td>Promote a row with no slice file before its spec-ahead draft</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>614</td><td>S2183</td><td>Split specAhead into a pick step and a one-item step</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>615</td><td>S2184</td><td>Add a round-robin spec-ahead over several projects</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>616</td><td>S2185</td><td>Run spec-ahead as a shared step of the autopilot pass</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
+<tr class="done"><td>617</td><td>S2186</td><td>Document the new spec-ahead behavior and add the changelog entry</td><td>S</td><td>1</td><td></td><td>sliver of S2171</td><td class="status">done</td></tr>
 <tr class="done"><td>618</td><td>S2187</td><td>Carve sees the spec check&#x27;s findings</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>619</td><td>S2188</td><td>CI failed: macOS nightly on c91d90b</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="done"><td>620</td><td>S2189</td><td>Carve: file a sliver&#x27;s path with an anchor slicer can read when the role lists several ranges</td><td>S</td><td>1</td><td></td><td>discovered from S2171</td><td class="status">done</td></tr>
@@ -2270,13 +2270,13 @@
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>2195</td><td>S1631</td><td>Owner session pane</td><td>L [needs-owner]</td><td>3</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>2196</td><td>S2171</td><td>Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects</td><td>M</td><td>2</td><td>daemon</td><td></td><td class="status">—</td></tr>
 </tbody></table>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
-<tr class="done"><td>2197</td><td>S18</td><td>ork logos</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>2198</td><td>S1635</td><td>Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>2199</td><td>S1636</td><td>flag base-overlay results as inconclusive when the package&#x27;s tests run go build themselves, since the inner build ignores -overlay</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>2200</td><td>S1637</td><td>copy every reference file the slice&#x27;s Why cites into cited/, not only the one in Files or Workspace limit</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="done"><td>2201</td><td>S1643</td><td>leave paths that are in the slice&#x27;s Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2196</td><td>S18</td><td>ork logos</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2197</td><td>S1635</td><td>Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2198</td><td>S1636</td><td>flag base-overlay results as inconclusive when the package&#x27;s tests run go build themselves, since the inner build ignores -overlay</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2199</td><td>S1637</td><td>copy every reference file the slice&#x27;s Why cites into cited/, not only the one in Files or Workspace limit</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2200</td><td>S1643</td><td>leave paths that are in the slice&#x27;s Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
+<tr class="done"><td>2201</td><td>S2171</td><td>Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects</td><td>M</td><td>2</td><td>daemon</td><td></td><td class="status">done</td></tr>
 </tbody></table>
 </body></html>

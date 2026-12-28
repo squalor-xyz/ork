@@ -41,6 +41,13 @@ func (d *Daemon) recordSpecAhead(ctx context.Context, deps engine.Deps, proj reg
 	if err := deps.Slicer.Note(ctx, runrec.Writer{}, proj.Path, id, SpecAheadNote); err != nil {
 		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead note on %s failed: %v\n", id, err)
 	}
+	d.commitSpecAhead(ctx, deps, proj, id)
+}
+
+// commitSpecAhead commits the item's tracking files on main when wake_commit
+// is on, keeping the branch check, render and commit of recordSpecAhead. A
+// failure is written to stderr and stops nothing.
+func (d *Daemon) commitSpecAhead(ctx context.Context, deps engine.Deps, proj registry.Project, id string) {
 	if !proj.WakeCommit {
 		return
 	}
@@ -60,10 +67,11 @@ func (d *Daemon) recordSpecAhead(ctx context.Context, deps engine.Deps, proj reg
 
 // SpecAheadPick counts the ready slices of a plan-parallel plan and picks the
 // slices to draft (S863, adj 972). *Proposed (S1457):* a ready slice is one the
-// plan places in a wave, counted once per id; an unplaced slice (for example one
-// with no Files) is not, because no wave can start it. The picks are the first
-// batch items in list order that are open, have a slice file and no claim, and
-// that the plan lists as unspecified and neither held nor blocked.
+// plan places in a wave, counted once per id; an unplaced slice is not, because
+// no wave can start it. The picks are the first batch items in list order that
+// are open, have no claim, and are neither held nor blocked, and that either
+// have a slice file and are listed as unspecified, or are unplaced with reason
+// no_files (which needs no slice file).
 func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch int) (ready int, pick []string) {
 	seen := map[string]bool{}
 	count := func(id string) {
@@ -77,7 +85,12 @@ func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 			count(item.ID)
 		}
 	}
-	unspecified, skip := map[string]bool{}, map[string]bool{}
+	unspecified, skip, noFiles := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, item := range plan.Unplaced {
+		if item.Reason == "no_files" {
+			noFiles[item.ID] = true
+		}
+	}
 	for _, item := range plan.Unspecified {
 		unspecified[item.ID] = true
 	}
@@ -91,7 +104,7 @@ func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 		if len(pick) == batch {
 			break
 		}
-		if item.Status == "open" && item.HasSlice && item.Claim == nil && unspecified[item.ID] && !skip[item.ID] {
+		if item.Status == "open" && item.Claim == nil && !skip[item.ID] && (noFiles[item.ID] || (item.HasSlice && unspecified[item.ID])) {
 			pick = append(pick, item.ID)
 		}
 	}
@@ -311,6 +324,35 @@ func (d *Daemon) setAsked(k redraftKey, spec string) error {
 	return nil
 }
 
+// promoteRow gives a no_files row a slice file from its notes, so a draft has
+// a spec to write into (S2182). The caller holds specMu. The promote.md file
+// is kept in the item's spec directory.
+func (d *Daemon) promoteRow(ctx context.Context, deps engine.Deps, proj registry.Project, id string) error {
+	detail, err := deps.Slicer.Show(ctx, proj.Path, id)
+	if err != nil {
+		return err
+	}
+	why := strings.Join(detail.Notes, "\n\n")
+	if len(detail.Notes) == 0 {
+		why = detail.Title
+	}
+	lines := strings.Split(strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(why), "\n")
+	for i, line := range lines {
+		if strings.HasPrefix(line, "#") {
+			lines[i] = " " + line
+		}
+	}
+	dir := d.specDir(proj.Name, id)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "promote.md")
+	if err := os.WriteFile(path, []byte(fmt.Sprintf("## %s\n\n### Why\n\n%s\n", detail.Title, strings.Join(lines, "\n"))), 0o644); err != nil {
+		return err
+	}
+	return deps.Slicer.Promote(ctx, runrec.Writer{}, proj.Path, id, path)
+}
+
 // specAhead is the spec-ahead step of an autopilot pass (S1619, *proposed*; adj
 // 1083, adj 857, adj 972). When the project has fewer than buffer ready slices,
 // it drafts, applies and spec-checks the next batch unspecced slices as ork wave
@@ -337,26 +379,141 @@ func (d *Daemon) setAsked(k redraftKey, spec string) error {
 // the step stops without an error and the tick is skipped (S1780), and a redraft
 // that the cap or a move of main stopped does not count.
 func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, batch int) (drafted []string, skipped []AutoSkip, err error) {
+	picks, err := d.specAheadPicks(ctx, proj, buffer, batch)
+	if err != nil {
+		return nil, nil, err
+	}
+	if picks == nil {
+		return nil, nil, nil
+	}
+	for _, item := range picks {
+		oneDrafted, skip, full, err := d.specAheadOne(ctx, proj, item)
+		if oneDrafted {
+			drafted = append(drafted, item.ID)
+		}
+		if err != nil {
+			return drafted, skipped, err
+		}
+		if skip != nil {
+			skipped = append(skipped, *skip)
+		}
+		if full {
+			return drafted, skipped, nil
+		}
+	}
+	return drafted, skipped, nil
+}
+
+func (d *Daemon) specAheadPicks(ctx context.Context, proj registry.Project, buffer, batch int) ([]slicercli.Item, error) {
 	deps := d.runDeps(proj)
 	plan, err := deps.Slicer.PlanParallel(ctx, proj.Path)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	items, err := deps.Slicer.List(ctx, proj.Path)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	ready, pick := SpecAheadPick(plan, items, batch)
 	if ready >= buffer || len(pick) == 0 {
-		return nil, nil, nil
+		return nil, nil
 	}
+	byID := map[string]slicercli.Item{}
+	for _, item := range items {
+		byID[item.ID] = item
+	}
+	out := make([]slicercli.Item, 0, len(pick))
+	for _, id := range pick {
+		out = append(out, byID[id])
+	}
+	return out, nil
+}
+
+// specAheadResult is one project's outcome of a shared spec-ahead pass.
+type specAheadResult struct {
+	drafted []string
+	skipped []AutoSkip
+	err     error
+}
+
+// specAheadShare drafts picks round-robin over several projects (S2184): each
+// project takes its first pick in turn, starting after the project named
+// after, and a skip does not use up a turn. It returns the last project that
+// drafted, or after when none did.
+func (d *Daemon) specAheadShare(ctx context.Context, projects []registry.Project, after string, batch int) (results map[string]specAheadResult, last string) {
+	results = map[string]specAheadResult{}
+	picks := make([][]slicercli.Item, len(projects))
+	for i, proj := range projects {
+		p, err := d.specAheadPicks(ctx, proj, proj.SpecAheadBufferOr(), batch)
+		picks[i] = p
+		if err != nil {
+			results[proj.Name] = specAheadResult{err: err}
+		}
+	}
+	next := make([]int, len(projects))
+	start := 0
+	for i, proj := range projects {
+		if proj.Name == after {
+			start = (i + 1) % len(projects)
+			break
+		}
+	}
+	last = after
+	for {
+		any := false
+		for k := range len(projects) {
+			i := (start + k) % len(projects)
+			if next[i] >= len(picks[i]) {
+				continue
+			}
+			any = true
+			for next[i] < len(picks[i]) {
+				drafted, skip, full, err := d.specAheadOne(ctx, projects[i], picks[i][next[i]])
+				next[i]++
+				if drafted {
+					r := results[projects[i].Name]
+					r.drafted = append(r.drafted, picks[i][next[i]-1].ID)
+					results[projects[i].Name] = r
+					last = projects[i].Name
+				}
+				if err != nil {
+					r := results[projects[i].Name]
+					r.err = err
+					results[projects[i].Name] = r
+					next[i] = len(picks[i])
+					break
+				}
+				if full {
+					return results, last
+				}
+				if drafted {
+					break
+				}
+				if skip != nil {
+					r := results[projects[i].Name]
+					r.skipped = append(r.skipped, *skip)
+					results[projects[i].Name] = r
+					continue
+				}
+				break
+			}
+		}
+		if !any {
+			return results, last
+		}
+	}
+}
+
+func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item slicercli.Item) (drafted bool, skip *AutoSkip, full bool, err error) {
+	id := item.ID
+	deps := d.runDeps(proj)
 	f, err := d.loadRegistry()
 	if err != nil {
-		return nil, nil, err
+		return false, nil, false, err
 	}
 	filing := proj.Adj && f.FileAnswersOn()
 	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
-	for _, id := range pick {
+	{
 		key := specAheadKey(id, 1)
 		redraft := redraftKey{proj.Name, id}
 		var decided []engine.DecidedDraftQuestion
@@ -364,18 +521,18 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 		if filing {
 			found, next, err := draftQuestions(ctx, deps, proj, w, id)
 			if err != nil {
-				return drafted, skipped, err
+				return false, nil, false, err
 			}
 			key = next
 			if n := len(found); n > 0 {
 				latest := found[n-1]
 				if latest.state != "decided" {
-					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("draft question %s; adj %d", latest.state, latest.id)})
-					continue
+					s := AutoSkip{Item: id, Reason: fmt.Sprintf("draft question %s; adj %d", latest.state, latest.id)}
+					return false, &s, false, nil
 				}
 				if d.redraftedFrom(redraft) == latest.id {
-					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("redrafted once from adj %d; run ork spec draft %s", latest.id, id)})
-					continue
+					s := AutoSkip{Item: id, Reason: fmt.Sprintf("redrafted once from adj %d; run ork spec draft %s", latest.id, id)}
+					return false, &s, false, nil
 				}
 				for _, q := range found {
 					if q.state != "decided" {
@@ -383,12 +540,12 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 					}
 					rec, err := deps.Adj.Show(ctx, proj.Path, q.id)
 					if err != nil {
-						return drafted, skipped, err
+						return false, nil, false, err
 					}
 					decided = append(decided, engine.DecidedDraftQuestion{ID: q.id, Key: q.key, Context: rec.Context, Decision: rec.Decision})
 				}
 				if err := d.setRedrafted(redraft, latest.id); err != nil {
-					return drafted, skipped, err
+					return false, nil, false, err
 				}
 				from = latest.id
 			}
@@ -397,17 +554,34 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 			if spec, ok := d.askedFrom(redraft); ok {
 				raw, err := deps.Slicer.ShowRaw(ctx, proj.Path, id)
 				if err != nil {
-					return drafted, skipped, err
+					return false, nil, false, err
 				}
 				fp, err := engine.SpecFingerprint(raw)
 				if err != nil {
-					return drafted, skipped, err
+					return false, nil, false, err
 				}
 				if fp == spec {
-					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("draft question unanswered; run ork spec draft %s %s", proj.Name, id)})
-					continue
+					s := AutoSkip{Item: id, Reason: fmt.Sprintf("draft question unanswered; run ork spec draft %s %s", proj.Name, id)}
+					return false, &s, false, nil
 				}
 			}
+		}
+		if !item.HasSlice {
+			// Reloaded: the caller may have set wake_commit after proj was
+			// loaded, as the apply path reloads before its commit.
+			fresh := proj
+			for _, p := range f.Projects {
+				if p.Name == proj.Name {
+					fresh = p
+				}
+			}
+			d.runs.specMu.Lock()
+			if err := d.promoteRow(ctx, deps, proj, id); err != nil {
+				d.runs.specMu.Unlock()
+				return false, nil, false, err
+			}
+			d.commitSpecAhead(ctx, deps, fresh, id)
+			d.runs.specMu.Unlock()
 		}
 		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
 		if err != nil {
@@ -417,9 +591,9 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				}
 			}
 			if capFull(err) {
-				return drafted, skipped, nil
+				return false, nil, true, nil
 			}
-			return drafted, skipped, err
+			return false, nil, false, err
 		}
 		if !filing {
 			// Without a record in adj the question is remembered by the draft's spec
@@ -429,12 +603,12 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				next = draft.fingerprint
 			}
 			if err := d.setAsked(redraft, next); err != nil {
-				return drafted, skipped, err
+				return false, nil, false, err
 			}
 		}
 		if strings.TrimSpace(draft.OwnerNeeded) != "" {
-			skipped = append(skipped, specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f))
-			continue
+			s := specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f)
+			return false, &s, false, nil
 		}
 		var sections []string
 		for _, s := range draft.Sections {
@@ -446,20 +620,20 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 			// A section is written, even when the check fails after it.
 			applied, err := d.specDraftApply(ctx, SpecDraftApplyParams{Project: proj.Name, Item: id, Sections: sections, specAhead: true})
 			if err != nil {
-				return drafted, skipped, err
+				return false, nil, false, err
 			}
 			if len(applied.Applied) > 0 {
-				drafted = append(drafted, id)
+				drafted = true
 			}
 		}
 		if _, err := d.specCheck(ctx, SpecCheckParams{Project: proj.Name, Items: []string{id}, SpecAhead: true}); err != nil {
 			if capFull(err) {
-				return drafted, skipped, nil
+				return drafted, nil, true, nil
 			}
-			return drafted, skipped, err
+			return drafted, nil, false, err
 		}
+		return drafted, nil, false, nil
 	}
-	return drafted, skipped, nil
 }
 
 // takeSpecAheadSlot holds one global slot for a spec-ahead draft or check

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -306,6 +307,7 @@ func (a *App) waveSpecAhead(ctx context.Context, o *output, args []string) int {
 		if err != nil {
 			return o.failErr(err)
 		}
+		items = slices.DeleteFunc(items, func(item slicercli.Item) bool { return !item.HasSlice })
 		w := o.stdout
 		ready, pick := daemon.SpecAheadPick(plan, items, *batch)
 		if ready >= *buffer {

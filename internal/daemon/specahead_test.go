@@ -10,7 +10,9 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -92,6 +94,32 @@ func TestSpecAheadPick(t *testing.T) {
 	}
 }
 
+func TestSpecAheadOneDraftsOnlyItsItem(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	picks, err := rig.d.specAheadPicks(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(picks) != 2 {
+		t.Fatalf("picks %v, want 2 items", picks)
+	}
+	drafted, skip, full, err := rig.d.specAheadOne(context.Background(), proj, picks[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !drafted || skip != nil || full {
+		t.Fatalf("drafted %v, skip %v, full %v; want true, nil, false", drafted, skip, full)
+	}
+	if len(rig.drafts) != 1 {
+		t.Errorf("the draft role ran %d times, want 1", len(rig.drafts))
+	}
+	notes := rig.notes()
+	if len(notes) != 1 || notes[0][1] != "S2" {
+		t.Errorf("notes: %v, want only on S2", notes)
+	}
+}
+
 // The pick rules that TestSpecAheadPick does not reach: a status other than
 // open, a blocked slice, a slice counted twice and the batch limit (S863).
 func TestSpecAheadPickRules(t *testing.T) {
@@ -112,6 +140,25 @@ func TestSpecAheadPickRules(t *testing.T) {
 	if _, pick := SpecAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
 		t.Errorf("batch 5: pick %v", pick)
 	}
+	// no_files picks with and without a slice file, in list order with
+	// unspecified picks; held, blocked, claimed and done no_files do not, and
+	// the batch limit counts both kinds.
+	var plan2 slicercli.ParallelPlan
+	const plan2JSON = `{"waves":[{"wave":1,"items":[{"id":"A"}]}],"unplaced":[{"id":"N1","reason":"no_files"},{"id":"N2","reason":"no_files"},{"id":"N3","reason":"no_files"},{"id":"N4","reason":"no_files"},{"id":"N5","reason":"no_files"},{"id":"N6","reason":"no_files"},{"id":"X1","reason":"other"}],"held":[{"id":"N3","flags":["hold"]}],"blocked":[{"id":"N4","waiting_on":["A"]}],"unspecified":[{"id":"U9"},{"id":"N1"}]}`
+	if err := json.Unmarshal([]byte(plan2JSON), &plan2); err != nil {
+		t.Fatal(err)
+	}
+	var items2 []slicercli.Item
+	const list2JSON = `[{"id":"N1","status":"open","has_slice":false},{"id":"N2","status":"open","has_slice":true},{"id":"U9","status":"open","has_slice":true},{"id":"N3","status":"open","has_slice":false},{"id":"N4","status":"open","has_slice":false},{"id":"N5","status":"open","has_slice":false,"claim":{"owner":"x"}},{"id":"N6","status":"done","has_slice":false},{"id":"X1","status":"open","has_slice":false}]`
+	if err := json.Unmarshal([]byte(list2JSON), &items2); err != nil {
+		t.Fatal(err)
+	}
+	if ready, pick := SpecAheadPick(&plan2, items2, 5); ready != 1 || !reflect.DeepEqual(pick, []string{"N1", "N2", "U9"}) {
+		t.Errorf("no_files: ready %d, pick %v; want 1 and [N1 N2 U9]", ready, pick)
+	}
+	if _, pick := SpecAheadPick(&plan2, items2, 2); !reflect.DeepEqual(pick, []string{"N1", "N2"}) {
+		t.Errorf("batch 2 counts both kinds: pick %v", pick)
+	}
 }
 
 // Only slices placed in a wave count toward the buffer (S1457).
@@ -127,7 +174,8 @@ func TestSpecAheadCountsOnlyPlacedSlices(t *testing.T) {
 }
 
 func TestSpecAheadDraftsWhenBelowBuffer(t *testing.T) {
-	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"))
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
 	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
 	if err != nil {
 		t.Fatal(err)
@@ -905,6 +953,93 @@ func aheadUntracked(t *testing.T, P string) string {
 	return trackingGit(t, P, "ls-files", "--others", "--exclude-standard")
 }
 
+const promotePlan = `{"waves":[{"wave":1,"items":[{"id":"R1"},{"id":"R2"},{"id":"R3"}]}],"unplaced":[{"id":"S1","reason":"no_files"}],"unspecified":[]}`
+
+const promoteList = `[{"id":"S1","status":"open","has_slice":false}]`
+
+var promoteOK = clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`}
+
+func writePromoteRow(t *testing.T, rig *specRig) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(`{"id":"S1","title":"Promote me","slice":{"id":"S1","title":"T","sections":[{"heading":"Why","body":"why S1"}]},"notes":["row body"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A no_files row is promoted from its notes before its draft, then drafted
+// and spec-checked (S2182).
+func TestSpecAheadPromotesARowBeforeItsDraft(t *testing.T) {
+	rig, proj := aheadRig(t, promotePlan, promoteList, promoteOK)
+	writePromoteRow(t, rig)
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v; want [S1] and none", drafted, skipped)
+	}
+	var file string
+	for _, c := range rig.fake.CallsTo("slicer") {
+		if len(c.Args) >= 6 && c.Args[0] == "promote" && c.Args[1] == "S1" && c.Args[2] == "--file" {
+			file = c.Args[3]
+			if !reflect.DeepEqual(c.Args[4:], []string{"--render", "--json", "--lean", "--root", proj.Path}) {
+				t.Errorf("promote args %v", c.Args)
+			}
+		}
+	}
+	if file == "" {
+		t.Fatal("no promote S1 call was made")
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "## Promote me\n\n### Why\n\nrow body\n"; string(data) != want {
+		t.Errorf("promote file %q, want %q", data, want)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || !reflect.DeepEqual(reqs[0].SpecItems, []string{"S1"}) {
+		t.Errorf("spec checks: %+v", reqs)
+	}
+}
+
+// A failed promote stops spec-ahead before the draft role runs (S2182).
+func TestSpecAheadPromoteFailureStopsBeforeDraft(t *testing.T) {
+	failing := clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stderr: "promote broke", Exit: 1}
+	rig, proj := aheadRig(t, promotePlan, promoteList, failing)
+	writePromoteRow(t, rig)
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err == nil {
+		t.Fatal("specAhead returned no error for a failed promote")
+	}
+	if len(rig.drafts) != 0 {
+		t.Errorf("the draft role ran %d times, want 0", len(rig.drafts))
+	}
+}
+
+// A promoted row whose draft stops with an owner question is still committed
+// (S2182, S2057).
+func TestSpecAheadCommitsAPromotedRowWhoseDraftStops(t *testing.T) {
+	rig, proj := aheadRig(t, promotePlan, promoteList, promoteOK, aheadRender)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1")
+	writePromoteRow(t, rig)
+	rig.draft = askingReport
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drafted) != 0 || len(skipped) != 1 || skipped[0].Item != "S1" {
+		t.Fatalf("drafted %v, skipped %+v; want S1 skipped and nothing drafted", drafted, skipped)
+	}
+	if subjects := trackingGit(t, proj.Path, "log", "--format=%s", before+"..HEAD"); subjects != "Tracking edits on main after spec-ahead of S1" {
+		t.Errorf("commits %q, want the promoted-row commit", subjects)
+	}
+	if left := trackingGit(t, proj.Path, "status", "--porcelain", "--", ".slicer/slices/S1.json", ".slicer/render/slices/S1.md"); left != "" {
+		t.Errorf("S1 files still changed: %q", left)
+	}
+}
+
 // Spec-ahead commits each slice it drafts on main right after the draft is
 // applied, before its spec check, and takes only that slice's files: S9 and a file
 // the owner staged stay as they were (S2057).
@@ -1190,5 +1325,218 @@ func TestSpecDraftApprovalIsNotCommitted(t *testing.T) {
 	}
 	if left := aheadUntracked(t, P); left != ".slicer/render/slices/S1.md\n.slicer/slices/S1.json" {
 		t.Errorf("untracked %q, want S1's files", left)
+	}
+}
+
+// shareProjects makes three projects named a, b and c from proj, each with its
+// own temp path holding internal/a.go, and saves them in the registry.
+func shareProjects(t *testing.T, rig *specRig, proj registry.Project) []registry.Project {
+	t.Helper()
+	var projects []registry.Project
+	for _, name := range []string{"a", "b", "c"} {
+		p := proj
+		p.Name = name
+		p.Path = t.TempDir()
+		if err := os.MkdirAll(filepath.Join(p.Path, "internal"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(p.Path, "internal", "a.go"), []byte("package internal\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		projects = append(projects, p)
+	}
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	return projects
+}
+
+func noteRoots(t *testing.T, rig *specRig, projects []registry.Project) []string {
+	t.Helper()
+	byPath := map[string]string{}
+	for _, p := range projects {
+		byPath[p.Path] = p.Name
+	}
+	var out []string
+	for _, args := range rig.notes() {
+		for i := 0; i+1 < len(args); i++ {
+			if args[i] == "--root" {
+				out = append(out, byPath[args[i+1]])
+			}
+		}
+	}
+	return out
+}
+
+func TestSpecAheadShareTakesTurns(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	results, last := rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "a", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("draft order %v, want %v", got, want)
+	}
+	if last != "c" {
+		t.Errorf("last %q, want c", last)
+	}
+	for _, p := range projects {
+		if results[p.Name].err != nil || len(results[p.Name].drafted) != 2 {
+			t.Errorf("%s result %+v, want 2 drafted and no error", p.Name, results[p.Name])
+		}
+	}
+
+	rig, proj = aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects = shareProjects(t, rig, proj)
+	results, last = rig.d.specAheadShare(context.Background(), projects, "a", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"b", "c", "a", "b", "c", "a"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("after a: draft order %v, want %v", got, want)
+	}
+	if last != "a" {
+		t.Errorf("after a: last %q, want a", last)
+	}
+
+	rig, proj = aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")},
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s1-draft", "--json"}, Prefix: true, Stdout: adjRecordCheck("open", 42, "autopilot.s1-draft")},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s1-draft-2", "--json"}, Prefix: true, Stdout: adjNoRecord},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s2-draft", "--json"}, Prefix: true, Stdout: adjNoRecord},
+	)
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	projects = shareProjects(t, rig, proj)
+	projects[0].Adj = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	results, _ = rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("skipped case: draft order %v, want %v", got, want)
+	}
+	if got := results["a"].skipped; len(got) != 1 || got[0].Item != "S1" {
+		t.Errorf("a skipped %+v, want S1", got)
+	}
+}
+
+func TestAutoPassKeepsPendingWhileSpecAheadDrafts(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	proj.Auto = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: []registry.Project{proj}}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.cfg.Clock = &fakeClock{}
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	rig.onDraft = func() { once.Do(func() { close(started) }); <-release }
+	done := make(chan bool, 1)
+	go func() { done <- rig.d.autoPassFor(context.Background(), "") }()
+	select {
+	case <-started:
+	case <-time.After(testWait):
+		t.Fatal("spec-ahead draft did not start")
+	}
+	if e := autoEntry(t, rig.d, proj.Name); e.PassStarted == "" {
+		t.Errorf("while drafting = %+v, want PassStarted set", e)
+	}
+	close(release)
+	select {
+	case <-done:
+	case <-time.After(testWait):
+		t.Fatal("autoPassFor did not return")
+	}
+}
+
+func TestSpecAheadShareKeepsDraftWhenCapFillsDuringCheck(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 1, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	rig.onDraft = func() {
+		rig.d.runs.mu.Lock()
+		rig.d.runs.specAheadSlots++
+		rig.d.runs.mu.Unlock()
+	}
+	results, last := rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got := results["a"].drafted; !reflect.DeepEqual(got, []string{"S1"}) {
+		t.Errorf("a drafted %v, want [S1]", got)
+	}
+	if last != "a" {
+		t.Errorf("last %q, want a", last)
+	}
+	for _, name := range []string{"b", "c"} {
+		if len(results[name].drafted) != 0 {
+			t.Errorf("%s drafted %v, want none", name, results[name].drafted)
+		}
+	}
+	if len(rig.notes()) != 1 {
+		t.Errorf("notes %v, want 1", rig.notes())
+	}
+}
+
+func TestSpecAheadShareKeepsDraftAndErrorWhenCheckFails(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	rig.onCheck = func() { cancel() }
+	results, last := rig.d.specAheadShare(ctx, projects, "", 5)
+	if got := results["a"].drafted; !reflect.DeepEqual(got, []string{"S1"}) {
+		t.Errorf("a drafted %v, want [S1]", got)
+	}
+	if results["a"].err == nil {
+		t.Errorf("a err nil, want check error")
+	}
+	if last != "a" {
+		t.Errorf("last %q, want a", last)
+	}
+}
+
+func TestSpecAheadSharesThePassAcrossProjects(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	for i := range projects {
+		projects[i].Auto = true
+	}
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 1, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.cfg.Clock = &fakeClock{}
+	if !rig.d.autoPassFor(context.Background(), "") {
+		t.Fatal("autoPassFor ran no project")
+	}
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "a", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("draft order %v, want %v", got, want)
+	}
+	rig.d.auto.mu.Lock()
+	if got := rig.d.auto.aheadLast; got != "c" {
+		t.Errorf("aheadLast %q, want c", got)
+	}
+	rig.d.auto.aheadLast = "a"
+	rig.d.auto.mu.Unlock()
+	before := len(rig.notes())
+	if !rig.d.autoPassFor(context.Background(), "") {
+		t.Fatal("second autoPassFor ran no project")
+	}
+	notes := rig.notes()[before:]
+	var got []string
+	byPath := map[string]string{}
+	for _, p := range projects {
+		byPath[p.Path] = p.Name
+	}
+	for _, args := range notes {
+		for i := 0; i+1 < len(args); i++ {
+			if args[i] == "--root" {
+				got = append(got, byPath[args[i+1]])
+			}
+		}
+	}
+	if len(got) == 0 || got[0] != "b" {
+		t.Errorf("second pass notes %v, want first b", got)
 	}
 }

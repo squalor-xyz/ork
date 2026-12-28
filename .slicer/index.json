@@ -72163,11 +72163,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0a8b15a5-1d38-4f22-bdfe-eb66ff18accb",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T23:02:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -72181,7 +72195,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -99400,7 +99414,7 @@
       "id": "S2171",
       "title": "Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects",
       "short_title": "Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -99773,10 +99787,25 @@
       "id": "S2180",
       "title": "Pick no_files slices in SpecAheadPick",
       "short_title": "Pick no_files slices in SpecAheadPick",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b051f89-c1d4-4344-970f-857406f7d8ac",
+          "kind": "",
+          "text": "**2026-12-28** — SpecAheadPick now picks unplaced no_files items (open, unclaimed, unheld, unblocked, HasSlice for unspecified); TestWaveSpecAheadDraftsANoFilesSlice passes; gate PASS",
+          "created_at": "2026-12-28T21:34:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99794,17 +99823,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2181",
       "title": "Keep ork wave spec-ahead from picking rows with no slice file",
       "short_title": "Keep ork wave spec-ahead from picking rows with no slice file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fe37f4d0-8df5-47ec-a78a-7b13d0539757",
+          "kind": "",
+          "text": "**2026-12-28** — wave spec-ahead now drops list items with HasSlice false before SpecAheadPick, so a no-slice-file row ahead of a real one no longer consumes the batch; TestWaveSpecAheadSkipsARowWithNoSliceFile guards it and go test ./internal/cli passes",
+          "created_at": "2026-12-28T21:45:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99822,17 +99866,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2182",
       "title": "Promote a row with no slice file before its spec-ahead draft",
       "short_title": "Promote a row with no slice file before its spec-ahead draft",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a976f127-03d9-4ad2-9b19-18092028d02d",
+          "kind": "",
+          "text": "**2026-12-28** — Promoted a no_files row before its spec-ahead draft, committing the promoted files under specMu; pick rules and draft-stop commit covered by tests",
+          "created_at": "2026-12-28T21:53:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99850,17 +99909,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2183",
       "title": "Split specAhead into a pick step and a one-item step",
       "short_title": "Split specAhead into a pick step and a one-item step",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dd04ad51-5805-410a-8d72-1f27b4ddb85e",
+          "kind": "",
+          "text": "**2026-12-28** — Split specAhead into specAheadPicks and specAheadOne with no behavior change; TestSpecAheadOneDraftsOnlyItsItem verifies one-item drafting.",
+          "created_at": "2026-12-28T22:19:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99878,17 +99952,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2184",
       "title": "Add a round-robin spec-ahead over several projects",
       "short_title": "Add a round-robin spec-ahead over several projects",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b8033fbf-4390-4962-81cc-fcdb4ada9dea",
+          "kind": "",
+          "text": "**2026-12-28** — Added round-robin specAheadShare over several projects: picks per project buffer, starts after named project, skips do not consume a turn, errors drop remaining picks, last drafter tracked",
+          "created_at": "2026-12-28T22:27:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99906,17 +99995,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2185",
       "title": "Run spec-ahead as a shared step of the autopilot pass",
       "short_title": "Run spec-ahead as a shared step of the autopilot pass",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "db8d3181-5377-4a33-bc50-2f3d306f746e",
+          "kind": "",
+          "text": "**2026-12-28** — Spec-ahead now runs as a shared step of the autopilot pass, rotating across projects via aheadLast; TestSpecAheadSharesThePassAcrossProjects passes",
+          "created_at": "2026-12-28T22:50:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99934,17 +100038,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2186",
       "title": "Document the new spec-ahead behavior and add the changelog entry",
       "short_title": "Document the new spec-ahead behavior and add the changelog entry",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b02ba90-f00e-4dd9-9644-0b7d669155c0",
+          "kind": "",
+          "text": "**2026-12-28** — Documented spec-ahead drafting no_files slices, row promotion, and round-robin project sharing in docs/design.md; changelog entry landed-changed/S2171.md added.",
+          "created_at": "2026-12-28T23:10:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99962,7 +100081,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

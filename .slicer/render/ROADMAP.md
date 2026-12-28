@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2201 items · — 420 · done 1204 · retired 577
+2201 items · — 412 · done 1212 · retired 577
 
 ## v1.6
 
@@ -218,7 +218,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | — |
 | 165 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
 | 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture | S | 1 |  | discovered from S1431 | — |
-| 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths |  | - |  | discovered from S1457 | — |
+| 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths | S | 2 |  | discovered from S1457 | — |
 | 168 | [S1466](slices/S1466.md) | include the Earlier reports section, or say that the implementer left no report |  | - |  | Covered by S1454 and S1455 (adj 1442) · discovered from S1457 | retired |
 | 169 | [S1467](slices/S1467.md) | before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1432 | retired |
 | 170 | [S1468](slices/S1468.md) | Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none |  | - |  | Duplicate of S1452 (adj 1443) · discovered from S1457 | retired |
@@ -662,13 +662,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 608 | [S2177](slices/S2177.md) | Spec draft proposes the slice's size and effort, and ork sets them when they are empty | S | 2 |  |  | done |
 | 609 | [S2178](slices/S2178.md) | Check paths in a new Files folder | S | 1 |  |  | done |
 | 610 | [S2179](slices/S2179.md) | Show the carve role's owner question when a command was also denied |  | 1 |  | discovered from S2174 | — |
-| 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | — |
-| 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | — |
-| 613 | [S2182](slices/S2182.md) | Promote a row with no slice file before its spec-ahead draft | S | 1 |  | sliver of S2171 | — |
-| 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | — |
-| 615 | [S2184](slices/S2184.md) | Add a round-robin spec-ahead over several projects | S | 1 |  | sliver of S2171 | — |
-| 616 | [S2185](slices/S2185.md) | Run spec-ahead as a shared step of the autopilot pass | S | 1 |  | sliver of S2171 | — |
-| 617 | [S2186](slices/S2186.md) | Document the new spec-ahead behavior and add the changelog entry | S | 1 |  | sliver of S2171 | — |
+| 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | done |
+| 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | done |
+| 613 | [S2182](slices/S2182.md) | Promote a row with no slice file before its spec-ahead draft | S | 1 |  | sliver of S2171 | done |
+| 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | done |
+| 615 | [S2184](slices/S2184.md) | Add a round-robin spec-ahead over several projects | S | 1 |  | sliver of S2171 | done |
+| 616 | [S2185](slices/S2185.md) | Run spec-ahead as a shared step of the autopilot pass | S | 1 |  | sliver of S2171 | done |
+| 617 | [S2186](slices/S2186.md) | Document the new spec-ahead behavior and add the changelog entry | S | 1 |  | sliver of S2171 | done |
 | 618 | [S2187](slices/S2187.md) | Carve sees the spec check's findings | S | 2 |  |  | done |
 | 619 | S2188 | CI failed: macOS nightly on c91d90b |  | - |  |  | — |
 | 620 | [S2189](slices/S2189.md) | Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges | S | 1 |  | discovered from S2171 | done |
@@ -2301,14 +2301,14 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 2195 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
-| 2196 | [S2171](slices/S2171.md) | Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects | M | 2 | daemon |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 2197 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
-| 2198 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
-| 2199 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
-| 2200 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | done |
-| 2201 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |
+| 2196 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 2197 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
+| 2198 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
+| 2199 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | done |
+| 2200 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |
+| 2201 | [S2171](slices/S2171.md) | Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects | M | 2 | daemon |  | done |
