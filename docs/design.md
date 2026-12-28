@@ -3053,9 +3053,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
     every sliver before it creates its first run. *Decided (S1593, adj 1079):*
-    before each round ork copies each regular file in that cited set into the
+    before each round ork copies each regular file in that cited set, and each regular file under a cited directory (a link inside one is not followed), into the
     role's process temp dir under `cited/` and the brief names each copy in a
-    Cited reference copies section, for every vendor; this adds no sandbox
+    Cited reference copies section, for every vendor, with a directory's copy on one line (S1423, adj 1402); this adds no sandbox
     grant (`internal/engine/citedcopies.go`, `stageCitedCopies`). A path the
     Why names in prose is copied too, and a missing one is ignored. *Decided (adj 1240):* the spec check, spec draft and carve briefs name the paths their slice cites in the same way, and a path the slice does not cite stays unnamed. A Claude row gets the read-only grant, named in its workspace limit, and any other vendor gets the copies; a missing path does not stop any of these three roles, and a path granted with an owner answer's `--read` (adj 1274, `ownerReadPaths`) joins the grant on every later round until the run ends;
   - the environment lines from the project's AGENTS.md (a project names in the Environment section of its own AGENTS.md any tool environment its checks need, such as an existing venv or "needs a network install"; ork adds no tool-environment note of its own, `brief.tool-environment`, adj 1215);

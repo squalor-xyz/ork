@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2188 items · — 435 · done 1187 · retired 566</p>
+<p class="summary">2188 items · — 434 · done 1188 · retired 566</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -190,7 +190,7 @@
 <tr class="done"><td>136</td><td>S1415</td><td>when a slice&#x27;s product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief</td><td></td><td>-</td><td></td><td>discovered from S1410</td><td class="status">done</td></tr>
 <tr class="retired"><td>137</td><td>S1419</td><td>add gofmt -l to the round check command</td><td></td><td>-</td><td></td><td>Duplicate of S1388 (adj 1400, Jon 2026-12-27)</td><td class="status">retired</td></tr>
 <tr class="retired"><td>138</td><td>S1422</td><td>Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead</td><td></td><td>-</td><td></td><td>Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122</td><td class="status">retired</td></tr>
-<tr class="open"><td>139</td><td>S1423</td><td>put the python-ref directory in every implementer round&#x27;s temp directory, or name a fixed readable path for it, when the slice notes cite one</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>139</td><td>S1423</td><td>put the python-ref directory in every implementer round&#x27;s temp directory, or name a fixed readable path for it, when the slice notes cite one</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>140</td><td>S1424</td><td>when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones</td><td></td><td>-</td><td></td><td>discovered from S1222</td><td class="status">—</td></tr>
 <tr class="open"><td>141</td><td>S1428</td><td>fail the round check when a slice&#x27;s implementer Check path does not exist after implementation</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>142</td><td>S1429</td><td>skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer</td><td></td><td>-</td><td></td><td>Duplicate of the landed S1452 (adj 1422).</td><td class="status">retired</td></tr>

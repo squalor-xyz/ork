@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2188 items · — 435 · done 1187 · retired 566
+2188 items · — 434 · done 1188 · retired 566
 
 ## v1.6
 
@@ -190,7 +190,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 136 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | done |
 | 137 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  | Duplicate of S1388 (adj 1400, Jon 2026-12-27) | retired |
 | 138 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122 | retired |
-| 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | — |
+| 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | done |
 | 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
 | 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
 | 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  | Duplicate of the landed S1452 (adj 1422). | retired |

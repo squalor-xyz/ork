@@ -70368,10 +70368,25 @@
       "id": "S1423",
       "title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
       "short_title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f54bc344-b39a-4021-a197-7ff7db2bf55f",
+          "kind": "",
+          "text": "**2026-12-28** — A cited file or dir inside a cited dir copies without failing the round, and the directory and subdirectory copies are named once each; this round also adds the owner-approved .git directory to TestDaemonRetryRelandsCommittedRun, and the full suite is 7503 passed with the one sandbox-environment failure in internal/daemon (TestClaudeRoundEnvSetsTMPDIR/inherit).",
+          "created_at": "2026-12-28T18:47:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -70389,7 +70404,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

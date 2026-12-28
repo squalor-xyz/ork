@@ -20551,3 +20551,8 @@
 {"when": "2026-12-28T17:41:15Z", "item": "S2178", "action": "status", "from": "started", "to": "done", "note": "The spec check accepts a Check path below a Files folder that the slice creates, and still flags a missing path below a folder that already exists or is not under the named folder.", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "add", "from": "", "to": "open", "note": "CI failed: macOS nightly on c91d90b"}
 {"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52347", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:46:09Z", "item": "S1423", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:03:48Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:11:43Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:47:56Z", "item": "S1423", "action": "note", "from": "", "to": "", "note": "A cited file or dir inside a cited dir copies without failin", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:47:57Z", "item": "S1423", "action": "status", "from": "started", "to": "done", "note": "A cited file or dir inside a cited dir copies without failing the round, and the directory and subdirectory copies are named once each; this round also adds the owner-approved .git directory to TestDaemonRetryRelandsCommittedRun, and the full suite is 7503 passed with the one sandbox-environment failure in internal/daemon (TestClaudeRoundEnvSetsTMPDIR/inherit).", "by": "Jon Robbins"}

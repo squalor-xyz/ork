@@ -18,8 +18,8 @@ const citedSource = "def ids():\n    return 1\n"
 
 const citedIntro = "ork copied these files the slice cites into your temp directory before this round (adj 1079). Read the copy, not the original; the copy is read-only. Line anchors in the slice apply to the copy."
 
-// citedSlice makes sib/ids.py, sib/more.py and docs/x.md beside the harness
-// project, and answers `slicer show` with a slice that cites words in
+// citedSlice makes sib/ids.py, sib/more.py and docs/x.md, and an empty dir
+// empty, beside the harness project, and answers `slicer show` with a slice that cites words in
 // backticks. It puts the dir that holds the project in *beside.
 func citedSlice(t *testing.T, beside *string, words ...string) func(*harnessOpts) {
 	t.Helper()
@@ -35,6 +35,7 @@ func citedSlice(t *testing.T, beside *string, words ...string) func(*harnessOpts
 					t.Fatal(err)
 				}
 			}
+			citedMkdir(t, filepath.Join(*beside, "empty"))
 			raw := pathsSliceJSON(t, [2]string{"Why", spans(words...)})
 			return []clitest.Route{
 				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: raw},
@@ -155,19 +156,18 @@ func TestCitedCopyGoesToEveryVendor(t *testing.T) {
 	}
 }
 
-func TestCitedDirIsNotCopied(t *testing.T) {
+// A cited dir is copied file by file, and the brief names it on one line (S1423, adj 1402).
+func TestCitedDirIsCopied(t *testing.T) {
 	var beside string
 	h := newHarness(t, citedSlice(t, &beside, "../docs", "../sib/ids.py"))
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	req := h.runner.requests()[0]
-	orig := filepath.Join(beside, "sib", "ids.py")
-	want := citedIntro + "\n\n- " + orig + ": " + copyPath(req.TMPDir, orig)
+	dir, orig := filepath.Join(beside, "docs"), filepath.Join(beside, "sib", "ids.py")
+	want := citedIntro + "\n\n- " + dir + ": " + copyPath(req.TMPDir, dir) + "\n- " + orig + ": " + copyPath(req.TMPDir, orig)
 	if got, _ := citedCopiesSection(req.Brief); got != want {
-		t.Errorf("section %q, want only the file: %q", got, want)
+		t.Errorf("section %q, want %q", got, want)
 	}
-	if _, err := os.Lstat(copyPath(req.TMPDir, filepath.Join(beside, "docs"))); !os.IsNotExist(err) {
-		t.Errorf("the cited dir was copied: %v", err)
-	}
+	requireCopy(t, req, filepath.Join(dir, "x.md"), citedSource)
 }
 
 // A later attempt of the round reuses the temp dir and replaces the 0444 copy.
@@ -228,8 +228,8 @@ func TestCitedCopyEveryRoundRole(t *testing.T) {
 // ork:passes-on-base
 func TestNoCitedFileNoSection(t *testing.T) {
 	var beside string
-	// A cited dir is granted but is no file.
-	h := newHarness(t, citedSlice(t, &beside, "../docs"))
+	// A cited dir is granted but holds no regular file.
+	h := newHarness(t, citedSlice(t, &beside, "../empty"))
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, req := range h.runner.requests() {
 		if _, found := citedCopiesSection(req.Brief); found {
@@ -241,8 +241,61 @@ func TestNoCitedFileNoSection(t *testing.T) {
 	}
 }
 
+// The regular files under a cited dir are copied, at any depth. A link inside
+// it is never followed, and a dir with no regular file gives no copy. A file or
+// dir cited inside a cited dir is copied again to the same place.
+func TestStageCitedCopiesCopiesDirFiles(t *testing.T) {
+	dir, tmpDir := t.TempDir(), t.TempDir()
+	write := func(path, body string) {
+		t.Helper()
+		citedMkdir(t, filepath.Dir(path))
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d := filepath.Join(dir, "d")
+	write(filepath.Join(d, "a.md"), "a\n")
+	write(filepath.Join(d, "sub", "b.md"), "b\n")
+	citedMkdir(t, filepath.Join(d, "e"))
+	outside, outsideDir := filepath.Join(dir, "outside.md"), filepath.Join(dir, "outdir")
+	write(outside, "keep\n")
+	write(filepath.Join(outsideDir, "victim.md"), "keep\n")
+	if err := os.Symlink(outside, filepath.Join(d, "l.md")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outsideDir, filepath.Join(d, "ls")); err != nil {
+		t.Fatal(err)
+	}
+	dl, empty := filepath.Join(dir, "dl"), filepath.Join(dir, "empty")
+	if err := os.Symlink(d, dl); err != nil {
+		t.Fatal(err)
+	}
+	citedMkdir(t, empty)
+	// A file and a subdir of d are cited too: each is copied again to the same place.
+	a, sub := filepath.Join(d, "a.md"), filepath.Join(d, "sub")
+	got, err := stageCitedCopies(tmpDir, []string{empty, dl, d, a, sub})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []citedCopy{{d, copyPath(tmpDir, d)}, {a, copyPath(tmpDir, a)}, {sub, copyPath(tmpDir, sub)}, {dl, copyPath(tmpDir, dl)}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("copies %q, want %q", got, want)
+	}
+	for _, c := range []string{d, dl} {
+		req := Request{TMPDir: tmpDir}
+		requireCopy(t, req, filepath.Join(c, "a.md"), "a\n")
+		requireCopy(t, req, filepath.Join(c, "sub", "b.md"), "b\n")
+		for _, rel := range []string{"l.md", filepath.Join("ls", "victim.md")} {
+			if _, err := os.Lstat(copyPath(tmpDir, filepath.Join(c, rel))); !os.IsNotExist(err) {
+				t.Errorf("%s: a link inside the cited dir was followed: %v", filepath.Join(c, rel), err)
+			}
+		}
+	}
+}
+
 // A linked file is copied as a plain file with the target's bytes, a linked or
-// plain dir is skipped, and the copies come back sorted by original.
+// plain dir with no regular file gives no copy, and the copies come back sorted
+// by original.
 func TestStageCitedCopiesResolvesAndSorts(t *testing.T) {
 	dir, tmpDir := t.TempDir(), t.TempDir()
 	file := citedFile(t, filepath.Join(dir, "b.md"))
