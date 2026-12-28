@@ -20672,3 +20672,7 @@
 {"when": "2026-12-28T21:35:47Z", "item": "S2181", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T21:45:10Z", "item": "S2181", "action": "note", "from": "", "to": "", "note": "wave spec-ahead now drops list items with HasSlice false bef", "by": "Jon Robbins"}
 {"when": "2026-12-28T21:45:11Z", "item": "S2181", "action": "status", "from": "started", "to": "done", "note": "wave spec-ahead now drops list items with HasSlice false before SpecAheadPick, so a no-slice-file row ahead of a real one no longer consumes the batch; TestWaveSpecAheadSkipsARowWithNoSliceFile guards it and go test ./internal/cli passes", "by": "Jon Robbins"}
+{"when": "2026-12-28T21:36:04Z", "item": "S2199", "action": "add", "from": "", "to": "open", "note": "Do not fast-forward a chain's worktree to main before its second and later slivers"}
+{"when": "2026-12-28T21:36:04Z", "item": "S2199", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T21:36:05Z", "item": "S2200", "action": "add", "from": "", "to": "open", "note": "Flaky CI: give the lively-role watchdog tests a 1 s silence limit"}
+{"when": "2026-12-28T21:36:05Z", "item": "S2200", "action": "promote", "from": "", "to": "", "note": ""}
