@@ -1,0 +1,39 @@
+{
+  "id": "S2205",
+  "title": "Keep `pass in progress` on a project between its refill and the shared spec-ahead step",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 2 of ork run ork-20261228-212122-32a22760 for S2186 (discovered from S2186):\n\nKeep `pass in progress` on a project between its refill and the shared spec-ahead step\n`internal/daemon/auto.go:244` clears a project's mark after its own refill, and line 255 sets it again after every project's refill. With several auto-on projects, the first one reads as finished while the others refill, then goes back to in progress. CONFIRMED by code trace, not seen live. S2185 asks for the delete in the first loop so the S1929 tests stay true, so this slice should not change it. The follow-up would clear the mark only in the second loop and update those tests.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

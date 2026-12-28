@@ -1,0 +1,39 @@
+{
+  "id": "S2202",
+  "title": "Say when `ork wave spec-ahead` leaves out rows with no slice file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261228-212122-32a22760 for S2186 (discovered from S2186):\n\nSay when `ork wave spec-ahead` leaves out rows with no slice file\n`internal/cli/wave.go:310` drops those rows silently. When they are all that is left, `wave.go:318` prints `spec-ahead: no unspecced open slice to draft`, although the autopilot would promote and draft them. The S2171 spec counts 18 of 19 unplaced ork items in that state. Rows with no slice file were not picked before this diff either. Suggested text: `spec-ahead: no open slice with a slice file to draft; N rows need slicer promote`.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

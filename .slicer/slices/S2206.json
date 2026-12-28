@@ -1,0 +1,39 @@
+{
+  "id": "S2206",
+  "title": "ork spec draft run by hand gives the drafter the decided draft questions of the slice, as an autopilot redraft does",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "When autopilot has redrafted a slice once from a decided question and the draft still does not apply, it skips the slice with \"redrafted once from adj N; run ork spec draft ID\". That command does not pass the decided question to the drafter: only the autopilot sets `SpecDraftParams.decided` (`internal/daemon/specdraft.go`, `internal/daemon/specahead.go`). The drafter then asks the same question again, often under a new key.\n\nEvidence: adj 1440 decided the marker line for S1461 on 2026-12-28. `ork spec draft ork S1461 --apply --check` at 18:14 EST the same day asked it again as `speccheck.added-role-marker`, and applied nothing.\n\nWanted: `specDraft` collects the item's decided draft questions itself for every caller, as `specAhead` does now, so a draft run by hand follows them too."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
