@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,27 +12,27 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nBug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch.\n\nEvidence: S59, S60, S61 (slivers of S16 in slicer-go) could not be launched through ork run; slicer show S59 --json --lean carries the parent under fields, no top-level parent key."
+      "body": "No chain of slivers can start. ork reads two parts of slicer's output wrongly, and the test fakes print the shape ork expects, so the tests pass.\n\n1. slicer prints the parent of a sliver at `fields.parent` in the output of `slicer show` and `slicer list`. ork reads a top-level `parent` key (`Item` in `internal/slicercli/types.go`), which slicer does not print. So `planRun` treats each sliver as one with no parent (S1792), and plans its own worktree for it.\n2. `slicer deps` lists the open slivers of a parent in `blocked_by` of that parent. `blockedItems` (`internal/daemon/runs.go`) then refuses the parent, even when the call is to run those slivers.\n\nEvidence:\n- slicer-go, first report: S59, S60 and S61 (slivers of S16) could not be launched through ork run; `slicer show S59 --json --lean` has the parent under fields.\n- ork, 2026-12-28: ork carved S2171 into S2180-S2186. The next call, `ork run ork S2171 --slivers`, warned that S2180 \"is a sliver with no parent in slicer\", and its spec check was refused with \"S2171 waits on S2180 ... (not done); land S2180, S2181 ... first\"."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/slicercli/types.go` (`Fields`, `fieldKeys`, `Item`)\n- `internal/slicercli/slicercli_test.go` (new test below)\n- `internal/daemon/runs.go` (`planRun`, `blockedItems`, `startWave`)\n- `internal/daemon/speccheck.go` (`SpecCheckParams`, `specCheck`)\n- `internal/daemon/sliver_test.go` (`sliverRoutes` and the new tests below)\n- `internal/daemon/wave_test.go` (the direct call of `blockedItems`)\n- `internal/engine/refile.go` (the two readers of the parent)\n- `internal/cli/wave.go` (`specCheck`)\n- `docs/design.md` (the paragraph on sliver chains)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestItemReadsItsParentFromFields (`internal/slicercli/slicercli_test.go`): an item decoded from JSON with the parent S1 under `fields` and no top-level parent has `ParentID()` S1. An item with only the top-level key has the same result. An item with neither has an empty one.\n- In `internal/daemon/sliver_test.go`, change `sliverRoutes` so that show and list print the parent under `fields`, as slicer does, and not at the top level. TestSliverPlansWithItsParentLink and TestSliverRunsInTheParentWorktree then fail before the code.\n- TestSpecCheckOfAChainIgnoresItsOwnSlivers (`internal/daemon/sliver_test.go`): the deps route of S1 prints S1a and S1b in `blocked_by`.\n  - A spec check of S1 that names S1 in its new `slivers` list is not refused.\n  - The same check with S9 also in `blocked_by` is refused, and the message names S9 and neither S1a nor S1b.\n  - A check of S1 that does not ask for the chain, with a cloud implementer, is still refused and names S1a."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/slicercli/types.go`, add `Parent string` with the JSON key `parent` to `Fields`, and add the key to `fieldKeys`. Add a method `ParentID() string` on `Item` that returns the parent in `Fields` and falls back to the top-level one, as `Fields.Target` does for the release target. Do not add an `UnmarshalJSON` to `Item`: `Detail` embeds it and would inherit it.\n2. Read the parent through `ParentID()` in `planRun` (`internal/daemon/runs.go`) and in both places of `internal/engine/refile.go`.\n3. Add `Slivers []string` with the JSON key `slivers,omitempty` to `SpecCheckParams`: the items to run as a chain of their slivers. In `internal/cli/wave.go`, `specCheck` fills it with the items whose `RunParams` set `Slivers`.\n4. Change `blockedItems` to take `[]RunParams` in place of the ids. `startWave` passes its items. `specCheck` builds one per item with its project, id, lineup and whether the item is in the `Slivers` list. The seen test and the order of the ids stay as they are.\n5. In `blockedItems`, for an item with a non-empty `BlockedBy`, call `planRun` with its params. When that gives a plan with slivers, or a plan that will carve, read the children with `ListChildren` and remove their ids from `BlockedBy`. When `planRun` or `ListChildren` fails, leave `BlockedBy` as it is. An item with no blockers makes no extra call.\n6. In `docs/design.md`, extend the paragraph on sliver chains to say that the open slivers of a parent do not block the start of their own chain, and still block a whole run of the parent. Mark it *proposed* (S1475). Change an existing line or rewrap the paragraph."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a parent whose slivers are filed starts as one chain in the parent's worktree, with no warning about a missing parent; another unfinished blocker still refuses it; a whole run of a parent with open slivers is still refused.\n\n- `go test ./internal/slicercli -run TestItemReadsItsParentFromFields -v` exits 0\n- `go test ./internal/daemon -run 'TestSliver|TestSpecCheckOfAChainIgnoresItsOwnSlivers' -v` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit."
     }
   ],
   "notes": []

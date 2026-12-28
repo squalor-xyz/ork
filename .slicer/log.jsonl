@@ -20516,3 +20516,20 @@
 {"when": "2026-12-28T16:46:01Z", "item": "S2185", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "add", "from": "", "to": "open", "note": "Document the new spec-ahead behavior and add the changelog entry"}
 {"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:47:06Z", "item": "S2182", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:47:06Z", "item": "S2184", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:47:07Z", "item": "S2187", "action": "add", "from": "", "to": "open", "note": "Give the carve role the spec check's findings, so the slivers cover them"}
+{"when": "2026-12-28T16:47:07Z", "item": "S2187", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:47:07Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:47:08Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:47:08Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:47:09Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:47:09Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:47:10Z", "item": "S2187", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-28T16:48:55Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:48:55Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:48:55Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-28T16:48:57Z", "item": "S1475", "action": "set", "from": "", "to": "", "note": "size -→S; importance 2→3; urgency 2→3; effort -→2"}
