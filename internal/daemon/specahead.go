@@ -429,6 +429,79 @@ func (d *Daemon) specAheadPicks(ctx context.Context, proj registry.Project, buff
 	return out, nil
 }
 
+// specAheadResult is one project's outcome of a shared spec-ahead pass.
+type specAheadResult struct {
+	drafted []string
+	skipped []AutoSkip
+	err     error
+}
+
+// specAheadShare drafts picks round-robin over several projects (S2184): each
+// project takes its first pick in turn, starting after the project named
+// after, and a skip does not use up a turn. It returns the last project that
+// drafted, or after when none did.
+func (d *Daemon) specAheadShare(ctx context.Context, projects []registry.Project, after string, batch int) (results map[string]specAheadResult, last string) {
+	results = map[string]specAheadResult{}
+	picks := make([][]slicercli.Item, len(projects))
+	for i, proj := range projects {
+		p, err := d.specAheadPicks(ctx, proj, proj.SpecAheadBufferOr(), batch)
+		picks[i] = p
+		if err != nil {
+			results[proj.Name] = specAheadResult{err: err}
+		}
+	}
+	next := make([]int, len(projects))
+	start := 0
+	for i, proj := range projects {
+		if proj.Name == after {
+			start = (i + 1) % len(projects)
+			break
+		}
+	}
+	last = after
+	for {
+		any := false
+		for k := range len(projects) {
+			i := (start + k) % len(projects)
+			if next[i] >= len(picks[i]) {
+				continue
+			}
+			any = true
+			for next[i] < len(picks[i]) {
+				drafted, skip, full, err := d.specAheadOne(ctx, projects[i], picks[i][next[i]])
+				next[i]++
+				if err != nil {
+					r := results[projects[i].Name]
+					r.err = err
+					results[projects[i].Name] = r
+					next[i] = len(picks[i])
+					break
+				}
+				if full {
+					return results, last
+				}
+				if drafted {
+					r := results[projects[i].Name]
+					r.drafted = append(r.drafted, picks[i][next[i]-1].ID)
+					results[projects[i].Name] = r
+					last = projects[i].Name
+					break
+				}
+				if skip != nil {
+					r := results[projects[i].Name]
+					r.skipped = append(r.skipped, *skip)
+					results[projects[i].Name] = r
+					continue
+				}
+				break
+			}
+		}
+		if !any {
+			return results, last
+		}
+	}
+}
+
 func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item slicercli.Item) (drafted bool, skip *AutoSkip, full bool, err error) {
 	id := item.ID
 	deps := d.runDeps(proj)

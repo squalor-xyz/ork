@@ -93,7 +93,8 @@ func TestSpecAheadPick(t *testing.T) {
 }
 
 func TestSpecAheadOneDraftsOnlyItsItem(t *testing.T) {
-	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"))
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
 	picks, err := rig.d.specAheadPicks(context.Background(), proj, 8, 5)
 	if err != nil {
 		t.Fatal(err)
@@ -171,7 +172,8 @@ func TestSpecAheadCountsOnlyPlacedSlices(t *testing.T) {
 }
 
 func TestSpecAheadDraftsWhenBelowBuffer(t *testing.T) {
-	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"))
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
 	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
 	if err != nil {
 		t.Fatal(err)
@@ -1321,5 +1323,95 @@ func TestSpecDraftApprovalIsNotCommitted(t *testing.T) {
 	}
 	if left := aheadUntracked(t, P); left != ".slicer/render/slices/S1.md\n.slicer/slices/S1.json" {
 		t.Errorf("untracked %q, want S1's files", left)
+	}
+}
+
+// shareProjects makes three projects named a, b and c from proj, each with its
+// own temp path holding internal/a.go, and saves them in the registry.
+func shareProjects(t *testing.T, rig *specRig, proj registry.Project) []registry.Project {
+	t.Helper()
+	var projects []registry.Project
+	for _, name := range []string{"a", "b", "c"} {
+		p := proj
+		p.Name = name
+		p.Path = t.TempDir()
+		if err := os.MkdirAll(filepath.Join(p.Path, "internal"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(p.Path, "internal", "a.go"), []byte("package internal\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		projects = append(projects, p)
+	}
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	return projects
+}
+
+func noteRoots(t *testing.T, rig *specRig, projects []registry.Project) []string {
+	t.Helper()
+	byPath := map[string]string{}
+	for _, p := range projects {
+		byPath[p.Path] = p.Name
+	}
+	var out []string
+	for _, args := range rig.notes() {
+		for i := 0; i+1 < len(args); i++ {
+			if args[i] == "--root" {
+				out = append(out, byPath[args[i+1]])
+			}
+		}
+	}
+	return out
+}
+
+func TestSpecAheadShareTakesTurns(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	results, last := rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "a", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("draft order %v, want %v", got, want)
+	}
+	if last != "c" {
+		t.Errorf("last %q, want c", last)
+	}
+	for _, p := range projects {
+		if results[p.Name].err != nil || len(results[p.Name].drafted) != 2 {
+			t.Errorf("%s result %+v, want 2 drafted and no error", p.Name, results[p.Name])
+		}
+	}
+
+	rig, proj = aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects = shareProjects(t, rig, proj)
+	results, last = rig.d.specAheadShare(context.Background(), projects, "a", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"b", "c", "a", "b", "c", "a"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("after a: draft order %v, want %v", got, want)
+	}
+	if last != "a" {
+		t.Errorf("after a: last %q, want a", last)
+	}
+
+	rig, proj = aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")},
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s1-draft", "--json"}, Prefix: true, Stdout: adjRecordCheck("open", 42, "autopilot.s1-draft")},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s1-draft-2", "--json"}, Prefix: true, Stdout: adjNoRecord},
+		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s2-draft", "--json"}, Prefix: true, Stdout: adjNoRecord},
+	)
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	projects = shareProjects(t, rig, proj)
+	projects[0].Adj = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	results, _ = rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("skipped case: draft order %v, want %v", got, want)
+	}
+	if got := results["a"].skipped; len(got) != 1 || got[0].Item != "S1" {
+		t.Errorf("a skipped %+v, want S1", got)
 	}
 }
