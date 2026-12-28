@@ -49,6 +49,21 @@ func TestParseCarveTakesThePathFromAFilesBullet(t *testing.T) {
 	if want := []string{"internal/c.go"}; !reflect.DeepEqual(got[1].Files, want) {
 		t.Errorf("files %q, want %q", got[1].Files, want)
 	}
+	// A role that lists several ranges leaves a path slicer cannot read: the
+	// list is cut off, so the path alone is filed.
+	for _, tc := range []struct{ bullet, want string }{
+		{"`a/b.go:30-46,185-290`", "a/b.go"},
+		{"`a/b.go`:30-46,185-290", "a/b.go"},
+		{"a/b.go:30-46,185-290", "a/b.go"},
+		{"`a/b.go:30-46`", "a/b.go:30-46"},
+		{"`a/b.go:12`", "a/b.go:12"},
+	} {
+		text := "## Slivers\n\n### 1. Span\n\nFiles:\n- " + tc.bullet + "\n\nFailing tests:\n- t\n\nCheck:\n- c\n\n## Owner needed\nnone\n"
+		got, err := ParseCarve(text)
+		if err != nil || len(got) != 1 || !reflect.DeepEqual(got[0].Files, []string{tc.want}) {
+			t.Errorf("bullet %s: got %+v, %v; want files %q", tc.bullet, got, err, tc.want)
+		}
+	}
 }
 
 func TestParseCarveRefusesAReportThatBreaksTheShape(t *testing.T) {
