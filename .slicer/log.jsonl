@@ -20556,3 +20556,11 @@
 {"when": "2026-12-28T18:01:11Z", "item": "S1447", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
 {"when": "2026-12-28T18:01:11Z", "item": "S1437", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
 {"when": "2026-12-28T18:01:11Z", "item": "S1448", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1433)"}
+{"when": "2026-12-28T18:01:32Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "Cause: not a test failure. GitHub never gave the job a macOS", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:01:38Z", "item": "S2185", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "add", "from": "", "to": "open", "note": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "promote", "from": "", "to": "", "note": ""}

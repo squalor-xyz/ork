@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2189,
+  "next_id": 2190,
   "preamble": "",
   "passes": [
     {
@@ -99783,6 +99783,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "349c0b09-0bcc-4532-8b26-a025bf7fe20a",
+          "kind": "",
+          "text": "**2026-12-28** — Cause: not a test failure. GitHub never gave the job a macOS arm64 runner (\"The job was not acquired by Runner of type hosted even after multiple attempts\"), so no step ran. The nightlies of 2026-12-24 and 2026-12-26 failed the same way. Fix the filing: ork should not file a CI-failure slice for a run whose jobs never started.",
+          "created_at": "2026-12-28T18:01:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -99802,6 +99816,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2189",
+      "title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
+      "short_title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2171",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

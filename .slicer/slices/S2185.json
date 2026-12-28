@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/auto.go:30-46,185-290`\n- `internal/daemon/specahead_test.go`"
+      "body": "- `internal/daemon/auto.go:30-46`\n- `internal/daemon/auto.go:185-290`\n- `internal/daemon/specahead_test.go`"
     },
     {
       "heading": "Failing tests",
