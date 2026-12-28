@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2188 items · — 435 · done 1187 · retired 566
+2188 items · — 430 · done 1187 · retired 571
 
 ## v1.6
 
@@ -198,7 +198,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch |  | - |  | discovered from S1421 | — |
-| 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  |  | — |
+| 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
 | 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | — |
 | 149 | [S1439](slices/S1439.md) | Restate the design.md S1417 sentence as decided rather than *Proposed* |  | 1 |  | discovered from S1417 | — |
 | 150 | [S1440](slices/S1440.md) | allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run |  | - |  | adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main | retired |
@@ -206,10 +206,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 152 | [S1442](slices/S1442.md) | Show `slicer_check_command` in the TUI settings view |  | 1 |  | discovered from S1197 | — |
 | 153 | [S1443](slices/S1443.md) | Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied |  | - |  | discovered from S1270 | — |
 | 154 | [S1444](slices/S1444.md) | allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round |  | - |  | Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check | retired |
-| 155 | [S1445](slices/S1445.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script |  | - |  | discovered from S1283 | — |
-| 156 | [S1446](slices/S1446.md) | In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage |  | - |  |  | — |
-| 157 | [S1447](slices/S1447.md) | when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them |  | - |  |  | — |
-| 158 | [S1448](slices/S1448.md) | stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change |  | - |  | discovered from S1275 | — |
+| 155 | [S1445](slices/S1445.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script |  | - |  | Already delivered by S1766 (adj 1430) · discovered from S1283 | retired |
+| 156 | [S1446](slices/S1446.md) | In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage |  | - |  | Duplicate of S1433 (adj 1431) | retired |
+| 157 | [S1447](slices/S1447.md) | when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
+| 158 | [S1448](slices/S1448.md) | stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change |  | - |  | Duplicate of S1452 (adj 1433) · discovered from S1275 | retired |
 | 159 | [S1450](slices/S1450.md) | before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty |  | - |  | discovered from S1284 | — |
 | 160 | [S1451](slices/S1451.md) | before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1061 | retired |
 | 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | — |
