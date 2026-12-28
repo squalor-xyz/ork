@@ -716,8 +716,8 @@ func (e *Engine) checks(ctx context.Context) error {
 		next = runrec.StateGate // no reviewer, UI pass or architect (adj 1064)
 	case batchedLast(rec) && gateFailedSinceReview(rec):
 		next = runrec.StateReview // the fix is reviewed and gated again (adj 1065)
-	case e.oneFindingSinceReview(rec):
-		next = runrec.StateReview // the review brings back the other findings (adj 1098)
+	case e.localFixSinceReview(rec):
+		next = runrec.StateReview // the review runs again after a local fix round (adj 1098)
 	}
 	return e.run.Update(func(r *runrec.Record) { r.State = next })
 }
@@ -1658,30 +1658,23 @@ func (e *Engine) review(ctx context.Context) error {
 	rev := triaged(triage(revText, true))
 	uiFile, uiText := e.roundReport(rec, RoleUI)
 	ui := triaged(triage(uiText, true))
-	// S1226, adj 1085, adj 1088: a claude-local or codex-local implementer takes
-	// one finding a round, the reviewer's first. ork keeps no queue: the next
-	// review brings back the rest.
-	total := len(rev.FixItems) + len(ui.FixItems)
+	// S1226, adj 1085, adj 1088, adj 1435: a claude-local or codex-local
+	// implementer takes every finding of the round, as a cloud one does. A
+	// round that took more than one finding ends with localFixNote, and the
+	// review runs again after it (adj 1098).
+	total := rev.FindingCount() + ui.FindingCount()
 	vendor := ""
 	if rows, i := rec.Lineup[RoleImplementer], currentEntry(rec, RoleImplementer, rec.Round); i < len(rows) {
 		vendor = rows[i].Vendor
 	}
+	localNote := localFixVendor(vendor) && total > 1
 	switch {
 	case rev.Fix == "" && ui.Fix == "":
 		if rec.RefutedClaim != "" {
 			return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: revFile})
 		}
 		return e.run.Update(func(rr *runrec.Record) { rr.State = e.beforeGate(rec) })
-	case total > 1 && oneFindingVendor(vendor):
-		// The first tagged finding goes ahead of untagged prose, such as an
-		// intro line (adj 1099).
-		from, item := firstFixItem(rev, ui)
-		head, file := "Reviewer report", revFile
-		if from == ui {
-			head, file = "UI pass report", uiFile
-		}
-		return e.fixFindings(ctx, rec.Round, fmt.Sprintf("### %s (%s)\n\n%s\n\nFinding 1 of %d %s\n", head, strings.TrimSuffix(file, ".md"), item, total, oneFindingNote))
-	case ui.Fix == "" && !rev.Tagged:
+	case ui.Fix == "" && !rev.Tagged && !localNote:
 		return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: revFile})
 	}
 	// The findings of both reports reach the implementer in one fix round. A
@@ -1692,6 +1685,9 @@ func (e *Engine) review(ctx context.Context) error {
 	}
 	if ui.Fix != "" {
 		fmt.Fprintf(&b, "### UI pass report (%s)\n\n%s\n", strings.TrimSuffix(uiFile, ".md"), strings.TrimSpace(fixBody(ui, uiText)))
+	}
+	if localNote {
+		return e.fixFindings(ctx, rec.Round, strings.TrimRight(b.String(), "\n")+"\n\n"+localFixNote+"\n")
 	}
 	return e.fixFindings(ctx, rec.Round, b.String())
 }
@@ -1708,25 +1704,32 @@ func (e *Engine) fixFindings(ctx context.Context, round int, body string) error 
 
 func findingsFile(round int) string { return fmt.Sprintf("findings-%d.md", round) }
 
-// oneFindingNote ends the findings file of a round that took one finding of
-// several, after "Finding 1 of T " (S1226; adj 1085).
-const oneFindingNote = "(adj 1085): fix this one only. The reviewer reviews the whole diff again after this round."
+// localFixNote ends the findings file of a claude-local or codex-local fix
+// round that took more than one finding (adj 1435).
+const localFixNote = "Fix every finding above (adj 1435). The reviewer reviews the whole diff again after this round."
 
-// oneFindingVendor says the implementer's fix round takes one review finding
-// (adj 1085, adj 1088).
-func oneFindingVendor(vendor string) bool {
+// oneFindingLegacyNote ends the findings file of the one-finding round that
+// adj 1085 made (S1226). It is read only, so a run in such a round when the
+// daemon restarts is still reviewed again.
+const oneFindingLegacyNote = "(adj 1085): fix this one only. The reviewer reviews the whole diff again after this round."
+
+// localFixVendor says the implementer's fix round is one of the local ones
+// that takes all its review findings and ends with localFixNote when there are
+// more than one (adj 1085, adj 1088, adj 1435).
+func localFixVendor(vendor string) bool {
 	return vendor == "claude-local" || vendor == "codex-local"
 }
 
-// oneFindingSinceReview reports a fix round that took one finding of several
-// and that no reviewer has finished a round after (S1226; adj 1098). The newest
-// finished review's findings file ends with ork's note when it was split, so a
-// red check round in between, or a restart, does not lose it.
-func (e *Engine) oneFindingSinceReview(rec runrec.Record) bool {
+// localFixSinceReview reports a fix round that took more than one finding and
+// that no reviewer has finished a round after (S1226; adj 1098). The newest
+// finished review's findings file ends with the note when it was such a round,
+// so a red check round in between, or a restart, does not lose it.
+func (e *Engine) localFixSinceReview(rec runrec.Record) bool {
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
 		if r := rec.Roles[i]; r.Role == RoleReviewer && r.Exit == string(ExitOK) {
 			b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), findingsFile(r.Round)))
-			return err == nil && strings.HasSuffix(string(b), oneFindingNote+"\n")
+			body := string(b)
+			return err == nil && (strings.HasSuffix(body, localFixNote+"\n") || strings.HasSuffix(body, oneFindingLegacyNote+"\n"))
 		}
 	}
 	return false

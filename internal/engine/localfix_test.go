@@ -3,6 +3,8 @@
 package engine
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -12,7 +14,11 @@ import (
 
 const threeFindings = "1. a.go:1 first finding.\n2. b.go:2 second finding.\n3. c.go:3 third finding."
 
-const oneOfThree = "Finding 1 of 3 (adj 1085): fix this one only. The reviewer reviews the whole diff again after this round."
+const twoFindings = "1. a.go:1 first finding.\n2. b.go:2 second finding."
+
+// allFindingsNote ends the findings file of a local fix round that took more
+// than one finding (adj 1435).
+const allFindingsNote = "Fix every finding above (adj 1435). The reviewer reviews the whole diff again after this round."
 
 func useImplementer(h *harness, vendor string) {
 	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: vendor, Model: "model"}}
@@ -51,20 +57,6 @@ func findingsOf(brief string) string {
 	return section[:min(len(section), 700)]
 }
 
-func requireOneFinding(t *testing.T, brief string) {
-	t.Helper()
-	for _, want := range []string{"## Review findings", "### Reviewer report (reviewer-1)\n\n1. a.go:1 first finding.\n\n" + oneOfThree} {
-		if !strings.Contains(brief, want) {
-			t.Errorf("fix round brief lacks %q:\n%s", want, findingsOf(brief))
-		}
-	}
-	for _, not := range []string{"second finding", "third finding"} {
-		if strings.Contains(brief, not) {
-			t.Errorf("fix round brief carries %q", not)
-		}
-	}
-}
-
 func requireAllFindings(t *testing.T, brief string) {
 	t.Helper()
 	for _, want := range []string{"## Review findings", "The reviewer's report is below.", "first finding", "second finding", "third finding"} {
@@ -77,14 +69,22 @@ func requireAllFindings(t *testing.T, brief string) {
 	}
 }
 
-func TestLocalImplementerFixRoundTakesOneFinding(t *testing.T) {
+func TestLocalImplementerFixRoundTakesAllFindings(t *testing.T) {
 	for _, tc := range []struct{ name, vendor string }{
-		{"TestLocalImplementerFixRoundTakesOneFinding", "claude-local"},
-		{"TestCodexLocalFixRoundTakesOneFinding", "codex-local"},
+		{"TestLocalImplementerFixRoundTakesAllFindings", "claude-local"},
+		{"TestCodexLocalFixRoundTakesAllFindings", "codex-local"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, brief := fixRoundBrief(t, tc.vendor, threeFindings)
-			requireOneFinding(t, brief)
+			for _, want := range []string{"## Review findings", "first finding", "second finding", "third finding"} {
+				if !strings.Contains(brief, want) {
+					t.Errorf("fix round brief lacks %q:\n%s", want, findingsOf(brief))
+				}
+			}
+			// The note is the last line of the findings, and the next section follows it.
+			if !strings.Contains(brief, allFindingsNote+"\n\n## ") {
+				t.Errorf("fix round brief does not end with the note:\n%s", findingsOf(brief))
+			}
 		})
 	}
 }
@@ -141,48 +141,6 @@ func localUIFixBrief(t *testing.T, reviewer, ui string) string {
 	return implementerBrief(t, h, 2)
 }
 
-func TestLocalImplementerUIAndReviewerFindingsTakeOne(t *testing.T) {
-	t.Run("the reviewer first", func(t *testing.T) {
-		// Both reports tag their findings, so the reviewer's goes first (adj 1099).
-		brief := localUIFixBrief(t, "- [fix] a.go:1 first finding.\n- [fix] b.go:2 second finding.", "- [fix] model.go:10 the hint clips")
-		want := "### Reviewer report (reviewer-1)\n\n- [fix] a.go:1 first finding.\n\n" + oneOfThree
-		if !strings.Contains(brief, want) {
-			t.Errorf("fix round brief lacks %q:\n%s", want, findingsOf(brief))
-		}
-		for _, not := range []string{"second finding", "the hint clips", "### UI pass report"} {
-			if strings.Contains(brief, not) {
-				t.Errorf("fix round brief carries %q", not)
-			}
-		}
-	})
-	t.Run("the UI pass alone", func(t *testing.T) {
-		brief := localUIFixBrief(t, "nothing", "- [fix] model.go:10 the hint clips\n- [fix] model.go:20 the title wraps")
-		want := "### UI pass report (ui-1)\n\n- [fix] model.go:10 the hint clips\n\nFinding 1 of 2 (adj 1085): fix this one only."
-		if !strings.Contains(brief, want) || strings.Contains(brief, "the title wraps") || strings.Contains(brief, "### Reviewer report") {
-			t.Errorf("fix round brief:\n%s", findingsOf(brief))
-		}
-	})
-}
-
-// The one finding is the first [fix] tagged one, not an untagged intro line
-// ahead of it (S1226; adj 1099).
-func TestLocalImplementerFixRoundPrefersATaggedFinding(t *testing.T) {
-	t.Run("an intro line before tagged items", func(t *testing.T) {
-		_, brief := fixRoundBrief(t, "claude-local", "Most severe first.\n\n- [fix] a.go:1 one\n- [fix] a.go:2 two")
-		want := "### Reviewer report (reviewer-1)\n\n- [fix] a.go:1 one\n\nFinding 1 of 3 (adj 1085): fix this one only."
-		if !strings.Contains(brief, want) || strings.Contains(brief, "Most severe first.") || strings.Contains(brief, "a.go:2") {
-			t.Errorf("fix round brief:\n%s", findingsOf(brief))
-		}
-	})
-	t.Run("a tagged UI finding before untagged reviewer text", func(t *testing.T) {
-		brief := localUIFixBrief(t, "1. a.go:1 first finding.\n2. b.go:2 second finding.", "- [fix] model.go:10 the hint clips")
-		want := "### UI pass report (ui-1)\n\n- [fix] model.go:10 the hint clips\n\nFinding 1 of 3 (adj 1085): fix this one only."
-		if !strings.Contains(brief, want) || strings.Contains(brief, "first finding") || strings.Contains(brief, "### Reviewer report") {
-			t.Errorf("fix round brief:\n%s", findingsOf(brief))
-		}
-	})
-}
-
 // A findings file that holds both reports whole is not a one-finding round.
 //
 // ork:passes-on-base
@@ -200,13 +158,59 @@ func TestCloudImplementerFixRoundWithAUIPassGoesToTheGate(t *testing.T) {
 	}
 }
 
-func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
-	two := "1. a.go:1 first finding.\n2. b.go:2 second finding."
+// Both reports' fix findings go in the one fix round (adj 1435).
+func TestLocalImplementerGetsReviewerAndUIFindings(t *testing.T) {
+	brief := localUIFixBrief(t, "- [fix] a.go:1 first finding.\n- [fix] b.go:2 second finding.", "- [fix] model.go:10 the hint clips")
+	for _, want := range []string{
+		"### Reviewer report (reviewer-1)\n\n(A) Correctness\n- [fix] a.go:1 first finding.\n- [fix] b.go:2 second finding.",
+		"### UI pass report (ui-1)\n\n(A) Correctness\n- [fix] model.go:10 the hint clips",
+	} {
+		if !strings.Contains(brief, want) {
+			t.Errorf("fix round brief lacks %q:\n%s", want, findingsOf(brief))
+		}
+	}
+}
 
+// The round's count of findings decides whether the review runs again (adj
+// 1435). Prose beside a [fix] finding is not a finding, so one [fix] finding
+// with an intro line goes to the gate. Untagged findings beside a tag of
+// another kind are findings, so two of them are reviewed again.
+func TestLocalImplementerCountsFixFindings(t *testing.T) {
+	for _, tc := range []struct {
+		name, findings string
+		want           []string
+	}{
+		{
+			name:     "an intro line beside one tagged finding",
+			findings: "Most severe first.\n\n- [fix] a.go:1 one",
+			want:     []string{"implementer-1", "reviewer-1", "implementer-2", "gate-2"},
+		},
+		{
+			name:     "two untagged findings beside a later tag",
+			findings: "1. a.go:1 first finding.\n2. b.go:2 second finding.\n\n- [later] Add a flag\n  Reason.",
+			want:     []string{"implementer-1", "reviewer-1", "implementer-2", "reviewer-2", "gate-2"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			useImplementer(h, "claude-local")
+			reviewerSays(h, findingsReview(tc.findings))
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if got := h.runner.roles(); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("role rounds %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// A fix round that took more than one finding goes back to review after green
+// checks, also after a red check round and before an architect. A round that
+// took one finding goes on as today.
+func TestLocalImplementerFixRoundIsReviewedAgain(t *testing.T) {
 	t.Run("with the UI pass, after a red check round", func(t *testing.T) {
 		h := uiHarness(t, tuiFiles)
 		useImplementer(h, "claude-local")
-		reviewerSays(h, findingsReview(two))
+		reviewerSays(h, findingsReview(twoFindings))
 		green := CheckOutput{OK: true, Output: "ok\n"}
 		red := CheckOutput{OK: false, Output: "FAIL one\n"}
 		// Round 2's check is red twice: ork retries a red check once.
@@ -223,6 +227,9 @@ func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("role rounds %v, want %v", got, want)
 		}
+		if brief := implementerBrief(t, h, 2); !strings.Contains(brief, "first finding") || !strings.Contains(brief, "second finding") {
+			t.Errorf("round 2 does not take both findings:\n%s", findingsOf(brief))
+		}
 		if brief := implementerBrief(t, h, 3); !strings.Contains(brief, "## Checks failed") {
 			t.Errorf("round 3 does not fix the checks")
 		}
@@ -233,7 +240,7 @@ func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
 		useImplementer(h, "claude-local")
 		h.runner.script = func(req Request, _ int) (Result, error) {
 			if req.Role == RoleReviewer {
-				findings := two
+				findings := twoFindings
 				if req.Round > 1 {
 					findings = "1. b.go:2 second finding."
 				}
@@ -246,6 +253,9 @@ func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
 		if got := h.runner.roles(); !reflect.DeepEqual(got, want) {
 			t.Errorf("role rounds %v, want %v", got, want)
 		}
+		if brief := implementerBrief(t, h, 2); !strings.Contains(brief, "first finding") || !strings.Contains(brief, "second finding") {
+			t.Errorf("round 2 does not take both findings:\n%s", findingsOf(brief))
+		}
 	})
 
 	t.Run("before the architect", func(t *testing.T) {
@@ -255,7 +265,7 @@ func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
 		h.runner.script = func(req Request, _ int) (Result, error) {
 			switch {
 			case req.Role == RoleReviewer && req.Round == 1:
-				return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview(two)}, nil
+				return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview(twoFindings)}, nil
 			case req.Role == RoleArchitect:
 				return Result{Exit: ExitOK, Session: "sess-architect", Report: "No change-now findings.\n\n## Owner needed\n\nnone\n"}, nil
 			}
@@ -266,5 +276,39 @@ func TestLocalImplementerOneFindingRoundIsReviewedAgain(t *testing.T) {
 		if got := h.runner.roles(); !reflect.DeepEqual(got, want) {
 			t.Errorf("role rounds %v, want %v", got, want)
 		}
+		if brief := implementerBrief(t, h, 2); !strings.Contains(brief, "first finding") || !strings.Contains(brief, "second finding") {
+			t.Errorf("round 2 does not take both findings:\n%s", findingsOf(brief))
+		}
 	})
+}
+
+// A findings file that ends with the note of the one-finding round of adj 1085
+// is still a round that took more than one finding, so the review runs again
+// (adj 1098). Without this, a run in such a round at a daemon restart goes on
+// to the gate.
+//
+// ork:passes-on-base
+func TestLocalImplementerOldNoteIsStillReviewed(t *testing.T) {
+	h := newHarness(t)
+	useImplementer(h, "claude-local")
+	reviewerSays(h, findingsReview(twoFindings))
+	e := h.start()
+	// The run's own record ends on reviewer round 2, which wrote no findings
+	// file; the check is about the round 1 review.
+	rec := runrec.Record{Roles: []runrec.RoleRecord{{Role: RoleReviewer, Round: 1, Exit: string(ExitOK)}}}
+	name := filepath.Join(e.run.Dir(), findingsFile(1))
+	for _, tc := range []struct {
+		name, body string
+		want       bool
+	}{
+		{"the adj 1085 note", "Finding 1 of 2 (adj 1085): fix this one only. The reviewer reviews the whole diff again after this round.\n", true},
+		{"no note", "1. a.go:1 first finding.\n", false},
+	} {
+		if err := os.WriteFile(name, []byte(tc.body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := e.localFixSinceReview(rec); got != tc.want {
+			t.Errorf("%s: review again = %v, want %v", tc.name, got, tc.want)
+		}
+	}
 }
