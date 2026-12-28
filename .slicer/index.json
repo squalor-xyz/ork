@@ -99400,10 +99400,25 @@
       "id": "S2176",
       "title": "Let spec-check and spec-draft roles run the slicer and adj commands that only read",
       "short_title": "Let spec-check and spec-draft roles run the slicer and adj commands that only read",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "167ce7ce-177a-4dc3-8d37-676a2a0f5c03",
+          "kind": "",
+          "text": "**2026-12-28** — the adj help forms are exact entries, one per command adj -h lists, so no adj write matches; the spec roles keep the read-only slicer and adj list; the full suite is green except one sandbox-environment test.",
+          "created_at": "2026-12-28T18:18:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99421,7 +99436,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

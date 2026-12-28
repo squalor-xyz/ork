@@ -365,6 +365,51 @@ func TestReadOnlyRolesGetReadOnlyMode(t *testing.T) {
 	}
 }
 
+// S2176, launch.spec-role-tracker-reads (adj 1427): a spec check and a spec
+// draft may run the slicer and adj commands that only read. No other read-only
+// role gains them, and no read-only role gains a command that writes.
+func TestSpecRolesGetTheTrackerReads(t *testing.T) {
+	reads := []string{
+		"slicer --help", "slicer --version", "slicer import --skeleton", "adj --help", "adj ai", "adj inbox",
+		"slicer status", "slicer stats --root /w", "slicer log S1", "slicer sections S1", "slicer next-id", "slicer plan-parallel S1",
+		"adj list", "adj context S1", "adj decide --help",
+	}
+	writes := []string{"slicer set S1 --size S", "slicer import x.md", "slicer next --render", "slicer config", "adj decide 1 x", "adj inbox -i", "adj decide 1 x --by Jon --why --help", "adj reject 1 --by Jon --why --help"}
+	matchesAny := func(list []string, command string) bool {
+		return slices.ContainsFunc(list, func(entry string) bool { return allowlistMatches(entry, command) })
+	}
+	for _, role := range []string{RoleSpecCheck, RoleSpecDraft} {
+		p, err := ResolvePermission(registry.Project{}, role)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, command := range reads {
+			if !matchesAny(p.Allow, command) {
+				t.Errorf("%s: %q is denied, want admitted", role, command)
+			}
+		}
+		for _, command := range writes {
+			if matchesAny(append(LocalReadOnlyAllowlist("/w"), p.Allow...), command) {
+				t.Errorf("%s: %q is admitted, want denied", role, command)
+			}
+		}
+	}
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI} {
+		p, err := ResolvePermission(registry.Project{}, role)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(p.Allow) != 0 {
+			t.Errorf("%s: allowlist %q, want none", role, p.Allow)
+		}
+		for _, command := range writes {
+			if matchesAny(LocalReadOnlyAllowlist("/w"), command) {
+				t.Errorf("%s: %q is admitted, want denied", role, command)
+			}
+		}
+	}
+}
+
 func TestResolvePermissionUnknownRoleListsTheRoles(t *testing.T) {
 	_, err := ResolvePermission(registry.Project{}, "bogus")
 	if err == nil {
@@ -573,7 +618,7 @@ func TestEveryRoleAllowlistHoldsOrkAPI(t *testing.T) {
 	if !slices.Contains(CloudUIAllowlist("/w"), "Bash(ork api *)") {
 		t.Fatal("CloudUIAllowlist lacks Bash(ork api *)")
 	}
-	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI} {
 		got, err := ResolvePermission(registry.Project{}, role)
 		if err != nil || !got.ReadOnly || len(got.Allow) != 0 {
 			t.Fatalf("%s: %+v, %v", role, got, err)

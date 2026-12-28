@@ -771,7 +771,7 @@ func TestSpecCheckRunsTheSpecCheckRowReadOnly(t *testing.T) {
 		t.Fatalf("%d role rounds, want one for the batch", len(reqs))
 	}
 	r := reqs[0]
-	if r.Vendor != "claude" || r.Model != "sonnet-spec" || r.Effort != "low" || !r.ReadOnly || len(r.Allowlist) != 0 {
+	if r.Vendor != "claude" || r.Model != "sonnet-spec" || r.Effort != "low" || !r.ReadOnly || !reflect.DeepEqual(r.Allowlist, engine.SpecTrackerReads()) {
 		t.Errorf("request: %+v", r)
 	}
 	if !strings.Contains(r.Brief, "S1, S2") {

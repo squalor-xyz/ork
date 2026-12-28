@@ -4463,7 +4463,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   without its filed slivers. A claude or claude-local spec check may run
   `slicer refs ID` and `slicer refs ID --root ROOT` for each slice it checks,
   and no other `slicer refs` form; `--fix` stays denied (S1121, S1781). It
-  may also run `git --version`, exactly, to confirm git is there (S1133).
+  may also run `git --version`, exactly, to confirm git is there (S1133), and
+  *proposed (S2176)* a claude or claude-local spec check and spec draft may run
+  the slicer and adj commands that only read, as (`internal/engine/perm.go`,
+  `SpecTrackerReads`) lists them: the help and version forms, `slicer status`,
+  `slicer stats`, `slicer log`, `slicer sections`, `slicer next-id`,
+  `slicer plan-parallel`, `slicer import --skeleton`, `adj list`, `adj context`,
+  `adj ai`, `adj inbox`, and `adj SUBCOMMAND --help` as one exact entry for each
+  command `adj -h` lists, so no adj write matches. `slicer next`, `slicer config`
+  and `slicer refs` beyond the forms above stay denied. The owner approved the list
+  (`launch.spec-role-tracker-reads`, adj 1427).
   Ork flags every live slice note recorded after the spec was last written
   (the newest slicer edit or promote). The check judges each flagged note
   against Implement and Failing tests, and Files and Check, asking the owner

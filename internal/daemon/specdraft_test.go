@@ -94,7 +94,7 @@ func TestSpecDraftWritesNothingBeforeApproval(t *testing.T) {
 		t.Fatalf("a draft made slicer edit calls: %v", edits)
 	}
 	reqs := rig.drafts
-	if len(reqs) != 1 || !reqs[0].ReadOnly || len(reqs[0].Allowlist) != 0 || reqs[0].Role != engine.RoleSpecDraft {
+	if len(reqs) != 1 || !reqs[0].ReadOnly || !reflect.DeepEqual(reqs[0].Allowlist, engine.SpecTrackerReads()) || reqs[0].Role != engine.RoleSpecDraft {
 		t.Fatalf("the draft role is read-only and runs once: %+v", reqs)
 	}
 	// The row is the spec check row (u11 names r16).
