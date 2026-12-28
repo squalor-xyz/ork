@@ -1,0 +1,39 @@
+{
+  "id": "S2195",
+  "title": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261228-165052-f9ca50d1 for S1475 (discovered from S1475):\n\nMake the refile and carve test fakes print a sliver's parent under fields, as slicer does\nWith `internal/engine/refile.go` reverted, `go test -run Refile ./internal/engine` still passes, because `internal/engine/refile_test.go:544` sets the top-level `Parent`. A regression there would refile a sliver without its parent and no test would fail. `internal/daemon/carve_test.go:49,78` also prints the old shape. Both files are outside this slice's Files.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

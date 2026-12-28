@@ -20577,3 +20577,15 @@
 {"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)"}
 {"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:23Z", "item": "S2193", "action": "add", "from": "", "to": "open", "note": "Name `--slivers` in the refusal of a parent with open slivers"}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:25Z", "item": "S2194", "action": "add", "from": "", "to": "open", "note": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local"}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "add", "from": "", "to": "open", "note": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:28Z", "item": "S2195", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:29Z", "item": "S2196", "action": "add", "from": "", "to": "open", "note": "Name or skip an unreadable file inside a cited directory instead of pausing the round"}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
