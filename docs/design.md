@@ -870,11 +870,11 @@ slice.
     implementer (the admitted implementer row's vendor is `claude-local`,
     `codex-local` or `grok-local`) cannot finish a slice above size S, so the
     spec check that runs before the start slivers it first, with no owner
-    confirmation of the filing. *Proposed (S1933, Jon 2026-12-15):* a plan
-    drops the matrix's local implementer rows for a slice that does not fit a
-    local run (size S, at most 3 Files paths, no path under `internal/engine/`
-    or `internal/daemon/`), names why in its note and goes to the next cloud
-    row. An owner's `--implementer` override is kept, so carving applies to an
+    confirmation of the filing. *Proposed (S1933, adj 1434):* a plan drops
+    the matrix's local implementer rows for a slice that does not fit a
+    local run (size S with at least one Files path), names why in its note
+    and goes to the next cloud row. An owner's `--implementer` override is
+    kept, so carving applies to an
     owner-chosen local implementer (`internal/daemon/localfit.go`,
     `localFitProblems`). The owner approves once, on the chain plan that
     lists the filed slivers (adj 388):

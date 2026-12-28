@@ -99866,10 +99866,25 @@
       "id": "S2190",
       "title": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)",
       "short_title": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cce44cf7-0a8d-40d2-af80-20731fab7e39",
+          "kind": "",
+          "text": "**2026-12-28** — Local fit now requires only size S and at least one Files path; the 3-path limit and engine/daemon exclusion are removed, with docs and changelog updated.",
+          "created_at": "2026-12-28T18:36:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99887,7 +99902,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

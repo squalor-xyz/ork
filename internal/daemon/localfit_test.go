@@ -17,9 +17,8 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// A slice fits a local implementer when it is size S, has one to three Files
-// paths, and names no path under internal/engine/ or internal/daemon/ (S1933,
-// Jon's decision 2026-12-15).
+// A slice fits a local implementer when it is size S and names at least one
+// Files path (adj 1434, which replaces the other limits of S1933).
 func TestLocalFitProblems(t *testing.T) {
 	detail := func(size string, paths ...string) *slicercli.Detail {
 		return &slicercli.Detail{Item: slicercli.Item{Fields: slicercli.Fields{Size: size}}, Paths: paths}
@@ -34,10 +33,9 @@ func TestLocalFitProblems(t *testing.T) {
 		{"size from the spec when the fields have none", &slicercli.Detail{Slice: &slicercli.Spec{Size: "S"}, Paths: []string{"internal/cli/a.go"}}, nil},
 		{"size M", detail("M", "internal/cli/a.go"), []string{"size M, not S"}},
 		{"no size", detail("", "internal/cli/a.go"), []string{"no size"}},
-		{"four paths", detail("S", "internal/cli/a.go", "internal/cli/b.go", "internal/cli/c.go", "internal/cli/d.go"), []string{"4 Files paths, more than 3"}},
+		{"four paths", detail("S", "internal/cli/a.go", "internal/cli/b.go", "internal/cli/c.go", "internal/cli/d.go"), nil},
 		{"no paths", detail("S"), []string{"no Files paths"}},
-		{"engine and daemon paths", detail("S", "internal/engine/round.go", "internal/daemon/runs.go"), []string{"touches internal/engine/round.go, internal/daemon/runs.go"}},
-		{"leading ./ is trimmed", detail("S", "./internal/daemon/runs.go"), []string{"touches internal/daemon/runs.go"}},
+		{"nine paths including engine and daemon", detail("S", "internal/engine/round.go", "internal/daemon/runs.go", "internal/cli/a.go", "internal/cli/b.go", "internal/cli/c.go", "internal/cli/d.go", "internal/cli/e.go", "internal/cli/f.go", "internal/cli/g.go"), nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := localFitProblems(tc.detail); !reflect.DeepEqual(got, tc.want) {
