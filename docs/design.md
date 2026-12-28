@@ -6303,7 +6303,10 @@ under `unspecified` is refused by `run.start` before any role starts, and the
 plan lists it as a warning: the refusal names the sections and says to write
 them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
-wave already defers such items through `slicer plan-parallel`.
+sliver with an empty `Implement` section is not refused when `Failing tests`
+has text and is not itself unspecified, because the carve step keeps a sliver's
+instructions under `Failing tests`. A wave already defers such items through
+`slicer plan-parallel`.
 
 *Proposed (S1059):* a listed section that has text is named as a slicer
 placeholder instead: a Failing tests section with no test name in backticks

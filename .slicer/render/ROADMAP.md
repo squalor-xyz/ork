@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2198 items · — 429 · done 1198 · retired 571
+2198 items · — 428 · done 1199 · retired 571
 
 ## v1.6
 
@@ -679,7 +679,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 625 | [S2194](slices/S2194.md) | Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local |  | 1 |  | discovered from S1475 | — |
 | 626 | [S2195](slices/S2195.md) | Make the refile and carve test fakes print a sliver's parent under fields, as slicer does |  | 1 |  | discovered from S1475 | — |
 | 627 | [S2196](slices/S2196.md) | Name or skip an unreadable file inside a cited directory instead of pausing the round |  | 1 |  | discovered from S1423 | — |
-| 628 | [S2197](slices/S2197.md) | Start a sliver whose Implement section is empty when its Failing tests section has text | S | 1 | daemon | discovered from S2171 | — |
+| 628 | [S2197](slices/S2197.md) | Start a sliver whose Implement section is empty when its Failing tests section has text | S | 1 | daemon | discovered from S2171 | done |
 | 629 | [S2198](slices/S2198.md) | Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing | S | 1 |  | discovered from S1424 | — |
 
 ---

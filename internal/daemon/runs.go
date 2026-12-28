@@ -1230,7 +1230,26 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 				} `json:"sections"`
 			} `json:"slice"`
 		}
-		if json.Unmarshal(raw, &shown) == nil && len(shown.Unspecified) > 0 {
+		if err := json.Unmarshal(raw, &shown); err == nil {
+			// A carved sliver keeps its instructions under Failing tests, so
+			// its empty Implement is not a missing spec (S2197).
+			if rec.Sliver {
+				sectionBody := func(heading string) string {
+					if shown.Slice != nil {
+						for _, section := range shown.Slice.Sections {
+							if section.Heading == heading {
+								return section.Body
+							}
+						}
+					}
+					return ""
+				}
+				if strings.TrimSpace(sectionBody("Implement")) == "" && !slices.Contains(shown.Unspecified, "Failing tests") && strings.TrimSpace(sectionBody("Failing tests")) != "" {
+					shown.Unspecified = slices.DeleteFunc(shown.Unspecified, func(heading string) bool { return heading == "Implement" })
+				}
+			}
+		}
+		if len(shown.Unspecified) > 0 {
 			plan.unspecified = shown.Unspecified
 			for _, heading := range shown.Unspecified {
 				var body string

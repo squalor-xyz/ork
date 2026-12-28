@@ -100267,10 +100267,25 @@
       "id": "S2197",
       "title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
       "short_title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c4981228-611c-4fc4-8b2c-d17be63e41c3",
+          "kind": "",
+          "text": "**2026-12-28** — Slivers with an empty Implement section start when Failing tests has text; slivers without Failing tests text and non-slivers with unspecified sections remain refused.",
+          "created_at": "2026-12-28T21:14:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -100290,7 +100305,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
