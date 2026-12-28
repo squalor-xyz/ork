@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2192 items · — 433 · done 1188 · retired 571
+2192 items · — 432 · done 1189 · retired 571
 
 ## v1.6
 
@@ -673,7 +673,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 619 | S2188 | CI failed: macOS nightly on c91d90b |  | - |  |  | — |
 | 620 | [S2189](slices/S2189.md) | Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges | S | 1 |  | discovered from S2171 | — |
 | 621 | [S2190](slices/S2190.md) | Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434) | S | 1 |  |  | — |
-| 622 | [S2191](slices/S2191.md) | Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435) | S | 2 |  |  | — |
+| 622 | [S2191](slices/S2191.md) | Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435) | S | 2 |  |  | done |
 | 623 | [S2192](slices/S2192.md) | Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436) | S | 2 |  |  | — |
 
 ---

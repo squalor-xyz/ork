@@ -99894,10 +99894,25 @@
       "id": "S2191",
       "title": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)",
       "short_title": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "916e9c21-8a5b-4bac-9156-0618d1ffe71e",
+          "kind": "",
+          "text": "**2026-12-28** — claude-local and codex-local fix rounds take every review finding. A report with no [fix] findings counts its untagged fix items, so two untagged findings beside a later tag go back to review after the round. Engine tests, go vet and gofmt pass; the full suite fails only in internal/daemon TestClaudeRoundEnvSetsTMPDIR, which is environment-dependent and not changed by this slice.",
+          "created_at": "2026-12-28T18:56:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99915,7 +99930,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

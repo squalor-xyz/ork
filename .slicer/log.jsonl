@@ -20574,3 +20574,7 @@
 {"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)"}
 {"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:28:07Z", "item": "S2191", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:44:12Z", "item": "S2191", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:56:38Z", "item": "S2191", "action": "note", "from": "", "to": "", "note": "claude-local and codex-local fix rounds take every review fi", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:56:39Z", "item": "S2191", "action": "status", "from": "started", "to": "done", "note": "claude-local and codex-local fix rounds take every review finding. A report with no [fix] findings counts its untagged fix items, so two untagged findings beside a later tag go back to review after the round. Engine tests, go vet and gofmt pass; the full suite fails only in internal/daemon TestClaudeRoundEnvSetsTMPDIR, which is environment-dependent and not changed by this slice.", "by": "Jon Robbins"}

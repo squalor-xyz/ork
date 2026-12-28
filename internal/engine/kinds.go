@@ -5,7 +5,6 @@ package engine
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -51,22 +50,21 @@ func (t *Triaged) addFixItems(items []string, tagged bool) {
 	}
 }
 
-// firstFixItem is the one fix finding a one-finding fix round takes: the first
-// [fix] tagged item, reviewer items before UI ones, else the first item of
-// either (S1226; adj 1085, adj 1099). It returns the report the item is from,
-// or nil when neither has one.
-func firstFixItem(a, b *Triaged) (from *Triaged, text string) {
-	for _, t := range []*Triaged{a, b} {
-		if j := slices.Index(t.FixTagged, true); j >= 0 {
-			return t, t.FixItems[j]
+// FindingCount is the number of fix findings the report gives a fix round
+// (S2191; adj 1435). When the report has [fix] tagged items, it counts those, so
+// untagged prose beside them, such as an intro line, is not a finding. Without
+// any, it counts every untagged fix item, also when the report has other tags.
+func (t *Triaged) FindingCount() int {
+	n := 0
+	for _, tagged := range t.FixTagged {
+		if tagged {
+			n++
 		}
 	}
-	for _, t := range []*Triaged{a, b} {
-		if len(t.FixItems) > 0 {
-			return t, t.FixItems[0]
-		}
+	if n == 0 {
+		return len(t.FixItems)
 	}
-	return nil, ""
+	return n
 }
 
 // Blocker returns the first owner finding marked as a blocker.

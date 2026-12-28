@@ -1453,13 +1453,15 @@ slice.
   - *fix*: the only findings the fix round reads. A tagged report goes to the
     fix round as its fix findings, without the others; an untagged one goes
     whole. A `claude-local` or `codex-local` implementer's fix round takes
-    the first tagged fix finding only (untagged prose only when none is
-    tagged, adj 1099), the reviewer's before the UI pass's, when
-    there are more than one (S1226; adj 1085, adj 1088;
-    `internal/engine/states.go`, `oneFindingVendor`; `internal/engine/kinds.go`, `firstFixItem`). Green checks after such
-    a round go back to review, not to the architect or the gate, and that
-    review brings back the rest (adj 1098; `internal/engine/states.go`,
-    `oneFindingSinceReview`).
+    every fix finding of the reviewer and the UI pass, as a cloud one does.
+    When there are more than one, the findings file ends with a note that the
+    reviewer reviews the whole diff again (S1226; S2191; adj 1435, which
+    replaces adj 1085 and adj 1088; `internal/engine/states.go`,
+    `localFixVendor`). A report with `[fix]` findings counts only those, so an
+    intro line beside them is not one; a report without any counts its untagged
+    fix items. Green checks after such a round go back to review, not to the
+    architect or the gate (adj 1098; `internal/engine/states.go`,
+    `localFixSinceReview`).
   - *owner*: the finding is an owner question in the shape of S111: a title,
     `Options:` with 2 to 4 numbered labels, `Recommend: N - reason` (the dash
     may be a hyphen, an en dash or an em dash; S132, *proposed*), and an
