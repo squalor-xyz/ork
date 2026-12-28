@@ -744,6 +744,9 @@ func BuildBrief(in BriefInput) (string, error) {
 			if tempCLIRunBrief(in) {
 				fmt.Fprintf(&b, " To smoke-test the worktree's CLI you may run `HOME=TMPDIR XDG_CONFIG_HOME=TMPDIR XDG_STATE_HOME=TMPDIR go -C %s run ./cmd/NAME ARGS --root TMPDIR`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The command must end in `--root` and that path.", in.Worktree)
 			}
+			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
+				b.WriteString(" To probe how Go behaves, you may write `probe.go` in your temp directory and run it with `go run TMPDIR/probe.go`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The command must be exactly that: no other file name, no second file, no flags and no program arguments.")
+			}
 			b.WriteString("\n\n")
 		}
 	} else {

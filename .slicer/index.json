@@ -62832,7 +62832,7 @@
       "id": "S1263",
       "title": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree",
       "short_title": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -62863,6 +62863,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0510d3b7-822a-4051-83e8-e4a7f26e89cd",
+          "kind": "",
+          "text": "**2026-12-27** — a claude or claude-local architect, reviewer or gate may run go run on probe.go in its own temp dir as one exact entry; no other role gets it; full suite 7478 passed, 1 failed (TestClaudeRoundEnvSetsTMPDIR, environment-dependent, not on the changed path).",
+          "created_at": "2026-12-27T19:03:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -62882,7 +62896,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -69599,7 +69613,7 @@
       "id": "S1408",
       "title": "allow go list -tags and go env as read-only commands for reviewers",
       "short_title": "allow go list -tags and go env as read-only commands for reviewers",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -69609,6 +69623,20 @@
           "text": "**2026-12-21** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-21T19:36:50Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "aba2c7a7-f4b8-4f99-86fc-2731269f5c79",
+          "kind": "",
+          "text": "**2026-12-27** — Read-only roles may run go list (plain or with a worktree-pinned go -C) and the five exact go env forms; go env -w, go env -u and other go env forms stay denied; the -toolexec and -exec risk of go list* is recorded in globFlagRisks and the LocalReadOnlyAllowlist comment (adj 1394).",
+          "created_at": "2026-12-27T19:43:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -69635,7 +69663,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -70508,7 +70536,7 @@
       "id": "S1429",
       "title": "skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer",
       "short_title": "skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -70525,7 +70553,7 @@
         "key": "tool-feedback-ork-f417d5ce",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of the landed S1452 (adj 1422).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -70810,7 +70838,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "243c8bef-157f-45b0-a923-f48608b94f3c",
+          "kind": "",
+          "text": "**2026-12-27** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-27T18:53:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -97770,7 +97813,7 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -97955,7 +97998,7 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },

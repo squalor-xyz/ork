@@ -66,6 +66,12 @@ func SpecCheckHelpAllowlist(cmd string) []string {
 // and removes the directory; it adds no flag and no allowlist entry (S1303, adj
 // 1351). `ork api run-split CMD` runs CMD in the worktree only when this list
 // admits the same command, so it adds no entry of its own (S1380, adj 1379).
+//
+// Residual risk: the trailing `*` of `go list*` admits the build flags
+// `-toolexec` and `-exec`, which run a program. The owner accepted that risk
+// (adj 1394, S1408). The go entry of globFlagRisks in globflags.go names both
+// flags. The `go env` entries are exact, so `go env -w` and `go env -u` stay
+// denied, and so does every other `go env` form.
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -79,6 +85,8 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(adj show*)", "Bash(adj check*)", "Bash(adj lint*)",
 		"Bash(go test*)", "Bash(go vet*)", "Bash(go -C * test*)", "Bash(go -C * vet*)",
 		"Bash(go doc*)", "Bash(go -C * doc*)",
+		"Bash(go list*)", "Bash(go -C * list*)",
+		"Bash(go env)", "Bash(go env GOROOT)", "Bash(go env GOPATH)", "Bash(go env GOOS)", "Bash(go env GOARCH)",
 		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
 		"Bash(ork api *)",
 	}, worktree)
@@ -172,6 +180,27 @@ func ReviewerTempPython(tmpDir string) []string {
 		return nil
 	}
 	return []string{"Bash(python3 -I " + tmpDir + "/*)"}
+}
+
+// ReviewerTempGoRun lets a claude or claude-local architect, reviewer or gate run
+// probe.go from its process temp dir with go run, `go run TMPDIR/probe.go` (S1263,
+// adj 1329, launch.reviewer-temp-go). It is one exact entry, built with ExactBash,
+// so the argv holds the fixed file name probe.go and nothing after it: no program
+// argument, no second source file and no other file name matches it.
+//
+// Residual risk, which the owner accepted (adj 1329): the probe is arbitrary code
+// and is not confined to reads or to the temp dir. The exact argv limits which
+// command runs, not what the program does. Unsafe paths grant nothing. Each call
+// returns its own slice.
+func ReviewerTempGoRun(tmpDir string) []string {
+	if !filepath.IsAbs(tmpDir) || filepath.Clean(tmpDir) != tmpDir || ShellWord(tmpDir) != tmpDir {
+		return nil
+	}
+	entry, ok := ExactBash("go", "run", tmpDir+"/probe.go")
+	if !ok {
+		return nil
+	}
+	return []string{entry}
 }
 
 // ReviewerTempCLIRun lets a reviewer or gate run the worktree's CLI with
