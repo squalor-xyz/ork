@@ -108,6 +108,11 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    change flips.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
+7. Estimate the slice's size and effort, judged from the Files and Failing tests you
+   drafted, not from the title. Size S is one behavior in a few files that one role
+   finishes in one round. Size M is several behaviors or packages. Size L needs a design
+   first. Effort 1 is mechanical, 2 needs normal judgment, and 3 is hard to get right.
+   Give them in the `## Estimate` block of the report.
 
 An `Owner answers` section in the brief holds decisions the owner has settled, each as
 `question -> Label: summary [KEY, adj N]`. Do not reopen them. Write every section to
@@ -120,12 +125,14 @@ that are still open, or write `none`.
 ## Report
 
 Write one block for each of the five sections, in this order: Why, Files, Failing tests,
-Implement, Check, and no other block. The block heading is `## Section NAME`, with the
+Implement, Check, and no other section block. The block heading is `## Section NAME`, with the
 section's name as it is written here, for example `## Section Failing tests`. Under it
 write the section's whole new text as plain markdown, exactly as it should be stored: ork
 replaces the section with it. A section you leave as it is has the single word
 `unchanged` under its heading. Use no level-two heading inside a section; use a level
-three heading or a list. Wrap no block in a code fence.
+three heading or a list. Wrap no block in a code fence. After the Check block, write
+the `## Estimate` block with one `Size:` line (S, M or L) and one `Effort:` line (1, 2
+or 3), as the example shows.
 
 ```text
 ## Section Why
@@ -148,6 +155,10 @@ One or two paragraphs.
 - `gofmt -l .` prints nothing
 - `slicer check`
 - `adj lint`
+
+## Estimate
+Size: S
+Effort: 1
 ```
 
 End the report with `## Owner needed`. Write "none" there, or one block for each

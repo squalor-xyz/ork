@@ -1068,6 +1068,100 @@ func TestSpecAheadCommitsAPartialApply(t *testing.T) {
 	}
 }
 
+// setCalls are the slicer set calls of the rig's fake (S2177).
+func (r *specRig) setCalls() [][]string {
+	var out [][]string
+	for _, c := range r.fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "set" {
+			out = append(out, c.Args)
+		}
+	}
+	return out
+}
+
+// estimateBlock is a draft's Estimate block, which the draft reads as Size M and
+// Effort 2 (S2177).
+const estimateBlock = "## Estimate\nSize: M\nEffort: 2\n\n## Owner needed"
+
+// The draft's Estimate block sets the slice's size and effort when the slice has
+// neither, and a value a person set is never changed: spec-ahead sets only the
+// empty ones, with one slicer set (S2177).
+func TestSpecAheadSetsAnEmptySizeAndEffort(t *testing.T) {
+	setRoute := clitest.Route{Tool: "slicer", Args: []string{"set"}, Prefix: true, Stdout: `{}`}
+	for _, tc := range []struct {
+		name, fields, sliceSize string
+		flags                   []string
+	}{
+		{"neither set", `{}`, "", []string{"--size", "M", "--effort", "2"}},
+		{"size set", `{"size":"L"}`, "", []string{"--effort", "2"}},
+		{"size only in the slice object", `{}`, "L", []string{"--size", "L", "--effort", "2"}},
+		{"both set", `{"size":"L","effort":3}`, "", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"), setRoute)
+			rig.draft = strings.Replace(draftReportS1, "## Owner needed", estimateBlock, 1)
+			body := `{"id":"S1","title":"T","fields":` + tc.fields + `,"slice":{"id":"S1","title":"T","size":"` + tc.sliceSize + `","sections":[{"heading":"Why","body":"why S1"}]}}`
+			if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+				t.Fatal(err)
+			}
+			var want [][]string
+			if tc.flags != nil {
+				want = [][]string{append(append([]string{"set", "S1"}, tc.flags...), "--render", "--json", "--lean", "--root", proj.Path)}
+			}
+			if got := rig.setCalls(); !reflect.DeepEqual(got, want) {
+				t.Errorf("slicer set calls %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// The estimate is set before spec-ahead renders and commits the drafted files, so
+// the commit takes the set too (S2177).
+func TestSpecAheadSetsTheEstimateBeforeItsCommit(t *testing.T) {
+	setRoute := clitest.Route{Tool: "slicer", Args: []string{"set"}, Prefix: true, Stdout: `{}`}
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"), aheadRender, setRoute)
+	rig.draft = strings.Replace(draftReportS1, "## Owner needed", estimateBlock, 1)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1")
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	var order []string
+	for _, c := range rig.fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && (c.Args[0] == "set" || c.Args[0] == "render") {
+			order = append(order, c.Args[0])
+		}
+	}
+	if want := []string{"set", "render"}; !reflect.DeepEqual(order, want) {
+		t.Errorf("slicer calls %v, want %v", order, want)
+	}
+}
+
+// An owner's approval sets an empty size and effort from the draft's Estimate
+// block, as spec-ahead does (S2177).
+func TestSpecDraftApprovalSetsAnEmptyEstimate(t *testing.T) {
+	rig := draftRig(t, clitest.Route{Tool: "slicer", Args: []string{"set"}, Prefix: true, Stdout: `{}`})
+	rig.draft = strings.Replace(draftReportS1, "## Owner needed", estimateBlock, 1)
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraftApply("S1", "Why"); err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{{"set", "S1", "--size", "M", "--effort", "2", "--render", "--json", "--lean", "--root", reg.Projects[0].Path}}
+	if got := rig.setCalls(); !reflect.DeepEqual(got, want) {
+		t.Errorf("slicer set calls %v, want %v", got, want)
+	}
+}
+
 // An approval by the owner is not spec-ahead: with wake_commit on it commits
 // nothing and writes no spec-ahead note (S2057).
 // ork:passes-on-base

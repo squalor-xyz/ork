@@ -99384,10 +99384,25 @@
       "id": "S2177",
       "title": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty",
       "short_title": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b551dd5b-2cd7-4b73-8c70-394e56f7954f",
+          "kind": "",
+          "text": "**2026-12-28** — Spec drafts carry an Estimate block with a size and an effort, and an applied draft sets each one the slice has empty, in one slicer set; a size the slice already holds is kept, and a block with a missing or unreadable Size or Effort line is a shape error.",
+          "created_at": "2026-12-28T17:41:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99405,7 +99420,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

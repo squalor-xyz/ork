@@ -579,7 +579,7 @@ ork (TUI)  ork status --json (CLI)
    block for each of Why, Files, Failing tests, Implement and Check, each the
    section's whole new text or `unchanged`, then `## Owner needed`; a report
    with an unknown or missing block, or without the Owner needed ending, is a
-   shape error, and the role's session is resumed once with the error.
+   shape error, and the role's session is resumed once with the error. *Proposed (S2177):* the report also has an optional `## Estimate` block with a `Size:` line (S, M or L) and an `Effort:` line (1, 2 or 3), and once the block is there both lines are required (a missing line is a shape error); an apply sets the slice's size and effort from it where each is empty, in one `slicer set` (`slicer set ID --size S --effort N`), and with wake_commit on, a spec-ahead apply commits that set with the drafted files.
    *Proposed (S576):* a report that fails its shape is kept as
    `spec-draft-failed-N.md` in `spec-checks/<project-key>/<item-key>/draft/`,
    with N counting this draft's failed reports from 1. The error ends with

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
@@ -42,6 +43,8 @@ type SpecDraftSection struct {
 type SpecDraft struct {
 	Sections    []SpecDraftSection
 	OwnerNeeded string
+	Size        string
+	Effort      int
 }
 
 // SpecDraftProblem is a problem with a proposed section, which the owner sees
@@ -55,11 +58,63 @@ type SpecDraftProblem struct {
 
 var sectionBlockHeading = regexp.MustCompile(`^## Section (.+?)\s*$`)
 
+// draftSizes and draftEfforts are the values a draft's Estimate block may give
+// (S2177).
+var (
+	draftSizes   = []string{"S", "M", "L"}
+	draftEfforts = []int{1, 2, 3}
+)
+
+// parseEstimate reads the optional `## Estimate` block of a draft (S2177). A
+// report with no block has no estimate and no problem. A block must hold one
+// `Size:` line and one `Effort:` line, with the exact labels; a line it cannot
+// read is a missing line, which is a problem. A value that is not S, M or L, or
+// not 1, 2 or 3, is a problem too.
+func parseEstimate(text string) (size string, effort int, problems []string) {
+	body, ok := section(text, "## Estimate")
+	if !ok {
+		return "", 0, nil
+	}
+	var hasSize, hasEffort bool
+	for _, line := range strings.Split(body, "\n") {
+		label, value, found := strings.Cut(line, ":")
+		if !found {
+			continue
+		}
+		value = strings.TrimSpace(value)
+		switch strings.TrimSpace(label) {
+		case "Size":
+			hasSize = true
+			if !slices.Contains(draftSizes, value) {
+				problems = append(problems, fmt.Sprintf("Estimate: size %q is not S, M or L", value))
+				continue
+			}
+			size = value
+		case "Effort":
+			hasEffort = true
+			n, err := strconv.Atoi(value)
+			if err != nil || !slices.Contains(draftEfforts, n) {
+				problems = append(problems, fmt.Sprintf("Estimate: effort %q is not 1, 2 or 3", value))
+				continue
+			}
+			effort = n
+		}
+	}
+	if !hasEffort {
+		problems = append(problems, `Estimate: no "Effort:" line`)
+	}
+	if !hasSize {
+		problems = append(problems, `Estimate: no "Size:" line`)
+	}
+	return size, effort, problems
+}
+
 // ParseSpecDraft reads a draft report: one `## Section NAME` block for each of
-// DraftSections, holding the section's new text or the word unchanged, and the
-// `## Owner needed` section. Every way the report breaks the shape is listed
-// in the *ShapeError: an unknown section name, a missing or a doubled block, an
-// empty block, and no Owner needed ending.
+// DraftSections, holding the section's new text or the word unchanged, the
+// optional `## Estimate` block, and the `## Owner needed` section. Every way the
+// report breaks the shape is listed in the *ShapeError: an unknown section name,
+// a missing or a doubled block, an empty block, a size or effort the Estimate
+// block does not allow, and no Owner needed ending.
 func ParseSpecDraft(text string) (*SpecDraft, error) {
 	text, _ = splitToolFeedback("", text) // advisory, no part of a draft
 	var problems []string
@@ -98,6 +153,9 @@ func ParseSpecDraft(text string) (*SpecDraft, error) {
 		problems = append(problems, fmt.Sprintf("no %q section", ownerHeading))
 	}
 	out := &SpecDraft{OwnerNeeded: SpecOwnerText(owner)}
+	size, effort, estimate := parseEstimate(text)
+	out.Size, out.Effort = size, effort
+	problems = append(problems, estimate...)
 	for _, name := range DraftSections {
 		i := slices.IndexFunc(blocks, func(b *block) bool { return b.name == name })
 		if i < 0 {
@@ -545,7 +603,7 @@ func specDraftFormat(item string) string {
 	return "Write the whole report for " + item + " again as your final message, as plain text with no code fence: " +
 		"one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order, holding the new text, or `unchanged`. " +
 		"Send every section again, even when the earlier report was right, because ork reads only the resumed reply. " +
-		"Then include `## Owner needed` with the owner questions in the same reply, or `none` when nothing is open.\n"
+		"Then include `## Estimate` with `Size: S`, `M` or `L` and `Effort: 1`, `2` or `3`, and `## Owner needed` with the owner questions in the same reply, or `none` when nothing is open.\n"
 }
 
 // specDraftDenialNudge keeps the draft's section format after denied commands;
