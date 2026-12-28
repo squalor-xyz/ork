@@ -20462,8 +20462,57 @@
 {"when": "2026-12-28T15:49:20Z", "item": "S2174", "action": "add", "from": "", "to": "open", "note": "Accept a finished, valid carve, spec-check or spec-draft report when a command was denied"}
 {"when": "2026-12-28T15:49:20Z", "item": "S2175", "action": "add", "from": "", "to": "open", "note": "File decided tool feedback in the background, so ork status does not wait for it"}
 {"when": "2026-12-28T15:52:01Z", "item": "S2174", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T15:53:32Z", "item": "S2174", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:35:02Z", "item": "S2174", "action": "note", "from": "", "to": "", "note": "Fixed round 2 finding only — `docs/guide.md` and `docs/tui.m", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:35:03Z", "item": "S2174", "action": "status", "from": "started", "to": "done", "note": "Fixed round 2 finding only — `docs/guide.md` and `docs/tui.md` now state a spec check resumes only when the report has a shape error or denied commands gave no valid report (proposed, S266, S2174). All three new denial tests pass; full suite matches the round-2 baseline.", "by": "Jon Robbins"}
 {"when": "2026-12-28T15:53:21Z", "item": "S2176", "action": "add", "from": "", "to": "open", "note": "Let spec-check and spec-draft roles run the slicer and adj commands that only read"}
 {"when": "2026-12-28T15:53:21Z", "item": "S2177", "action": "add", "from": "", "to": "open", "note": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty"}
 {"when": "2026-12-28T16:00:22Z", "item": "S2137", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T16:46:58Z", "item": "S2137", "action": "note", "from": "", "to": "", "note": "A codex-local round flagged as an S1797 no-output stall keep", "by": "Jon Robbins"}
 {"when": "2026-12-28T16:46:58Z", "item": "S2137", "action": "status", "from": "started", "to": "done", "note": "A codex-local round flagged as an S1797 no-output stall keeps the redacted last 256 KiB of its raw --json event stream in its exit log, with each secret redacted in its raw and JSON-escaped forms; the stream is cut at a line start when its window has a newline and kept raw otherwise (adj 1429), and ork show prints it.", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:01:34Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:01:35Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:01:35Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:01:36Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:01:36Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:01:37Z", "item": "S1424", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:03:38Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:03:39Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:03:39Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:03:40Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:03:40Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:03:41Z", "item": "S1428", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:05:52Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:05:52Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:05:53Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:05:53Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:05:54Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:05:55Z", "item": "S1438", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:20:02Z", "item": "S1430", "action": "retire", "from": "open", "to": "retired", "note": "adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there"}
+{"when": "2026-12-28T16:20:02Z", "item": "S1440", "action": "retire", "from": "open", "to": "retired", "note": "adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main"}
+{"when": "2026-12-28T16:20:02Z", "item": "S1444", "action": "retire", "from": "open", "to": "retired", "note": "Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check"}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "add", "from": "", "to": "open", "note": "Spec check: accept a Check path inside a new folder that Files names"}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-28T16:35:42Z", "item": "S2179", "action": "add", "from": "", "to": "open", "note": "Show the carve role's owner question when a command was also denied"}
+{"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T16:45:53Z", "item": "S2180", "action": "add", "from": "", "to": "open", "note": "Pick no_files slices in SpecAheadPick"}
+{"when": "2026-12-28T16:45:54Z", "item": "S2180", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:55Z", "item": "S2181", "action": "add", "from": "", "to": "open", "note": "Keep ork wave spec-ahead from picking rows with no slice file"}
+{"when": "2026-12-28T16:45:55Z", "item": "S2181", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:56Z", "item": "S2182", "action": "add", "from": "", "to": "open", "note": "Promote a row with no slice file before its spec-ahead draft"}
+{"when": "2026-12-28T16:45:57Z", "item": "S2182", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:58Z", "item": "S2183", "action": "add", "from": "", "to": "open", "note": "Split specAhead into a pick step and a one-item step"}
+{"when": "2026-12-28T16:45:58Z", "item": "S2183", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:45:59Z", "item": "S2184", "action": "add", "from": "", "to": "open", "note": "Add a round-robin spec-ahead over several projects"}
+{"when": "2026-12-28T16:46:00Z", "item": "S2184", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:46:00Z", "item": "S2185", "action": "add", "from": "", "to": "open", "note": "Run spec-ahead as a shared step of the autopilot pass"}
+{"when": "2026-12-28T16:46:01Z", "item": "S2185", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "add", "from": "", "to": "open", "note": "Document the new spec-ahead behavior and add the changelog entry"}
+{"when": "2026-12-28T16:46:02Z", "item": "S2186", "action": "promote", "from": "", "to": "", "note": ""}

@@ -1,0 +1,39 @@
+{
+  "id": "S2184",
+  "title": "Add a round-robin spec-ahead over several projects",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A sliver of S2171, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in S2171's worktree: `ork run S2171 --slivers`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/specahead.go`\n- `internal/daemon/specahead_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecAheadShareTakesTurns: use `aheadRig` with unspecified S1 and S2. Make three `registry.Project` values named a, b and c, copied from `proj`, each with its own temp `Path` that holds `internal/a.go`, and save them in the registry. `specAheadShare(ctx, projects, \"\", 5)` drafts in the order a, b, c, a, b, c, read from the `--root` path of each call in `rig.notes()`, and returns last `c`. A second case with after `a` starts at b and returns last `a`. It fails before the code because the method does not exist.\n- The code: add `type specAheadResult struct { drafted []string; skipped []AutoSkip; err error }` and `specAheadShare(ctx, projects []registry.Project, after string, batch int) (results map[string]specAheadResult, last string)`. First call `specAheadPicks` for each project, with `proj.SpecAheadBufferOr()`, and keep any error in its result. Start at the project after the one named `after`, wrapping around, or at the first when the name is not found. In each round every project with picks left takes its first pick and calls `specAheadOne` once. Repeat until no picks are left. An error is kept in that project's result and drops its remaining picks. Full ends all rounds. `last` is the name of the last project that drafted, or `after` when none did."
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/daemon`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

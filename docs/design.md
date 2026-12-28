@@ -4476,13 +4476,17 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   the tree changed during the role's own run with HEAD unchanged
   (`role.readonly-fingerprint`). If HEAD moves, the checkout's working-tree
   status changes outside the role's own run, it checks once more with fresh
-  specs. *Proposed (S266):* a report with a shape error, or a round that ended
-  with denied commands (a piped `rg ... | head` is the case seen), resumes the
+  specs. *Proposed (S266, S2174):* a report with a shape error, or a round
+  that ended with denied commands and no valid report (a piped `rg ... | head`
+  is the case seen; a valid report on an ok exit is kept despite denials, after
+  the HEAD and tree checks pass; the spec draft and the carve keep a valid
+  report the same way, and a carve with no valid report fails at once with no
+  resume), resumes the
   role's own session once (`Request.Resume`, the same row) with a short prompt
   that names the shape problems or the denied commands and the expected forms
   (`Ready`, or `Question:` blocks, then `## Owner needed`; one command per
-  call, no pipe). That resume is the retry: a second shape error or denial
-  fails the check with no start over, and the check resumes at most once,
+  call, no pipe). That resume is the retry: a second shape error, or a second denial with
+  no valid report, fails the check with no start over, and the check resumes at most once,
   even if it starts over. It is not offered when the role changed the tree or
   HEAD moved, when the exit was a vendor limit, an auth failure or unclassified
   (adj 23), or when the vendor gave no session id (a shape error then starts

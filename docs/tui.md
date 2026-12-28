@@ -1850,8 +1850,9 @@ hint stays `l launch`.
 A check error shows its code and message
 and leaves the ticks alone. A check automatically retries once if HEAD moves
 or the checkout changes outside the check. If the report has a shape error, or
-the role's commands were denied, the check gives the role its error once in the
-same session instead (S266, *proposed*); with no session to resume, a shape
+the role's commands were denied and it gave no valid report, the check gives
+the role its error once in the same session instead (S266, S2174, *proposed*);
+with no session to resume, a shape
 error starts over once as before. A second failure names the slices and says
 that checking again is safe.
 At 80x24, spec notes share the rows beside the lineup so the overlap warnings

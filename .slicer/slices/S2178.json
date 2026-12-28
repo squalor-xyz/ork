@@ -1,0 +1,39 @@
+{
+  "id": "S2178",
+  "title": "Spec check: accept a Check path inside a new folder that Files names",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check flags a Check path argument that does not exist in the worktree, unless Files names that path or a path below it (`missingPathArguments`). It has no exemption for the other direction: a path inside a new folder that Files names.\n\nOn 2026-12-28 this blocked ainal S24. Its Files list `eval/runs/pilot/`, a folder the slice creates, and its Check reads `eval/runs/pilot/sonnet-a` and eight more folders below it. Each was reported as missing, so autopilot skips the slice on every pass."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go` (`missingPathArguments`)\n- `internal/engine/brief_test.go` (new test below)\n- `docs/design.md` (the paragraph on path arguments in Check commands)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSliceCheckCommandWarningsAllowsAPathInANewFilesFolder (`internal/engine/brief_test.go`): in a temp tree that holds only the folder `docs`, with Files naming `eval/runs/pilot/` and `docs/`:\n  - a Check command that reads eval/runs/pilot/a and eval/runs/pilot/b/c gives no warning. It fails today, with one warning for each path.\n  - a Check command that reads docs/missing/a still gives the missing-path warning, because the docs folder already exists.\n  - a Check command that reads eval/runs/pilot2/a still gives the warning, because it is not below the named folder."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `missingPathArguments` (`internal/engine/brief.go`), after the existing loop over the Files paths, also exempt the argument when some Files path is a parent folder of it and that Files path does not exist yet in the worktree. Compare with the path separator added, as the existing loop does, and use `filesPathNotYet` for the second condition.\n2. Leave `checkFilesPaths`, `isPathArgument` and every other warning unchanged.\n3. Add the test. Reuse `pathArgumentWarnings` and `requirePathWarnings`.\n4. In `docs/design.md`, extend the sentence that says when a missing path argument is flagged, so it also names a path below a Files folder that does not exist yet. Change an existing line or rewrap the paragraph; do not insert a bare line."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Check command may read a path inside a folder that the slice's Files name and the slice creates; a missing path below an existing folder is still flagged.\n\n- `go test ./internal/engine -run TestSliceCheckCommandWarnings -v` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit."
+    }
+  ],
+  "notes": []
+}

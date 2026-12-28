@@ -743,7 +743,7 @@ entries:
 			var problem error
 			var nudge string
 			switch {
-			case len(res.Denials) > 0:
+			case len(res.Denials) > 0 && (class != ExitOK || func() bool { _, perr := ParseSpecDraft(readSpecReport(reportPath, res.Report)); return perr != nil }()):
 				problem = &specDenialError{text: denialTexts(res.Denials)}
 				nudge = specDraftDenialNudge(res.Denials, cfg.Item)
 			case class == ExitOK:
@@ -800,6 +800,9 @@ entries:
 			}
 			if class == ExitOK {
 				text = readSpecReport(reportPath, res.Report)
+				if len(res.Denials) > 0 {
+					fmt.Fprintf(os.Stderr, "ork: spec-draft %s finished with denied commands: %s\n", cfg.Item, denialTexts(res.Denials))
+				}
 				break entries
 			}
 			next := i + 1

@@ -1,0 +1,39 @@
+{
+  "id": "S2180",
+  "title": "Pick no_files slices in SpecAheadPick",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A sliver of S2171, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in S2171's worktree: `ork run S2171 --slivers`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/specahead.go:61-99`\n- `internal/cli/wave_test.go:1863-1896`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestWaveSpecAheadDraftsANoFilesSlice, a new test in `internal/cli/wave_test.go`. Build the app with `specAheadApp`, giving it one draft for S2: `{\"item\":\"S2\",\"sections\":[],\"owner_needed\":\"Question: x?\"}`. Then replace `app.Tools` with a new slicer fake, built as `specAheadApp` builds its own. Its plan has only S2 in `unplaced` with reason `no_files`, and its list is S2, open, `has_slice` true. Run `wave spec-ahead p --buffer 4 --batch 1` and assert the output contains `drafting S2`. It fails before the code because nothing is picked.\n- In the same edit, change S2 in the `specAheadList` constant to `\"status\":\"done\"`, so the existing tests keep their picks.\n- In `SpecAheadPick`, also treat an id in `plan.Unplaced` with `Reason == \"no_files\"` as pickable. Such an item needs no slice file. It must still be open, unclaimed, not held and not blocked. An unspecified item still needs `HasSlice`. Keep list order, the batch limit and the ready count. Update the doc comment."
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli`\n- `go test ./internal/daemon`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
