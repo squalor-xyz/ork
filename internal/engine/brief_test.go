@@ -5100,6 +5100,96 @@ func TestBuildBriefSaysWhyEarlierReportsAreMissing(t *testing.T) {
 	}
 }
 
+// S1455: a brief that holds no implementer report says so in its round
+// sections instead of pointing to Earlier reports. A brief that holds the
+// report keeps the pointer.
+func TestBuildBriefSaysWhenNoImplementerReport(t *testing.T) {
+	const (
+		reviewLead = "Review the slice's diff in the worktree. You may not change the tree. "
+		uiLead     = "The slice touches the UI. Check the screens the diff adds or changes. "
+		archLead   = "Review the slice's diff after accepted reviewer findings have been addressed. You are read-only. "
+		implPtr    = "The implementer's report is under Earlier reports."
+		archBody   = archLead + "The implementer and reviewer reports are under Earlier reports. For each reviewer finding under Earlier reports, report whether it was fixed."
+		noImpl     = "This brief holds no implementer report."
+	)
+	part := runrec.Part{ID: "P1", Files: []string{"internal/engine/a.go"}, Tests: []string{"TestA"}}
+	reviewer := []EarlierReport{{Name: "reviewer-1", Text: "Done."}}
+	implementer := []EarlierReport{{Name: "implementer-1", Text: "Done."}}
+	for _, tc := range []struct {
+		name     string
+		sections []BriefSection
+		earlier  []EarlierReport
+		resumed  bool
+		want     []string
+		notWant  []string
+	}{
+		{
+			name:     "review, resumed, no Earlier reports",
+			sections: []BriefSection{{Title: "Review", Body: reviewLead + implPtr, CitesEarlier: true}},
+			resumed:  true,
+			want:     []string{"## Review\n\n" + reviewLead + noImpl + "\n\n"},
+			notWant:  []string{"under Earlier reports"},
+		},
+		{
+			name:     "UI pass, no Earlier reports",
+			sections: []BriefSection{{Title: "UI pass", Body: uiLead + implPtr, CitesEarlier: true}},
+			want:     []string{"## UI pass\n\n" + uiLead + noImpl + "\n\n"},
+			notWant:  []string{"under Earlier reports"},
+		},
+		{
+			name:     "split part, no Earlier reports",
+			sections: partSections(part, []runrec.Part{part}, ""),
+			want:     []string{noImpl},
+			notWant:  []string{"under Earlier reports"},
+		},
+		{
+			name:     "architect, reviewer-1 only",
+			sections: []BriefSection{{Title: "Architect review", Body: archBody, CitesEarlier: true}},
+			earlier:  reviewer,
+			want:     []string{noImpl + " The reviewer reports are under Earlier reports. For each reviewer finding under Earlier reports, report whether it was fixed."},
+		},
+		{
+			name:     "architect, no Earlier reports",
+			sections: []BriefSection{{Title: "Architect review", Body: archBody, CitesEarlier: true}},
+			want:     []string{noImpl + " It holds no reviewer report either. For each earlier reviewer finding, report whether it was fixed."},
+			notWant:  []string{"under Earlier reports"},
+		},
+		{
+			name:     "implementer-1 present keeps the pointers",
+			sections: []BriefSection{{Title: "Review", Body: reviewLead + implPtr, CitesEarlier: true}, {Title: "Architect review", Body: archBody, CitesEarlier: true}},
+			earlier:  implementer,
+			want:     []string{"## Review\n\n" + reviewLead + implPtr + "\n\n", archBody + "\n\n"},
+			notWant:  []string{noImpl},
+		},
+		{
+			name:     "split lead report present keeps the pointer",
+			sections: partSections(part, []runrec.Part{part}, ""),
+			earlier:  implementer,
+			want:     []string{"The lead's report is under Earlier reports."},
+			notWant:  []string{noImpl},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Sections, in.Earlier, in.Resumed = tc.sections, tc.earlier, tc.resumed
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, w := range tc.want {
+				if !strings.Contains(got, w) {
+					t.Errorf("brief lacks %q:\n%s", w, got)
+				}
+			}
+			for _, w := range tc.notWant {
+				if strings.Contains(got, w) {
+					t.Errorf("brief has %q:\n%s", w, got)
+				}
+			}
+		})
+	}
+}
+
 // S1454: a resumed reviewer or UI pass retry has no Earlier reports, and its
 // brief says so. Each role's script decides on its own request, so the two
 // rounds may run in parallel.
@@ -5121,6 +5211,10 @@ func TestResumedReviewerAndUIBriefsSayNoEarlierReports(t *testing.T) {
 		}
 		if s, ok := section(req.Brief, "## Earlier reports"); !ok || !strings.Contains(s, resumed) {
 			t.Errorf("%s resumed retry lacks the Earlier reports sentence:\n%s", role, req.Brief)
+		}
+		// S1455: the round section says the brief holds no implementer report.
+		if strings.Contains(req.Brief, "under Earlier reports") || !strings.Contains(req.Brief, "This brief holds no implementer report.") {
+			t.Errorf("%s resumed retry points to Earlier reports for the implementer report:\n%s", role, req.Brief)
 		}
 	}
 }
