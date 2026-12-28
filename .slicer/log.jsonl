@@ -20546,3 +20546,5 @@
 {"when": "2026-12-28T17:10:15Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-28T17:10:16Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T17:10:17Z", "item": "S1443", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "add", "from": "", "to": "open", "note": "CI failed: macOS nightly on c91d90b"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52347", "by": "Jon Robbins"}

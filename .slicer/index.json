@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2188,
+  "next_id": 2189,
   "preamble": "",
   "passes": [
     {
@@ -99744,6 +99744,49 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2188",
+      "title": "CI failed: macOS nightly on c91d90b",
+      "short_title": "CI failed: macOS nightly on c91d90b",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "14fe636c-d04b-43d9-a3f3-1ca3a2d60b48",
+          "kind": "",
+          "text": "**2026-12-28** — CI run https://github.com/squalor-xyz/ork/actions/runs/52347516340 failed on c91d90b18cea21a65f6fa6c93d82672ba687ceea.\n\n```\n\n```",
+          "created_at": "2026-12-28T17:43:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-52347516340",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
