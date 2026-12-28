@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2196 items · — 432 · done 1193 · retired 571</p>
+<p class="summary">2196 items · — 430 · done 1195 · retired 571</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -199,7 +199,7 @@
 <tr class="retired"><td>145</td><td>S1435</td><td>Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief</td><td></td><td>-</td><td></td><td>Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240).</td><td class="status">retired</td></tr>
 <tr class="open"><td>146</td><td>S1436</td><td>in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch</td><td></td><td>-</td><td></td><td>discovered from S1421</td><td class="status">—</td></tr>
 <tr class="retired"><td>147</td><td>S1437</td><td>When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)</td><td></td><td>-</td><td></td><td>The parity harness it concerns was removed by slicer-go S123 (adj 1432)</td><td class="status">retired</td></tr>
-<tr class="open"><td>148</td><td>S1438</td><td>flag a comment block that appears twice in a row around one added line in the diff</td><td></td><td>-</td><td></td><td>discovered from S1417</td><td class="status">—</td></tr>
+<tr class="done"><td>148</td><td>S1438</td><td>flag a comment block that appears twice in a row around one added line in the diff</td><td></td><td>-</td><td></td><td>discovered from S1417</td><td class="status">done</td></tr>
 <tr class="open"><td>149</td><td>S1439</td><td>Restate the design.md S1417 sentence as decided rather than *Proposed*</td><td></td><td>1</td><td></td><td>discovered from S1417</td><td class="status">—</td></tr>
 <tr class="retired"><td>150</td><td>S1440</td><td>allow the Check line&#x27;s `SLICER_PY_SRC=&lt;path&gt; go test` form, or give the implementer a `go test` flag for the Python path, so the slice&#x27;s own Check can run</td><td></td><td>-</td><td></td><td>adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main</td><td class="status">retired</td></tr>
 <tr class="open"><td>151</td><td>S1441</td><td>List `--contract-probe` in `ork help`</td><td></td><td>1</td><td></td><td>discovered from S1197</td><td class="status">—</td></tr>
@@ -674,7 +674,7 @@
 <tr class="open"><td>620</td><td>S2189</td><td>Carve: file a sliver&#x27;s path with an anchor slicer can read when the role lists several ranges</td><td>S</td><td>1</td><td></td><td>discovered from S2171</td><td class="status">—</td></tr>
 <tr class="done"><td>621</td><td>S2190</td><td>Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>622</td><td>S2191</td><td>Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>623</td><td>S2192</td><td>Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>623</td><td>S2192</td><td>Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>624</td><td>S2193</td><td>Name `--slivers` in the refusal of a parent with open slivers</td><td></td><td>1</td><td></td><td>discovered from S1475</td><td class="status">—</td></tr>
 <tr class="open"><td>625</td><td>S2194</td><td>Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local</td><td></td><td>1</td><td></td><td>discovered from S1475</td><td class="status">—</td></tr>
 <tr class="open"><td>626</td><td>S2195</td><td>Make the refile and carve test fakes print a sliver&#x27;s parent under fields, as slicer does</td><td></td><td>1</td><td></td><td>discovered from S1475</td><td class="status">—</td></tr>

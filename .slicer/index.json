@@ -70994,7 +70994,7 @@
       "id": "S1438",
       "title": "flag a comment block that appears twice in a row around one added line in the diff",
       "short_title": "flag a comment block that appears twice in a row around one added line in the diff",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71004,6 +71004,20 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T16:05:55Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5e1adecc-48d5-4f0d-b5da-5de26890c236",
+          "kind": "",
+          "text": "**2026-12-28** — reviewer and gate briefs now name a comment block repeated directly above and below one added line; the new tests pass, and the full suite has one failure in `internal/daemon` (`TestClaudeRoundEnvSetsTMPDIR`) that compares the sandbox environment.",
+          "created_at": "2026-12-28T20:00:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71030,7 +71044,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -100010,10 +100024,25 @@
       "id": "S2192",
       "title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
       "short_title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "efa9a34c-a41c-41dd-9665-3df0293831c9",
+          "kind": "",
+          "text": "**2026-12-28** — A pending rebuild's hold is set again one limit after each release unless a live local implementer or split part role runs, and a stopped or paused run's stale role record no longer blocks it; the drain's state and comment match the lock order (S2192, adj 1436).",
+          "created_at": "2026-12-28T19:30:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -100031,7 +100060,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

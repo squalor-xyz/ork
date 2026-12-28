@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2196 items · — 432 · done 1193 · retired 571
+2196 items · — 430 · done 1195 · retired 571
 
 ## v1.6
 
@@ -199,7 +199,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch |  | - |  | discovered from S1421 | — |
 | 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
-| 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | — |
+| 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | done |
 | 149 | [S1439](slices/S1439.md) | Restate the design.md S1417 sentence as decided rather than *Proposed* |  | 1 |  | discovered from S1417 | — |
 | 150 | [S1440](slices/S1440.md) | allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run |  | - |  | adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main | retired |
 | 151 | [S1441](slices/S1441.md) | List `--contract-probe` in `ork help` |  | 1 |  | discovered from S1197 | — |
@@ -674,7 +674,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 620 | [S2189](slices/S2189.md) | Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges | S | 1 |  | discovered from S2171 | — |
 | 621 | [S2190](slices/S2190.md) | Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434) | S | 1 |  |  | done |
 | 622 | [S2191](slices/S2191.md) | Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435) | S | 2 |  |  | done |
-| 623 | [S2192](slices/S2192.md) | Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436) | S | 2 |  |  | — |
+| 623 | [S2192](slices/S2192.md) | Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436) | S | 2 |  |  | done |
 | 624 | [S2193](slices/S2193.md) | Name `--slivers` in the refusal of a parent with open slivers |  | 1 |  | discovered from S1475 | — |
 | 625 | [S2194](slices/S2194.md) | Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local |  | 1 |  | discovered from S1475 | — |
 | 626 | [S2195](slices/S2195.md) | Make the refile and carve test fakes print a sliver's parent under fields, as slicer does |  | 1 |  | discovered from S1475 | — |

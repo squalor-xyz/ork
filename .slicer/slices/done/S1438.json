@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/repeatcomment.go` (new)\n- `internal/engine/repeatcomment_test.go` (new)\n- `internal/engine/round.go:1051-1053`\n- `internal/engine/round.go:1194-1196`\n- `docs/design.md:3913-3917`\n- `landed-changed/S1438.md` (new)"
+      "body": "- `internal/engine/repeatcomment.go` (new)\n- `internal/engine/repeatcomment_test.go` (new)\n- `internal/engine/round.go:1051-1053`\n- `internal/engine/round.go:1194-1196`\n- `docs/design.md:3923-3927`\n- `landed-changed/S1438.md` (new)"
     },
     {
       "heading": "Failing tests",

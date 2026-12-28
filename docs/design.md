@@ -3926,6 +3926,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Added or removed words alone are not flagged (adj 1185). The check is
     advisory and does not block the run.
 
+  - *Proposed (S1438):* reviewer and gate briefs include `## Repeated comment blocks`
+    when one added line has a comment block directly above it and an equal
+    block directly below it (`internal/engine/repeatcomment.go`,
+    `repeatedCommentSection`). Lines match after trimming spaces. The section
+    lists up to 20 findings with paths and line ranges. The check is advisory
+    and does not block the run.
+    The check reads `.go`, `.cs`, `.js` and `.ts` files with `//` comments, and `.py` and `.sh` files with `#` comments (adj 1425).
+
   - *Proposed (S1139):* reviewer and gate briefs include `## Ported regexps`
     when a changed Go regexp has fewer literal characters than the Python
     regexp of the same name (`internal/engine/portedregex.go`,
@@ -7552,7 +7560,7 @@ and refuses clearing the command under it. A started run does not read it.
   (`daemon.RebuildHoldLimit`; S1365, adj 997 `selfhost.rebuild-drain-limit`) the
   daemon releases the hold: held starts and the queue go on with the current build, status
   says `rebuild pending: hold released; restarts when no role runs`, and the
-  daemon restarts at the first moment no role, check or job runs.
+  daemon restarts at the first moment no role, check or job runs. Once a limit has passed since the release and no implementer or split part role of a local vendor runs, the drain sets the hold again, and the next limit releases it again; this repeats until the daemon ends (S2192, adj 1436).
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session
