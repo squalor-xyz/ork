@@ -5502,6 +5502,32 @@ func TestRunStartAdmitsARewrapPhraseWarning(t *testing.T) {
 	}
 }
 
+// TestRunStartAdmitsAWrappedCountWarning: the wrapped count warning is a plan
+// warning and does not refuse a start (S1424). The plan names the project
+// folder's files, so the warning holds before the worktree exists.
+func TestRunStartAdmitsAWrappedCountWarning(t *testing.T) {
+	stubCommandsOnPATH(t, "rg")
+	const command = "rg -c 'no _, capitals or spaces' docs"
+	const want = `Check entry "rg -c 'no _, capitals or spaces' docs": the phrase is wrapped across lines in 1 .md file(s), first docs/design.md:2, so this count misses it there; match one word, or use rg -U with \s+ between the words.`
+	rig := proposedUntilRig(t, false)
+	proj := goProjectOf(t, rig)
+	if err := os.MkdirAll(filepath.Join(proj.Path, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "docs", "design.md"), []byte("Intro.\nno _, capitals\nor spaces.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", "", "- `"+command+"`")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("start: %+v %v", rec, err)
+	}
+}
+
 func TestRunStartSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, false)

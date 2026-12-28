@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/wrappedcount.go` (new)\n- `internal/engine/wrappedcount_test.go` (new)\n- `internal/engine/brief.go:1763-1786`\n- `internal/engine/specdraft.go:350-375`\n- `internal/engine/specdraft_test.go:590-613`\n- `internal/daemon/runs.go:1252-1256`\n- `docs/design.md:6245`\n- `docs/guide.md:701`"
+      "body": "- `internal/engine/wrappedcount.go` (new)\n- `internal/engine/wrappedcount_test.go` (new)\n- `internal/engine/brief.go:1763-1786`\n- `internal/engine/specdraft.go:408-433`\n- `internal/engine/specdraft_test.go:651-674`\n- `internal/daemon/runs.go:1253-1257`\n- `docs/design.md:6269`\n- `docs/guide.md:702`"
     },
     {
       "heading": "Failing tests",

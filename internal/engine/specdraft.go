@@ -427,6 +427,9 @@ func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDra
 			for _, warning := range rewrapPhraseWarnings(implement, checkBodyEntries(s.Text)) {
 				out = append(out, SpecDraftProblem{Section: "Check", Advisory: true, Message: warning})
 			}
+			for _, warning := range wrappedCountWarnings(checkBodyEntries(s.Text), root) {
+				out = append(out, SpecDraftProblem{Section: "Check", Advisory: true, Message: warning})
+			}
 		}
 	}
 	return out
