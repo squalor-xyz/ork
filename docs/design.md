@@ -1420,7 +1420,12 @@ slice.
     there. Their briefs say the renders directory is an exception to the
     workspace limit. A `codex` or `codex-local` UI pass runs with
     `-s workspace-write -C TempDir/renders --add-dir TempDir`
-    (S670; adj 685, 851, 852; `internal/daemon/runner.go`, `Run`).
+    (S670; adj 685, 851, 852; `internal/daemon/runner.go`, `Run`). A read-only
+    `codex` or `codex-local` reviewer or gate with a temp directory runs with
+    `-s workspace-write -C TempDir --add-dir TempDir`, so its `go test` runs in
+    the temp directory against the worktree, and the round adds
+    `--skip-git-repo-check`, because the temp directory is no Git repository
+    (S2170, adj 1406; `internal/daemon/runner.go`, `Run`).
     Probe 13 saved a clean worktree status and a successful `go -C WORKTREE test`
     command writing renders. The separate B run reports the worktree write
     refused with `Read-only file system`; Codex emits no command event for it
@@ -2037,7 +2042,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   the worktree, or a git error, pauses the slice with kind `error` and a
   reason that starts `check directory:`; ork does not fall back to the root.
   `slicer check` still runs at the worktree root. S295 reuses the helper
-  (`Engine.CheckDir`). A role's brief names this folder when it is inside the worktree, and the role's session stays at the worktree root (`internal/engine/brief.go`, `BuildBrief`).
+  (`Engine.CheckDir`). A role's brief names this folder when it is inside the worktree, and the role's session stays at the worktree root, except a Codex reviewer or gate with a temp directory, whose session starts in that directory and whose brief has it begin each worktree command with `cd WORKTREE &&` (S2170, adj 1406; `internal/engine/brief.go`, `BuildBrief`).
 - **Review and gate.** The reviewer runs once, fresh and read-only. Findings
   start a fix round. After green checks, or a clean review, the optional
   architect runs before the gate. Its whole report starts another fix round,
@@ -3057,7 +3062,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     vendor (the fixed read-only allowlist with `--permission-prompts none`
     and no permission mode flag for cloud Claude, adj 489;
     `--permission-mode plan` for Grok, the fixed read-only allowlist with
-    manual mode for claude-local, `-s read-only` for Codex; a cloud
+    manual mode for claude-local, `-s read-only` for Codex (a Codex reviewer or
+    gate with a temp directory runs with `-s workspace-write` there, S2170, and
+    the report path is still outside that directory); a cloud
     Claude UI pass has no mode flag but an allowlist with a write rule for its
     temp directory (S369, adj 372), and the report path is not under it),
     so the final message is the only route (`role.report-io`, adj 27).
@@ -5164,15 +5171,15 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   even when a Bash allowlist entry matches the command.
   A reviewer (S510, adj 541), architect (S931, adj 895), gate (S966, adj 982), spec check or spec draft (adj 1390, adj 1391) on cloud
   Claude or claude-local may write its own process TMPDIR (the temp directory
-  its brief names). A Codex or Grok reviewer, architect, gate, spec check or spec draft gets no such grant.
+  its brief names). A Codex architect, spec check or spec draft and a Grok reviewer, architect, gate, spec check or spec draft get no such grant. A Codex reviewer or gate writes under its temp directory through the sandbox instead, with `workspace-write` (S2170, adj 1406), not through this rule.
   On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
   The brief of a claude or claude-local reviewer, architect, gate, spec check or spec draft tells it that
-  it may write there, and nowhere else; the brief of a Codex or Grok reviewer,
-  architect, gate, spec check or spec draft does not.
+  it may write there, and nowhere else; the brief of a Grok reviewer,
+  architect, gate, spec check or spec draft, and the brief of a Codex architect, spec check or spec draft, does not. The brief of a Codex reviewer or gate says it may write only under its temp directory (S2170, adj 1406).
   The copy grant goes to the reviewer, the gate (S966, adj 982) and the
   architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
@@ -5284,7 +5291,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   denial: it exits 0 and shows only in `permission_denials`, so ork must read
   the JSON to see it. codex has no per-tool allowlist and ignores the registry allowlist. It may
   run write roles with `-s workspace-write` (`vendor.codex-write`, decision
-  100). Read-only roles use `-s read-only`. S48 probe 05 and S89 probe 08
+  100). Read-only roles use `-s read-only`, except a Codex reviewer or gate with
+  a temp directory, which runs with `-s workspace-write -C TempDir` (S2170,
+  adj 1406). S48 probe 05 and S89 probe 08
   verified worktree writes; the other sandbox cells remain *unverified*
   as listed in the capability table. The owner relies on the tree
   fingerprint, project check, review and gate as limits.
@@ -5316,22 +5325,22 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
 - **Codex adapter** (`internal/agent/codex`, S47). A fresh round runs
   `codex exec --json -m MODEL -c model_reasoning_effort=LEVEL -s MODE
   -C WORKTREE PROMPT`. MODEL is the lineup entry's `model`, which is the
-  resolved name for a `FAMILY@latest` row (S244, *proposed*). MODE is `workspace-write` for write roles and
-  `read-only` for read-only roles. Resume runs from the worktree as
+  resolved name for a `FAMILY@latest` row (S244, *proposed*). MODE is `workspace-write` for write roles and for a read-only reviewer or gate with a temp directory (S2170, adj 1406), and
+  `read-only` for the other read-only roles. A fresh round for a reviewer or gate with a temp directory uses `-C TEMP`, not `-C WORKTREE`. Resume runs from the worktree (a resumed reviewer or gate with a temp directory runs from that directory) as
   `codex exec resume ID -m MODEL --json -c model_reasoning_effort=LEVEL
   -c 'sandbox_mode="MODE"' PROMPT`, with no `-s` or `-C` (S89 probe 08). *Proposed (S2169):* a prompt longer than 64 KiB is passed as `-` in both shapes and ork writes it to the process's stdin, as for Claude (S1088), so a long gate brief does not hit the kernel's argument limit (`testdata/vendors/codex/exec-stdin-help.txt`). A prompt of 64 KiB or less stays the last argument with no stdin.
-  For write roles, a fresh round adds `--add-dir TEMP` after `-C WORKTREE`
+  For write roles, a fresh round adds `--add-dir TEMP` after `-C WORKTREE`; a reviewer or gate with a temp directory adds it after `-C TEMP` (S2170)
   (`testdata/vendors/codex/11-fresh-add-dir.stdout`).
-  A resumed write role adds
+  A resumed write role, and a reviewer or gate with a temp directory, adds
   `-c 'sandbox_workspace_write.writable_roots=["TEMP","WORKTREE"]'`
   after the sandbox mode setting
   (`testdata/vendors/codex/12-resume-writable-roots.stdout`). Both probes
   wrote to the temp directory and the worktree (command events, exit 0).
   The model reported the write outside them denied with "operation not
   permitted"; that write has no command event, and `.repo-status` is empty.
-  If no worktree is set, the array contains only TEMP. Read-only roles get neither extra writable-root setting.
+  If no worktree is set, the array contains only TEMP. A resumed reviewer or gate with a temp directory lists TEMP, then its process TMPDIR, then TEMP again as `Dir`, so an entry can repeat (S2170). Read-only roles get neither extra writable-root setting, except a reviewer or gate with a temp directory, which gets its temp directory as a writable root (S2170, adj 1406). A round for such a reviewer or gate, or for the UI pass, adds `--skip-git-repo-check`, because the temp directory is no Git repository (S2170).
   Slice rounds also grant their separate process TMPDIR: another
-  `--add-dir TMPDIR` on a fresh write round, or TMPDIR between TEMP and
+  `--add-dir TMPDIR` on a fresh write round or a reviewer or gate round (S2170), or TMPDIR between TEMP and
   WORKTREE in the resumed writable roots. These grants do not include the
   state root or another role's directory (S437, adj 491).
   When the role has a temp directory, its environment sets `GOCACHE` to

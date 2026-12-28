@@ -2110,6 +2110,12 @@ func TestCodexRunnerGivesTheUIPassTheRendersRoot(t *testing.T) {
 					t.Fatal(err)
 				}
 				wantDir, wantRO := req.Worktree, req.ReadOnly
+				// S2170: a reviewer starts in its temp directory, writable.
+				if variant == "reviewer" {
+					wantDir, wantRO = tmp, false
+				}
+				// S2170: the UI pass and a reviewer skip the git check.
+				wantSkip := variant == "ui" || variant == "resume" || variant == "reviewer"
 				if variant == "ui" || variant == "resume" {
 					wantDir, wantRO = filepath.Join(tmp, "renders"), false
 					info, err := os.Stat(wantDir)
@@ -2128,7 +2134,45 @@ func TestCodexRunnerGivesTheUIPassTheRendersRoot(t *testing.T) {
 				if spec.AddDir != req.TempDir {
 					t.Errorf("AddDir %q, want %q", spec.AddDir, req.TempDir)
 				}
+				if spec.SkipGitCheck != wantSkip {
+					t.Errorf("SkipGitCheck %v, want %v", spec.SkipGitCheck, wantSkip)
+				}
 			})
+		}
+	}
+}
+
+// TestCodexRunnerStartsReviewersInTheTempDir (S2170, adj 1406): a read-only Codex
+// reviewer or gate starts in its temp directory with workspace-write, so go test
+// runs there; with no temp directory it keeps the read-only worktree.
+func TestCodexRunnerStartsReviewersInTheTempDir(t *testing.T) {
+	for _, vendor := range []string{"codex", "codex-local"} {
+		for _, role := range []string{engine.RoleReviewer, engine.RoleGate} {
+			for _, resume := range []string{"", "thread"} {
+				for _, empty := range []bool{false, true} {
+					t.Run(fmt.Sprintf("%s/%s/resume=%q/empty=%t", vendor, role, resume, empty), func(t *testing.T) {
+						tmp := t.TempDir()
+						req := engine.Request{Vendor: vendor, Role: role, ReadOnly: true, Worktree: "/work", TempDir: tmp, Resume: resume}
+						wantDir, wantRO, wantSkip := tmp, false, true
+						if empty {
+							req.TempDir = ""
+							wantDir, wantRO, wantSkip = req.Worktree, true, false
+						}
+						var spec codex.Spec
+						r := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+							spec = s
+							return codex.Round{Exit: codex.ExitOK}, nil
+						}}
+						if _, err := r.Run(context.Background(), req); err != nil {
+							t.Fatal(err)
+						}
+						if spec.Dir != wantDir || spec.ReadOnly != wantRO || spec.SkipGitCheck != wantSkip || spec.AddDir != req.TempDir {
+							t.Errorf("Dir %q ReadOnly %v AddDir %q SkipGitCheck %v, want Dir %q ReadOnly %v AddDir %q SkipGitCheck %v",
+								spec.Dir, spec.ReadOnly, spec.AddDir, spec.SkipGitCheck, wantDir, wantRO, req.TempDir, wantSkip)
+						}
+					})
+				}
+			}
 		}
 	}
 }

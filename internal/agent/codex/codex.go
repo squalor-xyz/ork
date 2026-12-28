@@ -34,6 +34,7 @@ type Spec struct {
 	TMPDir                                                          string // separate process TMPDIR
 	Env                                                             []string
 	ReadOnly                                                        bool
+	SkipGitCheck                                                    bool // S2170: pass --skip-git-repo-check (the temp directory is no Git repository)
 	OnStart                                                         func(int)
 	OnEvent                                                         func(Event)
 }
@@ -104,6 +105,9 @@ func (s Spec) Args() ([]string, error) {
 				}
 			}
 		}
+	}
+	if s.SkipGitCheck {
+		args = append(args, "--skip-git-repo-check")
 	}
 	if s.promptOnStdin() {
 		return append(args, "-"), nil

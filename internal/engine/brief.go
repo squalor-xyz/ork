@@ -334,6 +334,14 @@ func tempCLIRunBrief(in BriefInput) bool {
 	return finalMessageReport(in) && in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleGate) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 }
 
+// codexTempStartBrief reports whether a read-only Codex reviewer or gate starts in
+// its temp directory with workspace-write (S2170, adj 1406), as codexRunner.Run
+// grants it. The brief then says where the run starts and that only the temp
+// directory is writable.
+func codexTempStartBrief(in BriefInput) bool {
+	return in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleGate) && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != ""
+}
+
 // maxRefFiles caps the files a Reference copies section lists (S1223).
 const maxRefFiles = 60
 
@@ -433,8 +441,10 @@ func BuildBrief(in BriefInput) (string, error) {
 
 	// A reviewer, architect, gate, spec check or spec draft may write its own
 	// process temp dir (S510, S931, S966, adj 541, 895, 982, 1390 and 1391); the
-	// daemon's claude runner grants it under the same condition. Codex and Grok
-	// roles get no write grant, so their brief must not say they may write.
+	// daemon's claude runner grants it under the same condition. A Codex reviewer
+	// or gate writes only under its temp directory (S2170, codexTempStartBrief),
+	// which Your files says in its own sentence. Other Codex and Grok roles get
+	// no write grant, so their brief must not say they may write.
 	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 
 	var b strings.Builder
@@ -443,13 +453,20 @@ func BuildBrief(in BriefInput) (string, error) {
 	fmt.Fprintf(&b, "Slice: %s\nWorktree: %s\n\n", in.SliceID, in.Worktree)
 	fmt.Fprintf(&b, "## Slice\n\n```json\n%s\n```\n\n", strings.TrimSpace(in.SliceJSON))
 	// The Check folder is named only when it is a folder inside the worktree
-	// (S1800, adj 1193): the role's session stays at the worktree root. A
+	// (S1800, adj 1193): the role's session stays at the worktree root, or for a
+	// Codex reviewer or gate at its temp directory (S2170). A
 	// folder outside it, such as the main checkout that SliceCheckDir falls back
 	// to, is not named, because the role may not reach it.
 	if strings.HasPrefix(in.CheckDir, in.Worktree+string(filepath.Separator)) {
+		// S2170: a Codex reviewer or gate starts in its temp directory, so the sentence
+		// about its session says so and names the cd that Helpers gives.
+		session := fmt.Sprintf("Your session stays at the worktree root, `%s`. Do not change directory.", in.Worktree)
+		if codexTempStartBrief(in) {
+			session = fmt.Sprintf("Your session starts in its temp directory, not at the worktree root `%s`. Begin each command that runs in the worktree with `cd %s &&`, as Helpers says.", in.Worktree, ShellWord(in.Worktree))
+		}
 		// S2076: slicer finds no .slicer at the worktree root, so the role passes
 		// the folder to every slicer command as its --root.
-		fmt.Fprintf(&b, "## Check folder\n\nThe slice's Check commands resolve project-relative paths from `%s`, the project folder. Your session stays at the worktree root, `%s`. Do not change directory. Reach a project file by its absolute path under this folder, or pass the folder to a tool with the tool's own directory flag, such as `go -C` or `git -C`. The project's own .slicer is in this folder, so put `--root %s` after the subcommand of every slicer command, for example `slicer show ID --root %s`. The ork api spec and ork api config commands take the same flag: `ork api spec ID --root %s` and `ork api config KEY --root %s`.\n\n", in.CheckDir, in.Worktree, in.CheckDir, in.CheckDir, in.CheckDir, in.CheckDir)
+		fmt.Fprintf(&b, "## Check folder\n\nThe slice's Check commands resolve project-relative paths from `%s`, the project folder. %s Reach a project file by its absolute path under this folder, or pass the folder to a tool with the tool's own directory flag, such as `go -C` or `git -C`. The project's own .slicer is in this folder, so put `--root %s` after the subcommand of every slicer command, for example `slicer show ID --root %s`. The ork api spec and ork api config commands take the same flag: `ork api spec ID --root %s` and `ork api config KEY --root %s`.\n\n", in.CheckDir, session, in.CheckDir, in.CheckDir, in.CheckDir, in.CheckDir)
 	}
 	if localImplementer && strings.TrimSpace(in.Orientation) != "" {
 		fmt.Fprintf(&b, "## Orientation\n\n%s\n\n", strings.TrimSpace(in.Orientation))
@@ -540,7 +557,13 @@ func BuildBrief(in BriefInput) (string, error) {
 	// It says outline reads only Go, C#, JavaScript, Python and Markdown files (S1649, S1798).
 	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe. Each command prints at most 150 lines. ork api outline reads only Go, C#, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
 	helpers += " `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
-	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs."
+	// S2170: a Codex reviewer or gate starts in its temp directory, not the worktree.
+	cwd := "which is the worktree"
+	if codexTempStartBrief(in) {
+		cwd = "which is your temp directory in this run"
+		helpers += fmt.Sprintf(" This run starts in its temp directory `%s`, not the worktree. The worktree is read-only for you: begin each command that runs in the worktree, `ork api` included, with `cd %s &&`.", in.TempDir, ShellWord(in.Worktree))
+	}
+	helpers += " The ork api commands read the current directory, " + cwd + ", and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs."
 	// S1135 (adj 1273): with cited paths, outline, sym and refs also read them.
 	// The role overrides below replace the whole helpers text, so they drop it.
 	if len(in.CitedPaths) > 0 {
@@ -748,6 +771,9 @@ func BuildBrief(in BriefInput) (string, error) {
 				b.WriteString(" To probe how Go behaves, you may write `probe.go` in your temp directory and run it with `go run TMPDIR/probe.go`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The command must be exactly that: no other file name, no second file, no flags and no program arguments.")
 			}
 			b.WriteString("\n\n")
+		} else if codexTempStartBrief(in) {
+			// S2170, adj 1406: the Codex sandbox grants the temp directory only.
+			b.WriteString("You may create and change files only under your temp directory, for example a probe test. That is the only place you may write; the worktree stays unchanged.\n\n")
 		}
 	} else {
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s\n\n", processTemp, in.ReportPath)
@@ -929,6 +955,11 @@ func doneWhen(in BriefInput) string {
 		denied := deniedCommandForms
 		if tempCLIRunBrief(in) {
 			denied += " " + tempCLIRunException
+		}
+		if codexTempStartBrief(in) {
+			// S2170: a Codex reviewer or gate starts in its temp directory, so Helpers has it
+			// begin each worktree command with this cd; the denied forms allow only that prefix.
+			denied += fmt.Sprintf(" The one exception is `cd %s &&` before a command that runs in the worktree, as Helpers says.", ShellWord(in.Worktree))
 		}
 		add(denied)
 		if in.Vendor == "claude" || in.Vendor == "claude-local" {

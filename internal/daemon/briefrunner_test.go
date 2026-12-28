@@ -38,7 +38,14 @@ var briefRunnerClaims = []struct {
 		return g.writeDir != ""
 	}},
 	{"This run starts in your renders directory", func(req engine.Request, g runnerGrant) bool {
-		return g.dir != req.Worktree
+		return g.dir == filepath.Join(req.TempDir, "renders")
+	}},
+	// S2170: a read-only Codex reviewer or gate starts in its temp directory.
+	{"This run starts in its temp directory", func(req engine.Request, g runnerGrant) bool {
+		return req.TempDir != "" && g.dir == req.TempDir
+	}},
+	{"You may create and change files only under your temp directory", func(req engine.Request, g runnerGrant) bool {
+		return req.TempDir != "" && g.dir == req.TempDir
 	}},
 	{"You may create and change files under your temp directory with Edit or Write", func(_ engine.Request, g runnerGrant) bool {
 		return g.writeTMP

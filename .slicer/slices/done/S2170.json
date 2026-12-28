@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runner.go:428-441`\n- `internal/daemon/runner_test.go:1966`\n- `internal/agent/codex/codex.go:31-100`\n- `internal/agent/codex/codex_test.go:414`\n- `internal/engine/brief.go:433-438`\n- `internal/engine/brief.go:589-592`\n- `internal/engine/brief.go:728-746`\n- `internal/engine/uihelpers_test.go:36-66`\n- `docs/design.md:1417`\n- `docs/design.md:3054`\n- `docs/design.md:5270`"
+      "body": "- `internal/daemon/runner.go:458-471`\n- `internal/daemon/runner_test.go:2088`\n- `internal/agent/codex/codex.go:31-100`\n- `internal/agent/codex/codex_test.go:424`\n- `internal/engine/brief.go:433-438`\n- `internal/engine/brief.go:589-592`\n- `internal/engine/brief.go:728-746`\n- `internal/engine/uihelpers_test.go:36-66`\n- `docs/design.md:1423`\n- `docs/design.md:3060`\n- `docs/design.md:5287`"
     },
     {
       "heading": "Failing tests",

@@ -421,6 +421,27 @@ func TestCodexFixtureCandidates(t *testing.T) {
 	}
 }
 
+// S2170: SkipGitCheck adds --skip-git-repo-check once, before the prompt.
+func TestCodexArgsSkipGitCheck(t *testing.T) {
+	for _, tc := range []struct {
+		name, resume string
+		skip         bool
+		want         []string
+	}{
+		{"fresh", "", true, []string{"exec", "--json", "-s", "workspace-write", "-C", "/work", "--skip-git-repo-check", "brief"}},
+		{"fresh without it", "", false, []string{"exec", "--json", "-s", "workspace-write", "-C", "/work", "brief"}},
+		{"resume", "thread", true, []string{"exec", "resume", "thread", "--json", "-c", `sandbox_mode="workspace-write"`, "--skip-git-repo-check", "brief"}},
+		{"resume without it", "thread", false, []string{"exec", "resume", "thread", "--json", "-c", `sandbox_mode="workspace-write"`, "brief"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := (Spec{Dir: "/work", Prompt: "brief", Resume: tc.resume, SkipGitCheck: tc.skip}).Args()
+			if err != nil || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("args %q %v, want %q", got, err, tc.want)
+			}
+		})
+	}
+}
+
 func TestCodexArgsAddTempDir(t *testing.T) {
 	for _, tc := range []struct {
 		name, dir, resume, temp string

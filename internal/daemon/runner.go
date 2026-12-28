@@ -457,6 +457,8 @@ type codexRunner struct {
 
 func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
 	dir, readOnly := req.Worktree, req.ReadOnly
+	// The temp directory is no Git repository, so the round skips the check (S2170).
+	skipGit := false
 	// S670, adj 685, 851 and 852: probe 13 uses renders as -C so the
 	// worktree stays read-only. Resume uses the same fields, so its writable
 	// roots are TempDir, TMPDIR and renders, not the worktree. That resume
@@ -466,7 +468,13 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return engine.Result{}, err
 		}
-		readOnly = false
+		readOnly, skipGit = false, true
+	}
+	// S2170, adj 1406: a read-only reviewer or gate starts in its temp directory
+	// with workspace-write, so go test can run there and only that directory is
+	// writable. The round already created the directory.
+	if req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) && req.TempDir != "" {
+		dir, readOnly, skipGit = req.TempDir, false, true
 	}
 	call := r.round
 	if call == nil {
@@ -479,7 +487,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
-	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
+	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, SkipGitCheck: skipGit, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		// S2136, adj 1417: codex reports whole items, so each item counts as output.
 		if req.OnOutput != nil && strings.HasPrefix(ev.Type, "item.") {
 			req.OnOutput()
