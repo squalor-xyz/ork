@@ -107,6 +107,9 @@ type Fields struct {
 	Attempts      int      `json:"attempts"`
 	// DiscoveredFrom is the existing item this one was found while working on (S1821).
 	DiscoveredFrom string `json:"discovered_from"`
+	// Parent is the slice this sliver was carved from, as slicer prints it
+	// under fields (S1475).
+	Parent string `json:"parent"`
 	// Other holds the keys of the fields object that the fields above do not
 	// decode, such as trees or cites. Only UnmarshalJSON sets it (S1821).
 	Other map[string]json.RawMessage `json:"-"`
@@ -114,7 +117,7 @@ type Fields struct {
 
 // fieldKeys are the keys of a fields object that Fields decodes.
 var fieldKeys = map[string]bool{"release_target": true, "wave": true, "flags": true, "size": true, "key": true, "pass": true,
-	"importance": true, "urgency": true, "effort": true, "attempts": true, "discovered_from": true}
+	"importance": true, "urgency": true, "effort": true, "attempts": true, "discovered_from": true, "parent": true}
 
 // UnmarshalJSON decodes a fields object into Fields and keeps the keys it does
 // not decode in Other (S1821).
@@ -148,6 +151,15 @@ func (f Fields) Target() string {
 		return f.ReleaseTarget
 	}
 	return f.Pass
+}
+
+// ParentID reads the parent, falling back to the top-level key slicer does
+// not print, as Fields.Target does for the release target (S1475).
+func (it Item) ParentID() string {
+	if it.Fields.Parent != "" {
+		return it.Fields.Parent
+	}
+	return it.Parent
 }
 
 // Item is one row of `slicer list --json --lean`.

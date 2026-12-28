@@ -1180,11 +1180,12 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		if showErr != nil {
 			return nil, showErr
 		}
-		if detail.Parent == "" {
+		parentID := detail.ParentID()
+		if parentID == "" {
 			// S1792: a sliver with no parent runs as a standalone slice.
 			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver with no parent in slicer; it runs as a standalone slice (S1792)", p.Item))
 		} else {
-			parent, parentErr := d.runs.deps.Slicer.Show(ctx, proj.Path, detail.Parent)
+			parent, parentErr := d.runs.deps.Slicer.Show(ctx, proj.Path, parentID)
 			if parentErr != nil {
 				return nil, parentErr
 			}
@@ -1193,10 +1194,10 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			// (adj 1150): planSliverChain sets the parent, so the plan stays empty.
 			if parent.Status == "done" {
 				if !p.chained {
-					plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver of %s, which is done; it runs as a standalone slice (S1792)", p.Item, detail.Parent))
+					plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver of %s, which is done; it runs as a standalone slice (S1792)", p.Item, parentID))
 				}
 			} else {
-				plan.Parent = detail.Parent
+				plan.Parent = parentID
 			}
 		}
 	}
@@ -2116,20 +2117,42 @@ func waveItem(item string, rec runrec.Record, err error, message ...string) Wave
 }
 
 // blockedItems reads slicer's dependency state before any member is admitted.
-func (d *Daemon) blockedItems(ctx context.Context, proj registry.Project, ids []string) error {
-	seen := make(map[string]bool, len(ids))
+func (d *Daemon) blockedItems(ctx context.Context, proj registry.Project, params []RunParams) error {
+	seen := make(map[string]bool, len(params))
+	var ids []string
 	var deps []slicercli.ItemDeps
-	for _, id := range ids {
+	for _, p := range params {
+		id := p.Item
 		if seen[id] {
 			continue
 		}
 		seen[id] = true
+		ids = append(ids, id)
 		item, err := d.runs.deps.Slicer.ItemDeps(ctx, proj.Path, id)
 		if err != nil {
 			return err
 		}
 		// The requested id names the item even when lean output omits it.
 		item.ID = id
+		// A run of a parent's slivers, or a plan that will carve them, is not
+		// blocked by its own open slivers (S1475); other blockers still refuse.
+		if len(item.BlockedBy) > 0 && (p.Slivers || engine.IsLocalRun(p.Lineup)) {
+			if plan, planErr := d.planRun(ctx, p); planErr == nil && (len(plan.Slivers) > 0 || plan.Carve) {
+				if children, listErr := d.runs.deps.Slicer.ListChildren(ctx, proj.Path, id); listErr == nil {
+					child := make(map[string]bool, len(children))
+					for _, c := range children {
+						child[c.ID] = true
+					}
+					kept := item.BlockedBy[:0]
+					for _, blocker := range item.BlockedBy {
+						if !child[blocker] {
+							kept = append(kept, blocker)
+						}
+					}
+					item.BlockedBy = kept
+				}
+			}
+		}
 		deps = append(deps, *item)
 	}
 	titles := map[string]string{}
@@ -2188,7 +2211,7 @@ func (d *Daemon) startWave(ctx context.Context, p WaveStartParams) (*WaveResult,
 			}
 		}
 	}
-	if err := d.blockedItems(ctx, proj, ids); err != nil {
+	if err := d.blockedItems(ctx, proj, p.Items); err != nil {
 		return nil, err
 	}
 	// Inspect every Files section before admitting any member.

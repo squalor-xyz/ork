@@ -757,10 +757,13 @@ func printWaveApprove(o *output, result daemon.WaveApproveResult) int {
 // is named in noSpec and is never asked about. The sitting and the lines go to
 // the prompts writer.
 func (a *App) specCheck(ctx context.Context, o *output, in *bufio.Reader, w io.Writer, params *daemon.WaveStartParams, flags *specFlags) (held, noSpec []string, code int) {
-	var ids []string
+	var ids, slivers []string
 	lineups := map[string]map[string][]runrec.LineupEntry{}
 	for _, item := range params.Items {
 		ids = append(ids, item.Item)
+		if item.Slivers {
+			slivers = append(slivers, item.Item)
+		}
 		if len(item.Lineup) > 0 {
 			lineups[item.Item] = item.Lineup
 		}
@@ -768,7 +771,7 @@ func (a *App) specCheck(ctx context.Context, o *output, in *bufio.Reader, w io.W
 	// The call returns when the role has finished: say so first (S264, *proposed*).
 	fmt.Fprintf(w, "spec check: reading %s (it runs even with --well-specified)\n", strings.Join(ids, ", "))
 	var check daemon.SpecCheckResult
-	if code := a.callWith(ctx, o, "spec check failed: ", daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: params.Items[0].Project, Items: ids, Lineups: lineups}, &check); code != ExitOK {
+	if code := a.callWith(ctx, o, "spec check failed: ", daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: params.Items[0].Project, Items: ids, Lineups: lineups, Slivers: slivers}, &check); code != ExitOK {
 		return nil, nil, code
 	}
 	if check.OwnerNeeded != "" {
