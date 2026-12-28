@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:355` (the `goTestRunForms` constant)\n- `internal/engine/brief_test.go` (`TestReadOnlyBriefsNameTheirShellRules` and its comment, `TestClaudeWriteBriefsNameTheRunAnchorRule`, `TestCodexGrokWriteBriefsKeepTheirRules`, `TestClaudeAndCodexReadOnlyDoneWhen`)\n- `docs/design.md:4995-4998` (the denied-forms paragraph)"
+      "body": "- `internal/engine/brief.go:355` (the `goTestRunForms` constant)\n- `internal/engine/brief_test.go` (`TestReadOnlyBriefsNameTheirShellRules` and its comment, `TestClaudeWriteBriefsNameTheRunAnchorRule`, `TestCodexGrokWriteBriefsKeepTheirRules`, `TestClaudeAndCodexReadOnlyDoneWhen`)\n- `docs/design.md:5015-5018` (the denied-forms paragraph)"
     },
     {
       "heading": "Failing tests",

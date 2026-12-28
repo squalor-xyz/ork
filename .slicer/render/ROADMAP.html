@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2196 items · — 429 · done 1196 · retired 571</p>
+<p class="summary">2196 items · — 428 · done 1197 · retired 571</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -204,7 +204,7 @@
 <tr class="retired"><td>150</td><td>S1440</td><td>allow the Check line&#x27;s `SLICER_PY_SRC=&lt;path&gt; go test` form, or give the implementer a `go test` flag for the Python path, so the slice&#x27;s own Check can run</td><td></td><td>-</td><td></td><td>adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main</td><td class="status">retired</td></tr>
 <tr class="open"><td>151</td><td>S1441</td><td>List `--contract-probe` in `ork help`</td><td></td><td>1</td><td></td><td>discovered from S1197</td><td class="status">—</td></tr>
 <tr class="open"><td>152</td><td>S1442</td><td>Show `slicer_check_command` in the TUI settings view</td><td></td><td>1</td><td></td><td>discovered from S1197</td><td class="status">—</td></tr>
-<tr class="open"><td>153</td><td>S1443</td><td>Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied</td><td></td><td>-</td><td></td><td>discovered from S1270</td><td class="status">—</td></tr>
+<tr class="done"><td>153</td><td>S1443</td><td>Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied</td><td></td><td>-</td><td></td><td>discovered from S1270</td><td class="status">done</td></tr>
 <tr class="retired"><td>154</td><td>S1444</td><td>allow the Check line&#x27;s `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round</td><td></td><td>-</td><td></td><td>Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check</td><td class="status">retired</td></tr>
 <tr class="retired"><td>155</td><td>S1445</td><td>make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script</td><td></td><td>-</td><td></td><td>Already delivered by S1766 (adj 1430) · discovered from S1283</td><td class="status">retired</td></tr>
 <tr class="retired"><td>156</td><td>S1446</td><td>In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage</td><td></td><td>-</td><td></td><td>Duplicate of S1433 (adj 1431)</td><td class="status">retired</td></tr>

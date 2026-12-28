@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2196 items · — 429 · done 1196 · retired 571
+2196 items · — 428 · done 1197 · retired 571
 
 ## v1.6
 
@@ -204,7 +204,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 150 | [S1440](slices/S1440.md) | allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run |  | - |  | adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main | retired |
 | 151 | [S1441](slices/S1441.md) | List `--contract-probe` in `ork help` |  | 1 |  | discovered from S1197 | — |
 | 152 | [S1442](slices/S1442.md) | Show `slicer_check_command` in the TUI settings view |  | 1 |  | discovered from S1197 | — |
-| 153 | [S1443](slices/S1443.md) | Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied |  | - |  | discovered from S1270 | — |
+| 153 | [S1443](slices/S1443.md) | Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied |  | - |  | discovered from S1270 | done |
 | 154 | [S1444](slices/S1444.md) | allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round |  | - |  | Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check | retired |
 | 155 | [S1445](slices/S1445.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script |  | - |  | Already delivered by S1766 (adj 1430) · discovered from S1283 | retired |
 | 156 | [S1446](slices/S1446.md) | In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage |  | - |  | Duplicate of S1433 (adj 1431) | retired |
