@@ -43,6 +43,9 @@ type CarveConfig struct {
 	Item    string
 	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
 	Dir     string               // the caller owns it
+	// Findings are the spec check's findings on the item, which the carve brief
+	// names so that the slivers cover them (S2187).
+	Findings []string
 }
 
 var errCarveStatusChanged = errors.New("the main checkout changed during the carve")
@@ -109,7 +112,7 @@ entries:
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: "[" + strings.TrimSpace(string(raw)) + "]", EnvLines: cfg.Project.EnvironmentLines,
-			Carve:      true,
+			Carve: true, Findings: cfg.Findings,
 			CitedPaths: cited, CitedCopies: copies,
 		})
 		if err != nil {
@@ -183,17 +186,29 @@ var carveEffortLine = regexp.MustCompile(`(?i)^effort:\s*(.*)$`)
 // carveTitleNumber is the "1." or "2)" a role may put before a sliver's title.
 var carveTitleNumber = regexp.MustCompile(`^\d+[.)]\s*`)
 
-// carvePathSpan is the first backticked path of a Files bullet and the `:N` or
-// `:N-M` anchor that may follow its closing backtick.
-var carvePathSpan = regexp.MustCompile("`([^`]+)`(:\\d+(?:-\\d+)?)?")
+// carvePathSpan is the first backticked path of a Files bullet and the anchor
+// that may follow its closing backtick, including a comma list of ranges.
+var carvePathSpan = regexp.MustCompile("`([^`]+)`(:\\d[\\d,-]*)?")
+
+// carveAnchorStart is the first colon of a path that is followed by a digit.
+var carveAnchorStart = regexp.MustCompile(`:\d`)
+
+// carveAnchor is the only anchor slicer reads: `:N` or `:N-M`.
+var carveAnchor = regexp.MustCompile(`^:\d+(?:-\d+)?$`)
 
 // carvePath is the path of a Files bullet: the first backticked span with its
-// anchor, or the bullet itself when it has none.
+// anchor, or the bullet itself when it has none. An anchor that is not `:N` or
+// `:N-M`, such as a comma list of ranges, is cut off, so only the path remains.
 func carvePath(item string) string {
+	path := strings.TrimSpace(strings.Trim(item, "`"))
 	if m := carvePathSpan.FindStringSubmatch(item); m != nil {
-		return strings.TrimSpace(m[1]) + m[2]
+		path = strings.TrimSpace(m[1]) + m[2]
 	}
-	return strings.TrimSpace(strings.Trim(item, "`"))
+	loc := carveAnchorStart.FindStringIndex(path)
+	if loc == nil || carveAnchor.MatchString(path[loc[0]:]) {
+		return path
+	}
+	return path[:loc[0]]
 }
 
 // ParseCarve reads the carve role's report: a `## Slivers` section of

@@ -463,7 +463,7 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 			findings[item] = []string{e.carveRefused}
 			continue
 		}
-		ids, err := d.carveSlivers(ctx, deps, proj, item, carve[item])
+		ids, err := d.carveSlivers(ctx, deps, proj, item, carve[item], e.found)
 		if errors.Is(err, engine.ErrCarveEffort) {
 			findings[item] = []string{err.Error()}
 			d.rememberCarveRefused(proj.Name, item, err.Error())
@@ -537,7 +537,7 @@ func (d *Daemon) reuseSpecAnswers(ctx context.Context, deps engine.Deps, proj re
 		return err
 	}
 	if e.ready {
-		err := writeSpecJSON(filepath.Join(d.specDir(proj.Name, item), "answers.json"), storedSpecAnswers{Fingerprint: e.fingerprint, Decisions: e.decisions, OwnerNeeded: e.ownerNeeded})
+		err := writeSpecJSON(filepath.Join(d.specDir(proj.Name, item), "answers.json"), storedSpecAnswers{Fingerprint: e.fingerprint, Decisions: e.decisions, OwnerNeeded: e.ownerNeeded, Findings: e.found})
 		if err != nil {
 			return err
 		}
@@ -671,7 +671,8 @@ func (d *Daemon) beginSpecJob(ctx context.Context) (context.Context, func(), err
 // carveSlivers has the spec check row carve item into slivers and files each
 // under it, with no owner confirmation (S359, *proposed*; adj 337, adj 396). It
 // runs inside the spec check, once the item is Ready, and returns the filed
-// ids, in the order the slivers run. The role is read-only and a carve that
+// ids, in the order the slivers run. findings are the check's findings on item,
+// which the carve brief names (S2187). The role is read-only and a carve that
 // fails files nothing. A filing that fails part way leaves the slivers filed
 // so far under item and the report saved in the item's spec directory: the
 // next spec check sees that the report has more slivers than are filed
@@ -679,7 +680,7 @@ func (d *Daemon) beginSpecJob(ctx context.Context) (context.Context, func(), err
 // with no new carve (slicer's add key returns the slivers already filed). The
 // caller holds specMu through the filing: slicer's writes change the project
 // checkout, which a spec check's read-only fingerprint watches.
-func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj registry.Project, item string, saved []engine.CarvedSliver) ([]string, error) {
+func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj registry.Project, item string, saved []engine.CarvedSliver, findings []string) ([]string, error) {
 	var chain []runrec.LineupEntry
 	var err error
 	if len(saved) == 0 {
@@ -695,7 +696,7 @@ func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj regist
 	dir := d.specDir(proj.Name, item)
 	slivers := saved
 	if len(slivers) == 0 {
-		slivers, err = engine.RunCarve(ctx, deps, engine.CarveConfig{Project: proj, Item: item, Lineup: chain, Dir: dir})
+		slivers, err = engine.RunCarve(ctx, deps, engine.CarveConfig{Project: proj, Item: item, Lineup: chain, Dir: dir, Findings: findings})
 		if err != nil {
 			return nil, fmt.Errorf("carve %s: %w. The carve changes nothing; run it again", item, err)
 		}
@@ -818,17 +819,17 @@ func (d *Daemon) specAnswer(ctx context.Context, p SpecAnswerParams) (*SpecAnswe
 	if _, err := d.registered(proj.Name); err != nil {
 		return nil, err
 	}
-	if err := writeSpecJSON(filepath.Join(d.specDir(proj.Name, p.Item), "answers.json"), storedSpecAnswers{Fingerprint: fp, Decisions: decisions, OwnerNeeded: e.ownerNeeded}); err != nil {
+	if err := writeSpecJSON(filepath.Join(d.specDir(proj.Name, p.Item), "answers.json"), storedSpecAnswers{Fingerprint: fp, Decisions: decisions, OwnerNeeded: e.ownerNeeded, Findings: e.found}); err != nil {
 		return nil, fmt.Errorf("save owner answers %s: %w", filepath.Join(d.specDir(proj.Name, p.Item), "answers.json"), err)
 	}
 	d.runs.mu.Lock()
-	d.runs.specs[specKey(proj.Name, p.Item)] = specEntry{fingerprint: fp, ready: true, decisions: decisions, ownerNeeded: e.ownerNeeded}
+	d.runs.specs[specKey(proj.Name, p.Item)] = specEntry{fingerprint: fp, ready: true, decisions: decisions, ownerNeeded: e.ownerNeeded, found: e.found}
 	d.runs.mu.Unlock()
 	// The answers made the item Ready: a local implementer's slivers are carved
 	// now, as a check that finds the item Ready would (S359, *proposed*).
 	var ids []string
 	if plan, err := d.planRun(ctx, RunParams{Project: proj.Name, Item: p.Item, Lineup: p.Lineup}); err == nil && plan.Carve {
-		if ids, err = d.carveSlivers(ctx, deps, proj, p.Item, plan.carved); err != nil {
+		if ids, err = d.carveSlivers(ctx, deps, proj, p.Item, plan.carved, e.found); err != nil {
 			if errors.Is(err, engine.ErrCarveEffort) {
 				d.rememberCarveRefused(proj.Name, p.Item, err.Error())
 			}

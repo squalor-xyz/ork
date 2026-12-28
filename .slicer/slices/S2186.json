@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- No unit test fits a docs change. `ls landed-changed/S2171.md` fails before the change.\n- In `docs/design.md`, change the existing lines of the spec-ahead sentences and insert no bare line. Say, marked *proposed* (S2171), that spec-ahead also drafts `no_files` slices and promotes a row with no slice file first. Say that a pass runs spec-ahead after every project's refill, one slice per project per round, starting after the project that drafted last (adj 1407).\n- Run `slicer changelog add S2171 --text 'Autopilot spec-ahead now drafts slices with no Files section, promoting a roadmap row first, and shares each pass across the auto-on projects.'`"
+      "body": "- No unit test fits a docs change. `ls landed-changed/S2171.md` fails before the change.\n- In `docs/design.md`, change the existing lines of the spec-ahead sentences and insert no bare line. Say, marked *proposed* (S2171), that spec-ahead also drafts `no_files` slices and promotes a row with no slice file first. Say that a pass runs spec-ahead after every project's refill, one slice per project per round, starting after the project that drafted last (adj 1407). In the same way, extend the `ork wave spec-ahead` paragraph (the lines that say \"plan-parallel lists as unspecified\"): the command also drafts a `no_files` slice that has a slice file.\n- Run `slicer changelog add S2171 --text 'Autopilot spec-ahead now drafts slices with no Files section, promoting a roadmap row first, and shares each pass across the auto-on projects.'`"
     },
     {
       "heading": "Implement",

@@ -887,7 +887,7 @@ slice.
       (`spec.answer` takes the lineup for that). The carve runs the spec check
       row (r16, its fallbacks too) once, read-only,
       under the spec check's lock and fingerprint, with ork's own carve prompt
-      (`internal/roles/prompts/carve.md`) in place of the spec check's. The role
+      (`internal/roles/prompts/carve.md`) in place of the spec check's. *Proposed (S2187):* the carve also gets the findings the check raised on the spec, under a `## Spec check findings` heading, and its prompt says a finding that corrects the spec wins over the spec text. The findings are saved with the owner answers until the run starts or the spec changes, so a carve that failed and runs again still has them. The role
       writes a `## Slivers` report: one `### N. Title` block for each sliver, in
       run order, with its `Effort:` (1 or 2; none means 1), `Files:` (one or two),
       `Failing tests:` and `Check:`.
@@ -1110,7 +1110,7 @@ slice.
   `go.mod`, the round check (and its replay, and the check after a render,
   S1812) is also red when a `TestX` name in the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
   worktree. The log ends with one `Failing tests names TestX, which no _test.go
-  file in the worktree declares.` line per name, and the brief shows it. *Proposed (S1388):* in a project with `go.mod`, the round check (and its replay, and the check after a render) is also red when `gofmt -l` lists a changed Go file that still exists. The log ends with `gofmt -l lists FILE; run gofmt -w on it.` for each such file, and the brief shows it. *Proposed (S1412):* the brief's check body opens with a `Failed checks:` section that holds those `gofmt -l lists` lines and the `Failing tests names` lines, ahead of the excerpt and the log tail; the advisory section of `slicer_check_command` is written after them, so it no longer cuts them. *Proposed (S1406):* the round check, its replay and the check after a render also run `GOOS=windows go vet ./...` and `GOOS=darwin go vet ./...` when a changed Go file that still exists has a `//go:build` line or a GOOS file name. A failing vet is red only when the same vet passes on the merge base, which adj 1398 decided. A vet that also fails on the merge base is logged as advisory, and a vet of the merge base that cannot run is logged and never red.
+  file in the worktree declares.` line per name, and the brief shows it. *Proposed (S1388):* in a project with `go.mod`, the round check (and its replay, and the check after a render) is also red when `gofmt -l` lists a changed Go file that still exists. The log ends with `gofmt -l lists FILE; run gofmt -w on it.` for each such file, and the brief shows it. *Proposed (S1412):* the brief's check body opens with a `Failed checks:` section that holds those `gofmt -l lists` lines and the `Failing tests names` lines, ahead of the excerpt and the log tail; the advisory section of `slicer_check_command` is written after them, so it no longer cuts them. *Proposed (S1406):* the round check, its replay and the check after a render also run `GOOS=windows go vet ./...` and `GOOS=darwin go vet ./...` when a changed Go file that still exists has a `//go:build` line or a GOOS file name. A failing vet is red only when the same vet passes on the merge base, which adj 1398 decided. A vet that also fails on the merge base is logged as advisory, and a vet of the merge base that cannot run is logged and never red. As decided (adj 1421), in a project with `go.mod`, the round check (and its replay, and the check after a render) is also red when a `./` or `../` package or file argument of a `go test`, `go vet`, `go build`, `go run` or `gofmt -l` row that expects exit 0 does not exist in the worktree. A folder before `/...` is tested too. Other arguments are not: words after `-args`, the arguments after a `go run` package, the values of flags such as `-run`, and the arguments of other commands. The log holds `Check path PATH does not exist in the worktree (COMMAND).` for each such path, and the brief shows that line under `Failed checks:` (`internal/engine/checkpaths.go`, `missingCheckPaths`).
 
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch
@@ -3926,6 +3926,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Added or removed words alone are not flagged (adj 1185). The check is
     advisory and does not block the run.
 
+  - *Proposed (S1438):* reviewer and gate briefs include `## Repeated comment blocks`
+    when one added line has a comment block directly above it and an equal
+    block directly below it (`internal/engine/repeatcomment.go`,
+    `repeatedCommentSection`). Lines match after trimming spaces. The section
+    lists up to 20 findings with paths and line ranges. The check is advisory
+    and does not block the run.
+    The check reads `.go`, `.cs`, `.js` and `.ts` files with `//` comments, and `.py` and `.sh` files with `#` comments (adj 1425).
+
   - *Proposed (S1139):* reviewer and gate briefs include `## Ported regexps`
     when a changed Go regexp has fewer literal characters than the Python
     regexp of the same name (`internal/engine/portedregex.go`,
@@ -5005,12 +5013,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   claude-local reviewer or gate with a process temp dir gets one exception, the
   `go run` smoke-test form (S1325, adj 1357). It directs
   roles to use literal absolute paths with `git -C` and `go -C`. The line also
-  says a `go test -run` pattern must not end in `$`, because that command is
-  denied before it runs. It gives `-run NAME` with the full test name and no
-  anchor, noting that this also runs tests whose names start with NAME
-  (S610, from tool feedback). The line also says a `-run` pattern must not
-  join test names with an unquoted `|`, because that command is denied as
-  multiple operations, that a listed Check command with a quoted pattern runs
+  says that an unquoted trailing `$` in a `go test -run` pattern is denied
+  before the command runs, that claude-local also holds a double-quoted one for
+  approval, and that a single-quoted one is not refused. It gives `-run NAME`
+  with the full test name and no anchor, noting that this also runs tests whose
+  names start with NAME (S610, from tool feedback). The line also says a
+  `-run` pattern must not join test names with an unquoted `|`, because that
+  command is denied as multiple operations, that a listed Check command with a quoted pattern runs
   as listed (S1071, adj 1027), and that in a command the role writes itself
   each test runs in its own command (S745, from tool feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
@@ -6294,7 +6303,10 @@ under `unspecified` is refused by `run.start` before any role starts, and the
 plan lists it as a warning: the refusal names the sections and says to write
 them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
-wave already defers such items through `slicer plan-parallel`.
+sliver with an empty `Implement` section is not refused when `Failing tests`
+has text and is not itself unspecified, because the carve step keeps a sliver's
+instructions under `Failing tests`. A wave already defers such items through
+`slicer plan-parallel`.
 
 *Proposed (S1059):* a listed section that has text is named as a slicer
 placeholder instead: a Failing tests section with no test name in backticks
@@ -7552,7 +7564,7 @@ and refuses clearing the command under it. A started run does not read it.
   (`daemon.RebuildHoldLimit`; S1365, adj 997 `selfhost.rebuild-drain-limit`) the
   daemon releases the hold: held starts and the queue go on with the current build, status
   says `rebuild pending: hold released; restarts when no role runs`, and the
-  daemon restarts at the first moment no role, check or job runs.
+  daemon restarts at the first moment no role, check or job runs. Once a limit has passed since the release and no implementer or split part role of a local vendor runs, the drain sets the hold again, and the next limit releases it again; this repeats until the daemon ends (S2192, adj 1436).
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session

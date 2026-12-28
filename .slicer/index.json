@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2197,
+  "next_id": 2199,
   "preamble": "",
   "passes": [
     {
@@ -70552,7 +70552,7 @@
       "id": "S1428",
       "title": "fail the round check when a slice's implementer Check path does not exist after implementation",
       "short_title": "fail the round check when a slice's implementer Check path does not exist after implementation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70562,6 +70562,34 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T16:03:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f5c60e9e-3780-4d87-ad86-bbdb788c685f",
+          "kind": "",
+          "text": "**2026-12-28** — Review FAIL: Diff reviewed: S1428 against 34acfaf52109e41cf7fbe2488821dd1489b408c0, including the new untracked Go files. Earlier blockers: both fixed; ork’s passing TestMissingCheckPaths covers post-subcommand -C and refused rows at internal/engine/checkpaths_test.go:96 and :107. No [fix] finding: criterion fails; one confirmed gap below. No blocker owner finding: satisfied; no owner decision needed. Tests green: accepted ork’s checks-2.log exit 0. All seven slice Check rows also exited 0 in slice-checks-2-1.log through slice-checks-2-7.log: both named tests, go test ./..., go vet ./..., gofmt -l ., s...",
+          "created_at": "2026-12-28T19:56:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9e09e526-7eaf-400b-87c1-e0e9acfff8c2",
+          "kind": "",
+          "text": "**2026-12-28** — A Go worktree's round check is red for a missing ./ or ../ package or file argument of a go test, go vet, go build, go run or gofmt -l row that expects exit 0, including a part of an && chain whose other part ork refuses, a row refused for a redirect, and a -C folder given as the first flag; the next implementer brief names that path under Failed checks.",
+          "created_at": "2026-12-28T20:09:31Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -70588,7 +70616,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -70980,7 +71008,7 @@
       "id": "S1438",
       "title": "flag a comment block that appears twice in a row around one added line in the diff",
       "short_title": "flag a comment block that appears twice in a row around one added line in the diff",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70990,6 +71018,20 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T16:05:55Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5e1adecc-48d5-4f0d-b5da-5de26890c236",
+          "kind": "",
+          "text": "**2026-12-28** — reviewer and gate briefs now name a comment block repeated directly above and below one added line; the new tests pass, and the full suite has one failure in `internal/daemon` (`TestClaudeRoundEnvSetsTMPDIR`) that compares the sandbox environment.",
+          "created_at": "2026-12-28T20:00:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71016,7 +71058,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71150,7 +71192,7 @@
       "id": "S1443",
       "title": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied",
       "short_title": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71160,6 +71202,34 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T17:10:17Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c63e1ba3-8288-4a01-adc1-c01eee9a74a8",
+          "kind": "",
+          "text": "**2026-12-28** — Human checks at approval (S1443):\n- later: Read the anchor sentence in the Done when list of a read-only brief. It should name the unquoted and double-quoted cases, and still recommend the plain test name.",
+          "created_at": "2026-12-28T20:26:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1594927e-b910-41d4-b683-809b90979779",
+          "kind": "",
+          "text": "**2026-12-28** — Role briefs and the design doc now limit the go test -run end-anchor warning to an unquoted or double-quoted trailing $, and the suite passes except one sandbox-environment test.",
+          "created_at": "2026-12-28T20:26:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71186,7 +71256,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71491,7 +71561,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c5a2dd60-592a-4406-b354-eed9be6281f3",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T20:49:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -71519,7 +71604,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "139bed4a-75a2-439d-a6e1-d2450161ebcb",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T20:51:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -99797,10 +99897,25 @@
       "id": "S2187",
       "title": "Give the carve role the spec check's findings, so the slivers cover them",
       "short_title": "Carve sees the spec check's findings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "66cb57d4-f87a-44cd-ae26-47c4ac12a0c3",
+          "kind": "",
+          "text": "**2026-12-28** — The spec check's findings now survive an owner answer whose carve fails: they are saved with the answers, so the next check's carve still gets them, and a reused adj decision keeps them too; the targeted tests pass and the full suite has one failure, TestClaudeRoundEnvSetsTMPDIR, which depends on the ork launch environment.",
+          "created_at": "2026-12-28T20:41:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99818,7 +99933,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -99882,10 +99997,25 @@
       "id": "S2189",
       "title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
       "short_title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "84cca8b7-ef13-45be-9e1b-a1582b92c6dc",
+          "kind": "",
+          "text": "**2026-12-28** — ParseCarve files a Files path with a multi-range anchor as the path alone, so slicer and the overlap check read a path they can use.",
+          "created_at": "2026-12-28T20:55:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99903,7 +100033,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -99996,10 +100126,25 @@
       "id": "S2192",
       "title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
       "short_title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "efa9a34c-a41c-41dd-9665-3df0293831c9",
+          "kind": "",
+          "text": "**2026-12-28** — A pending rebuild's hold is set again one limit after each release unless a live local implementer or split part role runs, and a stopped or paused run's stale role record no longer blocks it; the drain's state and comment match the lock order (S2192, adj 1436).",
+          "created_at": "2026-12-28T19:30:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -100017,7 +100162,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -100128,6 +100273,79 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2197",
+      "title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
+      "short_title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c4981228-611c-4fc4-8b2c-d17be63e41c3",
+          "kind": "",
+          "text": "**2026-12-28** — Slivers with an empty Implement section start when Failing tests has text; slivers without Failing tests text and non-slivers with unspecified sections remain refused.",
+          "created_at": "2026-12-28T21:14:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "daemon"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2171",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S2198",
+      "title": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing",
+      "short_title": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1424",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

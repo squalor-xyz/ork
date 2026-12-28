@@ -11,8 +11,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -350,6 +352,96 @@ func TestSpecCheckCarvesAfterTheOwnerAnswersTheQuestions(t *testing.T) {
 	}
 	if item := rig.checkS1(t, localImplementer); !item.Ready || len(item.Carved) != 0 || len(rig.slicerCalls("add")) != 2 {
 		t.Fatalf("the check after the answers files nothing more: %+v", item)
+	}
+}
+
+// A Ready slice with a finding from the spec check gives that finding to its carve
+// (S2187): the carve brief names it, so the slivers can cover it.
+func TestSpecCheckGivesItsFindingsToTheCarve(t *testing.T) {
+	const finding = "commit the promoted files when the draft ends early"
+	rig := carveRig(t, "M", 1, nil, []string{"S1a", "S1b"})
+	rig.report = "## Slice S1\nReady\nFinding: " + finding + "\n\n## Owner needed\nnone\n\n## Orientation S1\nthe pack\n"
+	if item := rig.checkS1(t, localImplementer); !item.Ready || strings.Join(item.Carved, ",") != "S1a,S1b" {
+		t.Fatalf("a Ready slice is carved: %+v", item)
+	}
+	var brief string
+	for _, req := range rig.requests() {
+		if strings.Contains(req.Brief, "Role: carve.") {
+			brief = req.Brief
+		}
+	}
+	if !strings.Contains(brief, finding) {
+		t.Errorf("the carve brief lacks the spec check's finding:\n%s", brief)
+	}
+}
+
+// The owner's answers make a slice Ready and carve it with the findings the check
+// raised before the answers. A carve that fails after the answers keeps them: the
+// next spec check carves again with the same findings (S2187).
+func TestSpecAnswerGivesItsFindingsToTheCarve(t *testing.T) {
+	const finding = "commit the promoted files when the draft ends early"
+	rig := carveRig(t, "M", 1, nil, []string{"S1a", "S1b"})
+	questions, _, _ := strings.Cut(strings.Replace(specQuestionsReport, "## Slice S2", "## Slice S1\nFinding: "+finding, 1), "\n\nQuestion: What")
+	rig.report = questions + "\n\n## Owner needed\nnone\n\n## Orientation S1\nthe pack\n"
+	if item := rig.checkS1(t, localImplementer); item.Ready {
+		t.Fatalf("an item with open questions is Ready: %+v", item)
+	}
+	raw, _ := json.Marshal(SpecAnswerParams{Project: "p", Item: "S1", Answers: []string{"memory: rebuilt at each start"}, Lineup: localImplementer})
+	// A carve that cannot be read files nothing, so the slivers the rig lists after a
+	// carve round do not appear for it.
+	rig.carve, rig.onCarve = "Malformed report", nil
+	if _, err := rig.d.handle(context.Background(), MethodSpecAnswer, json.RawMessage(raw)); err == nil {
+		t.Fatal("an answer whose carve cannot be read did not fail")
+	}
+	if e := rig.d.runs.specs[specKey("p", "S1")]; len(e.found) != 1 || !strings.Contains(e.found[0], finding) {
+		t.Fatalf("the answered entry lost the findings: %+v", e.found)
+	}
+	rig.carve = carveTwoSlivers
+	if item := rig.checkS1(t, localImplementer); strings.Join(item.Carved, ",") != "S1a,S1b" {
+		t.Fatalf("the next check carves the Ready item: %+v", item)
+	}
+	carves := 0
+	for _, req := range rig.requests() {
+		if strings.Contains(req.Brief, "Role: carve.") {
+			carves++
+			if !strings.Contains(req.Brief, finding) {
+				t.Errorf("a carve lacks the spec check's finding:\n%s", req.Brief)
+			}
+		}
+	}
+	if carves != 2 {
+		t.Fatalf("%d carve rounds, want the answer's and the retry's", carves)
+	}
+}
+
+// A decided adj record that settles the questions makes the item Ready in the check
+// without a role round. The answers file that check saves keeps the findings, so a
+// carve that runs later from it still has them (S2187).
+func TestReusedAdjDecisionKeepsTheFindingsForTheCarve(t *testing.T) {
+	const finding = "commit the promoted files when the draft ends early"
+	rig := newSpecRig(t, rulesJSON(u11),
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", "cache.index-store", "--json"}, Prefix: true, Stdout: `{"decided":[{"id":42,"key":"cache.index-store","decision":"memory","options":[{"label":"memory","summary":"rebuilt at each start"}],"decided_at":"2026-11-09"}]}`})
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg.Projects[0].Adj = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	questions, _, _ := strings.Cut(strings.Replace(specQuestionsReport, "## Slice S2", "## Slice S2\nFinding: "+finding, 1), "\n\nQuestion: What")
+	rig.report = questions + "\n\n## Owner needed\nnone\n"
+	if item := rig.item(rig.check(t, "S2"), "S2"); !item.Ready {
+		t.Fatalf("the decided record settles the questions: %+v", item)
+	}
+	raw, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S2"), "answers.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), finding) {
+		t.Fatalf("the saved answers lost the findings: %s", raw)
 	}
 }
 

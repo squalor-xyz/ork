@@ -618,3 +618,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S2098 (run ork-20261220-051425-7c1c0bea, 2026-12-20)
 
 - [ ] In a real registered project, accept one staged item from a terminal. One new commit with the slice is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This also proves that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.
+
+## S1443 (run ork-20261228-200444-caa4f485, 2026-12-28)
+
+- [ ] Read the anchor sentence in the Done when list of a read-only brief. It should name the unquoted and double-quoted cases, and still recommend the plain test name.

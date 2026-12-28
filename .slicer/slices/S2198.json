@@ -1,0 +1,39 @@
+{
+  "id": "S2198",
+  "title": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A Check command may name its worktree as `DIR` (AGENTS.md), and ork replaces it when the command runs. `missingPathArguments` (`internal/engine/brief.go`) tests a word such as `DIR/docs` as written, so a path that exists is reported as missing.\n\nEvidence: run ork-20261228-190020-6e7d5088 (S1424) paused on 2026-12-28 to ask whether the `DIR/` case should be exempt. The answer kept the check in S1424, because the change affects every Check command and not only rg counts."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

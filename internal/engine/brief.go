@@ -222,6 +222,9 @@ type BriefInput struct {
 	Tree         string // `git status --porcelain` when the round started; read only for a resumed round
 	Lead         bool   // the implementer's slot is the lead of a split run: the lead's prompt (S61, *proposed*)
 	Carve        bool   // the spec-check role carves the slice into slivers: the carve prompt and its checklist (S359, *proposed*)
+	// Findings are the spec check's findings on the item, which a carve brief names
+	// under its own heading, so that the slivers cover them (S2187).
+	Findings []string
 	// ReviewerScripts are the project's reviewer_scripts (S1123, adj 1266). A
 	// claude or claude-local reviewer or gate is told to run each one, and its
 	// Check lines that run one are not marked as denied.
@@ -352,7 +355,7 @@ func refsBriefRole(role string) bool {
 	return role == RoleImplementer || role == RoleReviewer || role == RoleArchitect
 }
 
-const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
+const goTestRunForms = "Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
 
 const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
 
@@ -452,6 +455,15 @@ func BuildBrief(in BriefInput) (string, error) {
 	b.WriteString("\n\n# Brief\n\n")
 	fmt.Fprintf(&b, "Slice: %s\nWorktree: %s\n\n", in.SliceID, in.Worktree)
 	fmt.Fprintf(&b, "## Slice\n\n```json\n%s\n```\n\n", strings.TrimSpace(in.SliceJSON))
+	// S2187: a carve gets the findings the spec check raised on this same spec, so
+	// that its slivers cover them.
+	if in.Carve && len(in.Findings) > 0 {
+		b.WriteString("## Spec check findings\n\nThe spec check of this same spec raised these findings. Each one is a finding on the spec as it stands; cover each in the sliver it affects.\n\n")
+		for _, f := range in.Findings {
+			fmt.Fprintf(&b, "- %s\n", f)
+		}
+		b.WriteString("\n")
+	}
 	// The Check folder is named only when it is a folder inside the worktree
 	// (S1800, adj 1193): the role's session stays at the worktree root, or for a
 	// Codex reviewer or gate at its temp directory (S2170). A

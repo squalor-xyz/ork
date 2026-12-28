@@ -385,3 +385,51 @@ func TestGlobalCapCountsSliverRuns(t *testing.T) {
 		t.Fatalf("global cap 1 did not count the sliver: record %s, next run %s", raw, other.State)
 	}
 }
+
+// A carved sliver keeps its instructions under Failing tests, so an empty
+// Implement section alone does not refuse it (S2197); a sliver with no
+// Failing tests text is still refused.
+func TestSliverStartsWithAnEmptyImplement(t *testing.T) {
+	routes := sliverRoutes("S1", "S1a", "S1b")
+	for i, route := range routes {
+		if route.Args[0] == "show" && (route.Args[1] == "S1a" || route.Args[1] == "S1b") {
+			routes[i].Stdout = `{"id":"` + route.Args[1] + `","unspecified":["Implement"],"fields":{"parent":"S1"},"title":"t","slice":{"sections":[{"heading":"Failing tests","body":"` + "`TestExample`" + ` must pass."},{"heading":"Git","body":"One commit."}]}}`
+		}
+	}
+	w := newWaveRigRoutes(t, 10, 0, routes...)
+	var plan RunPlan
+	if err := json.Unmarshal(request(t, w.d, MethodRunPlan, `{"project":"p","item":"S1","slivers":true}`), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(strings.Join(plan.Warnings, "\n"), "as unspecified") {
+		t.Fatalf("plan warns about an empty Implement on a carved sliver: %q", plan.Warnings)
+	}
+	if _, err := w.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1","slivers":true}`)); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	runs, err := w.store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 2 {
+		t.Fatalf("%d runs, want the 2 slivers", len(runs))
+	}
+	routes = sliverRoutes("S1", "S1a")
+	for i, route := range routes {
+		if route.Args[0] == "show" && route.Args[1] == "S1a" {
+			routes[i].Stdout = `{"id":"S1a","unspecified":["Implement","Failing tests"],"fields":{"parent":"S1"},"title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`
+		}
+	}
+	w = newWaveRigRoutes(t, 10, 0, routes...)
+	_, err = w.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1a"}`))
+	if err == nil || ipc.ErrorOf(err).Code != CodeRefused {
+		t.Fatalf("start: %v, want refusal", err)
+	}
+	runs, err = w.store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 0 {
+		t.Fatalf("%d runs, want none", len(runs))
+	}
+}

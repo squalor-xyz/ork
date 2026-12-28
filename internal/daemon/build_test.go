@@ -485,22 +485,24 @@ func rebuildDaemonIn(t *testing.T, root string, autoRebuild bool, runner roundRu
 // engine, as a recovered run is. run.retry then starts its implementer.
 func pausedRun(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id string) {
 	t.Helper()
-	pausedRunIn(t, d, store, p, id, runrec.StateImplement)
+	pausedRunIn(t, d, store, p, id, runrec.StateImplement, "claude")
 }
 
 // pausedLandRun is pausedRun for a run whose pause is in the landing: run.retry
 // starts its landing, which first waits for the project's landing slot (S784).
 func pausedLandRun(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id string) {
 	t.Helper()
-	pausedRunIn(t, d, store, p, id, runrec.StateLand)
+	pausedRunIn(t, d, store, p, id, runrec.StateLand, "claude")
 }
 
-func pausedRunIn(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id, state string) {
+// pausedRunIn stores the paused run; its implementer runs on the vendor implementer.
+func pausedRunIn(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id, state, implementer string) {
 	t.Helper()
 	lineup := map[string][]runrec.LineupEntry{}
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate} {
 		lineup[role] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
 	}
+	lineup[engine.RoleImplementer] = []runrec.LineupEntry{{Vendor: implementer, Model: "sonnet"}}
 	r, err := store.Create(runrec.Record{
 		ID: id, Project: p.Name, Item: "S1", Worktree: filepath.Join(p.Path, ".worktrees", "S1"),
 		State: runrec.StatePaused, Round: 1, Lineup: lineup,
@@ -646,6 +648,65 @@ func (b *blockingFirstRunner) starts() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return append([]string(nil), b.started...)
+}
+
+// roleGates holds the implementer of each named run until the test opens its
+// gate; every other role runs as retryRunner runs it.
+type roleGates struct {
+	mu      sync.Mutex
+	gates   map[string]chan struct{}
+	started []string
+}
+
+func newRoleGates(t *testing.T, runs ...string) *roleGates {
+	g := &roleGates{gates: map[string]chan struct{}{}}
+	for _, id := range runs {
+		g.gates[id] = make(chan struct{})
+	}
+	t.Cleanup(g.openAll)
+	return g
+}
+
+func (g *roleGates) run(ctx context.Context, r engine.Request) (engine.Result, error) {
+	if r.Role == engine.RoleImplementer {
+		g.mu.Lock()
+		g.started = append(g.started, r.RunID+" "+r.Role)
+		gate, gated := g.gates[r.RunID]
+		g.mu.Unlock()
+		if gated {
+			select {
+			case <-gate:
+			case <-ctx.Done():
+				return engine.Result{}, ctx.Err()
+			}
+		}
+	}
+	return retryRunner(ctx, r)
+}
+
+// open lets the implementer of run id finish.
+func (g *roleGates) open(id string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if gate, ok := g.gates[id]; ok {
+		close(gate)
+		delete(g.gates, id)
+	}
+}
+
+func (g *roleGates) openAll() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for id, gate := range g.gates {
+		close(gate)
+		delete(g.gates, id)
+	}
+}
+
+func (g *roleGates) starts() []string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return append([]string(nil), g.started...)
 }
 
 func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
@@ -953,6 +1014,196 @@ func TestAutoRebuildReleasesTheHoldAfterTheLimit(t *testing.T) {
 	endLikeRun(d)
 	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
 		t.Fatalf("after the drain: %d builds and %d restarts, want 1 and 1", builds, starts)
+	}
+}
+
+// S2192 (adj 1436, selfhost.rebuild-hold-again = hold-again): after the hold limit
+// releases the hold, the drain sets it again once a limit has passed and releases
+// it again after the next limit. The daemon ends once, with one build. The release
+// is seen on a poll, so the checks allow half a limit.
+func TestAutoRebuildHoldsAgainAfterTheRelease(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	limit := 200 * time.Millisecond
+	d.cfg.Rebuild.HoldLimit = limit
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	fake.releaseBuild()
+	waitFor(t, "the hold is set", func() bool { return d.runs.deps.Hold.Held() })
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
+
+	// r1's cloud role runs past the limit: the hold is released, then set again
+	// after a limit, then released again after the next limit.
+	waitFor(t, "the hold is released", func() bool { return !d.runs.deps.Hold.Held() })
+	released := time.Now()
+	waitFor(t, "the hold is set again", func() bool { return d.runs.deps.Hold.Held() })
+	if got := time.Since(released); got < limit/2 {
+		t.Fatalf("the hold was set again %v after its release, want about a limit (%v)", got, limit)
+	}
+	waitFor(t, "status says the drain waits again", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.State == RebuildDraining
+	})
+	set := time.Now()
+	waitFor(t, "the hold is released again", func() bool { return !d.runs.deps.Hold.Held() })
+	if got := time.Since(set); got < limit/2 {
+		t.Fatalf("the hold was released again %v after it was set, want about a limit (%v)", got, limit)
+	}
+	neverExited(t, exited, "while r1's role still runs")
+
+	// r1's role ends: the daemon restarts once, with one build.
+	roles.open()
+	select {
+	case <-exited:
+	case <-time.After(testWait):
+		t.Fatal("the daemon did not end once no role ran")
+	}
+	endLikeRun(d)
+	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
+		t.Fatalf("after the drain: %d builds and %d restarts, want 1 and 1", builds, starts)
+	}
+}
+
+// S2192 (adj 1436): while an implementer of a local vendor runs, the drain does
+// not set the hold again. When that role ends and a cloud role still runs, the
+// drain sets it again.
+func TestAutoRebuildDoesNotHoldAgainWhileALocalImplementerRuns(t *testing.T) {
+	gates := newRoleGates(t, "local", "cloud")
+	d, store, p, fake := rebuildDaemon(t, true, gates.run)
+	exited := captureExit(d)
+	pausedRunIn(t, d, store, p, "local", runrec.StateImplement, "claude-local")
+	pausedRun(t, d, store, p, "cloud")
+	request(t, d, "run.retry", `{"run":"local","no_wait":true}`)
+	waitFor(t, "the local implementer starts", func() bool { return slices.Contains(gates.starts(), "local implementer") })
+
+	limit := 200 * time.Millisecond
+	d.cfg.Rebuild.HoldLimit = limit
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	fake.releaseBuild()
+	waitFor(t, "the hold is set", func() bool { return d.runs.deps.Hold.Held() })
+	waitFor(t, "the hold is released", func() bool { return !d.runs.deps.Hold.Held() })
+	released := time.Now()
+
+	// The local implementer runs for three limits: the hold stays released.
+	for time.Since(released) < 3*limit {
+		if d.runs.deps.Hold.Held() {
+			t.Fatalf("the hold was set again %v after its release, while the local implementer runs", time.Since(released))
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	neverExited(t, exited, "while the local implementer runs")
+
+	// A cloud role starts while the local one runs, then the local one ends: the
+	// hold is set again, and the daemon does not end while the cloud role runs.
+	request(t, d, "run.retry", `{"run":"cloud","no_wait":true}`)
+	waitFor(t, "the cloud implementer starts", func() bool { return slices.Contains(gates.starts(), "cloud implementer") })
+	gates.open("local")
+	waitFor(t, "the hold is set again", func() bool { return d.runs.deps.Hold.Held() })
+	neverExited(t, exited, "while the cloud role runs")
+
+	gates.open("cloud")
+	select {
+	case <-exited:
+	case <-time.After(testWait):
+		t.Fatal("the daemon did not end once no role ran")
+	}
+	endLikeRun(d)
+	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
+		t.Fatalf("after the drain: %d builds and %d restarts, want 1 and 1", builds, starts)
+	}
+}
+
+// S2192 (adj 1436): when the run records cannot be read, the drain does not set
+// the hold again, however long the release lasts. Once they can be read, it does.
+func TestAutoRebuildDoesNotHoldAgainWhileTheRecordsCannotBeRead(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	limit := 200 * time.Millisecond
+	d.cfg.Rebuild.HoldLimit = limit
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	fake.releaseBuild()
+	waitFor(t, "the hold is set", func() bool { return d.runs.deps.Hold.Held() })
+	waitFor(t, "the hold is released", func() bool { return !d.runs.deps.Hold.Held() })
+	released := time.Now()
+
+	// A record that cannot be read stands for a run the drain cannot judge.
+	bad := store.RunDir("unreadable")
+	if err := os.MkdirAll(bad, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bad, "run.json"), []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for time.Since(released) < 3*limit {
+		if d.runs.deps.Hold.Held() {
+			t.Fatalf("the hold was set again %v after its release, while a record cannot be read", time.Since(released))
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+
+	// The record is readable again: the hold is set again, and the daemon ends
+	// once r1's role ends.
+	if err := os.RemoveAll(bad); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the hold is set again", func() bool { return d.runs.deps.Hold.Held() })
+	roles.open()
+	select {
+	case <-exited:
+	case <-time.After(testWait):
+		t.Fatal("the daemon did not end once no role ran")
+	}
+	endLikeRun(d)
+	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
+		t.Fatalf("after the drain: %d builds and %d restarts, want 1 and 1", builds, starts)
+	}
+}
+
+// S2192 (adj 1436): the local-role check counts only the runs that have a role
+// now. A stopped or paused run can keep an unended role record from a role that
+// did not end, and it must not turn the hold off for good.
+func TestLocalImplementerRunsCountsOnlyRunsWithARole(t *testing.T) {
+	for _, tc := range []struct {
+		name, state, role string
+		want              bool
+	}{
+		{"a stopped run", runrec.StateStopped, engine.RoleImplementer, false},
+		{"a paused run", runrec.StatePaused, engine.RoleImplementer, false},
+		{"a live implementer", runrec.StateImplement, engine.RoleImplementer, true},
+		{"a live split part", runrec.StateImplement, engine.RolePart, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, store, p, _ := rebuildDaemon(t, true, nil)
+			if _, err := store.Create(runrec.Record{
+				ID: "run", Project: p.Name, Item: "S1", State: tc.state,
+				Roles: []runrec.RoleRecord{{Role: tc.role, Round: 1, Vendor: "claude-local", Model: "qwen3.8-27b", StartedAt: time.Now()}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			d.runs.mu.Lock()
+			got, readable := d.localImplementerRunsLocked()
+			d.runs.mu.Unlock()
+			if !readable || got != tc.want {
+				t.Fatalf("running = %v (readable %v), want %v", got, readable, tc.want)
+			}
+		})
 	}
 }
 
