@@ -10,7 +10,9 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -1413,6 +1415,84 @@ func TestSpecAheadShareTakesTurns(t *testing.T) {
 	}
 	if got := results["a"].skipped; len(got) != 1 || got[0].Item != "S1" {
 		t.Errorf("a skipped %+v, want S1", got)
+	}
+}
+
+func TestAutoPassKeepsPendingWhileSpecAheadDrafts(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	proj.Auto = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: []registry.Project{proj}}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.cfg.Clock = &fakeClock{}
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	rig.onDraft = func() { once.Do(func() { close(started) }); <-release }
+	done := make(chan bool, 1)
+	go func() { done <- rig.d.autoPassFor(context.Background(), "") }()
+	select {
+	case <-started:
+	case <-time.After(testWait):
+		t.Fatal("spec-ahead draft did not start")
+	}
+	if e := autoEntry(t, rig.d, proj.Name); e.PassStarted == "" {
+		t.Errorf("while drafting = %+v, want PassStarted set", e)
+	}
+	close(release)
+	select {
+	case <-done:
+	case <-time.After(testWait):
+		t.Fatal("autoPassFor did not return")
+	}
+}
+
+func TestSpecAheadShareKeepsDraftWhenCapFillsDuringCheck(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 1, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	rig.onDraft = func() {
+		rig.d.runs.mu.Lock()
+		rig.d.runs.specAheadSlots++
+		rig.d.runs.mu.Unlock()
+	}
+	results, last := rig.d.specAheadShare(context.Background(), projects, "", 5)
+	if got := results["a"].drafted; !reflect.DeepEqual(got, []string{"S1"}) {
+		t.Errorf("a drafted %v, want [S1]", got)
+	}
+	if last != "a" {
+		t.Errorf("last %q, want a", last)
+	}
+	for _, name := range []string{"b", "c"} {
+		if len(results[name].drafted) != 0 {
+			t.Errorf("%s drafted %v, want none", name, results[name].drafted)
+		}
+	}
+	if len(rig.notes()) != 1 {
+		t.Errorf("notes %v, want 1", rig.notes())
+	}
+}
+
+func TestSpecAheadShareKeepsDraftAndErrorWhenCheckFails(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	rig.onCheck = func() { cancel() }
+	results, last := rig.d.specAheadShare(ctx, projects, "", 5)
+	if got := results["a"].drafted; !reflect.DeepEqual(got, []string{"S1"}) {
+		t.Errorf("a drafted %v, want [S1]", got)
+	}
+	if results["a"].err == nil {
+		t.Errorf("a err nil, want check error")
+	}
+	if last != "a" {
+		t.Errorf("last %q, want a", last)
 	}
 }
 

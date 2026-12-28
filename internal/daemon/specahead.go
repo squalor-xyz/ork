@@ -388,11 +388,11 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 	}
 	for _, item := range picks {
 		oneDrafted, skip, full, err := d.specAheadOne(ctx, proj, item)
-		if err != nil {
-			return drafted, skipped, err
-		}
 		if oneDrafted {
 			drafted = append(drafted, item.ID)
+		}
+		if err != nil {
+			return drafted, skipped, err
 		}
 		if skip != nil {
 			skipped = append(skipped, *skip)
@@ -470,6 +470,12 @@ func (d *Daemon) specAheadShare(ctx context.Context, projects []registry.Project
 			for next[i] < len(picks[i]) {
 				drafted, skip, full, err := d.specAheadOne(ctx, projects[i], picks[i][next[i]])
 				next[i]++
+				if drafted {
+					r := results[projects[i].Name]
+					r.drafted = append(r.drafted, picks[i][next[i]-1].ID)
+					results[projects[i].Name] = r
+					last = projects[i].Name
+				}
 				if err != nil {
 					r := results[projects[i].Name]
 					r.err = err
@@ -481,10 +487,6 @@ func (d *Daemon) specAheadShare(ctx context.Context, projects []registry.Project
 					return results, last
 				}
 				if drafted {
-					r := results[projects[i].Name]
-					r.drafted = append(r.drafted, picks[i][next[i]-1].ID)
-					results[projects[i].Name] = r
-					last = projects[i].Name
 					break
 				}
 				if skip != nil {

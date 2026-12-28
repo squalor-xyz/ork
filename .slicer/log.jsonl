@@ -20698,3 +20698,6 @@
 {"when": "2026-12-28T22:27:32Z", "item": "S2185", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T22:50:18Z", "item": "S2185", "action": "note", "from": "", "to": "", "note": "Spec-ahead now runs as a shared step of the autopilot pass, ", "by": "Jon Robbins"}
 {"when": "2026-12-28T22:50:20Z", "item": "S2185", "action": "status", "from": "started", "to": "done", "note": "Spec-ahead now runs as a shared step of the autopilot pass, rotating across projects via aheadLast; TestSpecAheadSharesThePassAcrossProjects passes", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:50:38Z", "item": "S2186", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T23:10:42Z", "item": "S2186", "action": "note", "from": "", "to": "", "note": "Documented spec-ahead drafting no_files slices, row promotio", "by": "Jon Robbins"}
+{"when": "2026-12-28T23:10:43Z", "item": "S2186", "action": "status", "from": "started", "to": "done", "note": "Documented spec-ahead drafting no_files slices, row promotion, and round-robin project sharing in docs/design.md; changelog entry landed-changed/S2171.md added.", "by": "Jon Robbins"}

@@ -86,9 +86,9 @@ ork (TUI)  ork status --json (CLI)
   (adj 1086). The run ids it retried are stored in `auto-retried.json` in the
   state directory before the retry starts (`autoRetriedAdd`), so a run gets
   one retry across restarts. *Proposed (S1619):* after the refill comes the
-  spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
+  spec-ahead step (`internal/daemon/specahead.go`, `specAheadShare`, `specAheadOne`; adj 1083). When
   `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
-  5 unspecced slices (`specDraft`), applies each section with no problem
+  5 unspecced slices (`specDraft`). *Proposed (S2171):* it also drafts `no_files` slices, promoting a row with no slice file first (`promoteRow`), and a pass runs spec-ahead after every project's refill, one slice per project per round, starting after the project that drafted last (`specAheadShare`; adj 1407, round-robin). It applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice, commits the slice's tracking files on main when `wake_commit` is on (S2057, adj 1296; with it off nothing is committed), and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
   `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the
@@ -649,7 +649,7 @@ ork (TUI)  ork status --json (CLI)
    unplaced one, for example with no Files, does not (S1457). Below N it
    drafts, applies and spec-checks the next K open, unheld,
    unblocked slices that plan-parallel lists as unspecified, in list order,
-   with the same calls as `ork spec draft --apply --check`, and notes each
+   and, *proposed (S2171)*, `no_files` slices that have a slice file, with the same calls as `ork spec draft --apply --check`, and notes each
    applied slice as not reviewed (`slicer note`; the note shows in `slicer show
    ID` and in the `notes` field of `slicer list --json`, and `slicer find` does
    not search notes). A draft that applies no section gets no note. Nothing

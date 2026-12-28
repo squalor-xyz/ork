@@ -247,6 +247,14 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	if !on {
 		return false
 	}
+	d.auto.mu.Lock()
+	if d.auto.pending == nil {
+		d.auto.pending = map[string]time.Time{}
+	}
+	for _, proj := range ranProjects {
+		d.auto.pending[proj.Name] = started
+	}
+	d.auto.mu.Unlock()
 	// The shared spec-ahead step runs once over the projects that ran, after
 	// every refill, so a slice a refill is about to start is not drafted over
 	// (S1619; shared since S2185).
@@ -267,6 +275,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			last.aheadErr = ipc.ErrorOf(res.err).Message
 		}
 		d.auto.last[proj.Name] = last
+		delete(d.auto.pending, proj.Name)
 		d.auto.mu.Unlock()
 		for _, id := range res.drafted {
 			if d.specReady(proj.Name, id) {

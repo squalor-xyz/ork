@@ -100031,10 +100031,25 @@
       "id": "S2186",
       "title": "Document the new spec-ahead behavior and add the changelog entry",
       "short_title": "Document the new spec-ahead behavior and add the changelog entry",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b02ba90-f00e-4dd9-9644-0b7d669155c0",
+          "kind": "",
+          "text": "**2026-12-28** — Documented spec-ahead drafting no_files slices, row promotion, and round-robin project sharing in docs/design.md; changelog entry landed-changed/S2171.md added.",
+          "created_at": "2026-12-28T23:10:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -100052,7 +100067,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

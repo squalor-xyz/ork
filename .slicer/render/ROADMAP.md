@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2200 items · — 421 · done 1208 · retired 571
+2200 items · — 420 · done 1209 · retired 571
 
 ## v1.6
 
@@ -668,7 +668,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | done |
 | 615 | [S2184](slices/S2184.md) | Add a round-robin spec-ahead over several projects | S | 1 |  | sliver of S2171 | done |
 | 616 | [S2185](slices/S2185.md) | Run spec-ahead as a shared step of the autopilot pass | S | 1 |  | sliver of S2171 | done |
-| 617 | [S2186](slices/S2186.md) | Document the new spec-ahead behavior and add the changelog entry | S | 1 |  | sliver of S2171 | — |
+| 617 | [S2186](slices/S2186.md) | Document the new spec-ahead behavior and add the changelog entry | S | 1 |  | sliver of S2171 | done |
 | 618 | [S2187](slices/S2187.md) | Carve sees the spec check's findings | S | 2 |  |  | done |
 | 619 | S2188 | CI failed: macOS nightly on c91d90b |  | - |  |  | — |
 | 620 | [S2189](slices/S2189.md) | Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges | S | 1 |  | discovered from S2171 | done |
