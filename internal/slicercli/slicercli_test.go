@@ -316,6 +316,22 @@ func TestItemFieldsFallBackToPassWhenOnlyPassIsPresent(t *testing.T) {
 	}
 }
 
+func TestItemReadsItsParentFromFields(t *testing.T) {
+	for _, tc := range []struct{ raw, want string }{
+		{`{"fields":{"parent":"S1"}}`, "S1"},
+		{`{"parent":"S1"}`, "S1"},
+		{`{}`, ""},
+	} {
+		var item Item
+		if err := json.Unmarshal([]byte(tc.raw), &item); err != nil {
+			t.Fatal(err)
+		}
+		if got := item.ParentID(); got != tc.want {
+			t.Fatalf("ParentID: got %q, want %q for %s", got, tc.want, tc.raw)
+		}
+	}
+}
+
 func TestList(t *testing.T) {
 	c, fake := client(t, route("list.json", "list", "--json", "--lean", "--root", root))
 	items, err := c.List(context.Background(), root)

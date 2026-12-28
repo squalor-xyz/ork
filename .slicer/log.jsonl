@@ -20537,6 +20537,9 @@
 {"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-28T16:48:57Z", "item": "S1475", "action": "set", "from": "", "to": "", "note": "size -→S; importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-28T16:58:34Z", "item": "S1475", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:29:09Z", "item": "S1475", "action": "note", "from": "", "to": "", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:29:10Z", "item": "S1475", "action": "status", "from": "started", "to": "done", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
 {"when": "2026-12-28T16:58:27Z", "item": "S2177", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:41:08Z", "item": "S2177", "action": "note", "from": "", "to": "", "note": "Spec drafts carry an Estimate block with a size and an effor", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:41:09Z", "item": "S2177", "action": "status", "from": "started", "to": "done", "note": "Spec drafts carry an Estimate block with a size and an effort, and an applied draft sets each one the slice has empty, in one slicer set; a size the slice already holds is kept, and a block with a missing or unreadable Size or Effort line is a shape error.", "by": "Jon Robbins"}
@@ -20577,3 +20580,15 @@
 {"when": "2026-12-28T18:23:36Z", "item": "S2190", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:36:02Z", "item": "S2190", "action": "note", "from": "", "to": "", "note": "Local fit now requires only size S and at least one Files pa", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:36:03Z", "item": "S2190", "action": "status", "from": "started", "to": "done", "note": "Local fit now requires only size S and at least one Files path; the 3-path limit and engine/daemon exclusion are removed, with docs and changelog updated.", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:33:23Z", "item": "S2193", "action": "add", "from": "", "to": "open", "note": "Name `--slivers` in the refusal of a parent with open slivers"}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:25Z", "item": "S2194", "action": "add", "from": "", "to": "open", "note": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local"}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "add", "from": "", "to": "open", "note": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:28Z", "item": "S2195", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:29Z", "item": "S2196", "action": "add", "from": "", "to": "open", "note": "Name or skip an unreadable file inside a cited directory instead of pausing the round"}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}

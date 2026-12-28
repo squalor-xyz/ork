@@ -1,0 +1,39 @@
+{
+  "id": "S2193",
+  "title": "Name `--slivers` in the refusal of a parent with open slivers",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261228-165052-f9ca50d1 for S1475 (discovered from S1475):\n\nName `--slivers` in the refusal of a parent with open slivers\nA whole run of a parent is still refused, as the slice asks. The message ends with `land S1a and S1b first` (`internal/daemon/build.go:285`) and does not say that `ork run PROJECT S1 --slivers` runs them as one chain. Note text: \"When every blocker of an item is its own sliver, end the refusal with the `ork run PROJECT ID --slivers` command.\"\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

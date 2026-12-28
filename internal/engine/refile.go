@@ -675,7 +675,7 @@ func refileNotesExtend(was, now []string) bool {
 // refileSameFields compares what slicer lists for an existing item, but not its
 // notes, which are compared apart.
 func refileSameFields(a, b slicercli.Item) bool {
-	return a.Title == b.Title && a.ShortTitle == b.ShortTitle && a.Status == b.Status && a.Parent == b.Parent &&
+	return a.Title == b.Title && a.ShortTitle == b.ShortTitle && a.Status == b.Status && a.ParentID() == b.ParentID() &&
 		a.HasSlice == b.HasSlice && reflect.DeepEqual(a.DependsOn, b.DependsOn) && reflect.DeepEqual(a.Fields, b.Fields)
 }
 
@@ -876,8 +876,8 @@ func refileLinkAndNote(ctx context.Context, tools RefileTools, P string, p *refi
 			}
 			u.DependsOn = &deps
 		}
-		if det.Parent != "" {
-			parent := refileRewrite(det.Parent, mapping)
+		if det.ParentID() != "" {
+			parent := refileRewrite(det.ParentID(), mapping)
 			u.Parent = &parent
 		}
 		if det.Fields.DiscoveredFrom != "" {

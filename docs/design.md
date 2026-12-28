@@ -459,17 +459,18 @@ ork (TUI)  ork status --json (CLI)
    check command, the budgets, and whether it runs an architect, a split or
    slivers. Then it shows the wave's place in the global queue.
 4. **Check.** ork first reads `slicer deps ID --json --lean` for each
-   selected item. Any `blocked_by` entry refuses the whole call before a
-   spec-check role runs, naming the item and its blockers. Each blocker shows
-   its id and quoted title from `slicer show ID --json --lean`, read once per
-   distinct blocker per call. Failed title reads fall back to the id alone.
-   The refusal ends with a next step: land the blockers first, or untick the
-   blocked items when a blocker is selected in this wave. A blocker selected
-   in the same wave is still not done and is marked `in this wave`. A failed
-   dependency read also refuses the call. The daemon repeats this read at
-   `wave.start`, before admitting any member or writing a run record. This
-   dependency check applies to wave start and the spec check; `run.start`
-   does not repeat the dependency read.
+   selected item. Any `blocked_by` entry, except the open slivers of a parent
+   that runs as their chain (*proposed*, S1475), refuses the whole call
+   before a spec-check role runs, naming the item and its blockers. Each
+   blocker shows its id and quoted title from `slicer show ID --json --lean`,
+   read once per distinct blocker per call. Failed title reads fall back to
+   the id alone. The refusal ends with a next step: land the blockers first,
+   or untick the blocked items when a blocker is selected in this wave. A
+   blocker selected in the same wave is still not done and is marked `in this
+   wave`. A failed dependency read also refuses the call. The daemon repeats
+   this read at `wave.start`, before admitting any member or writing a run
+   record. This dependency check applies to wave start and the spec check;
+   `run.start` does not repeat the dependency read.
    At launch (`l` in Waves or Roadmap, `ork wave start`, or `ork run`), before
    the owner approves, ork runs one spec check over the selected items (adj 164,
    `roles.spec-check`; *proposed* until the Wave lifecycle is reviewed). It
@@ -841,7 +842,7 @@ slice.
   and global caps until its last sliver ends. A stop releases that slot, and a
   retry takes a slot again. A lone `ork run SLIVER` is the
   same record with no chain id and counts as one slot; it uses the parent's
-  worktree and branch and queues behind a run that already owns that worktree.
+  worktree and branch and queues behind a run that already owns that worktree, and *proposed (S1475)* the open slivers of a parent do not block the start of their own chain, but still block a whole run of the parent.
   There is no owner stop between the slivers. By default (S1590; adj 1064,
   1065, 1066) a sliver that is not the last runs implement, the round check and
   its Check rows, with no reviewer, UI pass or architect, and ork passes its

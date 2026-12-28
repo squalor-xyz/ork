@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2193,
+  "next_id": 2197,
   "preamble": "",
   "passes": [
     {
@@ -72270,10 +72270,25 @@
       "id": "S1475",
       "title": "Bug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch.",
       "short_title": "Bug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7aff87e0-59a9-4381-8da8-36bd9bfa4958",
+          "kind": "",
+          "text": "**2026-12-28** — Fixed the only two remaining doc items; changed no Go code.",
+          "created_at": "2026-12-28T18:29:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72291,7 +72306,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -99958,6 +99973,118 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2193",
+      "title": "Name `--slivers` in the refusal of a parent with open slivers",
+      "short_title": "Name `--slivers` in the refusal of a parent with open slivers",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1475",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261228-165052-f9ca50d1-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2194",
+      "title": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local",
+      "short_title": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1475",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261228-165052-f9ca50d1-later-2",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2195",
+      "title": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does",
+      "short_title": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1475",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261228-165052-f9ca50d1-later-3",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2196",
+      "title": "Name or skip an unreadable file inside a cited directory instead of pausing the round",
+      "short_title": "Name or skip an unreadable file inside a cited directory instead of pausing the round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1423",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261228-174559-bf401c99-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

@@ -12,6 +12,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -25,8 +26,8 @@ func sliverRoutes(parent string, ids ...string) []clitest.Route {
 	for _, id := range ids {
 		routes = append(routes,
 			clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend", id}, Prefix: true, Stdout: roles},
-			clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true, Stdout: `{"id":"` + id + `","parent":"` + parent + `","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`})
-		items = append(items, `{"id":"`+id+`","parent":"`+parent+`"}`)
+			clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true, Stdout: `{"id":"` + id + `","fields":{"parent":"` + parent + `"},"title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`})
+		items = append(items, `{"id":"`+id+`","fields":{"parent":"`+parent+`"}}`)
 	}
 	routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"list", "--parent", parent}, Prefix: true, Stdout: "[" + strings.Join(items, ",") + "]"})
 	return routes
@@ -57,7 +58,7 @@ func TestSliverWithNoParentRunsStandalone(t *testing.T) {
 	routes := sliverRoutes("S1", "S1a")
 	for i, route := range routes {
 		if route.Args[0] == "show" && route.Args[1] == "S1a" {
-			routes[i].Stdout = `{"id":"S1a","parent":"","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`
+			routes[i].Stdout = `{"id":"S1a","fields":{"parent":""},"title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`
 		}
 	}
 	d, _, _ := runDaemon(t, nil, routes...)
@@ -131,7 +132,7 @@ func TestSliverChainChecksEveryCitedPathFirst(t *testing.T) {
 	routes := sliverRoutes("S1", "S1a", "S1b")
 	for i, route := range routes {
 		if route.Args[0] == "show" && route.Args[1] == "S1b" {
-			routes[i].Stdout = `{"id":"S1b","parent":"S1","title":"t","slice":{"sections":[{"heading":"Why","body":"` + "`" + gone + "`" + `"},{"heading":"Git","body":"One commit."}]}}`
+			routes[i].Stdout = `{"id":"S1b","fields":{"parent":"S1"},"title":"t","slice":{"sections":[{"heading":"Why","body":"` + "`" + gone + "`" + `"},{"heading":"Git","body":"One commit."}]}}`
 		}
 	}
 	w := newWaveRigRoutes(t, 10, 0, routes...)
@@ -345,6 +346,33 @@ func TestChainKeepsItsSlotAcrossARestart(t *testing.T) {
 	w.expectStart(t, "S1")
 	if rec := w.record(t, "run-o"); rec.State != runrec.StateQueued {
 		t.Fatalf("an older run took the chain's slot across the restart: %s", rec.State)
+	}
+}
+
+func TestSpecCheckOfAChainIgnoresItsOwnSlivers(t *testing.T) {
+	deps := clitest.Route{Tool: "slicer", Args: []string{"deps", "S1"}, Prefix: true, Stdout: `{"id":"S1","blocked_by":["S1a","S1b"]}`}
+	d, _, _ := runDaemon(t, nil, append([]clitest.Route{deps}, sliverRoutes("S1", "S1a", "S1b")...)...)
+	if _, err := d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"],"slivers":["S1"]}`)); err != nil {
+		t.Fatalf("chain spec check refused by its own slivers: %v", err)
+	}
+	extra := clitest.Route{Tool: "slicer", Args: []string{"deps", "S1"}, Prefix: true, Stdout: `{"id":"S1","blocked_by":["S1a","S1b","S9"]}`}
+	d2, _, _ := runDaemon(t, nil, append([]clitest.Route{extra}, sliverRoutes("S1", "S1a", "S1b")...)...)
+	_, err := d2.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"],"slivers":["S1"]}`))
+	if err == nil || ipc.ErrorOf(err).Code != CodeRefused || !strings.Contains(ipc.ErrorOf(err).Message, "S9") || strings.Contains(ipc.ErrorOf(err).Message, "S1a") || strings.Contains(ipc.ErrorOf(err).Message, "S1b") {
+		t.Fatalf("chain with another blocker: %v, want refusal naming S9 only", err)
+	}
+	d3, _, _ := runDaemon(t, nil, append([]clitest.Route{deps}, sliverRoutes("S1", "S1a", "S1b")...)...)
+	_, err = d3.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`))
+	if err == nil || ipc.ErrorOf(err).Code != CodeRefused || !strings.Contains(ipc.ErrorOf(err).Message, "S1a") {
+		t.Fatalf("whole run with open slivers: %v, want refusal naming S1a", err)
+	}
+	// A local implementer on an already carved parent is not blocked by its
+	// own slivers, even without asking for the chain (runs.go IsLocalRun).
+	localLaunchers(t)
+	sizeM := clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, Stdout: `{"id":"S1","fields":{"size":"M","effort":1},"title":"t"}`}
+	d4, _, proj4 := runDaemon(t, nil, append([]clitest.Route{deps, sizeM}, sliverRoutes("S1", "S1a", "S1b")...)...)
+	if err := d4.blockedItems(context.Background(), proj4, []RunParams{{Project: "p", Item: "S1", Lineup: localImplementer}}); err != nil {
+		t.Fatalf("local run of an already carved parent blocked by its own slivers: %v", err)
 	}
 }
 
