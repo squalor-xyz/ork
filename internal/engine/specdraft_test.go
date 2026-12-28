@@ -104,6 +104,44 @@ func TestSpecDraftReportParsesOneBlockPerSection(t *testing.T) {
 	}
 }
 
+// TestParseSpecDraftReadsSizeAndEffort: the optional Estimate block gives the
+// draft's size and effort. No block gives empty values and no error, and a size
+// other than S, M or L, or an effort other than 1, 2 or 3, is a shape problem
+// (S2177).
+func TestParseSpecDraftReadsSizeAndEffort(t *testing.T) {
+	withEstimate := strings.Replace(draftReport, "## Owner needed", "## Estimate\nSize: M\nEffort: 2\n\n## Owner needed", 1)
+	d, err := ParseSpecDraft(withEstimate)
+	if err != nil {
+		t.Fatalf("estimate block: %v", err)
+	}
+	if d.Size != "M" || d.Effort != 2 {
+		t.Errorf("size %q, effort %d; want M and 2", d.Size, d.Effort)
+	}
+	d, err = ParseSpecDraft(draftReport)
+	if err != nil {
+		t.Fatalf("no estimate block: %v", err)
+	}
+	if d.Size != "" || d.Effort != 0 {
+		t.Errorf("no block: size %q, effort %d; want empty", d.Size, d.Effort)
+	}
+	for _, tc := range []struct{ name, block, want string }{
+		{"size", "Size: XL\nEffort: 2", "XL"},
+		{"effort", "Size: S\nEffort: 4", "4"},
+		{"no size line", "Effort: 2", `no "Size:" line`},
+		{"no effort line", "Size: S", `no "Effort:" line`},
+		{"bullets", "- Size: S\n- Effort: 1", `no "Size:" line`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			text := strings.Replace(draftReport, "## Owner needed", "## Estimate\n"+tc.block+"\n\n## Owner needed", 1)
+			_, err := ParseSpecDraft(text)
+			var shape *ShapeError
+			if !errors.As(err, &shape) || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("want a shape error naming %q, got %v", tc.want, err)
+			}
+		})
+	}
+}
+
 // S341: the draft's read-only error names the paths that changed, and still
 // is errDraftTreeChanged.
 func TestSpecDraftTreeChangeNamesThePaths(t *testing.T) {

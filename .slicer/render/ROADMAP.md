@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2187 items · — 435 · done 1186 · retired 566
+2187 items · — 434 · done 1187 · retired 566
 
 ## v1.6
 
@@ -659,7 +659,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 605 | [S2174](slices/S2174.md) | Accept a finished, valid carve, spec-check or spec-draft report when a command was denied | S | 2 |  |  | done |
 | 606 | [S2175](slices/S2175.md) | File decided tool feedback in the background, so ork status does not wait for it | S | 2 |  |  | done |
 | 607 | [S2176](slices/S2176.md) | Let spec-check and spec-draft roles run the slicer and adj commands that only read | S | 1 |  |  | — |
-| 608 | [S2177](slices/S2177.md) | Spec draft proposes the slice's size and effort, and ork sets them when they are empty | S | 2 |  |  | — |
+| 608 | [S2177](slices/S2177.md) | Spec draft proposes the slice's size and effort, and ork sets them when they are empty | S | 2 |  |  | done |
 | 609 | [S2178](slices/S2178.md) | Check paths in a new Files folder | S | 1 |  |  | done |
 | 610 | [S2179](slices/S2179.md) | Show the carve role's owner question when a command was also denied |  | 1 |  | discovered from S2174 | — |
 | 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | — |

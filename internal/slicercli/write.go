@@ -639,6 +639,23 @@ func (c Client) SetFields(ctx context.Context, w runrec.Writer, root, id string,
 	return err
 }
 
+// SetEstimate runs `slicer set ID --size S --effort N --render --json --lean
+// --root ROOT` with only the flags whose value is set (S2177). It is refused when
+// neither is set, so a call always changes a field.
+func (c Client) SetEstimate(ctx context.Context, w runrec.Writer, root, id, size string, effort int) error {
+	var args []string
+	if size != "" {
+		args = append(args, "--size", size)
+	}
+	if effort != 0 {
+		args = append(args, "--effort", strconv.Itoa(effort))
+	}
+	if len(args) == 0 {
+		return fmt.Errorf("slicer set %s: no size or effort to set", id)
+	}
+	return c.SetFields(ctx, w, root, id, args...)
+}
+
 // FiledItem is an item a refile files again (S1821). Every field is passed, so
 // an empty release target is "none" and not the previous item's. Section and
 // Text, when both are set, fill the first section in the add.
