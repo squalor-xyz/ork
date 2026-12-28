@@ -80,6 +80,52 @@ func TestSetupPausesWhenAReusedWorktreeCannotFastForward(t *testing.T) {
 	}
 }
 
+func TestSetupKeepsAChainGoingWhenMainMoved(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		index int
+	}{
+		{"later sliver", 2},
+		{"first sliver", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
+			writeFile(t, filepath.Join(env.W, "own.txt"), "own\n")
+			gitRun(t, env.W, "add", "own.txt")
+			gitRun(t, env.W, "commit", "-q", "-m", "own commit")
+			env.moveBase("base.txt", "from main\n")
+			tip := env.head()
+			if err := env.run.Update(func(r *runrec.Record) {
+				r.Chain, r.SliverIndex, r.SliverCount = "S2171", tc.index, 3
+			}); err != nil {
+				t.Fatal(err)
+			}
+			rec := setupReusedWorktree(t, env)
+			if tc.index > 1 {
+				if rec.State != runrec.StateImplement || rec.Pending != nil {
+					t.Errorf("state = %s, pending = %+v; want implement without pending", rec.State, rec.Pending)
+				}
+				if got := env.head(); got != tip {
+					t.Errorf("head = %s, want unchanged %s", got, tip)
+				}
+				if writes := mergeWrites(rec); len(writes) != 0 {
+					t.Errorf("merge writes = %+v, want none", writes)
+				}
+			} else {
+				if rec.State != runrec.StatePaused {
+					t.Errorf("state = %s, want paused", rec.State)
+				}
+				if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateSetup {
+					t.Errorf("pending = %+v, want error at setup", rec.Pending)
+				}
+				if got := env.head(); got != tip {
+					t.Errorf("head = %s, want unchanged %s", got, tip)
+				}
+			}
+		})
+	}
+}
+
 // TestSetupNamesUncommittedChangesThatBlockTheFastForward checks that a
 // refusal caused by uncommitted edits names the files and the fix (S1239),
 // and that the fix is a stash or a restore, never a commit (S1361).

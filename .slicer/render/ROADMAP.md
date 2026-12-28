@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2200 items · — 428 · done 1201 · retired 571
+2200 items · — 427 · done 1202 · retired 571
 
 ## v1.6
 
@@ -681,7 +681,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 627 | [S2196](slices/S2196.md) | Name or skip an unreadable file inside a cited directory instead of pausing the round |  | 1 |  | discovered from S1423 | — |
 | 628 | [S2197](slices/S2197.md) | Start a sliver whose Implement section is empty when its Failing tests section has text | S | 1 | daemon | discovered from S2171 | done |
 | 629 | [S2198](slices/S2198.md) | Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing | S | 1 |  | discovered from S1424 | — |
-| 630 | [S2199](slices/S2199.md) | Do not fast-forward a chain's worktree to main before its second and later slivers | S | 1 |  | discovered from S2171 | — |
+| 630 | [S2199](slices/S2199.md) | Do not fast-forward a chain's worktree to main before its second and later slivers | S | 1 |  | discovered from S2171 | done |
 | 631 | [S2200](slices/S2200.md) | Flaky CI: give the lively-role watchdog tests a 1 s silence limit | S | 1 |  | discovered from S2197 | — |
 
 ---
