@@ -1,0 +1,39 @@
+{
+  "id": "S2187",
+  "title": "Give the carve role the spec check's findings, so the slivers cover them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check and the carve are two separate roles. The check stores its findings on the item's spec entry (`found` in `internal/daemon/speccheck.go`), but the carve never sees them: `CarveConfig` has no field for them and the carve brief does not name them. A Ready slice can have findings, so the slivers can leave out what the check found.\n\nEvidence, 2026-12-28: the check of S2171 was Ready with findings, and ork then carved it into S2180-S2186. Two findings were missing from the slivers: commit the promoted files when the draft ends early, and do not let a skipped pick use up a project's turn. The outer session corrected S2182 and S2184 by hand."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/carve.go` (`CarveConfig`, `RunCarve`)\n- `internal/engine/brief.go` (`BriefInput`, `BuildBrief`)\n- `internal/daemon/speccheck.go` (`carveSlivers` and its two callers)\n- `internal/roles/prompts/carve.md` (one rule)\n- `internal/roles/testdata/golden` (the carve golden, rewritten by the test flag)\n- `internal/engine/carve_test.go` (new test below)\n- `internal/daemon/carve_test.go` (new test below)\n- `docs/design.md` (the carving paragraph)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRunCarveBriefNamesTheSpecCheckFindings (`internal/engine/carve_test.go`): with two findings in `CarveConfig`, the brief of the one request holds the heading for the findings and both texts. With none, the brief has no such heading. It fails today because the config has no such field.\n- TestSpecCheckGivesItsFindingsToTheCarve (`internal/daemon/carve_test.go`): a local run of a size M slice whose check report is Ready with one finding. The brief of the carve request holds the text of that finding. It fails today because the carve gets no findings."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add a `Findings []string` field to `CarveConfig` and to `BriefInput`. `RunCarve` passes it on.\n2. In `BuildBrief`, for a carve with at least one finding, add a section headed `## Spec check findings` with one bullet per finding, and say above the list that the check of this same spec raised them.\n3. Give `carveSlivers` a parameter for the findings. Its caller in the spec check passes the `found` list of the item's entry. Its caller in the owner answer path passes the `found` list of the entry it read before it replaced that entry.\n4. In the prompt `internal/roles/prompts/carve.md`, add one rule to the Carve section: a finding that corrects the spec wins over the spec text, each finding goes into the sliver it affects, and the report says why when a finding needs no sliver. Rewrite the golden with the test flag that `AGENTS.md` names.\n5. In `docs/design.md`, extend the paragraph on carving for a local implementer to say that the carve gets the findings of the check, marked *proposed*. Change an existing line or rewrap the paragraph."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a slice that is Ready with findings gives those findings to its carve, and a carve with no findings has the same brief as today apart from the new prompt rule.\n\n- `go test ./internal/engine -run TestRunCarve -v` exits 0\n- `go test ./internal/daemon -run TestSpecCheckGivesItsFindingsToTheCarve -v` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit."
+    }
+  ],
+  "notes": []
+}
