@@ -1,0 +1,39 @@
+{
+  "id": "S2179",
+  "title": "Show the carve role's owner question when a command was also denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261228-155316-2a43967b for S2174 (discovered from S2174):\n\nShow the carve role's owner question when a command was also denied\n`ParseCarve` returns an error when `## Owner needed` holds a question (`internal/engine/carve.go:210`), so `carve.go:144` counts that report as invalid. The owner then sees only `permission denied: ...`, and the question is lost. CONFIRMED by my own probe. The code follows Implement step 2 as written, and the base also returned the denial, so this is not a defect of the slice.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -20496,3 +20496,6 @@
 {"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-28T16:35:42Z", "item": "S2179", "action": "add", "from": "", "to": "open", "note": "Show the carve role's owner question when a command was also denied"}
+{"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:35:43Z", "item": "S2179", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
