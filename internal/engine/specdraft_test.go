@@ -673,6 +673,25 @@ func TestCheckDraftCheckWarnsOnRewrapPhrase(t *testing.T) {
 	})
 }
 
+// TestCheckDraftCheckWarnsOnWrappedCount: a changed Check entry that counts a
+// phrase with rg gives the wrapped count warning as an advisory problem (S1424).
+func TestCheckDraftCheckWarnsOnWrappedCount(t *testing.T) {
+	stubCommandsOnPATH(t, "rg")
+	tree := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tree, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "docs", "design.md"), []byte("Intro.\nno _, capitals\nor spaces.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const command = "rg -c 'no _, capitals or spaces' docs"
+	sections := []SpecDraftSection{{Name: "Check", Text: "- `" + command + "`"}}
+	want := []SpecDraftProblem{{Section: "Check", Advisory: true, Message: fmt.Sprintf(`Check entry %q: the phrase is wrapped across lines in 1 .md file(s), first docs/design.md:2, so this count misses it there; match one word, or use rg -U with \s+ between the words.`, command)}}
+	if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+}
+
 func TestSpecDraftRefusesACheckEntryThatIsNotACommand(t *testing.T) {
 	for _, tc := range specDraftCheckCases() {
 		t.Run(tc.name, func(t *testing.T) {

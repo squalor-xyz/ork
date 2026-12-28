@@ -6277,7 +6277,7 @@ A backticked Check entry whose text outside the backticks has a clause-leading
 warns, naming that command, once for each such command. A clause starts after
 a word ending in `,` or `;`, after a sentence-ending `.`, and after `and` or
 `or`. The refusal, spec check finding and draft problem are the same as for
-the other entry warnings (adj 628). *Proposed (S1312):* when the Implement section says to rewrap, a backticked `rg` or `grep` entry whose pattern holds a space and that has no `-U`, `--multiline` or `-z` flag also warns, once per entry, because a rewrap can split a single-line phrase across two lines; the warning says to match one word or use `rg -U` with `\s+` between the words. Unlike the other entry warnings, it refuses no run start, spec check or draft: it shows in the run plan, and beside a draft section as an `advisories` note that never blocks an apply (adj 1370, adj 1375).
+the other entry warnings (adj 628). *Proposed (S1312):* when the Implement section says to rewrap, a backticked `rg` or `grep` entry whose pattern holds a space and that has no `-U`, `--multiline` or `-z` flag also warns, once per entry, because a rewrap can split a single-line phrase across two lines; the warning says to match one word or use `rg -U` with `\s+` between the words. Unlike the other entry warnings, it refuses no run start, spec check or draft: it shows in the run plan, and beside a draft section as an `advisories` note that never blocks an apply (adj 1370, adj 1375). *Proposed (S1424):* a backticked `rg` entry that counts a literal phrase with `-c`, `--count` or `--count-matches`, where the phrase holds a space and the command has no `-U` or `--multiline` flag, also warns, once per entry, when a `.md` file the command names or walks wraps that phrase across lines, because the count misses that occurrence there. The `.md` files are the ones the command names or walks, as adj 1420 decides; ork reads them from the folder the entry runs in. The walk reads only regular files, so it does not follow a symbolic link, and a named path whose real location is outside the folder is skipped. A `-g` or `--glob` value that holds a `/` or a `{` is not applied, so the warning may name a file that such a glob leaves out. The warning is advisory like the S1312 one, and (`internal/engine/wrappedcount.go`, `wrappedCountWarnings`) produces it.
 Check-entry warnings refuse
 `run.start` and the affected member of `wave.start` before a role starts. The
 refusal names the item and each entry and asks the owner to edit Check and
@@ -6305,7 +6305,10 @@ under `unspecified` is refused by `run.start` before any role starts, and the
 plan lists it as a warning: the refusal names the sections and says to write
 them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
-wave already defers such items through `slicer plan-parallel`.
+sliver with an empty `Implement` section is not refused when `Failing tests`
+has text and is not itself unspecified, because the carve step keeps a sliver's
+instructions under `Failing tests`. A wave already defers such items through
+`slicer plan-parallel`.
 
 *Proposed (S1059):* a listed section that has text is named as a slicer
 placeholder instead: a Failing tests section with no test name in backticks

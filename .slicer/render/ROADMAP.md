@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2198 items · — 428 · done 1199 · retired 571
+2198 items · — 426 · done 1201 · retired 571
 
 ## v1.6
 
@@ -191,7 +191,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 137 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  | Duplicate of S1388 (adj 1400, Jon 2026-12-27) | retired |
 | 138 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122 | retired |
 | 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | done |
-| 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
+| 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | done |
 | 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | done |
 | 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  | Duplicate of the landed S1452 (adj 1422). | retired |
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
@@ -679,7 +679,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 625 | [S2194](slices/S2194.md) | Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local |  | 1 |  | discovered from S1475 | — |
 | 626 | [S2195](slices/S2195.md) | Make the refile and carve test fakes print a sliver's parent under fields, as slicer does |  | 1 |  | discovered from S1475 | — |
 | 627 | [S2196](slices/S2196.md) | Name or skip an unreadable file inside a cited directory instead of pausing the round |  | 1 |  | discovered from S1423 | — |
-| 628 | [S2197](slices/S2197.md) | Start a sliver whose Implement section is empty when its Failing tests section has text | S | 1 | daemon | discovered from S2171 | — |
+| 628 | [S2197](slices/S2197.md) | Start a sliver whose Implement section is empty when its Failing tests section has text | S | 1 | daemon | discovered from S2171 | done |
 | 629 | [S2198](slices/S2198.md) | Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing | S | 1 |  | discovered from S1424 | — |
 
 ---

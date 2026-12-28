@@ -70411,7 +70411,7 @@
       "id": "S1424",
       "title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
       "short_title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70421,6 +70421,20 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T16:01:37Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3286cd43-2fa2-4231-aee3-03c82ef0660a",
+          "kind": "",
+          "text": "**2026-12-28** — fix round 1 applied (A1, A2, A3, B1, B2 and the owner answer); targeted and full-suite runs match baseline; ready for re-review.",
+          "created_at": "2026-12-28T21:25:53Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -70447,7 +70461,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -100281,10 +100295,25 @@
       "id": "S2197",
       "title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
       "short_title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c4981228-611c-4fc4-8b2c-d17be63e41c3",
+          "kind": "",
+          "text": "**2026-12-28** — Slivers with an empty Implement section start when Failing tests has text; slivers without Failing tests text and non-slivers with unspecified sections remain refused.",
+          "created_at": "2026-12-28T21:14:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -100304,7 +100333,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
