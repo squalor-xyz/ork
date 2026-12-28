@@ -5013,12 +5013,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   claude-local reviewer or gate with a process temp dir gets one exception, the
   `go run` smoke-test form (S1325, adj 1357). It directs
   roles to use literal absolute paths with `git -C` and `go -C`. The line also
-  says a `go test -run` pattern must not end in `$`, because that command is
-  denied before it runs. It gives `-run NAME` with the full test name and no
-  anchor, noting that this also runs tests whose names start with NAME
-  (S610, from tool feedback). The line also says a `-run` pattern must not
-  join test names with an unquoted `|`, because that command is denied as
-  multiple operations, that a listed Check command with a quoted pattern runs
+  says that an unquoted trailing `$` in a `go test -run` pattern is denied
+  before the command runs, that claude-local also holds a double-quoted one for
+  approval, and that a single-quoted one is not refused. It gives `-run NAME`
+  with the full test name and no anchor, noting that this also runs tests whose
+  names start with NAME (S610, from tool feedback). The line also says a
+  `-run` pattern must not join test names with an unquoted `|`, because that
+  command is denied as multiple operations, that a listed Check command with a quoted pattern runs
   as listed (S1071, adj 1027), and that in a command the role writes itself
   each test runs in its own command (S745, from tool feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
