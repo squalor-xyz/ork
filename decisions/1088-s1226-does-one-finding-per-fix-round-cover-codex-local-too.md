@@ -2,7 +2,7 @@
 {
   "id": 1088,
   "title": "S1226: does one finding per fix round cover codex-local too?",
-  "status": "decided",
+  "status": "superseded",
   "key": "roles.local-fix-rounds-vendors",
   "asked_by": "Claude",
   "decided_by": "Jon Robbins",
@@ -25,6 +25,7 @@
   },
   "decision": "both",
   "rationale": "ork session 2026-12-08: Jon chose 'Cover both (Recommended)'",
+  "superseded_by": 1435,
   "refs": [
     "S1226"
   ],
@@ -36,6 +37,11 @@
     {
       "date": "2026-12-08",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-28",
+      "event": "supersede",
+      "note": "by 1435"
     }
   ]
 }

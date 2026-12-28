@@ -20568,3 +20568,9 @@
 {"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "add", "from": "", "to": "open", "note": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges"}
 {"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T18:02:09Z", "item": "S2189", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T18:22:30Z", "item": "S2190", "action": "add", "from": "", "to": "open", "note": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)"}
+{"when": "2026-12-28T18:22:31Z", "item": "S2190", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "add", "from": "", "to": "open", "note": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)"}
+{"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)"}
+{"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "promote", "from": "", "to": "", "note": ""}
