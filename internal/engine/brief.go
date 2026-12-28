@@ -839,7 +839,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	b.WriteString(doneWhen(in))
 	for _, s := range in.Sections {
-		body := s.Body
+		body := earlierPointers(in, s.Title, s.Body)
 		if grokPlan {
 			body = strings.ReplaceAll(body, apiChangedSentence, "")
 			body = strings.ReplaceAll(body, apiChangedDiffBase, "")
@@ -856,6 +856,54 @@ func BuildBrief(in BriefInput) (string, error) {
 		fmt.Fprintf(&b, "## Earlier reports\n\n%s\n\n", noEarlierReports(in))
 	}
 	return strings.TrimRight(b.String(), "\n") + "\n", nil
+}
+
+// The sentences that point a round section to the implementer's report under
+// Earlier reports (S1455). states.go and split.go write them, and
+// earlierPointers rewrites them when the brief holds no implementer report.
+const (
+	implementerReportPointer      = "The implementer's report is under Earlier reports."
+	leadReportPointer             = "The lead's report is under Earlier reports."
+	implementerAndReviewerPointer = "The implementer and reviewer reports are under Earlier reports."
+	reviewerFindingPointer        = "For each reviewer finding under Earlier reports"
+)
+
+// The replacements for the pointers when the brief holds no implementer report
+// (S1455; the wording is *proposed*, S1455).
+const (
+	noImplementerReport    = "This brief holds no implementer report."
+	reviewerReportsPointer = "The reviewer reports are under Earlier reports."
+	noReviewerReport       = "It holds no reviewer report either."
+	earlierReviewerFinding = "For each earlier reviewer finding"
+)
+
+// earlierPointers returns the body of a round section with its pointers to
+// Earlier reports (S1455) changed when the brief holds no implementer report.
+// It acts only on the Review, UI pass, Architect review and Your part sections.
+// A brief with an implementer report entry (a split lead's report included)
+// keeps the pointers.
+func earlierPointers(in BriefInput, title, body string) string {
+	switch title {
+	case "Review", "UI pass", "Architect review", "Your part":
+	default:
+		return body
+	}
+	if hasEarlierReport(in.Earlier, RoleImplementer) {
+		return body
+	}
+	body = strings.ReplaceAll(body, implementerReportPointer, noImplementerReport)
+	body = strings.ReplaceAll(body, leadReportPointer, noImplementerReport)
+	if hasEarlierReport(in.Earlier, RoleReviewer) {
+		return strings.ReplaceAll(body, implementerAndReviewerPointer, noImplementerReport+" "+reviewerReportsPointer)
+	}
+	body = strings.ReplaceAll(body, implementerAndReviewerPointer, noImplementerReport+" "+noReviewerReport)
+	return strings.ReplaceAll(body, reviewerFindingPointer, earlierReviewerFinding)
+}
+
+// hasEarlierReport reports whether an earlier report is one of the role's
+// (S1455): its name is the role, a dash and a number.
+func hasEarlierReport(earlier []EarlierReport, role string) bool {
+	return slices.ContainsFunc(earlier, func(r EarlierReport) bool { return strings.HasPrefix(r.Name, role+"-") })
 }
 
 // citesEarlier reports whether a round section points the role to Earlier
