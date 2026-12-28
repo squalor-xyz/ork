@@ -20549,3 +20549,22 @@
 {"when": "2026-12-28T17:43:11Z", "item": "S2176", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:18:14Z", "item": "S2176", "action": "note", "from": "", "to": "", "note": "the adj help forms are exact entries, one per command adj -h", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:18:15Z", "item": "S2176", "action": "status", "from": "started", "to": "done", "note": "the adj help forms are exact entries, one per command adj -h lists, so no adj write matches; the spec roles keep the read-only slicer and adj list; the full suite is green except one sandbox-environment test.", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:28:29Z", "item": "S2178", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:14Z", "item": "S2178", "action": "note", "from": "", "to": "", "note": "The spec check accepts a Check path below a Files folder tha", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:15Z", "item": "S2178", "action": "status", "from": "started", "to": "done", "note": "The spec check accepts a Check path below a Files folder that the slice creates, and still flags a missing path below a folder that already exists or is not under the named folder.", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "add", "from": "", "to": "open", "note": "CI failed: macOS nightly on c91d90b"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52347", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:01:10Z", "item": "S1445", "action": "retire", "from": "open", "to": "retired", "note": "Already delivered by S1766 (adj 1430)"}
+{"when": "2026-12-28T18:01:10Z", "item": "S1446", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1433 (adj 1431)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1447", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1437", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1448", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1433)"}
+{"when": "2026-12-28T18:01:32Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "Cause: not a test failure. GitHub never gave the job a macOS", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:01:38Z", "item": "S2185", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "add", "from": "", "to": "open", "note": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:02:09Z", "item": "S2189", "action": "edit", "from": "", "to": "", "note": "Check"}

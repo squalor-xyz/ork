@@ -6248,7 +6248,8 @@ existing Files path goes through the PATH and executable-file lookups above
 (S572). Each backticked Check entry also warns for each distinct relative
 path argument containing `/` that does not exist in the worktree and is not
 listed in Files. A missing directory containing a Files path is exempt too
-(adj 615). Flags, URLs, quoted or escaped words, globs (including `./...`),
+(adj 615), and so is a path below a Files folder that does not exist yet
+(S2178). Flags, URLs, quoted or escaped words, globs (including `./...`),
 absolute paths, paths outside the worktree, values after `-run`, `-bench`
 and `-skip`, `rev:path` words, and import paths whose first element contains
 a dot (except `.` and `..`) are excluded (adj 614).
