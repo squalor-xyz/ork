@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -44,10 +45,31 @@ func decidedPart(records ...adjcli.Record) source.Snapshot {
 	return source.Snapshot{Decided: source.Result[[]adjcli.Record]{Value: records}}
 }
 
+// refreshDecided reads the decided part of p, then waits for the filing job and
+// feedback log pass that the read started (S2175), so the test reads what they wrote.
 func refreshDecided(t *testing.T, d *Daemon, p registry.Project) {
 	t.Helper()
 	if err := d.cache.Refresh(context.Background(), p, source.Decided); err != nil {
 		t.Fatal(err)
+	}
+	d.toolFeedback.jobs.Wait()
+}
+
+// fetchDecidedWithin reads the decided part of p without waiting for its filing,
+// and reports whether the read returned within limit. The read runs on its own
+// goroutine, so a read that waits does not hang the test (S2175).
+func fetchDecidedWithin(t *testing.T, d *Daemon, p registry.Project, limit time.Duration) bool {
+	t.Helper()
+	done := make(chan error, 1)
+	go func() { done <- d.cache.Refresh(context.Background(), p, source.Decided) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("decided fetch: %v", err)
+		}
+		return true
+	case <-time.After(limit):
+		return false
 	}
 }
 
@@ -415,14 +437,10 @@ func TestFeedbackAcceptFailureKeepsTheReason(t *testing.T) {
 // (S2098, *proposed*).
 func TestDecidedToolFeedbackPublishes(t *testing.T) {
 	r := publishRig(t)
-	bin, log := writingSlicer(t)
+	bin, log := writingSlicer(t, "")
 	r.d.runs.deps.Slicer = slicercli.Client{Bin: bin}
 	origin := filepath.Join(filepath.Dir(r.p.Path), "origin.git")
 	before := trackingGit(t, origin, "rev-parse", "main")
-	adds := func() int {
-		b, _ := os.ReadFile(log)
-		return strings.Count(string(b), "add\n")
-	}
 	rec := feedbackRecord(20, adjFeedbackKey, "file")
 	rec.Refs = []string{"S04"}
 	r.src.put(r.p.Name, decidedPart(rec))
@@ -430,7 +448,7 @@ func TestDecidedToolFeedbackPublishes(t *testing.T) {
 	dirty := filepath.Join(r.p.Path, "scratch.txt")
 	trackingWrite(t, dirty, "x\n")
 	refreshDecided(t, r.d, r.p)
-	if n := adds(); n != 0 || trackingGit(t, origin, "rev-parse", "main") != before {
+	if n := addCount(log); n != 0 || trackingGit(t, origin, "rev-parse", "main") != before {
 		t.Fatalf("a dirty checkout published: %d adds, origin moved", n)
 	}
 	if err := os.Remove(dirty); err != nil {
@@ -445,31 +463,218 @@ func TestDecidedToolFeedbackPublishes(t *testing.T) {
 	if item := trackingGit(t, origin, "show", "main:items/S1"); !strings.Contains(item, slicerFeedbackKey) {
 		t.Errorf("the slice write %q, want the key %s", item, slicerFeedbackKey)
 	}
-	if n := adds(); n != 1 {
+	if n := addCount(log); n != 1 {
 		t.Fatalf("slicer add ran %d times, want 1", n)
 	}
 
 	// The next fetches see the same decided record and publish nothing.
 	refreshDecided(t, r.d, r.p)
 	refreshDecided(t, r.d, r.p)
-	if n := adds(); n != 1 || trackingGit(t, origin, "rev-parse", "main") != after {
+	if n := addCount(log); n != 1 || trackingGit(t, origin, "rev-parse", "main") != after {
 		t.Fatalf("a later fetch published again: %d adds", n)
+	}
+}
+
+// A decided fetch returns without waiting for the filing it starts. The add of the
+// record blocks here until the test lets it go, and the fetch returns anyway; the
+// record is filed once (S2175).
+func TestDecidedFetchDoesNotWaitForFeedbackFiling(t *testing.T) {
+	r := publishRig(t)
+	bin, log, gate := blockingSlicer(t)
+	r.d.runs.deps.Slicer = slicercli.Client{Bin: bin}
+	origin := filepath.Join(filepath.Dir(r.p.Path), "origin.git")
+	before := trackingGit(t, origin, "rev-parse", "main")
+	rec := feedbackRecord(20, adjFeedbackKey, "file")
+	rec.Refs = []string{"S04"}
+	r.src.put(r.p.Name, decidedPart(rec))
+
+	if !fetchDecidedWithin(t, r.d, r.p, 5*time.Second) {
+		t.Fatal("a decided fetch waited for its feedback filing, which is blocked in slicer add")
+	}
+	openGate(t, gate)
+	r.d.toolFeedback.jobs.Wait()
+	if n := addCount(log); n != 1 {
+		t.Errorf("slicer add ran %d times, want 1", n)
+	}
+	if n := trackingGit(t, origin, "rev-list", "--count", before+"..main"); n != "1" {
+		t.Errorf("origin gained %s commits, want 1", n)
+	}
+}
+
+// One filing job runs per project. A decided fetch that finds one running starts no
+// second job, and the record that only that fetch held is filed by a later fetch
+// (S2175).
+func TestFeedbackFilingRunsOneJobPerProject(t *testing.T) {
+	r := publishRig(t)
+	bin, log, gate := blockingSlicer(t)
+	r.d.runs.deps.Slicer = slicercli.Client{Bin: bin}
+	recA := feedbackRecord(20, adjFeedbackKey, "file")
+	recA.Refs = []string{"S04"}
+	recB := feedbackRecord(21, "tool-feedback.ork-5e6f7a8b", "file")
+	recB.Refs = []string{"S04"}
+
+	r.src.put(r.p.Name, decidedPart(recA))
+	if !fetchDecidedWithin(t, r.d, r.p, 5*time.Second) {
+		t.Fatal("the first decided fetch waited for its feedback filing")
+	}
+	r.src.put(r.p.Name, decidedPart(recA, recB))
+	if !fetchDecidedWithin(t, r.d, r.p, 5*time.Second) {
+		t.Fatal("a decided fetch waited while a filing job for the project ran")
+	}
+	openGate(t, gate)
+	r.d.toolFeedback.jobs.Wait()
+	if n := addCount(log); n != 1 {
+		t.Fatalf("slicer add ran %d times while the first job ran, want 1 (record 20 only)", n)
+	}
+
+	refreshDecided(t, r.d, r.p)
+	if n := addCount(log); n != 2 {
+		t.Fatalf("a later fetch left slicer add at %d runs, want 2 (record 21 filed)", n)
+	}
+}
+
+// A checkout that cannot take a write stops the filing job at its first record,
+// with one line printed. Both records are tried again by a later fetch (S2175).
+func TestFeedbackFilingStopsAtACheckoutThatIsNotReady(t *testing.T) {
+	r := publishRig(t)
+	bin, log := writingSlicer(t, "")
+	r.d.runs.deps.Slicer = slicercli.Client{Bin: bin}
+	recA := feedbackRecord(20, adjFeedbackKey, "file")
+	recA.Refs = []string{"S04"}
+	recB := feedbackRecord(21, "tool-feedback.ork-5e6f7a8b", "file")
+	recB.Refs = []string{"S04"}
+	dirty := filepath.Join(r.p.Path, "untracked.txt")
+	trackingWrite(t, dirty, "x\n")
+	stderr := captureStderr(t)
+
+	r.src.put(r.p.Name, decidedPart(recA, recB))
+	refreshDecided(t, r.d, r.p)
+	if out := stderr(); strings.Count(out, "\n") != 1 {
+		t.Fatalf("stderr %q, want one line", out)
+	}
+	if n := addCount(log); n != 0 {
+		t.Fatalf("slicer add ran %d times on a dirty checkout, want 0", n)
+	}
+
+	if err := os.Remove(dirty); err != nil {
+		t.Fatal(err)
+	}
+	refreshDecided(t, r.d, r.p)
+	if n := addCount(log); n != 2 {
+		t.Fatalf("slicer add ran %d times after the checkout was clean, want 2", n)
+	}
+}
+
+// The daemon's stop waits for the filing job, so no job is left running when Run
+// returns (S2175). A job holds its publish worktree until it ends, and removes it
+// on every path, so a job left running keeps the worktree.
+// ork:passes-on-base
+func TestFeedbackFilingEndsWhenTheDaemonStops(t *testing.T) {
+	root := shortDir(t)
+	d, _, p := runDaemonIn(t, root, nil)
+	setGitBin(d, "git")
+	p.Path = publishCheckout(t)
+	p.Adj = true
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	bin, log, _ := blockingSlicer(t)
+	d.runs.deps.Slicer = slicercli.Client{Bin: bin}
+	rec := feedbackRecord(20, adjFeedbackKey, "file")
+	rec.Refs = []string{"S04"}
+	src := d.cfg.Source.(*stubSource)
+	src.snaps = map[string]source.Snapshot{}
+	src.put(p.Name, decidedPart(rec))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- d.Run(ctx) }()
+	select {
+	case <-d.Ready():
+	case err := <-done:
+		t.Fatalf("daemon stopped before it was ready: %v", err)
+	}
+	go func() { _ = d.cache.Refresh(context.Background(), p, source.Decided) }()
+	waitFor(t, "the add is blocked", func() bool { return addCount(log) == 1 })
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(d.cfg.Paths.Dir, "publish", "*", "worktree")); len(left) != 0 {
+		t.Fatalf("a filing was still running when Run returned: worktree %v", left)
+	}
+	// A decided fetch that comes after the stop starts no job.
+	d.startToolFeedbackFiling(p, []adjcli.Record{rec})
+	d.toolFeedback.mu.Lock()
+	started := len(d.toolFeedback.running)
+	d.toolFeedback.mu.Unlock()
+	if started != 0 {
+		t.Fatalf("a filing job started after Run returned: %d running", started)
+	}
+}
+
+// addCount is the number of slicer add calls that the writing slicer in log ran.
+func addCount(log string) int {
+	b, _ := os.ReadFile(log)
+	return strings.Count(string(b), "add\n")
+}
+
+// openGate lets the blocked add of a slicer stand-in go on.
+func openGate(t *testing.T, gate string) {
+	t.Helper()
+	if err := os.WriteFile(gate, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// captureStderr sends os.Stderr to a file until the test ends. The function it
+// returns gives what has been written so far.
+func captureStderr(t *testing.T) func() string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "stderr")
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stderr
+	os.Stderr = f
+	t.Cleanup(func() { os.Stderr = old; f.Close() })
+	return func() string {
+		b, _ := os.ReadFile(path)
+		return string(b)
 	}
 }
 
 // writingSlicer is a slicer stand-in whose add writes an item under --root, so a
 // publish commits a slice write. Its item records the arguments of the add. The
-// verb of each call is appended to the returned log, one per line.
-func writingSlicer(t *testing.T) (bin, log string) {
+// verb of each call is appended to the returned log, one per line. A non-empty
+// gate makes each add wait until the gate file exists.
+func writingSlicer(t *testing.T, gate string) (bin, log string) {
 	t.Helper()
 	dir := t.TempDir()
 	bin = filepath.Join(dir, "slicer")
 	log = filepath.Join(dir, "slicer.log")
-	script := strings.ReplaceAll(writingSlicerScript, "@LOG@", log)
+	wait := ""
+	if gate != "" {
+		wait = `if [ "$1" = add ]; then while [ ! -e "` + gate + `" ]; do sleep 0.01; done; fi`
+	}
+	script := strings.NewReplacer("@LOG@", log, "@GATE@", wait).Replace(writingSlicerScript)
 	if err := os.WriteFile(bin, []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return bin, log
+}
+
+// blockingSlicer is writingSlicer whose add waits for the gate file, which the test
+// creates to let the add go on. The cleanup creates it too, so no add is left
+// waiting.
+func blockingSlicer(t *testing.T) (bin, log, gate string) {
+	t.Helper()
+	gate = filepath.Join(t.TempDir(), "gate")
+	bin, log = writingSlicer(t, gate)
+	t.Cleanup(func() { _ = os.WriteFile(gate, nil, 0o600) })
+	return bin, log, gate
 }
 
 const writingSlicerScript = `#!/bin/sh
@@ -480,6 +685,7 @@ for a in "$@"; do
 	prev="$a"
 done
 echo "$1" >> "@LOG@"
+@GATE@
 case "$1" in
 add)
 	mkdir -p "$root/items"

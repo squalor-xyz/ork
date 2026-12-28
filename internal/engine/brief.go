@@ -1920,6 +1920,13 @@ func missingPathArguments(command string, paths map[string]bool, worktree string
 					break
 				}
 			}
+			// A path below a Files folder that the slice creates is exempt too.
+			for file := range paths {
+				if strings.HasPrefix(path, file+string(filepath.Separator)) && filesPathNotYet(file, worktree) {
+					exempt = true
+					break
+				}
+			}
 			if !exempt {
 				missing = append(missing, w.text)
 				seen[w.text] = true

@@ -1,0 +1,41 @@
+{
+  "id": "S2192",
+  "title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
+  "lead": [
+    "After the rebuild hold runs out and is released, the drain sets it again when no local implementer role runs, and releases it again after the same limit. This repeats until the daemon restarts."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon, 2026-12-28 (adj 1436, `selfhost.rebuild-hold-again` = hold-again). After the hold limit the daemon restarts only at a moment when no role runs. Autopilot keeps the slots full, so on 2026-12-28 a rebuild stayed pending while a landed fix that another project waited for was not in use. adj 997 (the time limit) and adj 1103 (what the hold covers) stay."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/build.go` (`drain`, `RebuildReleased`)\n- `internal/daemon/build_test.go`\n- `docs/design.md` (the rebuild bullet, \"After 20 minutes from the end of the build\")\n- `docs/guide.md` (the `rebuild pending` row)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAutoRebuildHoldsAgainAfterTheRelease` in `internal/daemon/build_test.go`, on the rig of `TestAutoRebuildReleasesTheHoldAfterTheLimit`: with a short `HoldLimit` and one cloud role that runs past it, the hold is released, stays released for at least the limit, is set again, and is released again after the limit. When the role ends, the daemon ends once, with one build.\n- `TestAutoRebuildDoesNotHoldAgainWhileALocalImplementerRuns` in the same file: while a claude-local implementer role runs, the hold stays released. When that role ends and a cloud role still runs, the hold is set again."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `drain`, on the limit: release the hold as today, set the state to `RebuildReleased`, start the queue, and note the time.\n2. On each later poll in that state, set the hold again when both are true: at least one hold limit has passed since the release, so work gets a turn, and no implementer or split part role of a local vendor runs. Then set the state to `RebuildDraining`, start a new limit and call `d.changed`.\n3. Find a running local role from the run records: a role record with no end time, role implementer or part, and a vendor for which `engine.IsLocalVendor` is true. Read the records the way `drainStateLocked` does, under the same lock. If they cannot be read, do not hold.\n4. Keep the exit at the first idle moment in both states, and `rebuildEnd` and `rebuildFail` as they are. The new hold is set and released only by the drain.\n5. Update the comment of `drain`, and the existing sentences in `docs/design.md` and `docs/guide.md` that say what happens after the limit. The status texts do not change. Rewrap and insert no bare line.\n6. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: with a rebuild pending and cloud roles running one after another, no hold lasts longer than the limit, and the hold is set again after a release instead of waiting for an idle moment.\n- `go test -run 'TestAutoRebuild|TestManualDrain|TestRebuildReleasedHoldLetsRunsStart|TestRebuildHoldLimitDefault' -v ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

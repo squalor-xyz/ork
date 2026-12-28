@@ -1,0 +1,41 @@
+{
+  "id": "S2189",
+  "title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
+  "lead": [
+    "`ParseCarve` keeps a Files span such as `PATH:30-46,185-290` as it is, and slicer reads no path from it. `carvePath` drops an anchor that is not one `:N` or `:N-M`, so the sliver keeps its path."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The carve of S2171 (2026-12-28) wrote a Files bullet for `internal/daemon/auto.go` with two ranges in one span. ork filed it unchanged as S2185, and `slicer check` warned that the file \"is not in the item's paths\". ork's overlap check and local-fit filter read those paths, so the sliver looked as if it did not touch the file. The carve prompt already asks for one `:N` or `:N-M`, so the parser has to handle a role that does not follow it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/carve.go` (`carvePath`)\n- `internal/engine/carve_test.go` (`TestParseCarveTakesThePathFromAFilesBullet`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- Add cases to `TestParseCarveTakesThePathFromAFilesBullet`: a span `a/b.go:30-46,185-290` gives `a/b.go`; a span `a/b.go` followed by `:30-46,185-290` after the backtick gives `a/b.go`; `a/b.go:30-46` and `a/b.go:12` stay as they are."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `carvePath`, after the path and its anchor are joined, check the text from the first colon that is followed by a digit. If it is not exactly `:N` or `:N-M`, return only the path before that colon.\n2. For an anchor after the backtick, do not keep the first range of a comma list: treat the whole list as unreadable and return the path alone.\n3. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: every Files path that ParseCarve returns has no anchor, or exactly one line number or line range.\n- `go test -run TestParseCarveTakesThePathFromAFilesBullet -v ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

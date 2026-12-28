@@ -113,6 +113,10 @@ type specDraftEntry struct {
 	ownerNeeded string
 	sections    []SpecDraftSectionView
 	applied     map[string]bool
+	// size and effort are the draft's Estimate block; an apply sets each one on the
+	// slice where that field is empty (S2177).
+	size   string
+	effort int
 }
 
 // currentSections maps each heading of `slicer show --json` to its body.
@@ -330,7 +334,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	if d.runs.drafts == nil {
 		d.runs.drafts = map[string]specDraftEntry{}
 	}
-	d.runs.drafts[key] = specDraftEntry{fingerprint: res.Fingerprint, ownerNeeded: out.OwnerNeeded, sections: out.Sections, applied: map[string]bool{}}
+	d.runs.drafts[key] = specDraftEntry{fingerprint: res.Fingerprint, ownerNeeded: out.OwnerNeeded, sections: out.Sections, applied: map[string]bool{}, size: res.Draft.Size, effort: res.Draft.Effort}
 	d.runs.mu.Unlock()
 	remembered = true
 	return out, nil
@@ -416,6 +420,9 @@ func (d *Daemon) specDraftApply(ctx context.Context, p SpecDraftApplyParams) (*S
 		}
 		out.Applied = append(out.Applied, name)
 	}
+	// The sections are written, so the draft's estimate follows them. It goes
+	// before the spec is read again, so the new fingerprint has it (S2177).
+	setEstimate(ctx, deps, proj.Path, p.Item, raw, e.size, e.effort)
 	raw, err = deps.Slicer.ShowRaw(ctx, proj.Path, p.Item)
 	if err != nil {
 		forget()
@@ -474,4 +481,35 @@ func (d *Daemon) keepDraft(ctx context.Context, deps engine.Deps, proj registry.
 	d.runs.mu.Lock()
 	d.runs.drafts[key] = e
 	d.runs.mu.Unlock()
+}
+
+// setEstimate sets the draft's size and effort on the slice, only where the slice
+// has no value for them (S2177). A size or effort the slice already has in its
+// fields is never changed. A size held only in the slice object is not replaced
+// by the draft either: the set passes that same size, so the slice keeps it. A
+// draft with no estimate, or with nothing empty to fill, sets nothing. It is one
+// slicer set with only the flags that apply. A failed set is written to stderr
+// and stops nothing, as the spec-ahead note does. raw is the slice as
+// `slicer show --json --lean` printed it.
+func setEstimate(ctx context.Context, deps engine.Deps, root, id string, raw []byte, size string, effort int) {
+	var detail slicercli.Detail
+	if err := json.Unmarshal(raw, &detail); err != nil {
+		fmt.Fprintf(os.Stderr, "spec draft: estimate of %s not set: %v\n", id, err)
+		return
+	}
+	if detail.Fields.Size != "" {
+		size = ""
+	}
+	if detail.Fields.Effort != 0 {
+		effort = 0
+	}
+	if size == "" && effort == 0 {
+		return
+	}
+	if detail.Fields.Size == "" && detail.Slice != nil && detail.Slice.Size != "" {
+		size = detail.Slice.Size
+	}
+	if err := deps.Slicer.SetEstimate(ctx, runrec.Writer{}, root, id, size, effort); err != nil {
+		fmt.Fprintf(os.Stderr, "spec draft: estimate of %s not set: %v\n", id, err)
+	}
 }

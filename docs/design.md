@@ -580,7 +580,7 @@ ork (TUI)  ork status --json (CLI)
    block for each of Why, Files, Failing tests, Implement and Check, each the
    section's whole new text or `unchanged`, then `## Owner needed`; a report
    with an unknown or missing block, or without the Owner needed ending, is a
-   shape error, and the role's session is resumed once with the error.
+   shape error, and the role's session is resumed once with the error. *Proposed (S2177):* the report also has an optional `## Estimate` block with a `Size:` line (S, M or L) and an `Effort:` line (1, 2 or 3), and once the block is there both lines are required (a missing line is a shape error); an apply sets the slice's size and effort from it where each is empty, in one `slicer set` (`slicer set ID --size S --effort N`), and with wake_commit on, a spec-ahead apply commits that set with the drafted files.
    *Proposed (S576):* a report that fails its shape is kept as
    `spec-draft-failed-N.md` in `spec-checks/<project-key>/<item-key>/draft/`,
    with N counting this draft's failed reports from 1. The error ends with
@@ -2438,19 +2438,26 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     row in Needs you like any other; no UI changes. A target without adj, or a
     key adj already holds, asks nothing and leaves `file_error` (it names the
     existing record); this never stops the run.
-  - **Filing on a decision** (*proposed*, S388). The daemon's fetcher wrapper,
-    on each fetched `decided` part, takes the records whose key starts with
-    `tool-feedback.` and whose decision is `file`, and that it has not handled
+  - **Filing on a decision** (*proposed*, S388; S2175 runs it in the background).
+    The daemon's fetcher wrapper, on each fetched `decided` part, starts a
+    background job for the project. The job takes the records whose key starts
+    with `tool-feedback.` and whose decision is `file`, and that it has not handled
     since it started, and publishes each in that project (S2098): the title is
     the `Proposal:` line, the key `tool-feedback-SLUG-HASH`, and `--discovered-from`
     the first ref when there is one. It goes through `engine.PublishFeedback`, so
     it adds the item and its Why in a temporary worktree of the upstream main and
     pushes one commit, as an accept does (`internal/engine/toolfeedback.go`,
     `FileDecidedToolFeedback`; `internal/daemon/toolfeedback.go`,
-    `fileDecidedToolFeedback`). `drop` publishes nothing. A restart sees the
-    record again and publishes nothing new, as the key already names its item. A
-    failed publish, such as a dirty or unready checkout or a failed push, is printed
-    and tried again on the next fetch. The TUI and `ork
+    `startToolFeedbackFiling` and `fileDecidedToolFeedback`). The fetch does not
+    wait for the job, so `ork status` does not either. A fetch that finds a job
+    running for the project starts none, and the next fetch tries again. `drop`
+    publishes nothing. A restart sees the record again and publishes nothing new,
+    as the key already names its item. A failed publish, such as a failed push, is
+    printed and tried again on the next fetch. A checkout that cannot take a write
+    (uncommitted changes, not on main, no upstream, a failed fetch, or local commits
+    the upstream lacks) ends the job at its first record, with one line, because
+    every later record would fail the same way. The daemon's stop cancels the job
+    and waits for it. The TUI and `ork
     adj answer` refresh the decided part after they decide; the relay-session
     orchestrator's direct `adj decide` (`--by` the owner, `--why` citing the
     session) is seen on the next scheduled refresh. ork itself never runs `adj
@@ -2459,8 +2466,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   - **Stage each entry of slicer's feedback log** (*proposed*, S726; adj 778
     `feedback.triage-state`, 779 `feedback.log-scope`, 780
     `feedback.log-triage`; S2098 stages the entries instead of asking them). In
-    the same decided-part wrapper, after the filing
-    above, the daemon reads the log of the registered project that the slug
+    the same background job of the decided part (S2175), after the filing above,
+    the daemon reads the log of the registered project that the slug
     `slicer` names, when it has adj, with `slicer feedback --json --lean`
     (`internal/daemon/feedbacklog.go`, `askSlicerFeedbackLog`); it never reads
     the log file, and other projects' logs are not read (slicer only). An
@@ -2474,7 +2481,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     no record holds (`internal/engine/toolfeedback.go`, `StageFeedbackLog`). An
     open, decided or closed adj record holds the key, and such an entry is not
     staged; its result names the record. Two entries with the same key in one
-    pass are staged once, and a mutex makes overlapping fetches one pass at a
+    pass are staged once, and a mutex makes overlapping passes run one at a
     time. A failed read is printed and the next fetch tries again. Staging asks
     adj nothing and decides nothing. ork never decides these records.
 
@@ -4457,7 +4464,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   without its filed slivers. A claude or claude-local spec check may run
   `slicer refs ID` and `slicer refs ID --root ROOT` for each slice it checks,
   and no other `slicer refs` form; `--fix` stays denied (S1121, S1781). It
-  may also run `git --version`, exactly, to confirm git is there (S1133).
+  may also run `git --version`, exactly, to confirm git is there (S1133), and
+  *proposed (S2176)* a claude or claude-local spec check and spec draft may run
+  the slicer and adj commands that only read, as (`internal/engine/perm.go`,
+  `SpecTrackerReads`) lists them: the help and version forms, `slicer status`,
+  `slicer stats`, `slicer log`, `slicer sections`, `slicer next-id`,
+  `slicer plan-parallel`, `slicer import --skeleton`, `adj list`, `adj context`,
+  `adj ai`, `adj inbox`, and `adj SUBCOMMAND --help` as one exact entry for each
+  command `adj -h` lists, so no adj write matches. `slicer next`, `slicer config`
+  and `slicer refs` beyond the forms above stay denied. The owner approved the list
+  (`launch.spec-role-tracker-reads`, adj 1427).
   Ork flags every live slice note recorded after the spec was last written
   (the newest slicer edit or promote). The check judges each flagged note
   against Implement and Failing tests, and Files and Check, asking the owner
@@ -6233,7 +6249,8 @@ existing Files path goes through the PATH and executable-file lookups above
 (S572). Each backticked Check entry also warns for each distinct relative
 path argument containing `/` that does not exist in the worktree and is not
 listed in Files. A missing directory containing a Files path is exempt too
-(adj 615). Flags, URLs, quoted or escaped words, globs (including `./...`),
+(adj 615), and so is a path below a Files folder that does not exist yet
+(S2178). Flags, URLs, quoted or escaped words, globs (including `./...`),
 absolute paths, paths outside the worktree, values after `-run`, `-bench`
 and `-skip`, `rev:path` words, and import paths whose first element contains
 a dot (except `.` and `..`) are excluded (adj 614).

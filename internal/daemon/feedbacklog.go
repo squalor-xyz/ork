@@ -14,11 +14,12 @@ import (
 // askSlicerFeedbackLog reads the feedback log of the project that the slug
 // slicer names, through `slicer feedback --json`, and stages each entry that the
 // target's adj does not hold yet in the feedback inbox (S726, *proposed*; adj 778,
-// 779, 780; S2098). The decided part's read calls it, so the log is read at most
-// once per read of that part. Other projects, and a slicer project without adj,
-// are not read. The pass holds feedbackLog from the read to the last stage, so
-// two overlapping fetches cannot stage the same entry twice. A failure is printed
-// and the next fetch tries again. It never decides a record and asks adj nothing.
+// 779, 780; S2098). The background filing job of the decided part calls it
+// (S2175), so the log is read at most once per job. Other projects, and a slicer
+// project without adj, are not read. The pass holds feedbackLog from the read to
+// the last stage, so two overlapping passes cannot stage the same entry twice.
+// A failure is printed and the next fetch tries again. It never decides a record
+// and asks adj nothing.
 func (d *Daemon) askSlicerFeedbackLog(ctx context.Context, p registry.Project) {
 	if engine.ToolFeedbackSlug(p.Name) != "slicer" || !p.Adj {
 		return

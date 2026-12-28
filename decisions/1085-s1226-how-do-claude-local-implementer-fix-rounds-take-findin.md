@@ -2,7 +2,7 @@
 {
   "id": 1085,
   "title": "S1226: how do claude-local implementer fix rounds take findings?",
-  "status": "decided",
+  "status": "superseded",
   "key": "roles.local-fix-rounds",
   "decided_by": "Jon Robbins",
   "created": "2026-12-08",
@@ -22,6 +22,7 @@
   },
   "decision": "one-per-round",
   "rationale": "/clear session, 2026-12-08, interactive question: Jon chose 'One per round'",
+  "superseded_by": 1435,
   "refs": [
     "S1226"
   ],
@@ -33,6 +34,11 @@
     {
       "date": "2026-12-08",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-28",
+      "event": "supersede",
+      "note": "by 1435"
     }
   ]
 }

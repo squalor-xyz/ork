@@ -20488,6 +20488,10 @@
 {"when": "2026-12-28T16:05:53Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-28T16:05:54Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T16:05:55Z", "item": "S1438", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:18:35Z", "item": "S2175", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:58:15Z", "item": "S2175", "action": "note", "from": "", "to": "", "note": "Review FAIL: Diff reviewed: S2175 against 0a8f0195d25e3cdcdf", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:06:16Z", "item": "S2175", "action": "note", "from": "", "to": "", "note": "Decided tool feedback filing runs in one background job per ", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:06:16Z", "item": "S2175", "action": "status", "from": "started", "to": "done", "note": "Decided tool feedback filing runs in one background job per project, so a decided fetch no longer waits for it; the daemon stop joins the job, and a checkout that cannot take a write stops the job with one line.", "by": "Jon Robbins"}
 {"when": "2026-12-28T16:20:02Z", "item": "S1430", "action": "retire", "from": "open", "to": "retired", "note": "adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there"}
 {"when": "2026-12-28T16:20:02Z", "item": "S1440", "action": "retire", "from": "open", "to": "retired", "note": "adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main"}
 {"when": "2026-12-28T16:20:02Z", "item": "S1444", "action": "retire", "from": "open", "to": "retired", "note": "Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check"}
@@ -20536,3 +20540,40 @@
 {"when": "2026-12-28T16:58:34Z", "item": "S1475", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:29:09Z", "item": "S1475", "action": "note", "from": "", "to": "", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:29:10Z", "item": "S1475", "action": "status", "from": "started", "to": "done", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:58:27Z", "item": "S2177", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:08Z", "item": "S2177", "action": "note", "from": "", "to": "", "note": "Spec drafts carry an Estimate block with a size and an effor", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:09Z", "item": "S2177", "action": "status", "from": "started", "to": "done", "note": "Spec drafts carry an Estimate block with a size and an effort, and an applied draft sets each one the slice has empty, in one slicer set; a size the slice already holds is kept, and a block with a missing or unreadable Size or Effort line is a shape error.", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:10:14Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T17:10:14Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T17:10:15Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T17:10:15Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T17:10:16Z", "item": "S1443", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T17:10:17Z", "item": "S1443", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:43:11Z", "item": "S2176", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:18:14Z", "item": "S2176", "action": "note", "from": "", "to": "", "note": "the adj help forms are exact entries, one per command adj -h", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:18:15Z", "item": "S2176", "action": "status", "from": "started", "to": "done", "note": "the adj help forms are exact entries, one per command adj -h lists, so no adj write matches; the spec roles keep the read-only slicer and adj list; the full suite is green except one sandbox-environment test.", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:28:29Z", "item": "S2178", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:14Z", "item": "S2178", "action": "note", "from": "", "to": "", "note": "The spec check accepts a Check path below a Files folder tha", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:41:15Z", "item": "S2178", "action": "status", "from": "started", "to": "done", "note": "The spec check accepts a Check path below a Files folder that the slice creates, and still flags a missing path below a folder that already exists or is not under the named folder.", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "add", "from": "", "to": "open", "note": "CI failed: macOS nightly on c91d90b"}
+{"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52347", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:01:10Z", "item": "S1445", "action": "retire", "from": "open", "to": "retired", "note": "Already delivered by S1766 (adj 1430)"}
+{"when": "2026-12-28T18:01:10Z", "item": "S1446", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1433 (adj 1431)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1447", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1437", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
+{"when": "2026-12-28T18:01:11Z", "item": "S1448", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1433)"}
+{"when": "2026-12-28T18:01:32Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "Cause: not a test failure. GitHub never gave the job a macOS", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:01:38Z", "item": "S2185", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:01:39Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:01:48Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "add", "from": "", "to": "open", "note": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges"}
+{"when": "2026-12-28T18:02:01Z", "item": "S2189", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:02:09Z", "item": "S2189", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T18:22:30Z", "item": "S2190", "action": "add", "from": "", "to": "open", "note": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)"}
+{"when": "2026-12-28T18:22:31Z", "item": "S2190", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "add", "from": "", "to": "open", "note": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)"}
+{"when": "2026-12-28T18:22:31Z", "item": "S2191", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)"}
+{"when": "2026-12-28T18:22:32Z", "item": "S2192", "action": "promote", "from": "", "to": "", "note": ""}

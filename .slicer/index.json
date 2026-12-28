@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2188,
+  "next_id": 2193,
   "preamble": "",
   "passes": [
     {
@@ -70908,7 +70908,7 @@
       "id": "S1437",
       "title": "When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)",
       "short_title": "When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [
@@ -70940,7 +70940,7 @@
         "key": "",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -71124,7 +71124,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "737e58ec-f111-4854-9965-10ce14f5d4b8",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T17:10:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -71177,7 +71192,7 @@
       "id": "S1445",
       "title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script",
       "short_title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -71194,7 +71209,7 @@
         "key": "tool-feedback-ork-5ed67db9",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Already delivered by S1766 (adj 1430)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -71205,7 +71220,7 @@
       "id": "S1446",
       "title": "In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage",
       "short_title": "In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -71222,7 +71237,7 @@
         "key": "tool-feedback-ork-5e122cbd",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S1433 (adj 1431)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -71233,7 +71248,7 @@
       "id": "S1447",
       "title": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them",
       "short_title": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -71250,7 +71265,7 @@
         "key": "tool-feedback-ork-cd5882a4",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -71261,7 +71276,7 @@
       "id": "S1448",
       "title": "stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change",
       "short_title": "stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -71278,7 +71293,7 @@
         "key": "tool-feedback-ork-46458721",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S1452 (adj 1433)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -99343,10 +99358,39 @@
       "id": "S2175",
       "title": "File decided tool feedback in the background, so ork status does not wait for it",
       "short_title": "File decided tool feedback in the background, so ork status does not wait for it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "36f4dfcc-f03d-4798-8bbb-816b99db984d",
+          "kind": "",
+          "text": "**2026-12-28** — Review FAIL: Diff reviewed: S2175 against 0a8f0195d25e3cdcdfc20af5e170e21e7786cbfd. Earlier blockers: The three cited passages are corrected at internal/daemon/toolfeedback.go:309, internal/daemon/feedbacklog.go:17, and docs/design.md:2468. Verification was by reading; this round changes documentation only. No [fix] findings: unmet; one related documentation mismatch remains below. No blocker owner finding: satisfied; no owner decision is needed. Tests green: satisfied by ork’s round-2 checks. All six slice Check rows succeeded (slice-checks-2-1.log through slice-checks-2-6.log); checks-2.log separately ...",
+          "created_at": "2026-12-28T16:58:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6ca5b271-654d-4953-8d2f-2a0c5d6e245f",
+          "kind": "",
+          "text": "**2026-12-28** — Decided tool feedback filing runs in one background job per project, so a decided fetch no longer waits for it; the daemon stop joins the job, and a checkout that cannot take a write stops the job with one line.",
+          "created_at": "2026-12-28T17:06:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99364,17 +99408,32 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2176",
       "title": "Let spec-check and spec-draft roles run the slicer and adj commands that only read",
       "short_title": "Let spec-check and spec-draft roles run the slicer and adj commands that only read",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "167ce7ce-177a-4dc3-8d37-676a2a0f5c03",
+          "kind": "",
+          "text": "**2026-12-28** — the adj help forms are exact entries, one per command adj -h lists, so no adj write matches; the spec roles keep the read-only slicer and adj list; the full suite is green except one sandbox-environment test.",
+          "created_at": "2026-12-28T18:18:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99392,17 +99451,32 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2177",
       "title": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty",
       "short_title": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b551dd5b-2cd7-4b73-8c70-394e56f7954f",
+          "kind": "",
+          "text": "**2026-12-28** — Spec drafts carry an Estimate block with a size and an effort, and an applied draft sets each one the slice has empty, in one slicer set; a size the slice already holds is kept, and a block with a missing or unreadable Size or Effort line is a shape error.",
+          "created_at": "2026-12-28T17:41:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99420,17 +99494,32 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2178",
       "title": "Spec check: accept a Check path inside a new folder that Files names",
       "short_title": "Check paths in a new Files folder",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4f588bf9-8f9a-4fb0-9dbd-053be4207560",
+          "kind": "",
+          "text": "**2026-12-28** — The spec check accepts a Check path below a Files folder that the slice creates, and still flags a missing path below a folder that already exists or is not under the named folder.",
+          "created_at": "2026-12-28T17:41:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99448,7 +99537,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -99699,6 +99788,175 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2188",
+      "title": "CI failed: macOS nightly on c91d90b",
+      "short_title": "CI failed: macOS nightly on c91d90b",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "14fe636c-d04b-43d9-a3f3-1ca3a2d60b48",
+          "kind": "",
+          "text": "**2026-12-28** — CI run https://github.com/squalor-xyz/ork/actions/runs/52347516340 failed on c91d90b18cea21a65f6fa6c93d82672ba687ceea.\n\n```\n\n```",
+          "created_at": "2026-12-28T17:43:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "349c0b09-0bcc-4532-8b26-a025bf7fe20a",
+          "kind": "",
+          "text": "**2026-12-28** — Cause: not a test failure. GitHub never gave the job a macOS arm64 runner (\"The job was not acquired by Runner of type hosted even after multiple attempts\"), so no step ran. The nightlies of 2026-12-24 and 2026-12-26 failed the same way. Fix the filing: ork should not file a CI-failure slice for a run whose jobs never started.",
+          "created_at": "2026-12-28T18:01:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-52347516340",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2189",
+      "title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
+      "short_title": "Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2171",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2190",
+      "title": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)",
+      "short_title": "Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2191",
+      "title": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)",
+      "short_title": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2192",
+      "title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
+      "short_title": "Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 2,
         "attempts": 0
       }

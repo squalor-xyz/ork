@@ -1,0 +1,41 @@
+{
+  "id": "S2191",
+  "title": "Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435)",
+  "lead": [
+    "A local fix round gets the same findings text as a cloud one. The reviewer still reviews the whole diff after a local round that took more than one finding."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon, 2026-12-28 (adj 1435, `roles.local-fix-rounds-all` = all-findings), which replaces adj 1085 and adj 1088. The one-finding rule was made for an older local model. With Glimmer 1.5 it cost S2174 a round for one stale sentence and helped S1475 reach its round limit with two wording fixes left. adj 1098 (review again after such a round) stays."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go` (the review state's end, `oneFindingNote`, `oneFindingVendor`, `oneFindingSinceReview`)\n- `internal/engine/kinds.go` (`firstFixItem`, `Triaged.FixItems`, `Triaged.FixTagged`)\n- `internal/engine/localfix_test.go`\n- `internal/engine/kinds_test.go`\n- `docs/design.md` (the *fix* bullet of the report triage)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- In `internal/engine/localfix_test.go`:\n  - `TestLocalImplementerFixRoundTakesOneFinding` becomes `TestLocalImplementerFixRoundTakesAllFindings`: for claude-local and codex-local, the brief of the fix round holds all three findings and ends with the new note.\n  - `TestLocalImplementerUIAndReviewerFindingsTakeOne` becomes `TestLocalImplementerGetsReviewerAndUIFindings`: both reports' fix findings are in the one brief.\n  - Remove `TestLocalImplementerFixRoundPrefersATaggedFinding`: there is no single finding to choose.\n  - `TestLocalImplementerOneFindingRoundIsReviewedAgain` becomes `TestLocalImplementerFixRoundIsReviewedAgain`: after a local round that took more than one finding, green checks go back to review, also with a red check round in between and also before an architect. After a round that took a single finding they go on as today.\n- Keep `TestCloudImplementerFixRoundTakesAllFindings`, `TestGrokLocalFixRoundTakesAllFindings`, `TestLocalImplementerSingleFindingIsUnchanged` and `TestCloudImplementerFixRoundWithAUIPassGoesToTheGate` as they are."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In the review state's end, remove the case that picks one item with `firstFixItem`. Build the findings text the way the cloud path does, for every vendor.\n2. When the implementer's vendor is claude-local or codex-local and the reports hold more than one fix finding, always write the text through `fixFindings`, including the case where one untagged reviewer report goes in whole, and end it with one note line: \"Fix every finding above (adj 1435). The reviewer reviews the whole diff again after this round.\" Count only tagged findings when a report has tags, so an intro line does not make one finding into two.\n3. Rename `oneFindingNote`, `oneFindingVendor` and `oneFindingSinceReview` to names that fit, such as `localFixNote`, `localFixVendor` and `localFixSinceReview`. The last still reads the note at the end of the newest finished review's findings file. It must also accept the old note, so a run that is in a one-finding round when the daemon restarts is still reviewed again.\n4. Remove `firstFixItem`. Remove `FixItems` and `FixTagged` with their tests only if nothing else reads them after step 2.\n5. In `docs/design.md`, change the existing sentences of the *fix* bullet to say this, with adj 1435 and adj 1098, and correct the cited symbols. Rewrap and insert no bare line.\n6. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a claude-local or codex-local fix round after a review with three fix findings has all three in its brief, and its green checks go back to review.\n- `go test -run 'TestLocalImplementer|TestCloudImplementerFixRound|TestGrokLocalFixRound|TestTriage' -v ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

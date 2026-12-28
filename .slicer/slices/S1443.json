@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261206-151621-ed1a2380, project ork, item S1270:\n\nRe-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied\n\nEvidence: go -C WORKTREE test -v -count=1 -run '^TestFastPassLine$' ./internal/engine ran without a denial in this reviewer session"
+      "body": "Every read-only brief, and every Claude write-role brief, says not to end a `go test -run` pattern with `$` because that command is denied (the `goTestRunForms` constant in `internal/engine/brief.go`, added by S610 and S946). The rule is wider than the behaviour. The S1270 reviewer ran a single-quoted `-run '^TestFastPassLine$'` without a denial.\n\nThis was re-checked on 2026-12-28 in a Claude spec-draft session:\n\n- The single-quoted form `'^TestFastPassLine$'` ran.\n- The double-quoted form `\"^TestFastPassLine$\"` ran.\n- The unquoted form `TestFastPassLine$` was denied with \"This command can't be checked before it runs\".\n\nork's own claude-local approval check differs for double quotes. `ApprovalPolicy.Evaluate` allows the single-quoted form under a `go -C DIR test*` entry, and answers `ask` for both the double-quoted and the unquoted trailing `$`.\n\nThe sentence should name only those forms. The advice stays as decided in adj 623 (`roles.run-pattern-anchor`, plain-name): use `-run NAME` with the full test name and no anchor."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go:355` (the `goTestRunForms` constant)\n- `internal/engine/brief_test.go` (`TestReadOnlyBriefsNameTheirShellRules` and its comment, `TestClaudeWriteBriefsNameTheRunAnchorRule`, `TestCodexGrokWriteBriefsKeepTheirRules`, `TestClaudeAndCodexReadOnlyDoneWhen`)\n- `docs/design.md:4995-4998` (the denied-forms paragraph)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestReadOnlyBriefsNameTheirShellRules: the expected shared line holds the new anchor sentences from Implement step 1, exactly once, for each vendor and read-only role. It still finds no end-anchored `-run` example in any brief. It fails now because the brief has the old sentence.\n- TestClaudeWriteBriefsNameTheRunAnchorRule: the claude and claude-local implementer and part briefs contain \"Do not end a `go test -run` pattern with a `$` outside single quotes\" and \"in double quotes, claude-local holds it for approval\", and still contain the `-run NAME`, \"no anchor\", pipe-rule and \"runs as listed\" phrases. It fails now because both new phrases are missing.\n- TestClaudeAndCodexReadOnlyDoneWhen: the expected first Done-when items hold the new sentences. It fails now because the checklist has the old sentence.\n- TestCodexGrokWriteBriefsKeepTheirRules: this one does not fail first. Its absence check must look for \"Do not end a `go test -run` pattern\", the prefix common to the old and new wording, so that it cannot pass only because the wording changed."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief_test.go`, change the expected text in the four tests named above. In the full-line strings, and in the comment above `TestReadOnlyBriefsNameTheirShellRules`, replace the first anchor sentence with: \"Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval.\" See the three tests under Failing tests go red.\n2. In `internal/engine/brief.go`, make the same replacement in `goTestRunForms`. Keep the rest of the constant as it is: the `-run NAME` sentence (adj 623) and the pipe sentences (S1071, adj 1027). Add no quoted anchored example, because adj 623 rejected giving that form. `deniedCommandForms` and the write-role Done-when item pick up the change with no other edit.\n3. In `docs/design.md`, in the paragraph on the denied-forms line, rewrite the sentence that says a pattern must not end in `$`. It should say that an unquoted trailing `$` is denied, that claude-local also holds a double-quoted one for approval, and that a single-quoted one is not refused. Change the existing lines and rewrap them; insert no bare line.\n4. Run `slicer changelog add S1443 --text 'Role briefs now limit the go test -run end-anchor warning to a $ outside single quotes.'`. Do not edit `CHANGELOG.md`.\n\nRemoved phrases: \"Do not end a `go test -run` pattern with `$`\", \"must not end in `$`\""
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the briefs that carry the -run rule warn only about a dollar end anchor outside single quotes, say that double quotes are held on claude-local, and still tell the role to use the full test name with no anchor. The design doc says the same.\n\n- `go -C DIR test -run TestReadOnlyBriefsNameTheirShellRules ./internal/engine`\n- `go -C DIR test -run TestClaudeWriteBriefsNameTheRunAnchorRule ./internal/engine`\n- `go -C DIR test -run TestClaudeAndCodexReadOnlyDoneWhen ./internal/engine`\n- `go -C DIR test -run TestCodexGrokWriteBriefsKeepTheirRules ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`\n\n- [HUMAN CHECK] Read the anchor sentence in the Done when list of a read-only brief. It should name the unquoted and double-quoted cases, and still recommend the plain test name."
     },
     {
       "heading": "Git",
