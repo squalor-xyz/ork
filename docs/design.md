@@ -7550,7 +7550,7 @@ and refuses clearing the command under it. A started run does not read it.
   (`daemon.RebuildHoldLimit`; S1365, adj 997 `selfhost.rebuild-drain-limit`) the
   daemon releases the hold: held starts and the queue go on with the current build, status
   says `rebuild pending: hold released; restarts when no role runs`, and the
-  daemon restarts at the first moment no role, check or job runs.
+  daemon restarts at the first moment no role, check or job runs. Once a limit has passed since the release and no implementer or split part role of a local vendor runs, the drain sets the hold again, and the next limit releases it again; this repeats until the daemon ends (S2192, adj 1436).
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session

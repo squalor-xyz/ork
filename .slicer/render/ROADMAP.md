@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2196 items · — 434 · done 1191 · retired 571
+2196 items · — 433 · done 1192 · retired 571
 
 ## v1.6
 
@@ -674,7 +674,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 620 | [S2189](slices/S2189.md) | Carve: file a sliver's path with an anchor slicer can read when the role lists several ranges | S | 1 |  | discovered from S2171 | — |
 | 621 | [S2190](slices/S2190.md) | Let a local implementer take any well-specified size S slice: drop the 3-path limit and the engine and daemon exclusion (adj 1434) | S | 1 |  |  | done |
 | 622 | [S2191](slices/S2191.md) | Send a claude-local or codex-local implementer all review findings in one fix round (adj 1435) | S | 2 |  |  | — |
-| 623 | [S2192](slices/S2192.md) | Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436) | S | 2 |  |  | — |
+| 623 | [S2192](slices/S2192.md) | Daemon rebuild: hold again after a released hold, 20 minutes at most each time (adj 1436) | S | 2 |  |  | done |
 | 624 | [S2193](slices/S2193.md) | Name `--slivers` in the refusal of a parent with open slivers |  | 1 |  | discovered from S1475 | — |
 | 625 | [S2194](slices/S2194.md) | Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local |  | 1 |  | discovered from S1475 | — |
 | 626 | [S2195](slices/S2195.md) | Make the refile and carve test fakes print a sliver's parent under fields, as slicer does |  | 1 |  | discovered from S1475 | — |

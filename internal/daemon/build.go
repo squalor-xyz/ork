@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -524,7 +525,10 @@ func (d *Daemon) checkRebuild() {
 // hold. The hold limit (RebuildHoldLimit, or RebuildConfig.HoldLimit; S1365, adj
 // 997) starts after the build: then the drain releases the hold, held starts and
 // the queue go on with the current build, and the daemon ends at the first
-// moment no role, check or job runs (adj 464's idle form).
+// moment no role, check or job runs (adj 464's idle form). After one more limit
+// the drain sets the hold again, unless an implementer or split part role of a
+// local vendor runs; the hold and its release repeat until the daemon ends
+// (S2192, adj 1436).
 func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	hold := d.runs.deps.Hold
 	// The hold comes before the build, so the roles that run are the only wait
@@ -609,10 +613,26 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	expire := time.After(limit)
 	tick := time.NewTicker(poll)
 	defer tick.Stop()
+	// released says the hold is released since releasedAt (S2192, adj 1436).
+	released, releasedAt := false, time.Time{}
 	for {
 		d.runs.mu.Lock()
 		_, _, idle := d.drainStateLocked()
 		closed := d.runs.closed
+		// The manager lock keeps run admission out between the read of the records
+		// and the hold, and the state changes with the hold under that lock. An engine
+		// checks the hold without the lock and records a role only after its brief is
+		// built, so a local role that passes the check but is not yet recorded is
+		// missed: the hold is then set and released after one more limit (S2192).
+		again := false
+		if released && time.Since(releasedAt) >= limit {
+			localRuns, readable := d.localImplementerRunsLocked()
+			again = readable && !localRuns
+		}
+		if again {
+			hold.Set(true)
+			d.rebuildSetState(RebuildDraining)
+		}
 		d.runs.mu.Unlock()
 		if closed || ctx.Err() != nil {
 			d.rebuildEnd(p)
@@ -620,6 +640,12 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 		}
 		if idle && d.exitForRebuild(start) {
 			return
+		}
+		if again {
+			// One more limit starts with the hold set again (S2192, adj 1436).
+			d.changed(p.Name, source.Runs)
+			expire = time.After(limit)
+			released = false
 		}
 		select {
 		case <-ctx.Done():
@@ -634,6 +660,7 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 			d.changed(p.Name, source.Runs)
 			d.startQueuedAfterLand()
 			expire = nil
+			released, releasedAt = true, time.Now()
 		}
 	}
 }
@@ -797,6 +824,31 @@ func (d *Daemon) drainStateLocked() (waiting, held int, idle bool) {
 		}
 	}
 	return waiting, held, waiting == 0
+}
+
+// localImplementerRunsLocked reports whether an implementer or split part role of
+// a local vendor runs, read from the run records (S2192, adj 1436). readable is
+// false when the records cannot be read. The caller holds the manager lock. A run
+// in a state that has no role now (drainStateLocked) is skipped: a role that did
+// not end leaves an unended record there.
+func (d *Daemon) localImplementerRunsLocked() (running, readable bool) {
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return false, false
+	}
+	for _, r := range stored {
+		rec := r.Snapshot()
+		switch rec.State {
+		case runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateAwaitingApproval, runrec.StateQueued:
+			continue
+		}
+		for _, role := range rec.Roles {
+			if role.EndedAt.IsZero() && (role.Role == engine.RoleImplementer || role.Role == engine.RolePart) && engine.IsLocalVendor(role.Vendor) {
+				return true, true
+			}
+		}
+	}
+	return false, true
 }
 
 // rebuildStatus is the project's rebuild for a status: the drain that runs, or
