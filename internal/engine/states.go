@@ -56,9 +56,12 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureWorktree(ctx, rec); err != nil {
 		return e.stop(ctx, "setup: git worktree add: "+err.Error())
 	}
+	laterSliver := rec.Chain != "" && rec.SliverIndex > 1
 	if reused {
-		if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
-			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		if !laterSliver {
+			if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
+				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+			}
 		}
 	} else {
 		if reason := e.renderNewWorktree(ctx, rec); reason != "" {
@@ -94,6 +97,9 @@ func (e *Engine) renderNewWorktree(ctx context.Context, rec runrec.Record) strin
 // fast-forwards only and leaves a refusal for the owner to resolve (adj 739).
 // When uncommitted changes block it, the pause suggests a stash or a restore,
 // never a commit, since a commit on the branch stops the fast-forward (S1361).
+// Setup does not call it for a later sliver of a chain (Chain set, SliverIndex
+// above 1): that branch holds the chain's own commits, and landing merges
+// main into it.
 func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string {
 	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
 	base := strings.TrimSpace(out)

@@ -1,0 +1,39 @@
+{
+  "id": "S2201",
+  "title": "Run the slice's rg Check rows with the round check, before review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1465 stops a round that touches none of its slice's Files paths. Running the slice's rg Check rows before review was folded into it from S1467 and is split out here (adj 1441). Today runSliceChecks is called from the gate and landing only, so a failing rg row is found after the review was paid for."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

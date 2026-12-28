@@ -20685,6 +20685,9 @@
 {"when": "2026-12-28T21:54:10Z", "item": "S2183", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T22:19:47Z", "item": "S2183", "action": "note", "from": "", "to": "", "note": "Split specAhead into specAheadPicks and specAheadOne with no", "by": "Jon Robbins"}
 {"when": "2026-12-28T22:19:48Z", "item": "S2183", "action": "status", "from": "started", "to": "done", "note": "Split specAhead into specAheadPicks and specAheadOne with no behavior change; TestSpecAheadOneDraftsOnlyItsItem verifies one-item drafting.", "by": "Jon Robbins"}
+{"when": "2026-12-28T21:37:15Z", "item": "S2199", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:45:10Z", "item": "S2199", "action": "note", "from": "", "to": "", "note": "Setup skips the fast-forward of a reused worktree for a chai", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:45:11Z", "item": "S2199", "action": "status", "from": "started", "to": "done", "note": "Setup skips the fast-forward of a reused worktree for a chain's second or later sliver, so chains keep going when main has moved; first slivers and ordinary slices unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-28T21:45:51Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-28T21:45:51Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-28T21:45:52Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -20701,3 +20704,18 @@
 {"when": "2026-12-28T22:50:38Z", "item": "S2186", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T23:10:42Z", "item": "S2186", "action": "note", "from": "", "to": "", "note": "Documented spec-ahead drafting no_files slices, row promotio", "by": "Jon Robbins"}
 {"when": "2026-12-28T23:10:43Z", "item": "S2186", "action": "status", "from": "started", "to": "done", "note": "Documented spec-ahead drafting no_files slices, row promotion, and round-robin project sharing in docs/design.md; changelog entry landed-changed/S2171.md added.", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:48:07Z", "item": "S1466", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1454 and S1455 (adj 1442)"}
+{"when": "2026-12-28T22:48:07Z", "item": "S1724", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1454 and S1455 (adj 1442)"}
+{"when": "2026-12-28T22:48:08Z", "item": "S1468", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1443)"}
+{"when": "2026-12-28T22:48:08Z", "item": "S1470", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S1472", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S1527", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "add", "from": "", "to": "open", "note": "Run the slice's rg Check rows with the round check, before review"}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T23:02:34Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T23:02:34Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T23:02:35Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T23:02:36Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T23:02:36Z", "item": "S1465", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-28T23:02:37Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}

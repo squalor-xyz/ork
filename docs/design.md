@@ -2005,7 +2005,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   or discard them with `git restore`, then `ork retry` (*proposed (S1361):*
   never to commit them, since a commit on the branch stops the fast-forward).
   It never merges, stashes or resets for the owner (adj 739). A worktree that
-  setup itself creates is not checked.
+  setup itself creates is not checked, and neither is one of a chain's second
+  or later sliver, whose branch holds the chain's own commits and which
+  landing merges main into.
 
   All slicer calls use the worktree as
   `--root`. The ledger is advisory: a failed `relay-run` call is in
