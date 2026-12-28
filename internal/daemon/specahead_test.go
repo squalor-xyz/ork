@@ -1415,3 +1415,48 @@ func TestSpecAheadShareTakesTurns(t *testing.T) {
 		t.Errorf("a skipped %+v, want S1", got)
 	}
 }
+
+func TestSpecAheadSharesThePassAcrossProjects(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	projects := shareProjects(t, rig, proj)
+	for i := range projects {
+		projects[i].Auto = true
+	}
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 1, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.cfg.Clock = &fakeClock{}
+	if !rig.d.autoPassFor(context.Background(), "") {
+		t.Fatal("autoPassFor ran no project")
+	}
+	if got, want := noteRoots(t, rig, projects), []string{"a", "b", "c", "a", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("draft order %v, want %v", got, want)
+	}
+	rig.d.auto.mu.Lock()
+	if got := rig.d.auto.aheadLast; got != "c" {
+		t.Errorf("aheadLast %q, want c", got)
+	}
+	rig.d.auto.aheadLast = "a"
+	rig.d.auto.mu.Unlock()
+	before := len(rig.notes())
+	if !rig.d.autoPassFor(context.Background(), "") {
+		t.Fatal("second autoPassFor ran no project")
+	}
+	notes := rig.notes()[before:]
+	var got []string
+	byPath := map[string]string{}
+	for _, p := range projects {
+		byPath[p.Path] = p.Name
+	}
+	for _, args := range notes {
+		for i := 0; i+1 < len(args); i++ {
+			if args[i] == "--root" {
+				got = append(got, byPath[args[i+1]])
+			}
+		}
+	}
+	if len(got) == 0 || got[0] != "b" {
+		t.Errorf("second pass notes %v, want first b", got)
+	}
+}

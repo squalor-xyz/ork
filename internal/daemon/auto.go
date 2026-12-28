@@ -43,6 +43,7 @@ type autoState struct {
 	stalled    bool                  // the last full pass found work stalled: a free cloud slot nothing ready can fill (S1985); false until a full pass
 	told       autoTold              // what the autopilot has told the owner, read from auto-questions.json at start (S1985)
 	pending    map[string]time.Time  // the start of the running pass, by project, while it has no result from that pass (S1929; adj 1271)
+	aheadLast  string                // the last project to draft in the shared spec-ahead step (S2185)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
@@ -202,12 +203,14 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	d.auto.mu.Unlock()
 	on := false
 	var autoProjects []registry.Project // the auto-on projects of a full pass (S1985)
+	var ranProjects []registry.Project  // every project the pass ran, for the shared spec-ahead step (S2185)
 	draftedReady := false               // a slice this pass drafted has a ready spec check (S1985)
 	for _, proj := range f.Projects {
 		if !autoRuns(proj, only) {
 			continue
 		}
 		on = true
+		ranProjects = append(ranProjects, proj)
 		if only == "" {
 			autoProjects = append(autoProjects, proj)
 		}
@@ -233,31 +236,6 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		if refillErr != nil {
 			last.refillErr = ipc.ErrorOf(refillErr).Message
 		}
-		// The spec-ahead step runs after the refill, so a slice the refill is about
-		// to start is not drafted over (S1619).
-		var aheadSkipped []AutoSkip
-		var aheadErr error
-		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, proj.SpecAheadBufferOr(), autoSpecBatch)
-		// The questions the refill and the draft filed are sent by the question step
-		// after the loop, once work stalls (S1985). A ready drafted slice can take a
-		// free slot next pass, so it is not a stall.
-		for _, id := range last.drafted {
-			if d.specReady(proj.Name, id) {
-				draftedReady = true
-			}
-		}
-		last.skipped = append(last.skipped, aheadSkipped...)
-		if aheadErr != nil {
-			last.aheadErr = ipc.ErrorOf(aheadErr).Message
-		}
-		wakeErr := ""
-		if last.res != nil {
-			wakeErr = wakeErrors(last.res)
-		}
-		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
-		if reason != "" {
-			d.runs.notifications.autoNotify(proj, "auto-failure", reason)
-		}
 		d.auto.mu.Lock()
 		if d.auto.last == nil {
 			d.auto.last = map[string]autoLast{}
@@ -268,6 +246,41 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	}
 	if !on {
 		return false
+	}
+	// The shared spec-ahead step runs once over the projects that ran, after
+	// every refill, so a slice a refill is about to start is not drafted over
+	// (S1619; shared since S2185).
+	d.auto.mu.Lock()
+	after := d.auto.aheadLast
+	d.auto.mu.Unlock()
+	aheadResults, lastAhead := d.specAheadShare(ctx, ranProjects, after, autoSpecBatch)
+	d.auto.mu.Lock()
+	d.auto.aheadLast = lastAhead
+	d.auto.mu.Unlock()
+	for _, proj := range ranProjects {
+		res := aheadResults[proj.Name]
+		d.auto.mu.Lock()
+		last := d.auto.last[proj.Name]
+		last.drafted = res.drafted
+		last.skipped = append(last.skipped, res.skipped...)
+		if res.err != nil {
+			last.aheadErr = ipc.ErrorOf(res.err).Message
+		}
+		d.auto.last[proj.Name] = last
+		d.auto.mu.Unlock()
+		for _, id := range res.drafted {
+			if d.specReady(proj.Name, id) {
+				draftedReady = true
+			}
+		}
+		wakeErr := ""
+		if last.res != nil {
+			wakeErr = wakeErrors(last.res)
+		}
+		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
+		if reason != "" {
+			d.runs.notifications.autoNotify(proj, "auto-failure", reason)
+		}
 	}
 	var passErrs []error
 	if only == "" {
