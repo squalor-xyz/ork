@@ -1136,7 +1136,7 @@ session: the size of the prompt it started with. A fresh session does not
 change it, and a cloud round leaves it out. *Proposed (S1634, adj 1094):*
 `roles[].context_tokens`, omitted when zero, is the input-token total of a
 codex-local round's last `turn.completed`; ork records it and never ends the
-round for it.
+round for it. `roles[].local` (S2136; adj 1416 and adj 1417 decide how `local_roles` and `first_event_ms` count), omitted for a cloud round, holds a local round's own `input_tokens` (every input token, cached included), `cached_tokens`, `output_tokens`, `first_event_ms` (from the round's start to its first model output, 0 when none), `output_tok_per_sec` (after that output, 0 when missing) and `local_roles` (the local vendor processes running when it started, this one included); a resumed codex session's round holds its own share.
 
 *Proposed (S371, S864):* the role's read log is
 `RUNDIR/tmp/readlog-<role>-<round>.txt` for attempt 1 and

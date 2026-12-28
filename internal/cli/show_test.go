@@ -469,6 +469,29 @@ func TestShowOverTheDaemonSocket(t *testing.T) {
 	}
 }
 
+// S2136: a role with local metrics prints them on one local: line under its
+// role line; a role without them prints no such line.
+func TestShowPrintsLocalRoundMetrics(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", Roles: []daemon.ShowRole{
+		{Role: "implementer", Round: 1, Attempt: 1, Exit: "ok", Report: "implementer-1.md",
+			Local: &runrec.LocalMetrics{InputTokens: 1000, CachedTokens: 600, OutputTokens: 50, FirstEventMS: 2000, OutputTokPerSec: 5, LocalRoles: 2}},
+		{Role: "reviewer", Round: 1, Attempt: 1, Exit: "ok", Report: "reviewer-1.md"},
+	}}
+	code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	want := "  implementer round 1 attempt 1  exit ok  report implementer-1.md\n" +
+		"    local: input 1,000 (cached 600), output 50, first event 2.0s, 5.0 tok/s, local roles 2\n" +
+		"  reviewer round 1 attempt 1  exit ok  report reviewer-1.md\n"
+	if !strings.Contains(out, want) {
+		t.Errorf("local line: want %q, got %q", want, out)
+	}
+	if strings.Count(out, "    local: ") != 1 {
+		t.Errorf("a role without metrics prints a local line: %q", out)
+	}
+}
+
 // S1731 (adj 1125): each shown denial's reason prints on its own line under the
 // denied line, numbered by the call's place on that line (adj 1134); a denial
 // with no reason prints no reason line.

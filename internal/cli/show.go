@@ -209,6 +209,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 			denied = fmt.Sprintf("    denied %d: %s", role.Denied, strings.Join(names, ", "))
 		}
 		fmt.Fprintln(w, line)
+		if role.Local != nil {
+			fmt.Fprintln(w, localLine(role.Local))
+		}
 		if role.Reason != "" {
 			fmt.Fprintln(w, labeled("    ", "cause: ", role.Reason))
 		}
@@ -289,6 +292,24 @@ func writeShow(o *output, r daemon.ShowReply) {
 	if len(showNames(r)) > 0 {
 		fmt.Fprintf(w, "read a report or log: `ork show %s NAME`\n", r.ID)
 	}
+}
+
+// localLine is the local: line under a role with local metrics (S2136): the
+// token counts with thousands commas, the time to its first model output, its
+// output rate and the local roles running when it started.
+func localLine(m *runrec.LocalMetrics) string {
+	return fmt.Sprintf("    local: input %s (cached %s), output %s, first event %.1fs, %.1f tok/s, local roles %d",
+		groupedCount(m.InputTokens), groupedCount(m.CachedTokens), groupedCount(m.OutputTokens),
+		float64(m.FirstEventMS)/1000, m.OutputTokPerSec, m.LocalRoles)
+}
+
+// groupedCount writes n with thousands commas, as 1,000.
+func groupedCount(n int) string {
+	s := fmt.Sprint(n)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s
 }
 
 // writeQuestion prints a question pause: the stored text, and the structured

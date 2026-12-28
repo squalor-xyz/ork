@@ -4059,6 +4059,8 @@ type ShowRole struct {
 	// DeniedReasons is parallel to DeniedFirst: the deny reason of each shown
 	// denial, "" when it has none (S1731).
 	DeniedReasons []string `json:"denied_reasons,omitempty"`
+	// Local is the role's local metrics, for a local round (S2136, *proposed*).
+	Local *runrec.LocalMetrics `json:"local,omitempty"`
 }
 
 // ShowFinding is an owner or later finding with its full text.
@@ -4218,7 +4220,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	for _, role := range rec.Roles {
 		key := fmt.Sprintf("%s\x00%d", role.Role, role.Round)
 		attempts[key]++
-		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report, ExitLog: role.ExitLog}
+		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report, ExitLog: role.ExitLog, Local: role.Local}
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]

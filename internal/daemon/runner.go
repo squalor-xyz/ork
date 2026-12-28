@@ -192,6 +192,16 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	total := func(u claude.Usage) int {
 		return int(u.InputTokens + u.OutputTokens + u.CacheReadTokens + u.CacheCreationTokens)
 	}
+	// S2136: a local round's split of usage. A session that ends with no result
+	// keeps the split its streamed messages reported (streamedDone holds the
+	// messages before the current one).
+	split := func(u claude.Usage) engine.RoundUsage {
+		return engine.RoundUsage{Input: int(u.InputTokens + u.CacheCreationTokens + u.CacheReadTokens), Cached: int(u.CacheReadTokens), Output: int(u.OutputTokens)}
+	}
+	addSplit := func(a, b engine.RoundUsage) engine.RoundUsage {
+		return engine.RoundUsage{Input: a.Input + b.Input, Cached: a.Cached + b.Cached, Output: a.Output + b.Output}
+	}
+	var streamedDone engine.RoundUsage
 	processTemp := req.TMPDir
 	if processTemp == "" {
 		processTemp = req.TempDir
@@ -217,6 +227,10 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, CitedPaths: req.CitedPaths, WriteDir: writeDir, WriteTMP: writeTMP, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
+			// S2136, adj 1417: text and usage events carry model output; init does not.
+			if req.OnOutput != nil && (ev.Kind == claude.EventTextDelta || ev.Kind == claude.EventUsage) {
+				req.OnOutput()
+			}
 			if ev.ContextTokens > 0 {
 				lastContext = ev.ContextTokens
 			}
@@ -235,6 +249,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 			case claude.EventUsage:
 				before := total(message)
 				if ev.UsageStart {
+					streamedDone = addSplit(streamedDone, split(message))
 					message = ev.Usage
 					before = 0
 					streamed = 0
@@ -264,6 +279,15 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	// (engine.stepUsage, S380).
 	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
 		Tokens: int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens)}
+	if req.Vendor == "claude-local" {
+		// S2136: the input total counts every input kind; the cache read is its cached part.
+		result.Usage = split(round.Usage)
+		if round.Result == nil {
+			// No result event: the session ended mid-stream, so keep the split of the
+			// messages it streamed, including the one in progress.
+			result.Usage = addSplit(streamedDone, split(message))
+		}
+	}
 	if req.Vendor == "claude-local" && err != nil && round.Result == nil {
 		result.Tokens = max(used, lastContext)
 	}
@@ -450,6 +474,10 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
 	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
+		// S2136, adj 1417: codex reports whole items, so each item counts as output.
+		if req.OnOutput != nil && strings.HasPrefix(ev.Type, "item.") {
+			req.OnOutput()
+		}
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
 			streamed.WriteString(ev.Item.Text + "\n")
@@ -479,6 +507,10 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		class = engine.ExitRateLimited
 	}
 	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}
+	if req.Vendor == "codex-local" {
+		// S2136: the turn's usage, with the cached input as its cached part.
+		result.Usage = engine.RoundUsage{Input: round.Usage.InputTokens, Cached: round.Usage.CachedInputTokens, Output: round.Usage.OutputTokens}
+	}
 	// A round that did not exit ok keeps the end of its stderr and of the agent
 	// messages it streamed, redacted (S1732, like S1218 for claude). The text is
 	// redacted before it is cut, so the bound cannot split a secret.

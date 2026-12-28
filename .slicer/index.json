@@ -97678,7 +97678,7 @@
       "id": "S2136",
       "title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
       "short_title": "Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -97688,6 +97688,20 @@
           "text": "**2026-12-20** — R1 of the brief. Source: docs/review-2026-12-20-local-concurrency.md (owner brief 2026-12-20). adj 1008 chose cap 2 without measurements (measure-first was offered, not chosen); S1405 left turn-latency logging out of scope. The codex adapter already parses cached_input_tokens (internal/agent/codex/codex.go). This data decides the cap and model questions.",
           "created_at": "2026-12-20T21:12:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "11b10556-9d0a-446d-8e4a-d5e463259d8b",
+          "kind": "",
+          "text": "**2026-12-27** — Each local round records its input, cached and output tokens, time to first model output, output tokens per second and the local roles running when it started, and ork show RUN prints them on one local: line under the role.",
+          "created_at": "2026-12-27T18:28:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -97714,7 +97728,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

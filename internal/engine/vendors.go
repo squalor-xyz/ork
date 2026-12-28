@@ -99,6 +99,9 @@ type Vendors struct {
 	// DefaultLocalSlotCap (S2138, adj 1342).
 	localCap int
 	changed  chan struct{} // one daemon admission watcher; notifications coalesce
+	// running is how many local vendor processes run now (S2136, adj 1416). It
+	// counts processes, not held slots, so a slot with no process is not counted.
+	running int
 }
 
 // vendorWaiter is one round that waits for a vendor slot. granted is closed
@@ -227,6 +230,27 @@ func (v *Vendors) TryAcquire(vendor string) (release func(), ok bool) {
 	v.held[pool]++
 	v.mu.Unlock()
 	return v.releaser(pool), true
+}
+
+// StartLocal counts one local vendor process as running (S2136, adj 1416). It
+// returns the count with this one included, and done, which takes it off once.
+// A nil Vendors returns 1 and a no-op done.
+func (v *Vendors) StartLocal() (running int, done func()) {
+	if v == nil {
+		return 1, func() {}
+	}
+	v.mu.Lock()
+	v.running++
+	running = v.running
+	v.mu.Unlock()
+	var once sync.Once
+	return running, func() {
+		once.Do(func() {
+			v.mu.Lock()
+			v.running--
+			v.mu.Unlock()
+		})
+	}
 }
 
 // HeldLocal is how many slots of the local pool are held now (S1503; adj 1034).

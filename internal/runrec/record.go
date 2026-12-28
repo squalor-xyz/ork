@@ -118,6 +118,10 @@ type RoleRecord struct {
 	// zero.
 	ContextTokens int `json:"context_tokens,omitempty"`
 
+	// Local is what a local round measured (S2136, *proposed*). A cloud round
+	// leaves it nil.
+	Local *LocalMetrics `json:"local,omitempty"`
+
 	// ShapeRetry keeps the automatic retry context with its role, including
 	// when a concurrent sibling owns Pending (S275, proposed).
 	ShapeRetry *Pending `json:"shape_retry,omitempty"`
@@ -149,6 +153,27 @@ type Part struct {
 	// (S61, owner decision, adj 385); the part is not done until it has acted on
 	// them. Empty once it has.
 	HandBack string `json:"hand_back,omitempty"`
+}
+
+// LocalMetrics is one local round's measurements (S2136, *proposed*). The token
+// counts are the round's own share; a resumed codex session's earlier rounds are
+// taken out.
+type LocalMetrics struct {
+	// InputTokens counts every input token, cached ones included (S2136, *proposed*).
+	InputTokens int `json:"input_tokens,omitempty"`
+	// CachedTokens is the part of InputTokens the vendor served from its cache (S2136, *proposed*).
+	CachedTokens int `json:"cached_tokens,omitempty"`
+	// OutputTokens is the round's output tokens (S2136, *proposed*).
+	OutputTokens int `json:"output_tokens,omitempty"`
+	// FirstEventMS is the time from the round's start to its first model output,
+	// in milliseconds; 0 when the round had none (S2136, *proposed*).
+	FirstEventMS int `json:"first_event_ms,omitempty"`
+	// OutputTokPerSec is the output tokens over the time from the first model
+	// output to the round's end; 0 when either is missing (S2136, *proposed*).
+	OutputTokPerSec float64 `json:"output_tok_per_sec,omitempty"`
+	// LocalRoles is how many local vendor processes were running when the round
+	// started, this one included (S2136, *proposed*).
+	LocalRoles int `json:"local_roles,omitempty"`
 }
 
 // Running reports whether the role was started and has no end recorded.

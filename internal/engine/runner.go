@@ -93,6 +93,10 @@ type Request struct {
 	OnEvent func()
 	// OnLive carries assistant text and token increments for this role attempt.
 	OnLive func(Live)
+	// OnOutput is called for each vendor event that carries model output (S2136,
+	// adj 1417); nil is allowed. codex reports whole items, so the first output
+	// it gives, and the output rate after it, are approximate.
+	OnOutput func()
 }
 
 // Live is transient role output. Tokens is an increment, not a cumulative count.
@@ -119,6 +123,17 @@ type Result struct {
 	// a round that did not exit ok (S1218, *proposed*). It is not persisted in
 	// run.json; only its exit log file is.
 	ExitTail string
+	// Usage is the round's input, cached and output tokens, filled by a local
+	// vendor (S2136, *proposed*). It is not persisted; the engine keeps the round's
+	// share as RoleRecord.Local.
+	Usage RoundUsage
+}
+
+// RoundUsage is a local round's token counts (S2136, *proposed*). Input counts
+// every input token, cached ones included; Cached is the part of Input that the
+// vendor served from its cache.
+type RoundUsage struct {
+	Input, Cached, Output int
 }
 
 // Runner runs one role round to its end. A non-nil error means the round did

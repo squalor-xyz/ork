@@ -129,6 +129,52 @@ func groupedTokens(n int) string {
 	return s
 }
 
+// plus adds two rounds' usage (S2136).
+func (u RoundUsage) plus(v RoundUsage) RoundUsage {
+	return RoundUsage{Input: u.Input + v.Input, Cached: u.Cached + v.Cached, Output: u.Output + v.Output}
+}
+
+// codexShare is a codex-local round's own usage (S2136). Codex reports the
+// session's running total, so the same session's earlier rounds hold the part of
+// it that they account for: the sum of their Local records. It never goes below 0.
+func codexShare(usage RoundUsage, earlier []runrec.RoleRecord, session string) RoundUsage {
+	if session == "" {
+		return usage
+	}
+	var prior RoundUsage
+	for _, old := range earlier {
+		if old.Session == session && old.Local != nil {
+			prior.Input += old.Local.InputTokens
+			prior.Cached += old.Local.CachedTokens
+			prior.Output += old.Local.OutputTokens
+		}
+	}
+	return RoundUsage{
+		Input:  max(0, usage.Input-prior.Input),
+		Cached: max(0, usage.Cached-prior.Cached),
+		Output: max(0, usage.Output-prior.Output),
+	}
+}
+
+// localRecord is the Local record of a round that ends now (S2136): the round's
+// usage, its first model output from its start (0 when it had none) and its
+// output rate from that output to its end (0 when either is missing). A cloud
+// round has none, so it returns nil.
+func localRecord(vendor string, usage RoundUsage, started, ended time.Time, first *time.Time, roles int) *runrec.LocalMetrics {
+	if !IsLocalVendor(vendor) {
+		return nil
+	}
+	m := &runrec.LocalMetrics{InputTokens: usage.Input, CachedTokens: usage.Cached, OutputTokens: usage.Output, LocalRoles: roles}
+	if first == nil {
+		return m
+	}
+	m.FirstEventMS = int(first.Sub(started).Milliseconds())
+	if secs := ended.Sub(*first).Seconds(); secs > 0 {
+		m.OutputTokPerSec = float64(usage.Output) / secs
+	}
+	return m
+}
+
 // localJunkReportBytes is the size above which a local implementer or part
 // report is junk and its round an error exit (S1238, adj 964). Real
 // implementer reports are 3-5 KB; the S17 junk report
@@ -1377,10 +1423,32 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	// promptTokens is the round's first context: its prompt size (S1240).
 	var promptTokens atomic.Int64
+	// S2136 (adj 1416, 1417): a local round counts its vendor process as running
+	// from its first session to its last, and stamps its first model output once,
+	// across the sessions it restarts.
+	var localRoles int
+	var localDone func()
+	defer func() {
+		if localDone != nil {
+			localDone()
+		}
+	}()
+	var firstOutput atomic.Pointer[time.Time]
+	var onOutput func()
+	var localUsage RoundUsage
+	if IsLocalVendor(entry.Vendor) {
+		onOutput = func() {
+			now := e.d.now()
+			firstOutput.CompareAndSwap(nil, &now)
+		}
+	}
 	for startErr == nil {
 		sessionCtx, endSession := context.WithCancel(runCtx)
 		var contextTokens, turns atomic.Int64
 		var stopLocal atomic.Pointer[localEnd]
+		if localDone == nil && IsLocalVendor(entry.Vendor) {
+			localRoles, localDone = e.d.Vendors.StartLocal()
+		}
 		res, runErr = e.d.Runner.Run(sessionCtx, Request{
 			RunID: rec.ID,
 			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
@@ -1417,11 +1485,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				}
 			},
 			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly, Resume: session,
-			OnEvent: func() { watch.touch(); onEvent() },
-			OnLive:  func(l Live) { watch.touch(); onLive(l) },
-			OnStart: func(pgid int) { e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].PGID = pgid }) },
+			OnEvent:  func() { watch.touch(); onEvent() },
+			OnLive:   func(l Live) { watch.touch(); onLive(l) },
+			OnStart:  func(pgid int) { e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].PGID = pgid }) },
+			OnOutput: onOutput,
 		})
 		endSession()
+		localUsage = localUsage.plus(res.Usage)
 		res = stepUsage(entry.Vendor, e.run.Snapshot().Roles[:idx], res)
 		res.Tokens += spentTokens
 		res.CostUSD += spentCost
@@ -1490,6 +1560,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 	}
 	stopWatch()
+	if localDone != nil {
+		localDone() // the round's last session has ended (S2136)
+	}
+	// Codex reports its session's running total, so this round's share is the total
+	// less what the same session's earlier rounds hold (S2136).
+	if entry.Vendor == "codex-local" {
+		localUsage = codexShare(localUsage, e.run.Snapshot().Roles[:idx], res.Session)
+	}
 	if err := ctx.Err(); err != nil {
 		release()
 		if e.run.Snapshot().State == runrec.StateStopped {
@@ -1497,6 +1575,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				role := &rr.Roles[idx]
 				role.EndedAt = e.d.now()
 				role.Exit = "cancelled"
+				role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
 				if res.Reason != "" {
 					role.Reason = failReason("cancelled", res.Reason, nil)
 				}
@@ -1528,6 +1607,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if err := e.run.Update(func(rr *runrec.Record) {
 			role := &rr.Roles[idx]
 			role.EndedAt, role.Exit, role.Reason = e.d.now(), "died", reason
+			role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
 			role.Session, role.Tokens, role.CostUSD = res.Session, res.Tokens, res.CostUSD
 			role.SessionTokens, role.SessionCostUSD = res.SessionTokens, res.SessionCostUSD
 		}); err != nil {
@@ -1648,6 +1728,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role := &rr.Roles[idx]
 		role.EndedAt = e.d.now()
 		role.Exit = string(class)
+		role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
 		if class != ExitOK {
 			role.Reason = failReason(class, res.Reason, runErr)
 		}

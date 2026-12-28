@@ -1781,6 +1781,78 @@ printf '%s' "$ORK_CODEX_OUTPUT"
 		t.Fatalf("result %+v %v, started %d", got, err, started)
 	}
 }
+
+// S2136: a local round reports the split of its usage. The input total counts
+// every input kind, so the record can show what a local round read and reused.
+func TestLocalRunnersReportTheUsageSplit(t *testing.T) {
+	codexLocal := codexRunner{round: func(context.Context, codex.Spec) (codex.Round, error) {
+		return codex.Round{Usage: codex.Usage{InputTokens: 1000, CachedInputTokens: 600, OutputTokens: 50}}, nil
+	}}
+	got, err := codexLocal.Run(context.Background(), engine.Request{Vendor: "codex-local"})
+	if want := (engine.RoundUsage{Input: 1000, Cached: 600, Output: 50}); err != nil || got.Usage != want {
+		t.Fatalf("codex-local usage %+v, %v; want %+v", got.Usage, err, want)
+	}
+	claudeLocal := claudeRunner{round: func(context.Context, claude.Spec) (claude.Round, error) {
+		return claude.Round{Class: claude.ClassOK, Result: &claude.Result{}, Usage: claude.Usage{InputTokens: 100, CacheCreationTokens: 300, CacheReadTokens: 600, OutputTokens: 50}}, nil
+	}}
+	got, err = claudeLocal.Run(context.Background(), engine.Request{Vendor: "claude-local", TempDir: t.TempDir()})
+	if want := (engine.RoundUsage{Input: 1000, Cached: 600, Output: 50}); err != nil || got.Usage != want {
+		t.Fatalf("claude-local usage %+v, %v; want %+v", got.Usage, err, want)
+	}
+	// A session that ends with no result (killed, cancelled) keeps the split its
+	// streamed messages reported: two messages, each 100 input, 600 cache read, 50 output.
+	for _, cause := range []error{nil, context.Canceled} {
+		killed := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+			for range 2 {
+				s.OnEvent(claude.Event{Kind: claude.EventUsage, UsageStart: true, Usage: claude.Usage{InputTokens: 100, CacheReadTokens: 600, OutputTokens: 1}})
+				s.OnEvent(claude.Event{Kind: claude.EventUsage, Usage: claude.Usage{OutputTokens: 50}})
+			}
+			return claude.Round{Class: claude.ClassUnclassified}, cause
+		}}
+		got, _ = killed.Run(context.Background(), engine.Request{Vendor: "claude-local", TempDir: t.TempDir()})
+		if want := (engine.RoundUsage{Input: 1400, Cached: 1200, Output: 100}); got.Usage != want {
+			t.Fatalf("killed claude-local (cause %v) usage %+v; want %+v", cause, got.Usage, want)
+		}
+	}
+}
+
+// S2136, adj 1417: the first model output of a local round is an event that
+// carries model output, not the CLI's start-up events.
+func TestLocalRunnersReportModelOutput(t *testing.T) {
+	for _, tc := range []struct {
+		typ  string
+		want int
+	}{{"thread.started", 0}, {"turn.started", 0}, {"item.completed", 1}} {
+		outputs := 0
+		r := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+			s.OnEvent(codex.Event{Type: tc.typ})
+			return codex.Round{}, nil
+		}}
+		if _, err := r.Run(context.Background(), engine.Request{Vendor: "codex-local", OnOutput: func() { outputs++ }}); err != nil {
+			t.Fatal(err)
+		}
+		if outputs != tc.want {
+			t.Errorf("codex-local %s: OnOutput called %d times, want %d", tc.typ, outputs, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		kind claude.EventKind
+		want int
+	}{{claude.EventInit, 0}, {claude.EventTextDelta, 1}, {claude.EventUsage, 1}} {
+		outputs := 0
+		r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+			s.OnEvent(claude.Event{Kind: tc.kind, Text: "text"})
+			return claude.Round{Class: claude.ClassOK}, nil
+		}}
+		if _, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local", TempDir: t.TempDir(), OnOutput: func() { outputs++ }}); err != nil {
+			t.Fatal(err)
+		}
+		if outputs != tc.want {
+			t.Errorf("claude-local %s: OnOutput called %d times, want %d", tc.kind, outputs, tc.want)
+		}
+	}
+}
+
 func TestDaemonRunnerDispatchesByVendor(t *testing.T) {
 	for _, vendor := range []string{"claude", "codex", "grok", "acme"} {
 		called := ""
