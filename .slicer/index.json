@@ -99888,10 +99888,25 @@
       "id": "S2183",
       "title": "Split specAhead into a pick step and a one-item step",
       "short_title": "Split specAhead into a pick step and a one-item step",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dd04ad51-5805-410a-8d72-1f27b4ddb85e",
+          "kind": "",
+          "text": "**2026-12-28** — Split specAhead into specAheadPicks and specAheadOne with no behavior change; TestSpecAheadOneDraftsOnlyItsItem verifies one-item drafting.",
+          "created_at": "2026-12-28T22:19:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99909,7 +99924,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

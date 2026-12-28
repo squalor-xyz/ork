@@ -92,6 +92,31 @@ func TestSpecAheadPick(t *testing.T) {
 	}
 }
 
+func TestSpecAheadOneDraftsOnlyItsItem(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"))
+	picks, err := rig.d.specAheadPicks(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(picks) != 2 {
+		t.Fatalf("picks %v, want 2 items", picks)
+	}
+	drafted, skip, full, err := rig.d.specAheadOne(context.Background(), proj, picks[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !drafted || skip != nil || full {
+		t.Fatalf("drafted %v, skip %v, full %v; want true, nil, false", drafted, skip, full)
+	}
+	if len(rig.drafts) != 1 {
+		t.Errorf("the draft role ran %d times, want 1", len(rig.drafts))
+	}
+	notes := rig.notes()
+	if len(notes) != 1 || notes[0][1] != "S2" {
+		t.Errorf("notes: %v, want only on S2", notes)
+	}
+}
+
 // The pick rules that TestSpecAheadPick does not reach: a status other than
 // open, a blocked slice, a slice counted twice and the batch limit (S863).
 func TestSpecAheadPickRules(t *testing.T) {

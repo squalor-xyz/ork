@@ -20679,3 +20679,6 @@
 {"when": "2026-12-28T21:45:36Z", "item": "S2182", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T21:53:34Z", "item": "S2182", "action": "note", "from": "", "to": "", "note": "Promoted a no_files row before its spec-ahead draft, committ", "by": "Jon Robbins"}
 {"when": "2026-12-28T21:53:35Z", "item": "S2182", "action": "status", "from": "started", "to": "done", "note": "Promoted a no_files row before its spec-ahead draft, committing the promoted files under specMu; pick rules and draft-stop commit covered by tests", "by": "Jon Robbins"}
+{"when": "2026-12-28T21:54:10Z", "item": "S2183", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:19:47Z", "item": "S2183", "action": "note", "from": "", "to": "", "note": "Split specAhead into specAheadPicks and specAheadOne with no", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:19:48Z", "item": "S2183", "action": "status", "from": "started", "to": "done", "note": "Split specAhead into specAheadPicks and specAheadOne with no behavior change; TestSpecAheadOneDraftsOnlyItsItem verifies one-item drafting.", "by": "Jon Robbins"}

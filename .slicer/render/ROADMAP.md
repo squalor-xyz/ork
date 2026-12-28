@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2200 items · — 425 · done 1204 · retired 571
+2200 items · — 424 · done 1205 · retired 571
 
 ## v1.6
 
@@ -217,7 +217,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 163 | [S1459](slices/S1459.md) | when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go |  | - |  | duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1431 | retired |
 | 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | — |
 | 165 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
-| 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture |  | - |  | discovered from S1431 | — |
+| 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture | S | 1 |  | discovered from S1431 | — |
 | 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths |  | - |  | discovered from S1457 | — |
 | 168 | [S1466](slices/S1466.md) | include the Earlier reports section, or say that the implementer left no report |  | - |  | discovered from S1457 | — |
 | 169 | [S1467](slices/S1467.md) | before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1432 | retired |
@@ -665,7 +665,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | done |
 | 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | done |
 | 613 | [S2182](slices/S2182.md) | Promote a row with no slice file before its spec-ahead draft | S | 1 |  | sliver of S2171 | done |
-| 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | — |
+| 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | done |
 | 615 | [S2184](slices/S2184.md) | Add a round-robin spec-ahead over several projects | S | 1 |  | sliver of S2171 | — |
 | 616 | [S2185](slices/S2185.md) | Run spec-ahead as a shared step of the autopilot pass | S | 1 |  | sliver of S2171 | — |
 | 617 | [S2186](slices/S2186.md) | Document the new spec-ahead behavior and add the changelog entry | S | 1 |  | sliver of S2171 | — |
