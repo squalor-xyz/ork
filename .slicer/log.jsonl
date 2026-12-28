@@ -20485,3 +20485,11 @@
 {"when": "2026-12-28T16:20:02Z", "item": "S1430", "action": "retire", "from": "open", "to": "retired", "note": "adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there"}
 {"when": "2026-12-28T16:20:02Z", "item": "S1440", "action": "retire", "from": "open", "to": "retired", "note": "adj 1428: covered by S1487 (adj 1029) and S1356 (adj 1368); both pin tests pass on main"}
 {"when": "2026-12-28T16:20:02Z", "item": "S1444", "action": "retire", "from": "open", "to": "retired", "note": "Same denial as S1440: covered by S1487 (adj 1029) and S1356 (adj 1368); slicer-go S123 removed the SLICER_PY_SRC parity Check"}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "add", "from": "", "to": "open", "note": "Spec check: accept a Check path inside a new folder that Files names"}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T16:21:23Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:21:24Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:21:25Z", "item": "S2178", "action": "edit", "from": "", "to": "", "note": "Git"}
