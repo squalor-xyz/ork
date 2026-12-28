@@ -26,8 +26,53 @@ import (
 // memory is in this process only: a restart sees a record again, and slicer
 // returns the item that its key already names, so nothing is filed twice.
 type toolFeedbackFiling struct {
-	mu   sync.Mutex
-	done map[string]bool // project path and record id
+	mu      sync.Mutex
+	done    map[string]bool // project path and record id
+	running map[string]bool // project paths with a filing job running; guarded by mu (S2175)
+	closing bool            // the daemon is stopping, so no job starts; guarded by mu (S2175)
+	jobs    sync.WaitGroup  // the filing jobs; Run joins them at stop (S2175)
+}
+
+// startToolFeedbackFiling starts the background job that files the decided records
+// of p and then reads slicer's feedback log for p (S2175, *proposed*). It returns
+// at once. It starts no job while one runs for p, or once the daemon is stopping:
+// a record that only this fetch held is tried by a later fetch.
+func (d *Daemon) startToolFeedbackFiling(p registry.Project, records []adjcli.Record) {
+	d.toolFeedback.mu.Lock()
+	if d.toolFeedback.closing || d.toolFeedback.running[p.Path] {
+		d.toolFeedback.mu.Unlock()
+		return
+	}
+	if d.toolFeedback.running == nil {
+		d.toolFeedback.running = map[string]bool{}
+	}
+	d.toolFeedback.running[p.Path] = true
+	d.toolFeedback.jobs.Add(1)
+	d.toolFeedback.mu.Unlock()
+
+	d.runs.mu.Lock()
+	ctx := d.runs.ctx
+	d.runs.mu.Unlock()
+	go func() {
+		defer d.toolFeedback.jobs.Done()
+		defer func() {
+			d.toolFeedback.mu.Lock()
+			delete(d.toolFeedback.running, p.Path)
+			d.toolFeedback.mu.Unlock()
+		}()
+		d.fileDecidedToolFeedback(ctx, p, records)
+		d.askSlicerFeedbackLog(ctx, p)
+	}()
+}
+
+// joinToolFeedbackFiling is the daemon's stop for the filing jobs: no job starts
+// after it, and it returns once the running jobs end. The caller cancels the run
+// manager's context first, so a job in a slicer call ends at once (S2175).
+func (d *Daemon) joinToolFeedbackFiling() {
+	d.toolFeedback.mu.Lock()
+	d.toolFeedback.closing = true
+	d.toolFeedback.mu.Unlock()
+	d.toolFeedback.jobs.Wait()
 }
 
 // fileDecidedToolFeedback files a slice in p for each record of a fetched
@@ -36,7 +81,8 @@ type toolFeedbackFiling struct {
 // 415, 416). Whoever decided the record, ork or the owner's delegate with a
 // direct `adj decide`, the next fetch of the part gets here. It never decides
 // a record. A failure is printed and the record is tried again on the next
-// fetch.
+// fetch. A checkout that cannot take a write ends the pass at its first record,
+// since every later record would fail the same way (S2175).
 func (d *Daemon) fileDecidedToolFeedback(ctx context.Context, p registry.Project, records []adjcli.Record) {
 	for _, rec := range records {
 		if !engine.ToolFeedbackDecidedFile(rec) {
@@ -58,6 +104,9 @@ func (d *Daemon) fileDecidedToolFeedback(ctx context.Context, p registry.Project
 			delete(d.toolFeedback.done, mark)
 			d.toolFeedback.mu.Unlock()
 			fmt.Fprintf(os.Stderr, "tool feedback %s adj #%d: %v\n", p.Name, rec.ID, err)
+			if errors.Is(err, engine.ErrNotReady) {
+				return
+			}
 		}
 	}
 }
@@ -258,8 +307,7 @@ func feedbackSliceGroup(g engine.FeedbackGroup) FeedbackSliceGroup {
 }
 
 // fileToolFeedbackRecord publishes the decided record rec in p (S388, *proposed*;
-// adj 415, 416; S2098). It does not refresh the project's cache: it runs inside
-// a fetch of that cache.
+// adj 415, 416; S2098). It does not refresh the project's cache.
 func (d *Daemon) fileToolFeedbackRecord(ctx context.Context, p registry.Project, rec adjcli.Record) error {
 	stateDir, err := d.publishStateDir()
 	if err != nil {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2187 items · — 436 · done 1185 · retired 566
+2187 items · — 435 · done 1186 · retired 566
 
 ## v1.6
 
@@ -657,7 +657,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 603 | S2172 | Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory |  | 2 |  |  | — |
 | 604 | [S2173](slices/S2173.md) | Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows | S | - |  |  | — |
 | 605 | [S2174](slices/S2174.md) | Accept a finished, valid carve, spec-check or spec-draft report when a command was denied | S | 2 |  |  | done |
-| 606 | [S2175](slices/S2175.md) | File decided tool feedback in the background, so ork status does not wait for it | S | 2 |  |  | — |
+| 606 | [S2175](slices/S2175.md) | File decided tool feedback in the background, so ork status does not wait for it | S | 2 |  |  | done |
 | 607 | [S2176](slices/S2176.md) | Let spec-check and spec-draft roles run the slicer and adj commands that only read | S | 1 |  |  | — |
 | 608 | [S2177](slices/S2177.md) | Spec draft proposes the slice's size and effort, and ork sets them when they are empty | S | 2 |  |  | done |
 | 609 | [S2178](slices/S2178.md) | Check paths in a new Files folder | S | 1 |  |  | — |

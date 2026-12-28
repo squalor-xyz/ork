@@ -71124,7 +71124,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "737e58ec-f111-4854-9965-10ce14f5d4b8",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T17:10:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -99328,10 +99343,39 @@
       "id": "S2175",
       "title": "File decided tool feedback in the background, so ork status does not wait for it",
       "short_title": "File decided tool feedback in the background, so ork status does not wait for it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "36f4dfcc-f03d-4798-8bbb-816b99db984d",
+          "kind": "",
+          "text": "**2026-12-28** — Review FAIL: Diff reviewed: S2175 against 0a8f0195d25e3cdcdfc20af5e170e21e7786cbfd. Earlier blockers: The three cited passages are corrected at internal/daemon/toolfeedback.go:309, internal/daemon/feedbacklog.go:17, and docs/design.md:2468. Verification was by reading; this round changes documentation only. No [fix] findings: unmet; one related documentation mismatch remains below. No blocker owner finding: satisfied; no owner decision is needed. Tests green: satisfied by ork’s round-2 checks. All six slice Check rows succeeded (slice-checks-2-1.log through slice-checks-2-6.log); checks-2.log separately ...",
+          "created_at": "2026-12-28T16:58:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6ca5b271-654d-4953-8d2f-2a0c5d6e245f",
+          "kind": "",
+          "text": "**2026-12-28** — Decided tool feedback filing runs in one background job per project, so a decided fetch no longer waits for it; the daemon stop joins the job, and a checkout that cannot take a write stops the job with one line.",
+          "created_at": "2026-12-28T17:06:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99349,7 +99393,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
