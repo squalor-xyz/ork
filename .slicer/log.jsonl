@@ -20636,3 +20636,9 @@
 {"when": "2026-12-28T20:51:39Z", "item": "S1455", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-28T20:51:39Z", "item": "S1455", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T20:51:40Z", "item": "S1455", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T21:01:05Z", "item": "S2197", "action": "add", "from": "", "to": "open", "note": "Start a sliver whose Implement section is empty when its Failing tests section has text"}
+{"when": "2026-12-28T21:01:06Z", "item": "S2197", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T21:01:06Z", "item": "S2198", "action": "add", "from": "", "to": "open", "note": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing"}
+{"when": "2026-12-28T21:01:06Z", "item": "S2198", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T21:01:06Z", "item": "S2198", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T21:01:07Z", "item": "S2186", "action": "edit", "from": "", "to": "", "note": "Failing tests"}

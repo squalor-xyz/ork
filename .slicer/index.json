@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2197,
+  "next_id": 2199,
   "preamble": "",
   "passes": [
     {
@@ -100259,6 +100259,64 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2197",
+      "title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
+      "short_title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "daemon"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2171",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2198",
+      "title": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing",
+      "short_title": "Check the real path of a DIR/ word in a Check command, so an existing path is not reported as missing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1424",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

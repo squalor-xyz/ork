@@ -1,0 +1,41 @@
+{
+  "id": "S2197",
+  "title": "Start a sliver whose Implement section is empty when its Failing tests section has text",
+  "lead": [
+    "A run start no longer refuses a sliver, alone or in a chain, only because slicer lists its Implement section as unspecified."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork run ork S2171 --slivers` was refused on 2026-12-28 after its spec check passed: \"S2171: slicer lists Implement as unspecified (the spec is not written)\". The carve step writes a sliver with Files, Failing tests and Check, and puts the code instructions under Failing tests (`internal/engine/carve.go`). Its Implement section is empty by design, so the refusal of S992 (`startRunReply`) stops every newly carved chain."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`planRun`)\n- `internal/daemon/sliver_test.go`\n- `docs/design.md` (the *Proposed (S992)* paragraph)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSliverStartsWithAnEmptyImplement` in `internal/daemon/sliver_test.go`: use `sliverRoutes(\"S1\", \"S1a\", \"S1b\")`, and change the `show` output of S1a and S1b as `TestSliverChainChecksEveryCitedPathFirst` does, so each has `\"unspecified\":[\"Implement\"]` and a `Failing tests` section with text. A start of S1 with `\"slivers\":true` succeeds and creates 2 runs, and the plan has no warning that holds `as unspecified`. It fails before the change with the S992 refusal.\n- A second case in the same test: with `\"unspecified\":[\"Implement\",\"Failing tests\"]` and no `Failing tests` section, the start is still refused and creates no run.\n- `TestRunStartRefusesAnUnspecifiedSlice` stays as it is and still passes: a slice that is not a sliver is refused."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `planRun` (`internal/daemon/runs.go`), after `shown` is read and before `plan.unspecified` is set, drop `Implement` from `shown.Unspecified` when all of these hold: `rec.Sliver` is true, the Implement section has no text, `Failing tests` is not in `shown.Unspecified`, and the `Failing tests` section has text. Set `plan.unspecified` and add the warning only when something is left in the list.\n2. Add a short comment there: a carved sliver keeps its instructions under Failing tests, so its empty Implement is not a missing spec.\n3. In `docs/design.md`, extend an existing line of the *Proposed (S992)* paragraph with this exception for slivers, and rewrap it. Insert no bare line.\n4. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a chain of slivers that the carve step wrote starts, a sliver with no text in Failing tests is still refused, and so is an ordinary slice with an empty Implement section.\n- `go test -run 'TestSliverStartsWithAnEmptyImplement|TestRunStartRefusesAnUnspecifiedSlice' -v ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
