@@ -1517,7 +1517,7 @@ func (e *Engine) review(ctx context.Context) error {
 	pend := e.takePending()
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
-		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports.", CitesEarlier: true}}}}
+		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. " + implementerReportPointer, CitesEarlier: true}}}}
 	// S1745: a re-run reviewer works from the owner's answer, not the claim.
 	if rec.RefutedClaim != "" && !roundAnswered(rec) {
 		rounds[0].sections = append(rounds[0].sections, BriefSection{Title: "Refuted claim", Body: rec.RefutedClaim + "\n\nVerify this claim against the code. Only if it holds, write `Refuted: WHY` in your report; otherwise report findings as usual."})
@@ -1549,7 +1549,7 @@ func (e *Engine) review(ctx context.Context) error {
 			}
 		}
 		if ui {
-			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports.", CitesEarlier: true}}
+			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. " + implementerReportPointer, CitesEarlier: true}}
 			cliRender, tuiRender := renderTestsIn(rec.Worktree)
 			// A diff that cannot be read adds no section and does not pause: the
 			// round is built as it was before S584.
@@ -2102,7 +2102,7 @@ func (e *Engine) architect(ctx context.Context) error {
 	pend := e.takePending()
 	rec := e.run.Snapshot()
 	r := round{role: RoleArchitect, n: rec.Round, state: runrec.StateArchitect, task: rec.Item + " architect",
-		sections: []BriefSection{{Title: "Architect review", Body: "Review the slice's diff after accepted reviewer findings have been addressed and before the gate (adj 123). You are read-only. The implementer and reviewer reports are under Earlier reports. For each reviewer finding under Earlier reports, report whether it was fixed (CONFIRMED-FIXED, PARTIAL or NOT-FIXED) with evidence. Give change-now findings and later work separately.", CitesEarlier: true}}}
+		sections: []BriefSection{{Title: "Architect review", Body: "Review the slice's diff after accepted reviewer findings have been addressed and before the gate (adj 123). You are read-only. " + implementerAndReviewerPointer + " " + reviewerFindingPointer + ", report whether it was fixed (CONFIRMED-FIXED, PARTIAL or NOT-FIXED) with evidence. Give change-now findings and later work separately.", CitesEarlier: true}}}
 	r.sections = append(r.sections, e.directionSection(ctx, rec))
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {

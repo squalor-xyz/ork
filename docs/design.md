@@ -4054,7 +4054,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
   - earlier reports, when the role is not resumed. When a round section
     points to them and none are in the brief, the heading stays and says
-    why (`internal/engine/brief.go`, `BuildBrief`).
+    why (`internal/engine/brief.go`, `BuildBrief`). *Proposed (S1455):* when a brief holds no implementer report, the Review, UI pass, Architect review and Your part sections say so instead of pointing to Earlier reports.
 
   A tracking step denied to the implementer is a Deviation for the orchestrator,
   never a `[fix]` (`roles.denied-tracking-step`). The reviewer writes an untagged

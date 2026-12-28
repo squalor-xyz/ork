@@ -71630,7 +71630,7 @@
       "id": "S1455",
       "title": "when the brief points to Earlier reports and there is no implementer report, say so in the brief",
       "short_title": "when the brief points to Earlier reports and there is no implementer report, say so in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71640,6 +71640,20 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T20:51:40Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b2ef2c47-59c9-4483-ad04-bae9ad08deeb",
+          "kind": "",
+          "text": "**2026-12-28** — A brief that holds no implementer report now says so in its Review, UI pass, Architect review and Your part sections instead of pointing to Earlier reports; briefs that hold the report are unchanged.",
+          "created_at": "2026-12-28T21:59:15Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71666,7 +71680,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71962,11 +71976,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "3fb46292-d85c-410f-a44b-cf6bd120c6ad",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T21:45:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -71980,7 +72008,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

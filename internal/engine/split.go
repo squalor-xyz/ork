@@ -380,7 +380,7 @@ func partSections(part runrec.Part, all []runrec.Part, why string) []BriefSectio
 		"Files you change (only these; each may also be a directory whose files you change):\n" + list(part.Files) + "\n" +
 		"Tests you write and run (only these, not the full suite):\n" + list(part.Tests) + "\n" +
 		"Files you must not touch: every file that is not on your list, the other parts' files included:\n" + list(others) + "\n" +
-		"The lead owns the slice and the tracking. Run no slicer command that writes. Other parts change their files in this worktree at the same time, so a test outside your part may fail for a reason that is not yours; say so in your report. The lead's report is under Earlier reports."
+		"The lead owns the slice and the tracking. Run no slicer command that writes. Other parts change their files in this worktree at the same time, so a test outside your part may fail for a reason that is not yours; say so in your report. " + leadReportPointer
 	sections := []BriefSection{{Title: "Your part", Body: body, CitesEarlier: true}}
 	if part.HandBack != "" {
 		sections = append(sections, BriefSection{Title: "Findings handed back by the lead", Body: "The lead handed these findings of the review of the combined diff back to your part:\n\n" + part.HandBack + "\n\nFix only that, in your own files, and rerun your own tests."})

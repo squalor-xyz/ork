@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-210414-c6a60efa, project ork, item S1431:\n\nspec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture\n\nEvidence: S1431 Files listed neither; TestRenderFixtureDocsListEveryFixture and two TestUIPassBrief tests failed until both were edited"
+      "body": "A slice that adds a CLI render fixture must also name it in the `-render-fixture` lists of `docs/guide.md` and `docs/design.md`. `TestRenderFixtureDocsListEveryFixture` (`internal/cli/render_test.go`) fails otherwise. S1431 listed neither document and `brief_test.go`, and its implementer had to edit files outside Files. This was reported as tool feedback (deterministic-check); S1459, a duplicate that also names `docs/design.md`, was absorbed into this slice.\n\nThe spec check already flags a new CLI render fixture whose Files lack `internal/engine/clifixtures.go` (S1621, `cliFixtureFindings`). This slice extends that finding to the two documents.\n\n`internal/engine/brief_test.go`, which the title names, is left out on purpose. S1886 dropped the hard-coded fixture-name lists from the brief tests, so adding a fixture no longer edits that file. The fixture list the UI brief falls back to is in `internal/engine/clifixtures.go`, which the existing finding already covers."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixturefiles.go`\n- `internal/engine/clifixturefiles_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All are in `internal/engine/clifixturefiles_test.go`.\n\n- TestCLIFixtureFindings: new table rows, with `docs/guide.md` and `docs/design.md` written into the temporary checkout.\n  - Files lists `internal/engine/clifixtures.go` but neither document: the result is one documents line that names the fixture, `TestRenderFixtureDocsListEveryFixture`, `docs/guide.md` and `docs/design.md`.\n  - Files also lists `docs/guide.md`, with a line anchor: the documents line names only `docs/design.md`.\n  - Files lists the table file and both documents: there is no finding.\n  - Files lists none of the three: the result is the existing table line, then the documents line.\n  - Two new fixtures: the lines come per fixture, in first-seen order.\n  - The existing rows, whose checkout has no documents, keep their results.\n- TestCLIFixtureSection: the section's closing text tells the reader to add each file that a line says Files does not list, not only `internal/engine/clifixtures.go`.\n- TestSpecCheckBriefListsNewCLIFixtures: with both documents in the checkout, the `## New CLI render fixtures` section of the brief holds the table line and the documents line for S10, and nothing for S11."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/clifixturefiles.go`, change `cliFixtureFindings` so that listing `internal/engine/clifixtures.go` in Files no longer returns early. Collect the Files paths once, with `filesLine` and `lineAnchor` as now. Keep the other conditions: the table file is a regular file, the table can be read, and names are picked from the same Implement lines and skipped when the table already lists them.\n2. For each new name, in first-seen order, append the existing table line when Files lacks `internal/engine/clifixtures.go`. Its text does not change.\n3. Then, for the same name, append one documents line when at least one of `docs/guide.md` and `docs/design.md` is a regular file in the checkout and Files lacks it. The line names only those documents, guide first, joined by \"and\": \"- `NAME` looks like a new CLI render fixture; `TestRenderFixtureDocsListEveryFixture` needs it in the `-render-fixture` list of `docs/guide.md` and `docs/design.md`, which Files does not list.\"\n4. In `cliFixtureSection`, replace the closing text with: \"For each line above, write a Finding: line after the slice's Ready: add each file the line says Files does not list, and an Implement step that adds the fixture there and in the files that print it. This list is advisory.\" Update the doc comment of `cliFixtureFindings` to match.\n5. In `docs/design.md`, add a new paragraph, with a blank line before and after it, next to the spec check paragraph on CLI render fixture paths (S1178). Mark it *proposed* (S1621, S1462). Say when the spec check lists a new fixture under `## New CLI render fixtures`, which files it asks for, and that the list is advisory. Cite (`internal/engine/clifixturefiles.go`, `cliFixtureFindings`).\n6. Add the changelog entry with `slicer changelog add S1462 --text 'The spec check flags a new CLI render fixture whose slice does not list docs/guide.md or docs/design.md in Files.'`\n\nEdited symbols: `cliFixtureFindings`, `cliFixtureSection`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice adds a CLI render fixture and its Files lack the guide or the design document, the spec check brief names the fixture and each missing document.\n\n- `go -C DIR test -run TestCLIFixtureFindings ./internal/engine`\n- `go -C DIR test -run TestCLIFixtureSection ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsNewCLIFixtures ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
