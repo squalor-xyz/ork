@@ -133,6 +133,28 @@ func TestSliceCheckCommandWarningsExemptsAFilesPathArgument(t *testing.T) {
 	requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), files, commands...), commands[4:], []string{"./other"})
 }
 
+func TestSliceCheckCommandWarningsAllowsAPathInANewFilesFolder(t *testing.T) {
+	tree := t.TempDir()
+	if err := os.Mkdir(filepath.Join(tree, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	files := "- `eval/runs/pilot/`\n- `docs/`"
+	t.Run("new folder", func(t *testing.T) {
+		command := "ls eval/runs/pilot/a eval/runs/pilot/b/c"
+		if got := pathArgumentWarnings(t, tree, files, command); len(got) != 0 {
+			t.Fatalf("warnings %q, want none", got)
+		}
+	})
+	t.Run("existing folder", func(t *testing.T) {
+		command := "ls docs/missing/a"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, files, command), []string{command}, []string{"docs/missing/a"})
+	})
+	t.Run("sibling of a new folder", func(t *testing.T) {
+		command := "ls eval/runs/pilot2/a"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, files, command), []string{command}, []string{"eval/runs/pilot2/a"})
+	})
+}
+
 func TestSliceCheckCommandWarningsChecksEachPartOfAChain(t *testing.T) {
 	for _, command := range []string{"go vet ./... && gofmt -l ./roles", "go vet ./... | gofmt -l ./roles", "go vet ./... && A=1 gofmt -l ./roles"} {
 		requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), "", command), []string{command}, []string{"./roles"})
