@@ -1,0 +1,39 @@
+{
+  "id": "S2185",
+  "title": "Run spec-ahead as a shared step of the autopilot pass",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A sliver of S2171, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in S2171's worktree: `ork run S2171 --slivers`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/auto.go:30-46,185-290`\n- `internal/daemon/specahead_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecAheadSharesThePassAcrossProjects: set up three projects as in TestSpecAheadShareTakesTurns, all with `Auto` true, and set `GlobalCap` to 1 and `rig.d.cfg.Clock = &fakeClock{}`. Call `autoPassFor(ctx, \"\")`. The notes come in the order a, b, c, a, b, c, and `d.auto.aheadLast` is `c`. Then set `d.auto.aheadLast = \"a\"`, clear nothing else, and run a second pass: its new notes start with b. It fails before the code because project a drafts both slices first.\n- The code: add `aheadLast string` to `autoState`, read and written under `d.auto.mu`. In `autoPassFor`, remove the `specAhead` call from the project loop. Keep storing `d.auto.last[proj.Name]` and deleting the pending mark in that loop, so the S1929 tests stay true. After the loop, call `specAheadShare` once over the projects that ran, with `autoSpecBatch`, and save the returned last name.\n- Then, for each of those projects, add `drafted`, append `skipped` and set `aheadErr` on its `autoLast`, updating `d.auto.last` under the lock. Set `draftedReady` from the drafted ids as today.\n- Move the `auto-failure` notification into this second loop, so its reason still includes `aheadErr`. Both loops stay before `autoQuestions`."
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test -run TestSpecAheadSharesThePassAcrossProjects -v ./internal/daemon`\n- `go test ./internal/daemon`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

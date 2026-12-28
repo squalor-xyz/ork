@@ -1,0 +1,39 @@
+{
+  "id": "S2181",
+  "title": "Keep ork wave spec-ahead from picking rows with no slice file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A sliver of S2171, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in S2171's worktree: `ork run S2171 --slivers`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/wave.go:305-311`\n- `internal/cli/wave_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestWaveSpecAheadSkipsARowWithNoSliceFile: set up like TestWaveSpecAheadDraftsANoFilesSlice. The plan's `unplaced` holds S8 and S2, both `no_files`. The list is S8 (open, `has_slice` false), then S2 (open, `has_slice` true). With `--batch 1`, the output contains `drafting S2` and does not contain `S8`. It fails before the code because S8 is picked.\n- The code: in `wave.go`, remove the items with `HasSlice` false from `items` (for example with `slices.DeleteFunc`) before the call to `daemon.SpecAheadPick`."
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/cli`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

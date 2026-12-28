@@ -4483,13 +4483,17 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   the tree changed during the role's own run with HEAD unchanged
   (`role.readonly-fingerprint`). If HEAD moves, the checkout's working-tree
   status changes outside the role's own run, it checks once more with fresh
-  specs. *Proposed (S266):* a report with a shape error, or a round that ended
-  with denied commands (a piped `rg ... | head` is the case seen), resumes the
+  specs. *Proposed (S266, S2174):* a report with a shape error, or a round
+  that ended with denied commands and no valid report (a piped `rg ... | head`
+  is the case seen; a valid report on an ok exit is kept despite denials, after
+  the HEAD and tree checks pass; the spec draft and the carve keep a valid
+  report the same way, and a carve with no valid report fails at once with no
+  resume), resumes the
   role's own session once (`Request.Resume`, the same row) with a short prompt
   that names the shape problems or the denied commands and the expected forms
   (`Ready`, or `Question:` blocks, then `## Owner needed`; one command per
-  call, no pipe). That resume is the retry: a second shape error or denial
-  fails the check with no start over, and the check resumes at most once,
+  call, no pipe). That resume is the retry: a second shape error, or a second denial with
+  no valid report, fails the check with no start over, and the check resumes at most once,
   even if it starts over. It is not offered when the role changed the tree or
   HEAD moved, when the exit was a vendor limit, an auth failure or unclassified
   (adj 23), or when the vendor gave no session id (a shape error then starts
@@ -5499,7 +5503,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
     `~/.local/state/ork/fixtures/claude/`) at mode 0600. Nothing is redacted
     on save. Redaction happens when the owner promotes a candidate into
-    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude, claude-local, codex or codex-local (S1732; the codex stream tail is the agent messages it streamed, and a failed turn's message or `codex exited N` is its reason) that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
+    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude, claude-local, codex or codex-local (S1732; the codex stream tail is the agent messages it streamed, and a failed turn's message or `codex exited N` is its reason) that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S2137):* a codex-local round flagged as a no-output stall (S1797) also keeps, in the same exit log after a `--- raw events (S2137) ---` header, the last 256 KiB of its raw `--json` event stream, redacted the same way. The stream is cut at a line start when its window has a newline, and kept raw otherwise (adj 1429; `internal/daemon/runner.go`, `localEvents`; `internal/engine/round.go`, `runRound`). `ReadReport` reads an exit log up to 512 KiB (adj 1426; `internal/engine/report.go`, `ReadReport`). *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
 
 
 The S17 engine-to-Claude bridge forwards the worktree, brief, model,

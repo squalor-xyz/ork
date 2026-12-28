@@ -729,9 +729,10 @@ entries:
 		}
 		task := taskBase
 
-		// A round that ends with denied commands or a malformed report is
-		// resumed once in its own session (S266, *proposed*); every other
-		// outcome leaves this loop.
+		// A round that ends with denied commands and no valid report, or a
+		// malformed report, is resumed once in its own session (S266,
+		// *proposed* (S2174)); a valid report on an ok exit is kept despite
+		// denials. Every other outcome leaves this loop.
 		for {
 			stepID := ""
 			if cfg.ledger != nil && cfg.ledger.run != "" {
@@ -753,7 +754,10 @@ entries:
 			var problem error
 			var nudge string
 			switch {
-			case len(res.Denials) > 0:
+			case len(res.Denials) > 0 && (class != ExitOK || func() bool {
+				_, perr := ParseSpecCheck(readSpecReport(reportPath, res.Report), cfg.Items)
+				return perr != nil
+			}()):
 				problem = &specDenialError{text: denialTexts(res.Denials)}
 				nudge = specDenialNudge(res.Denials, cfg.Items)
 			case class == ExitOK:
@@ -817,7 +821,7 @@ entries:
 				req.Resume, req.Brief, task = res.Session, nudge+orientationRequest(cfg.LocalItems), taskBase+" resumed with error"
 				continue
 			}
-			if len(res.Denials) > 0 {
+			if problem != nil && len(res.Denials) > 0 {
 				return nil, problem
 			}
 			if afterHead != head {
@@ -828,6 +832,9 @@ entries:
 			}
 			if class == ExitOK {
 				text = readSpecReport(reportPath, res.Report)
+				if len(res.Denials) > 0 {
+					fmt.Fprintf(os.Stderr, "ork: spec-check %s finished with denied commands: %s\n", strings.Join(cfg.Items, ", "), denialTexts(res.Denials))
+				}
 				break entries
 			}
 			if class == ExitOutOfCredits {

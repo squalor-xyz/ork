@@ -132,20 +132,23 @@ entries:
 		if err != nil {
 			return nil, err
 		}
-		switch {
-		case len(res.Denials) > 0:
-			return nil, &specDenialError{text: denialTexts(res.Denials)}
-		case afterHead != head:
-			return nil, errSpecMainMoved
-		case after != before:
-			return nil, treeChangedError(errCarveStatusChanged, before, after)
-		}
 		class := res.Exit
 		if runErr != nil || class == "" {
 			class = ExitError
 		}
+		switch {
+		case afterHead != head:
+			return nil, errSpecMainMoved
+		case after != before:
+			return nil, treeChangedError(errCarveStatusChanged, before, after)
+		case len(res.Denials) > 0 && (class != ExitOK || func() bool { _, err := ParseCarve(readSpecReport(reportPath, res.Report)); return err != nil }()):
+			return nil, &specDenialError{text: denialTexts(res.Denials)}
+		}
 		if class == ExitOK {
 			text = readSpecReport(reportPath, res.Report)
+			if len(res.Denials) > 0 {
+				fmt.Fprintf(os.Stderr, "ork: carve %s finished with denied commands: %s\n", cfg.Item, denialTexts(res.Denials))
+			}
 			break entries
 		}
 		if class == ExitOutOfCredits {

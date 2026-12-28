@@ -179,6 +179,42 @@ func TestRunCarveRefusesARoleThatChangedTheTree(t *testing.T) {
 	}
 }
 
+func TestRunCarveKeepsAValidReportAfterADeniedCommand(t *testing.T) {
+	denial := []runrec.DeniedCommand{{Tool: "Bash", Command: "slicer import --skeleton"}}
+	h := specHarnessStatusReads(t, nil, "")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: carveReport, Denials: denial}, nil
+	}
+	got, err := RunCarve(context.Background(), h.deps, carveConfig(h, t))
+	if err != nil || len(got) != 2 {
+		t.Fatalf("%+v, %v", got, err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Fatalf("%d rounds, want 1", n)
+	}
+	h = specHarnessStatusReads(t, nil, "")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: "Malformed report", Denials: denial}, nil
+	}
+	if _, err := RunCarve(context.Background(), h.deps, carveConfig(h, t)); err == nil || !strings.Contains(err.Error(), "permission denied: Bash: slicer import --skeleton") {
+		t.Fatalf("malformed report error %v", err)
+	}
+	h = specHarnessStatusReads(t, nil, "")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitError, Report: carveReport, Denials: denial}, nil
+	}
+	if _, err := RunCarve(context.Background(), h.deps, carveConfig(h, t)); err == nil || !strings.Contains(err.Error(), "permission denied: Bash: slicer import --skeleton") {
+		t.Fatalf("error exit error %v", err)
+	}
+	h = specHarnessStatusReads(t, nil, "", " M edited.go\n")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: carveReport, Denials: denial}, nil
+	}
+	if _, err := RunCarve(context.Background(), h.deps, carveConfig(h, t)); !errors.Is(err, errCarveStatusChanged) {
+		t.Fatalf("changed tree error %v", err)
+	}
+}
+
 func TestRunCarveRefusesAMovingHead(t *testing.T) {
 	h := specHarnessHead(t, []clitest.Reply{{Stdout: "abc\n"}, {Stdout: "def\n"}})
 	h.runner.script = carveScript(carveReport)

@@ -522,8 +522,9 @@ slice and exits 1. A failed check also blocks launch. Other spec-check errors
 carry the `spec check failed: ` prefix in text mode; refusals do not. Text
 mode prints only `ork: spec check failed: MESSAGE`; the error code shows with
 `--json`. A spec check whose report has a shape error, or whose commands were
-denied, resumes its own session once with the error before it fails (*proposed*,
-S266). A failure after that retry names the slices and says that checking
+denied and that gave no valid report, resumes its own session once with the
+error before it fails (*proposed*, S266, S2174). A failure after that retry
+names the slices and says that checking
 again is safe: the check changes nothing. A project with no spec check row
 fails with `no_spec_check_row`; the message gives the fix:
 `ork projects set NAME --spec-check-rows rNN` or a

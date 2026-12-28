@@ -417,11 +417,33 @@ func TestSpecDraftShapeRetryThatPassesKeepsNoFailedReport(t *testing.T) {
 	}
 }
 
+func TestSpecDraftKeepsAValidReportAfterADeniedCommand(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: draftReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg spec | head"}}}, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := ParseSpecDraft(draftReport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Draft, want) {
+		t.Fatalf("parsed draft %+v, want %+v", got.Draft, want)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Fatalf("%d rounds, want 1", n)
+	}
+}
+
 func TestSpecDraftDenialResumeAsksForTheSectionBlocks(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(_ Request, n int) (Result, error) {
 		res := Result{Exit: ExitOK, Session: "sess", Report: draftReport}
 		if n == 0 {
+			res.Report = strings.ReplaceAll(draftReport, "## Section ", "## ")
 			res.Denials = []runrec.DeniedCommand{{Tool: "Bash", Command: "rg spec | head"}}
 		}
 		return res, nil
@@ -479,6 +501,7 @@ func TestSpecDraftDenialResumeThatSendsTheFullReportPasses(t *testing.T) {
 	h.runner.script = func(_ Request, n int) (Result, error) {
 		res := Result{Exit: ExitOK, Session: "sess", Report: draftReport}
 		if n == 0 {
+			res.Report = strings.ReplaceAll(draftReport, "## Section ", "## ")
 			res.Denials = []runrec.DeniedCommand{{Tool: "Bash", Command: "rg spec | head"}}
 		}
 		return res, nil

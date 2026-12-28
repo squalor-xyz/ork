@@ -2148,13 +2148,36 @@ func TestSpecCheckResumesTheSameSessionOnADeniedCommand(t *testing.T) {
 	}
 }
 
+func TestSpecCheckKeepsAValidReportAfterADeniedCommand(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: specReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, nil
+	}
+	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+	if err != nil || res == nil || len(res.Verdicts) != 2 {
+		t.Fatalf("result %+v, error %v", res, err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Fatalf("%d rounds, want 1", n)
+	}
+	var ends []string
+	for _, a := range h.calls("slicer", "relay-run", "step") {
+		if j := join(a); strings.Contains(j, "--phase fail") || strings.Contains(j, "--phase done") {
+			ends = append(ends, j)
+		}
+	}
+	if len(ends) != 1 || !strings.Contains(ends[0], "--phase done") {
+		t.Fatalf("step ends: %q", ends)
+	}
+}
+
 func TestSpecCheckDeniedAgainAfterTheResumeFails(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
 		if n >= 6 {
 			return Result{Exit: ExitError}, nil // a runaway resume loop ends here
 		}
-		return Result{Exit: ExitOK, Session: fmt.Sprintf("sess-%d", n), Report: specReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: fmt.Sprintf("denied %d", n)}}}, nil
+		return Result{Exit: ExitOK, Session: fmt.Sprintf("sess-%d", n), Report: "Malformed report", Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: fmt.Sprintf("denied %d", n)}}}, nil
 	}
 	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
 	var retried *SpecCheckRetryError
@@ -2311,7 +2334,7 @@ func TestSpecCheckDoesNotResumeWhileMainMoves(t *testing.T) {
 		rounds int
 	}{
 		"shape":  {Result{Exit: ExitOK, Session: "sess", Report: "Malformed report"}, "main moved", 2},
-		"denial": {Result{Exit: ExitOK, Session: "sess", Report: specReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, "permission denied", 1},
+		"denial": {Result{Exit: ExitOK, Session: "sess", Report: "Malformed report", Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, "permission denied", 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := specHarnessHead(t, []clitest.Reply{{Stdout: "a"}, {Stdout: "b"}, {Stdout: "c"}, {Stdout: "d"}})
@@ -2353,9 +2376,9 @@ func TestSpecCheckRecordsTheRefusedRoundAsAFailedStep(t *testing.T) {
 		want  string
 	}{
 		"shape":                     {Result{Exit: ExitOK, Session: "sess-1", Report: "Malformed report"}, "report shape"},
-		"denial":                    {Result{Exit: ExitOK, Session: "sess-1", Report: specReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, "denied: Bash: rg x | head"},
+		"denial":                    {Result{Exit: ExitOK, Session: "sess-1", Report: "Malformed report", Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, "denied: Bash: rg x | head"},
 		"denial with an error exit": {Result{Exit: ExitError, Session: "sess-1", Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: "rg x | head"}}}, "denied: Bash: rg x | head"},
-		"long denial":               {Result{Exit: ExitOK, Session: "sess-1", Report: specReport, Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: strings.Repeat("a", 200)}}}, "denied: Bash: " + strings.Repeat("a", 63) + "..."},
+		"long denial":               {Result{Exit: ExitOK, Session: "sess-1", Report: "Malformed report", Denials: []runrec.DeniedCommand{{Tool: "Bash", Command: strings.Repeat("a", 200)}}}, "denied: Bash: " + strings.Repeat("a", 63) + "..."},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := specHarness(t)
