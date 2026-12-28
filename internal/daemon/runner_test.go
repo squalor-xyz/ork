@@ -2235,6 +2235,66 @@ func TestCodexRunnerKeepsExitTail(t *testing.T) {
 	}
 }
 
+// S2137: a codex-local round keeps the redacted end of its raw --json event
+// stream in Events, whatever its exit, cut at a line start (raw when the window
+// has no newline, adj 1429) and never with a fragment of a secret. Other vendors
+// keep none.
+func TestCodexLocalRunnerKeepsTheRedactedEventStream(t *testing.T) {
+	const secret = "s3cr3t-token-value"
+	env := []string{"ORK_TEST_TOKEN=" + secret}
+	run := func(vendor, stdout string) engine.Result {
+		t.Helper()
+		r := codexRunner{env: env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+			return codex.Round{Exit: codex.ExitOK, Stdout: []byte(stdout)}, nil
+		}}
+		got, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Worktree: t.TempDir(), Brief: "brief"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	stream := `{"type":"item.completed","text":"` + secret + `"}` + "\n" + `{"type":"turn.completed"}` + "\n"
+	if got := run("codex-local", stream).Events; got != strings.ReplaceAll(stream, secret, "[redacted]") {
+		t.Fatalf("events %q, want the stream with the secret redacted", got)
+	}
+	if got := run("codex", stream).Events; got != "" {
+		t.Fatalf("codex events %q, want none", got)
+	}
+
+	// A secret with a quote, a backslash and a newline shows JSON-escaped in the
+	// stream (the raw text in the Go literal below), so its escaped form is redacted too.
+	const escapedSecret = "pa\"ss\\word\nline-two"
+	escaped := codexRunner{env: []string{"ORK_TEST_KEY=" + escapedSecret}, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+		return codex.Round{Exit: codex.ExitOK, Stdout: []byte(`{"type":"item.completed","text":"x pa\"ss\\word\nline-two y"}` + "\n")}, nil
+	}}
+	gotEscaped, err := escaped.Run(context.Background(), engine.Request{Vendor: "codex-local", Worktree: t.TempDir(), Brief: "brief"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"type":"item.completed","text":"x [redacted] y"}` + "\n"; gotEscaped.Events != want {
+		t.Fatalf("events %q, want the JSON-escaped secret redacted", gotEscaped.Events)
+	}
+
+	// Longer than the 256 KiB bound: the last bound bytes, from a line start (the
+	// window keeps one line less at most).
+	const bound = 256 << 10
+	if got := run("codex-local", strings.Repeat("a\n", bound)+"LAST\n").Events; len(got) < bound-2 || len(got) > bound || !strings.HasSuffix(got, "LAST\n") || !strings.HasPrefix(got, "a\n") {
+		t.Fatalf("events of %d bytes, want the last bound bytes from a line start", len(got))
+	}
+
+	// A window with no newline keeps its raw last bound bytes (adj 1429).
+	if got := run("codex-local", strings.Repeat("x", bound+10)).Events; got != strings.Repeat("x", bound) {
+		t.Fatalf("events of %d bytes, want the raw last bound bytes when the window has no newline", len(got))
+	}
+
+	// The bound cuts the secret in half and no newline follows the cut: the
+	// second half of the secret must not show.
+	straddle := "p\n" + secret + strings.Repeat("q", bound-len(secret)/2)
+	if got := run("codex-local", straddle).Events; strings.Contains(got, secret) || strings.Contains(got, secret[len(secret)/2:]) {
+		t.Fatalf("events of %d bytes hold a part of the secret", len(got))
+	}
+}
+
 func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []codex.Exit{codex.ExitOK, codex.ExitRateLimited, codex.ExitError} {
 		started := 0

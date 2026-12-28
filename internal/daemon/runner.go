@@ -4,6 +4,7 @@ package daemon
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"os"
@@ -412,6 +413,49 @@ func exitTail(stderr []byte, tail string, secrets []string) string {
 	return "stderr:\n" + part(errText) + "\n\nstream tail:\n" + part(tail) + "\n"
 }
 
+// localEventsBytes is how much of a codex-local round's raw --json event stream
+// its exit log keeps when the round is flagged as a no-output stall (S2137,
+// *proposed*).
+const localEventsBytes = 256 << 10
+
+// localEvents is the end of a codex-local round's raw event stream for its exit
+// log (S2137). Every secret value, in its raw form and in the JSON-escaped form
+// the stream holds, is replaced by [redacted] over the whole text first, so the
+// cut cannot leave part of a secret. Then only the last localEventsBytes bytes
+// are kept, from the byte after the first newline in them, so the text starts on
+// a whole line. A window with no newline is kept raw, as the owner decided
+// (adj 1429).
+func localEvents(stdout []byte, secrets []string) string {
+	text := string(stdout)
+	for _, secret := range secrets {
+		text = strings.ReplaceAll(text, jsonStringBody(secret), "[redacted]")
+		text = strings.ReplaceAll(text, secret, "[redacted]")
+	}
+	if len(text) <= localEventsBytes {
+		return text
+	}
+	window := text[len(text)-localEventsBytes:]
+	i := strings.IndexByte(window, '\n')
+	if i < 0 {
+		return window
+	}
+	return window[i+1:]
+}
+
+// jsonStringBody is s as it reads between the quotes of a JSON string (S2137).
+// HTML escaping is off, so <, > and & stay as they are, as a vendor stream
+// writes them.
+func jsonStringBody(s string) string {
+	var b strings.Builder
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(s); err != nil {
+		return s
+	}
+	// Encode writes the quoted string and a newline; keep what lies between.
+	return strings.TrimSuffix(strings.TrimSuffix(b.String(), "\n"), `"`)[1:]
+}
+
 // vendorRunner dispatches cloud identities and local launchers to the same
 // adapters, with independent environments and fixture directories.
 type vendorRunner struct{ claude, codex, grok, claudeLocal, codexLocal, grokLocal engine.Runner }
@@ -524,6 +568,9 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	if req.Vendor == "codex-local" {
 		// S2136: the turn's usage, with the cached input as its cached part.
 		result.Usage = engine.RoundUsage{Input: round.Usage.InputTokens, Cached: round.Usage.CachedInputTokens, Output: round.Usage.OutputTokens}
+		// S2137: the redacted end of the raw event stream, whatever the exit, for
+		// the exit log of a round flagged as a no-output stall.
+		result.Events = localEvents(round.Stdout, secretValues(r.env))
 	}
 	// A round that did not exit ok keeps the end of its stderr and of the agent
 	// messages it streamed, redacted (S1732, like S1218 for claude). The text is

@@ -22,6 +22,10 @@ var ErrNoReport = errors.New("no such report")
 
 const maxReportBytes = 64 << 10
 
+// maxExitLogBytes caps an -exit.txt read by ReadReport (S2137, adj 1426): a
+// 256 KiB event stream must print whole in ork show.
+const maxExitLogBytes = 512 << 10
+
 // maxCheckLogBytes caps a check log read for a reviewer's or gate's slicer check
 // section (S1742). The `slicer check --json` block is at the end of the log, so
 // a log over maxReportBytes must still be read.
@@ -31,8 +35,12 @@ const maxCheckLogBytes = 8 << 20
 // log, S297) or -exit.txt file (a role's exit log, S1218) by its plain name in
 // the run directory. Links, paths, missing files and failed reads return
 // ErrNoReport. Text is sanitized for the terminal and cut at a line end when
-// over 64 KiB.
+// over 64 KiB, or over 512 KiB for an -exit.txt file (S2137, adj 1426), which
+// holds a stalled codex-local round's event stream.
 func ReadReport(runDir, name string) (string, error) {
+	if strings.HasSuffix(name, "-exit.txt") {
+		return readRunFile(runDir, name, maxExitLogBytes, "512 KiB")
+	}
 	return readRunFile(runDir, name, maxReportBytes, "64 KiB")
 }
 

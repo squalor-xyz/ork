@@ -102,3 +102,28 @@ func TestReadReportReadsACheckLogWithTheSameGuards(t *testing.T) {
 		}
 	}
 }
+
+// S2137, adj 1426: an exit log is read up to 512 KiB, so a 256 KiB event
+// stream prints whole in ork show; a report keeps its 64 KiB cap.
+func TestReadReportReadsALongExitLogWhole(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const last = "last event line"
+	write("implementer-1-exit.txt", strings.Repeat("e\n", (300<<10)/2)+last+"\n")
+	if got, err := ReadReport(dir, "implementer-1-exit.txt"); err != nil || !strings.HasSuffix(got, last) {
+		t.Fatalf("300 KiB exit log: error %v, %d bytes, want its last line whole", err, len(got))
+	}
+	write("implementer-1-exit.txt", strings.Repeat("e\n", (512<<10)/2)+last+"\n")
+	if got, err := ReadReport(dir, "implementer-1-exit.txt"); err != nil || !strings.HasSuffix(got, "(cut: over 512 KiB)") {
+		t.Fatalf("exit log over 512 KiB: error %v, %d bytes, want the 512 KiB cut", err, len(got))
+	}
+	write("gate-1.md", strings.Repeat("e\n", (64<<10)/2)+last+"\n")
+	if got, err := ReadReport(dir, "gate-1.md"); err != nil || !strings.HasSuffix(got, "(cut: over 64 KiB)") {
+		t.Fatalf("report over 64 KiB: error %v, %d bytes, want the 64 KiB cut", err, len(got))
+	}
+}

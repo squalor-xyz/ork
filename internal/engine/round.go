@@ -1681,6 +1681,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && (len(res.Denials) == 0 || stallWithHookDenials) && !changed && statusErr == nil
 
 	text, file := "", ""
+	// stalled is set when the S1797 check below flags the round (S2137).
+	stalled := false
 	if class == ExitOK {
 		text, file = e.readReport(reportPath, reportName, res.Report)
 		// A local implementer or part report over the cap is junk (S1238, adj
@@ -1703,6 +1705,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				}
 				secs := int(e.d.now().Sub(e.run.Snapshot().Roles[idx].StartedAt).Seconds())
 				class = ExitError
+				stalled = true
 				runErr = fmt.Errorf("%s (vendor %s, model %s, %ds, session %s)", LocalNoOutputReason, entry.Vendor, entry.Model, secs, session)
 			}
 		}
@@ -1711,9 +1714,15 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// tail in an exit log beside its report (S1218, *proposed*). A failed write
 	// is named in the cause and does not pause the run.
 	exitLog, exitLogErr := "", error(nil)
-	if class != ExitOK && (r.role == RoleImplementer || r.role == RolePart) && res.ExitTail != "" {
+	// S2137: a stalled round's exit log also holds the redacted raw event stream of
+	// its codex-local round, under a header after the exit tail.
+	exitText := res.ExitTail
+	if stalled && res.Events != "" {
+		exitText += "--- raw events (S2137) ---\n" + res.Events
+	}
+	if class != ExitOK && (r.role == RoleImplementer || r.role == RolePart) && exitText != "" {
 		exitLog = strings.TrimSuffix(reportName, ".md") + "-exit.txt"
-		if exitLogErr = os.WriteFile(filepath.Join(e.run.Dir(), exitLog), []byte(res.ExitTail), 0o600); exitLogErr != nil {
+		if exitLogErr = os.WriteFile(filepath.Join(e.run.Dir(), exitLog), []byte(exitText), 0o600); exitLogErr != nil {
 			exitLog = ""
 		}
 	}

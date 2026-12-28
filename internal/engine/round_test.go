@@ -447,6 +447,72 @@ func TestImplementerErrorExitWritesTheExitLog(t *testing.T) {
 	}
 }
 
+// codexLocalStallHarness is a stallHarness whose only row is codex-local, and
+// whose first implementer round returns res (S2137).
+func codexLocalStallHarness(t *testing.T, res Result) *harness {
+	t.Helper()
+	h := stallHarness(t, nil, runrec.LineupEntry{Vendor: "codex-local", Model: "qwen", Effort: "low"})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && n == 0 {
+			return res, nil
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+// S2137: a codex-local implementer round flagged as a stall (S1797) keeps its
+// raw event stream in its exit log, named on its role row.
+func TestLocalStallExitLogHoldsTheEventStream(t *testing.T) {
+	h := codexLocalStallHarness(t, Result{Exit: ExitOK, Session: "stall-codex-local", Events: "E"})
+	rec := requireState(t, h.start(), runrec.StateStopped)
+	role := rec.Roles[0]
+	if role.Exit != string(ExitError) || !strings.Contains(role.Reason, LocalNoOutputReason) || role.ExitLog != "implementer-1-exit.txt" {
+		t.Fatalf("role %+v, want a stall with the exit log implementer-1-exit.txt", role)
+	}
+	if b, _ := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), role.ExitLog)); !strings.Contains(string(b), "--- raw events (S2137) ---\nE") {
+		t.Fatalf("exit log %q, want the raw events header followed by E", b)
+	}
+}
+
+// ork:passes-on-base
+// S2137: a stall with no events writes no exit log, as today, and a round that
+// is not a stall writes none, whatever its events hold.
+func TestLocalNoEventsOrNoStallWritesNoEventLog(t *testing.T) {
+	check := func(t *testing.T, h *harness, rec runrec.Record) {
+		t.Helper()
+		if rec.Roles[0].ExitLog != "" {
+			t.Fatalf("exit log %q, want none", rec.Roles[0].ExitLog)
+		}
+		if _, err := os.Stat(filepath.Join(h.store.RunDir(rec.ID), "implementer-1-exit.txt")); !os.IsNotExist(err) {
+			t.Fatalf("exit log exists (%v), want none", err)
+		}
+	}
+	t.Run("a stall with no events", func(t *testing.T) {
+		h := codexLocalStallHarness(t, Result{Exit: ExitOK, Session: "stall-codex-local"})
+		rec := requireState(t, h.start(), runrec.StateStopped)
+		check(t, h, rec)
+	})
+	t.Run("a failed round that is not a stall keeps its exit tail alone", func(t *testing.T) {
+		h := codexLocalStallHarness(t, Result{Exit: ExitError, Session: "fail-codex-local", ExitTail: "stderr:\nboom\n", Events: "E"})
+		rec := requireState(t, h.start(), runrec.StateStopped)
+		b, _ := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), "implementer-1-exit.txt"))
+		if rec.Roles[0].ExitLog != "implementer-1-exit.txt" || string(b) != "stderr:\nboom\n" {
+			t.Fatalf("exit log %q for %q, want the exit tail alone", rec.Roles[0].ExitLog, b)
+		}
+	})
+	t.Run("a round that is not a stall", func(t *testing.T) {
+		h := newHarness(t)
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen", Effort: "low"}}
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			res.Events = "E"
+			return res, nil
+		}
+		check(t, h, h.start().Snapshot())
+	})
+}
+
 // S1218 step 4: a part round keeps an exit log too, named after its own
 // report; a reviewer round that ends with an error keeps none.
 func TestExitLogIsKeptForAPartAndNotForAReviewer(t *testing.T) {

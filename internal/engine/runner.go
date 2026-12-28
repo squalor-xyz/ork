@@ -123,6 +123,10 @@ type Result struct {
 	// a round that did not exit ok (S1218, *proposed*). It is not persisted in
 	// run.json; only its exit log file is.
 	ExitTail string
+	// Events is the redacted, bounded raw vendor event stream of a codex-local
+	// round, kept for the exit log of a round flagged as a no-output stall (S2137,
+	// *proposed*). It is not persisted in run.json.
+	Events string
 	// Usage is the round's input, cached and output tokens, filled by a local
 	// vendor (S2136, *proposed*). It is not persisted; the engine keeps the round's
 	// share as RoleRecord.Local.
