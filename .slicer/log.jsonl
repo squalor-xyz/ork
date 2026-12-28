@@ -20720,3 +20720,15 @@
 {"when": "2026-12-28T23:02:36Z", "item": "S1465", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-28T23:02:37Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-28T23:12:36Z", "item": "S2171", "action": "status", "from": "open", "to": "done", "note": "Landed S2171", "by": "Jon Robbins"}
+{"when": "2026-12-28T23:13:21Z", "item": "S2202", "action": "add", "from": "", "to": "open", "note": "Say when `ork wave spec-ahead` leaves out rows with no slice file"}
+{"when": "2026-12-28T23:13:22Z", "item": "S2202", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T23:13:22Z", "item": "S2202", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T23:13:23Z", "item": "S2203", "action": "add", "from": "", "to": "open", "note": "Remove the unused `specAhead` wrapper and point its tests at `specAheadShare`"}
+{"when": "2026-12-28T23:13:23Z", "item": "S2203", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T23:13:24Z", "item": "S2203", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→2"}
+{"when": "2026-12-28T23:13:25Z", "item": "S2204", "action": "add", "from": "", "to": "open", "note": "Update the autopilot spec-ahead text in docs/guide.md for `no_files` slices, promotion and the round-robin"}
+{"when": "2026-12-28T23:13:25Z", "item": "S2204", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T23:13:26Z", "item": "S2204", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-28T23:13:26Z", "item": "S2205", "action": "add", "from": "", "to": "open", "note": "Keep `pass in progress` on a project between its refill and the shared spec-ahead step"}
+{"when": "2026-12-28T23:13:27Z", "item": "S2205", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T23:13:28Z", "item": "S2205", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

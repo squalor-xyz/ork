@@ -1,0 +1,39 @@
+{
+  "id": "S2204",
+  "title": "Update the autopilot spec-ahead text in docs/guide.md for `no_files` slices, promotion and the round-robin",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261228-212122-32a22760 for S2186 (discovered from S2186):\n\nUpdate the autopilot spec-ahead text in docs/guide.md for `no_files` slices, promotion and the round-robin\ndocs/guide.md:1773-1776 says the pass drafts \"the next 5 unspecced slices, as `ork wave spec-ahead` does\". The autopilot now also drafts `no_files` slices and promotes rows, and the command skips rows with no slice file (internal/cli/wave.go, `waveSpecAhead`). The guide is not in this chain's Files.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

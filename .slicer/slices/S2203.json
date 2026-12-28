@@ -1,0 +1,39 @@
+{
+  "id": "S2203",
+  "title": "Remove the unused `specAhead` wrapper and point its tests at `specAheadShare`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261228-212122-32a22760 for S2186 (discovered from S2186):\n\nRemove the unused `specAhead` wrapper and point its tests at `specAheadShare`\n`ork api refs specAhead` shows no product caller of the method; only tests call it. About 25 tests therefore exercise a loop the product does not run, and that loop differs from `specAheadShare`. S2183 asked to keep the signature, so this is follow-up work.\nImportance: 2\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
