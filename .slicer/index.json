@@ -99687,10 +99687,25 @@
       "id": "S2180",
       "title": "Pick no_files slices in SpecAheadPick",
       "short_title": "Pick no_files slices in SpecAheadPick",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b051f89-c1d4-4344-970f-857406f7d8ac",
+          "kind": "",
+          "text": "**2026-12-28** — SpecAheadPick now picks unplaced no_files items (open, unclaimed, unheld, unblocked, HasSlice for unspecified); TestWaveSpecAheadDraftsANoFilesSlice passes; gate PASS",
+          "created_at": "2026-12-28T21:34:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99708,7 +99723,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

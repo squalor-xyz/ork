@@ -60,10 +60,11 @@ func (d *Daemon) recordSpecAhead(ctx context.Context, deps engine.Deps, proj reg
 
 // SpecAheadPick counts the ready slices of a plan-parallel plan and picks the
 // slices to draft (S863, adj 972). *Proposed (S1457):* a ready slice is one the
-// plan places in a wave, counted once per id; an unplaced slice (for example one
-// with no Files) is not, because no wave can start it. The picks are the first
-// batch items in list order that are open, have a slice file and no claim, and
-// that the plan lists as unspecified and neither held nor blocked.
+// plan places in a wave, counted once per id; an unplaced slice is not, because
+// no wave can start it. The picks are the first batch items in list order that
+// are open, have no claim, and are neither held nor blocked, and that either
+// have a slice file and are listed as unspecified, or are unplaced with reason
+// no_files (which needs no slice file).
 func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch int) (ready int, pick []string) {
 	seen := map[string]bool{}
 	count := func(id string) {
@@ -77,7 +78,12 @@ func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 			count(item.ID)
 		}
 	}
-	unspecified, skip := map[string]bool{}, map[string]bool{}
+	unspecified, skip, noFiles := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, item := range plan.Unplaced {
+		if item.Reason == "no_files" {
+			noFiles[item.ID] = true
+		}
+	}
 	for _, item := range plan.Unspecified {
 		unspecified[item.ID] = true
 	}
@@ -91,7 +97,7 @@ func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 		if len(pick) == batch {
 			break
 		}
-		if item.Status == "open" && item.HasSlice && item.Claim == nil && unspecified[item.ID] && !skip[item.ID] {
+		if item.Status == "open" && item.Claim == nil && !skip[item.ID] && (noFiles[item.ID] || (item.HasSlice && unspecified[item.ID])) {
 			pick = append(pick, item.ID)
 		}
 	}

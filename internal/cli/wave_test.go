@@ -1865,7 +1865,7 @@ func TestWaveProjectArgumentFollowsNWQ1(t *testing.T) {
 const specAheadPlan = `{"width":2,"waves":[{"wave":1,"items":[{"id":"S1","title":"One"}]}],"unplaced":[{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[{"id":"S5","title":"Five","flags":["hold"]}],"unspecified":[{"id":"S3","missing":["Why"]},{"id":"S4","missing":["Why"]},{"id":"S5","missing":["Why"]},{"id":"S6","missing":["Why"]},{"id":"S7","missing":["Why"]}]}`
 
 // specAheadList is the slicer list order: S6, S5, S3, S4; S7 has no slice file.
-const specAheadList = `[{"id":"S1","status":"open","has_slice":true},{"id":"S2","status":"open","has_slice":true},{"id":"S6","status":"open","has_slice":true},{"id":"S5","status":"open","has_slice":true},{"id":"S7","status":"open","has_slice":false},{"id":"S3","status":"open","has_slice":true},{"id":"S4","status":"open","has_slice":true}]`
+const specAheadList = `[{"id":"S1","status":"open","has_slice":true},{"id":"S2","status":"done","has_slice":true},{"id":"S6","status":"open","has_slice":true},{"id":"S5","status":"open","has_slice":true},{"id":"S7","status":"open","has_slice":false},{"id":"S3","status":"open","has_slice":true},{"id":"S4","status":"open","has_slice":true}]`
 
 const specAheadDraft = `{"item":"%s","sections":[{"name":"Why","current":"","text":"New.","command":"slicer edit %s --section Why --text 'New.' --render"}]}`
 
@@ -2076,6 +2076,22 @@ func TestWaveSpecAheadSkipsAQuestion(t *testing.T) {
 	}
 	if !strings.Contains(out, "drafted 1, ready 0, held 1, questions 1") {
 		t.Errorf("summary: %s", out)
+	}
+}
+
+func TestWaveSpecAheadDraftsANoFilesSlice(t *testing.T) {
+	app, _, _ := specAheadApp(t, map[string]string{"S2": `{"item":"S2","sections":[],"owner_needed":"Question: x?"}`})
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "/project/p"}, Stdout: `{"width":2,"waves":[],"unplaced":[{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[],"unspecified":[]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", "/project/p"}, Stdout: `[{"id":"S2","status":"open","has_slice":true}]`},
+		clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`})
+	app.Tools = Tools{Slicer: fake.Bin("slicer")}
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "1")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "drafting S2") {
+		t.Errorf("output lacks drafting S2:\n%s", out)
 	}
 }
 

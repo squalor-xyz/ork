@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2198 items · — 428 · done 1199 · retired 571
+2198 items · — 427 · done 1200 · retired 571
 
 ## v1.6
 
@@ -662,7 +662,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 608 | [S2177](slices/S2177.md) | Spec draft proposes the slice's size and effort, and ork sets them when they are empty | S | 2 |  |  | done |
 | 609 | [S2178](slices/S2178.md) | Check paths in a new Files folder | S | 1 |  |  | done |
 | 610 | [S2179](slices/S2179.md) | Show the carve role's owner question when a command was also denied |  | 1 |  | discovered from S2174 | — |
-| 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | — |
+| 611 | [S2180](slices/S2180.md) | Pick no_files slices in SpecAheadPick | S | 1 |  | sliver of S2171 | done |
 | 612 | [S2181](slices/S2181.md) | Keep ork wave spec-ahead from picking rows with no slice file | S | 1 |  | sliver of S2171 | — |
 | 613 | [S2182](slices/S2182.md) | Promote a row with no slice file before its spec-ahead draft | S | 1 |  | sliver of S2171 | — |
 | 614 | [S2183](slices/S2183.md) | Split specAhead into a pick step and a one-item step | S | 1 |  | sliver of S2171 | — |
