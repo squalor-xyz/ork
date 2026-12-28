@@ -20683,3 +20683,12 @@
 {"when": "2026-12-28T21:45:53Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T21:45:54Z", "item": "S1462", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-28T21:45:55Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T22:48:07Z", "item": "S1466", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1454 and S1455 (adj 1442)"}
+{"when": "2026-12-28T22:48:07Z", "item": "S1724", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1454 and S1455 (adj 1442)"}
+{"when": "2026-12-28T22:48:08Z", "item": "S1468", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1452 (adj 1443)"}
+{"when": "2026-12-28T22:48:08Z", "item": "S1470", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S1472", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S1527", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1564, adj 1096 (adj 1444)"}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "add", "from": "", "to": "open", "note": "Run the slice's rg Check rows with the round check, before review"}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T22:48:09Z", "item": "S2201", "action": "edit", "from": "", "to": "", "note": "Why"}
