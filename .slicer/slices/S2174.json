@@ -1,0 +1,39 @@
+{
+  "id": "S2174",
+  "title": "Accept a finished, valid carve, spec-check or spec-draft report when a command was denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A denied command did not run, so it cannot have changed anything. A run round already warns and continues when the role finished (S23, adj 93). The three spec roles do not follow that rule:\n- `RunCarve` fails at once on any denial, even when the carve report is complete, with no resume and no fallback. On 2026-12-28 the carve of S2171 was thrown away because the role tried `slicer import --skeleton`.\n- `RunSpecCheck` and `RunSpecDraft` refuse the report, resume the session once, and fail on a second denial (S266). That costs a second model round for a report that was already valid.\n\nMore than 20 open slices each ask for one more read-only command in the spec-check allowlist or prompt. This fixes what makes such a denial costly."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/carve.go`: `RunCarve`.\n- `internal/engine/speccheck.go`: `runSpecCheckOnce`.\n- `internal/engine/specdraft.go`: the draft round loop.\n- `internal/engine/carve_test.go`\n- `internal/engine/speccheck_test.go`\n- `internal/engine/specdraft_test.go`\n- `docs/design.md`: the S266 sentence of the spec check section."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRunCarveKeepsAValidReportAfterADeniedCommand` in `internal/engine/carve_test.go`: a role that exits ok with a valid carve report and one denial gives its slivers and no error, in one round. With a report that does not parse, and with an error exit, the error is still `permission denied: ` and the command. With a valid report, a denial and a changed tree, the error is the changed-tree error.\n- `TestSpecCheckKeepsAValidReportAfterADeniedCommand` in `internal/engine/speccheck_test.go`: exit ok, a valid report and one denial give the verdicts in one round, and the ledger step ends done.\n- `TestSpecDraftKeepsAValidReportAfterADeniedCommand` in `internal/engine/specdraft_test.go`: the same for a draft.\n- These existing tests pin the old rule for a valid report, so they change with it: `TestSpecCheckResumesTheSameSessionOnADeniedCommand` (its fixture has no report, so it stays), `TestSpecCheckDeniedAgainAfterTheResumeFails` (use a malformed report), `TestSpecCheckDoesNotResumeWhileMainMoves` (use a malformed report in the denial case), `TestSpecCheckRecordsTheRefusedRoundAsAFailedStep` (use a malformed report in both ok-exit denial cases), `TestSpecDraftDenialResumeAsksForTheSectionBlocks` and `TestSpecDraftDenialResumeThatSendsTheFullReportPasses` (use a malformed first report)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. One rule for the three roles: when the round exited ok and its report parses, a denial is not a problem. The tree and HEAD checks still run and still win.\n2. In `RunCarve`, return the denial error only when the exit is not ok or `ParseCarve` fails on the report. Move that case after the HEAD and tree cases.\n3. In `runSpecCheckOnce` and the draft loop, set the denial problem and its nudge only when the exit is not ok or the report does not parse. Remove nothing else: the one resume, its nudge and the retry error stay for those cases. The later `if len(res.Denials) > 0` return in `runSpecCheckOnce` must return only when `problem` is set.\n4. When a report is accepted with denials, print one line to standard error, the daemon log: `ork: ROLE ID finished with denied commands: ` and `denialTexts(res.Denials)`.\n5. In `docs/design.md`, change the existing S266 sentence to say this. Mark it *proposed* with this slice's id.\n6. Record a changelog entry with `slicer changelog add`.\n\nNot in this slice: any allowlist entry."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a carve, spec check or spec draft that finishes with a valid report on an unchanged tree is accepted in one round even when a command was denied; a round with no valid report still names the denied command; a role that changed the tree still fails.\n\n- `go test ./internal/engine -run TestRunCarveKeepsAValidReportAfterADeniedCommand -v` prints `--- PASS: TestRunCarveKeepsAValidReportAfterADeniedCommand`\n- `go test ./internal/engine -run TestSpecCheckKeepsAValidReportAfterADeniedCommand -v` prints `--- PASS: TestSpecCheckKeepsAValidReportAfterADeniedCommand`\n- `go test ./internal/engine -run TestSpecDraftKeepsAValidReportAfterADeniedCommand -v` prints `--- PASS: TestSpecDraftKeepsAValidReportAfterADeniedCommand`\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit."
+    }
+  ],
+  "notes": []
+}

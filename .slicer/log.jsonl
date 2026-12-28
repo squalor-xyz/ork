@@ -20459,3 +20459,5 @@
 {"when": "2026-12-28T15:37:52Z", "item": "S2140", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-28T15:38:03Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-28T15:38:03Z", "item": "S1429", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of the landed S1452 (adj 1422)."}
+{"when": "2026-12-28T15:49:20Z", "item": "S2174", "action": "add", "from": "", "to": "open", "note": "Accept a finished, valid carve, spec-check or spec-draft report when a command was denied"}
+{"when": "2026-12-28T15:49:20Z", "item": "S2175", "action": "add", "from": "", "to": "open", "note": "File decided tool feedback in the background, so ork status does not wait for it"}
