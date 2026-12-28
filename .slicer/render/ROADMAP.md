@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2196 items · — 430 · done 1195 · retired 571
+2196 items · — 429 · done 1196 · retired 571
 
 ## v1.6
 
@@ -192,7 +192,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 138 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | Duplicate of S1452 (adj 1401, Jon 2026-12-27) · discovered from S1122 | retired |
 | 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | done |
 | 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
-| 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
+| 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | done |
 | 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  | Duplicate of the landed S1452 (adj 1422). | retired |
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |

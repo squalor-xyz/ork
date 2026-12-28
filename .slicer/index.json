@@ -70538,7 +70538,7 @@
       "id": "S1428",
       "title": "fail the round check when a slice's implementer Check path does not exist after implementation",
       "short_title": "fail the round check when a slice's implementer Check path does not exist after implementation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70548,6 +70548,34 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T16:03:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f5c60e9e-3780-4d87-ad86-bbdb788c685f",
+          "kind": "",
+          "text": "**2026-12-28** — Review FAIL: Diff reviewed: S1428 against 34acfaf52109e41cf7fbe2488821dd1489b408c0, including the new untracked Go files. Earlier blockers: both fixed; ork’s passing TestMissingCheckPaths covers post-subcommand -C and refused rows at internal/engine/checkpaths_test.go:96 and :107. No [fix] finding: criterion fails; one confirmed gap below. No blocker owner finding: satisfied; no owner decision needed. Tests green: accepted ork’s checks-2.log exit 0. All seven slice Check rows also exited 0 in slice-checks-2-1.log through slice-checks-2-7.log: both named tests, go test ./..., go vet ./..., gofmt -l ., s...",
+          "created_at": "2026-12-28T19:56:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9e09e526-7eaf-400b-87c1-e0e9acfff8c2",
+          "kind": "",
+          "text": "**2026-12-28** — A Go worktree's round check is red for a missing ./ or ../ package or file argument of a go test, go vet, go build, go run or gofmt -l row that expects exit 0, including a part of an && chain whose other part ork refuses, a row refused for a redirect, and a -C folder given as the first flag; the next implementer brief names that path under Failed checks.",
+          "created_at": "2026-12-28T20:09:31Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -70574,7 +70602,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

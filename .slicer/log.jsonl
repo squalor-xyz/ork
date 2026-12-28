@@ -20601,6 +20601,10 @@
 {"when": "2026-12-28T18:33:29Z", "item": "S2196", "action": "add", "from": "", "to": "open", "note": "Name or skip an unreadable file inside a cited directory instead of pausing the round"}
 {"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T19:22:05Z", "item": "S1428", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T19:56:33Z", "item": "S1428", "action": "note", "from": "", "to": "", "note": "Review FAIL: Diff reviewed: S1428 against 34acfaf52109e41cf7", "by": "Jon Robbins"}
+{"when": "2026-12-28T20:09:31Z", "item": "S1428", "action": "note", "from": "", "to": "", "note": "A Go worktree's round check is red for a missing ./ or ../ p", "by": "Jon Robbins"}
+{"when": "2026-12-28T20:09:31Z", "item": "S1428", "action": "status", "from": "started", "to": "done", "note": "A Go worktree's round check is red for a missing ./ or ../ package or file argument of a go test, go vet, go build, go run or gofmt -l row that expects exit 0, including a part of an && chain whose other part ork refuses, a row refused for a redirect, and a -C folder given as the first flag; the next implementer brief names that path under Failed checks.", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:53:47Z", "item": "S2192", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T19:30:18Z", "item": "S2192", "action": "note", "from": "", "to": "", "note": "A pending rebuild's hold is set again one limit after each r", "by": "Jon Robbins"}
 {"when": "2026-12-28T19:30:19Z", "item": "S2192", "action": "status", "from": "started", "to": "done", "note": "A pending rebuild's hold is set again one limit after each release unless a live local implementer or split part role runs, and a stopped or paused run's stale role record no longer blocks it; the drain's state and comment match the lock order (S2192, adj 1436).", "by": "Jon Robbins"}

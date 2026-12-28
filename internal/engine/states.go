@@ -1051,6 +1051,20 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 						failure = line
 					}
 				}
+				// S1428, adj 1421: a ./ or ../ package or file argument of a
+				// Check row that the worktree lacks is red too. A folder that cannot be
+				// read is not asked, as for an unreadable slice.
+				if dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree); err == nil {
+					for _, miss := range missingCheckPaths(string(raw), rec.Worktree, dir) {
+						line := fmt.Sprintf("Check path %s does not exist in the worktree (%s).", miss.path, miss.command)
+						fmt.Fprintf(&log, "\n%s\n", line)
+						ok = false
+						staleOnly = false
+						if failure == "" {
+							failure = line
+						}
+					}
+				}
 			}
 		}
 	}
