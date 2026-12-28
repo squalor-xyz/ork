@@ -586,9 +586,10 @@ func TestPrintRunPlanShowsTheNote(t *testing.T) {
 }
 
 // overrideRun records the wire params without starting a daemon or vendor.
-func overrideRun(t *testing.T, flags ...string) ([]daemon.RunParams, string) {
+func overrideRun(t *testing.T, flags ...string) ([]daemon.RunParams, []daemon.SpecCheckParams, string) {
 	t.Helper()
 	var calls []daemon.RunParams
+	var checks []daemon.SpecCheckParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		if method == daemon.MethodItemShow {
 			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
@@ -597,6 +598,7 @@ func overrideRun(t *testing.T, flags ...string) ([]daemon.RunParams, string) {
 			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		}
 		if method == daemon.MethodSpecCheck {
+			checks = append(checks, params.(daemon.SpecCheckParams))
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true}]}`), result)
 		}
 		p := params.(daemon.RunParams)
@@ -616,10 +618,10 @@ func overrideRun(t *testing.T, flags ...string) ([]daemon.RunParams, string) {
 	if len(calls) != 2 || calls[1].Expected == nil || calls[1].Expected.Item != "S1" {
 		t.Fatalf("calls: %+v", calls)
 	}
-	return calls, out
+	return calls, checks, out
 }
 func TestRunLineupFlagsSendLineupOnPlanAndStart(t *testing.T) {
-	calls, out := overrideRun(t, "--implementer", "codex:gpt-6.1-sol:medium", "--implementer", "claude:sonnet:high", "--reviewer", "claude:model:with:colons:high")
+	calls, _, out := overrideRun(t, "--implementer", "codex:gpt-6.1-sol:medium", "--implementer", "claude:sonnet:high", "--reviewer", "claude:model:with:colons:high")
 	for _, p := range calls {
 		chain := p.Lineup["implementer"]
 		if len(chain) != 2 || chain[0].Model != "gpt-6.1-sol" || chain[1].Vendor != "claude" || p.Lineup["reviewer"][0].Model != "model:with:colons" {
@@ -657,16 +659,23 @@ func TestRunReviewEachSliverNeedsSlivers(t *testing.T) {
 		if each {
 			flags = append(flags, "--review-each-sliver")
 		}
-		calls, _ := overrideRun(t, flags...)
+		calls, checks, _ := overrideRun(t, flags...)
 		for _, p := range calls {
 			if !p.Slivers || p.ReviewEachSliver != each {
 				t.Errorf("flags %v: params %+v", flags, p)
 			}
 		}
+		if len(checks) != 1 || !reflect.DeepEqual(checks[0].Slivers, []string{"S1"}) {
+			t.Errorf("flags %v: spec check params %+v", flags, checks)
+		}
+	}
+	_, checks, _ := overrideRun(t)
+	if len(checks) != 1 || len(checks[0].Slivers) != 0 {
+		t.Errorf("without --slivers: spec check params %+v", checks)
 	}
 }
 func TestRunArchitectOffSendsEmptyArchitect(t *testing.T) {
-	calls, _ := overrideRun(t, "--architect", "off")
+	calls, _, _ := overrideRun(t, "--architect", "off")
 	for _, p := range calls {
 		raw, _ := json.Marshal(p)
 		if !strings.Contains(string(raw), `"architect":[]`) {
@@ -675,7 +684,7 @@ func TestRunArchitectOffSendsEmptyArchitect(t *testing.T) {
 	}
 }
 func TestRunBudgetFlagsSendBudgets(t *testing.T) {
-	calls, _ := overrideRun(t, "--budget-minutes", "20", "--budget-tokens", "0")
+	calls, _, _ := overrideRun(t, "--budget-minutes", "20", "--budget-tokens", "0")
 	for _, p := range calls {
 		if p.Budgets == nil || p.Budgets.Minutes != 20 || p.Budgets.Tokens != 0 {
 			t.Fatalf("budgets: %+v", p.Budgets)
@@ -683,7 +692,7 @@ func TestRunBudgetFlagsSendBudgets(t *testing.T) {
 	}
 }
 func TestRunWithoutLineupFlagsSendsNoOverrides(t *testing.T) {
-	calls, _ := overrideRun(t)
+	calls, _, _ := overrideRun(t)
 	raw, _ := json.Marshal(calls[0])
 	if strings.Contains(string(raw), `"lineup"`) || strings.Contains(string(raw), `"budgets"`) {
 		t.Fatal(string(raw))
@@ -1117,7 +1126,7 @@ func TestRunRefusesBlockedItemBeforeConfirmation(t *testing.T) {
 }
 
 func TestRunStopAfterFlag(t *testing.T) {
-	calls, printed := overrideRun(t, "--stop-after", "commit")
+	calls, _, printed := overrideRun(t, "--stop-after", "commit")
 	if !strings.Contains(printed, "stop: after commit (you land it)") {
 		t.Fatal(printed)
 	}

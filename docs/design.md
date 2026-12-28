@@ -459,17 +459,18 @@ ork (TUI)  ork status --json (CLI)
    check command, the budgets, and whether it runs an architect, a split or
    slivers. Then it shows the wave's place in the global queue.
 4. **Check.** ork first reads `slicer deps ID --json --lean` for each
-   selected item. Any `blocked_by` entry refuses the whole call before a
-   spec-check role runs, naming the item and its blockers. Each blocker shows
-   its id and quoted title from `slicer show ID --json --lean`, read once per
-   distinct blocker per call. Failed title reads fall back to the id alone.
-   The refusal ends with a next step: land the blockers first, or untick the
-   blocked items when a blocker is selected in this wave. A blocker selected
-   in the same wave is still not done and is marked `in this wave`. A failed
-   dependency read also refuses the call. The daemon repeats this read at
-   `wave.start`, before admitting any member or writing a run record. This
-   dependency check applies to wave start and the spec check; `run.start`
-   does not repeat the dependency read.
+   selected item. Any `blocked_by` entry, except the open slivers of a parent
+   that runs as their chain (*proposed*, S1475), refuses the whole call
+   before a spec-check role runs, naming the item and its blockers. Each
+   blocker shows its id and quoted title from `slicer show ID --json --lean`,
+   read once per distinct blocker per call. Failed title reads fall back to
+   the id alone. The refusal ends with a next step: land the blockers first,
+   or untick the blocked items when a blocker is selected in this wave. A
+   blocker selected in the same wave is still not done and is marked `in this
+   wave`. A failed dependency read also refuses the call. The daemon repeats
+   this read at `wave.start`, before admitting any member or writing a run
+   record. This dependency check applies to wave start and the spec check;
+   `run.start` does not repeat the dependency read.
    At launch (`l` in Waves or Roadmap, `ork wave start`, or `ork run`), before
    the owner approves, ork runs one spec check over the selected items (adj 164,
    `roles.spec-check`; *proposed* until the Wave lifecycle is reviewed). It
@@ -841,7 +842,7 @@ slice.
   and global caps until its last sliver ends. A stop releases that slot, and a
   retry takes a slot again. A lone `ork run SLIVER` is the
   same record with no chain id and counts as one slot; it uses the parent's
-  worktree and branch and queues behind a run that already owns that worktree.
+  worktree and branch and queues behind a run that already owns that worktree, and *proposed (S1475)* the open slivers of a parent do not block the start of their own chain, but still block a whole run of the parent.
   There is no owner stop between the slivers. By default (S1590; adj 1064,
   1065, 1066) a sliver that is not the last runs implement, the round check and
   its Check rows, with no reviewer, UI pass or architect, and ork passes its
@@ -870,11 +871,11 @@ slice.
     implementer (the admitted implementer row's vendor is `claude-local`,
     `codex-local` or `grok-local`) cannot finish a slice above size S, so the
     spec check that runs before the start slivers it first, with no owner
-    confirmation of the filing. *Proposed (S1933, Jon 2026-12-15):* a plan
-    drops the matrix's local implementer rows for a slice that does not fit a
-    local run (size S, at most 3 Files paths, no path under `internal/engine/`
-    or `internal/daemon/`), names why in its note and goes to the next cloud
-    row. An owner's `--implementer` override is kept, so carving applies to an
+    confirmation of the filing. *Proposed (S1933, adj 1434):* a plan drops
+    the matrix's local implementer rows for a slice that does not fit a
+    local run (size S with at least one Files path), names why in its note
+    and goes to the next cloud row. An owner's `--implementer` override is
+    kept, so carving applies to an
     owner-chosen local implementer (`internal/daemon/localfit.go`,
     `localFitProblems`). The owner approves once, on the chain plan that
     lists the filed slivers (adj 388):
@@ -3055,9 +3056,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
     every sliver before it creates its first run. *Decided (S1593, adj 1079):*
-    before each round ork copies each regular file in that cited set into the
+    before each round ork copies each regular file in that cited set, and each regular file under a cited directory (a link inside one is not followed), into the
     role's process temp dir under `cited/` and the brief names each copy in a
-    Cited reference copies section, for every vendor; this adds no sandbox
+    Cited reference copies section, for every vendor, with a directory's copy on one line (S1423, adj 1402); this adds no sandbox
     grant (`internal/engine/citedcopies.go`, `stageCitedCopies`). A path the
     Why names in prose is copied too, and a missing one is ignored. *Decided (adj 1240):* the spec check, spec draft and carve briefs name the paths their slice cites in the same way, and a path the slice does not cite stays unnamed. A Claude row gets the read-only grant, named in its workspace limit, and any other vendor gets the copies; a missing path does not stop any of these three roles, and a path granted with an owner answer's `--read` (adj 1274, `ownerReadPaths`) joins the grant on every later round until the run ends;
   - the environment lines from the project's AGENTS.md (a project names in the Environment section of its own AGENTS.md any tool environment its checks need, such as an existing venv or "needs a network install"; ork adds no tool-environment note of its own, `brief.tool-environment`, adj 1215);

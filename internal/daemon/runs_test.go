@@ -5939,6 +5939,9 @@ func TestDaemonRetryRelandsCommittedRun(t *testing.T) {
 	dir := t.TempDir()
 	release := filepath.Join(dir, "release")
 	main := filepath.Join(rig.root, "p")
+	if err := os.MkdirAll(filepath.Join(main, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	orig := rig.d.runs.deps.GitBin
 	script := "#!/bin/sh\nif [ \"$1\" = -C ] && [ \"$2\" = '" + main + "' ] && [ \"$3\" = symbolic-ref ]; then\n  while [ ! -e '" + release + "' ]; do sleep 0.02; done\n  echo 'not on a branch' >&2\n  exit 1\nfi\nexec '" + orig + "' \"$@\"\n"
 	wrapper := filepath.Join(dir, "git")

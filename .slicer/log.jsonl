@@ -20537,6 +20537,9 @@
 {"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T16:48:56Z", "item": "S1475", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-28T16:48:57Z", "item": "S1475", "action": "set", "from": "", "to": "", "note": "size -→S; importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-28T16:58:34Z", "item": "S1475", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:29:09Z", "item": "S1475", "action": "note", "from": "", "to": "", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:29:10Z", "item": "S1475", "action": "status", "from": "started", "to": "done", "note": "Fixed the only two remaining doc items; changed no Go code.", "by": "Jon Robbins"}
 {"when": "2026-12-28T16:58:27Z", "item": "S2177", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:41:08Z", "item": "S2177", "action": "note", "from": "", "to": "", "note": "Spec drafts carry an Estimate block with a size and an effor", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:41:09Z", "item": "S2177", "action": "status", "from": "started", "to": "done", "note": "Spec drafts carry an Estimate block with a size and an effort, and an applied draft sets each one the slice has empty, in one slicer set; a size the slice already holds is kept, and a block with a missing or unreadable Size or Effort line is a shape error.", "by": "Jon Robbins"}
@@ -20554,6 +20557,11 @@
 {"when": "2026-12-28T17:41:15Z", "item": "S2178", "action": "status", "from": "started", "to": "done", "note": "The spec check accepts a Check path below a Files folder that the slice creates, and still flags a missing path below a folder that already exists or is not under the named folder.", "by": "Jon Robbins"}
 {"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "add", "from": "", "to": "open", "note": "CI failed: macOS nightly on c91d90b"}
 {"when": "2026-12-28T17:43:22Z", "item": "S2188", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52347", "by": "Jon Robbins"}
+{"when": "2026-12-28T17:46:09Z", "item": "S1423", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:03:48Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:11:43Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T18:47:56Z", "item": "S1423", "action": "note", "from": "", "to": "", "note": "A cited file or dir inside a cited dir copies without failin", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:47:57Z", "item": "S1423", "action": "status", "from": "started", "to": "done", "note": "A cited file or dir inside a cited dir copies without failing the round, and the directory and subdirectory copies are named once each; this round also adds the owner-approved .git directory to TestDaemonRetryRelandsCommittedRun, and the full suite is 7503 passed with the one sandbox-environment failure in internal/daemon (TestClaudeRoundEnvSetsTMPDIR/inherit).", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:01:10Z", "item": "S1445", "action": "retire", "from": "open", "to": "retired", "note": "Already delivered by S1766 (adj 1430)"}
 {"when": "2026-12-28T18:01:10Z", "item": "S1446", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1433 (adj 1431)"}
 {"when": "2026-12-28T18:01:11Z", "item": "S1447", "action": "retire", "from": "open", "to": "retired", "note": "The parity harness it concerns was removed by slicer-go S123 (adj 1432)"}
@@ -20578,3 +20586,18 @@
 {"when": "2026-12-28T18:44:12Z", "item": "S2191", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-28T18:56:38Z", "item": "S2191", "action": "note", "from": "", "to": "", "note": "claude-local and codex-local fix rounds take every review fi", "by": "Jon Robbins"}
 {"when": "2026-12-28T18:56:39Z", "item": "S2191", "action": "status", "from": "started", "to": "done", "note": "claude-local and codex-local fix rounds take every review finding. A report with no [fix] findings counts its untagged fix items, so two untagged findings beside a later tag go back to review after the round. Engine tests, go vet and gofmt pass; the full suite fails only in internal/daemon TestClaudeRoundEnvSetsTMPDIR, which is environment-dependent and not changed by this slice.", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:23:36Z", "item": "S2190", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:36:02Z", "item": "S2190", "action": "note", "from": "", "to": "", "note": "Local fit now requires only size S and at least one Files pa", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:36:03Z", "item": "S2190", "action": "status", "from": "started", "to": "done", "note": "Local fit now requires only size S and at least one Files path; the 3-path limit and engine/daemon exclusion are removed, with docs and changelog updated.", "by": "Jon Robbins"}
+{"when": "2026-12-28T18:33:23Z", "item": "S2193", "action": "add", "from": "", "to": "open", "note": "Name `--slivers` in the refusal of a parent with open slivers"}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:24Z", "item": "S2193", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:25Z", "item": "S2194", "action": "add", "from": "", "to": "open", "note": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local"}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:26Z", "item": "S2194", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "add", "from": "", "to": "open", "note": "Make the refile and carve test fakes print a sliver's parent under fields, as slicer does"}
+{"when": "2026-12-28T18:33:27Z", "item": "S2195", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:28Z", "item": "S2195", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-28T18:33:29Z", "item": "S2196", "action": "add", "from": "", "to": "open", "note": "Name or skip an unreadable file inside a cited directory instead of pausing the round"}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T18:33:30Z", "item": "S2196", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
