@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2198 items · — 429 · done 1198 · retired 571
+2198 items · — 428 · done 1199 · retired 571
 
 ## v1.6
 
@@ -212,7 +212,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 158 | [S1448](slices/S1448.md) | stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change |  | - |  | Duplicate of S1452 (adj 1433) · discovered from S1275 | retired |
 | 159 | [S1450](slices/S1450.md) | before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty |  | - |  | discovered from S1284 | — |
 | 160 | [S1451](slices/S1451.md) | before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1061 | retired |
-| 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | — |
+| 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | done |
 | 162 | [S1455](slices/S1455.md) | when the brief points to Earlier reports and there is no implementer report, say so in the brief |  | - |  | discovered from S1061 | — |
 | 163 | [S1459](slices/S1459.md) | when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go |  | - |  | duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1431 | retired |
 | 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand |  | - |  | discovered from S1431 | — |

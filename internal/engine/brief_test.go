@@ -5039,6 +5039,90 @@ func TestLocalPartBriefCarriesTheHandoff(t *testing.T) {
 	if !ok || !strings.Contains(handoff, "Slice: S04\n") || !strings.Contains(handoff, "Progress note: "+parts[0].ProgressFile+" (read it first)") {
 		t.Fatalf("local part brief lacks the handoff:\n%s", parts[0].Brief)
 	}
+	// S1454: the part's Your part section points to Earlier reports, which the
+	// Handoff replaces, so the heading stays and says why.
+	if s, ok := section(parts[0].Brief, "## Earlier reports"); !ok || !strings.Contains(s, "None are in this brief: this round starts from the Handoff section instead.") {
+		t.Fatalf("local part brief lacks the Earlier reports sentence:\n%s", parts[0].Brief)
+	}
+}
+
+// S1454: a round section that points to Earlier reports keeps the heading and
+// says why none are in the brief, when there are none.
+func TestBuildBriefSaysWhyEarlierReportsAreMissing(t *testing.T) {
+	const (
+		resumed = "None are in this brief: ork resumed your earlier session and does not repeat them. Reports written since your last round are not here either."
+		handoff = "None are in this brief: this round starts from the Handoff section instead."
+		none    = "None are in this brief: ork has no earlier report to include."
+	)
+	cites := []BriefSection{{Title: "Review", Body: "The implementer's report is under Earlier reports.", CitesEarlier: true}}
+	for _, tc := range []struct {
+		name    string
+		in      func(BriefInput) BriefInput
+		heading bool
+		want    string
+	}{
+		{"resumed", func(in BriefInput) BriefInput { in.Resumed = true; return in }, true, resumed},
+		{"handoff", func(in BriefInput) BriefInput { in.Handoff = &Handoff{}; return in }, true, handoff},
+		{"neither", func(in BriefInput) BriefInput { return in }, true, none},
+		{"one report", func(in BriefInput) BriefInput {
+			in.Earlier = []EarlierReport{{Name: "implementer-1", Text: "Done."}}
+			return in
+		}, true, ""},
+		{"not cited", func(in BriefInput) BriefInput { return in }, false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := tc.in(baseBrief())
+			if tc.heading {
+				in.Sections = cites
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s, ok := section(got, "## Earlier reports")
+			if ok != tc.heading {
+				t.Fatalf("Earlier reports heading present %v, want %v:\n%s", ok, tc.heading, got)
+			}
+			if tc.want != "" && !strings.Contains(s, tc.want) {
+				t.Errorf("Earlier reports section lacks %q:\n%s", tc.want, s)
+			}
+			if len(in.Earlier) > 0 {
+				if !strings.Contains(s, "### implementer-1\n\nDone.") {
+					t.Errorf("Earlier reports section does not list the report:\n%s", s)
+				}
+				for _, sentence := range []string{resumed, handoff, none} {
+					if strings.Contains(got, sentence) {
+						t.Errorf("brief with a report has the sentence %q", sentence)
+					}
+				}
+			}
+		})
+	}
+}
+
+// S1454: a resumed reviewer or UI pass retry has no Earlier reports, and its
+// brief says so. Each role's script decides on its own request, so the two
+// rounds may run in parallel.
+func TestResumedReviewerAndUIBriefsSayNoEarlierReports(t *testing.T) {
+	const resumed = "None are in this brief: ork resumed your earlier session and does not repeat them."
+	h := uiHarness(t, tuiFiles)
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if (req.Role == RoleReviewer || req.Role == RoleUI) && req.Resume == "" {
+			return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: noSections}, nil
+		}
+		return Result{}, nil
+	}
+	// The first shape error makes ork retry the role resumed; a second one would pause.
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleUI} {
+		req := lastRequest(t, h, role)
+		if req.Resume != "sess-"+role {
+			t.Fatalf("%s retry resume %q, want its session", role, req.Resume)
+		}
+		if s, ok := section(req.Brief, "## Earlier reports"); !ok || !strings.Contains(s, resumed) {
+			t.Errorf("%s resumed retry lacks the Earlier reports sentence:\n%s", role, req.Brief)
+		}
+	}
 }
 
 // S1244: a shape retry on claude-local carries the refused report when it is

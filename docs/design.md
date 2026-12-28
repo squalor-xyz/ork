@@ -4050,7 +4050,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     without adj gives no section. The section is advisory and never blocks
     or pauses the run; the architect gets none;
 
-  - earlier reports, when the role is not resumed.
+  - earlier reports, when the role is not resumed. When a round section
+    points to them and none are in the brief, the heading stays and says
+    why (`internal/engine/brief.go`, `BuildBrief`).
 
   A tracking step denied to the implementer is a Deviation for the orchestrator,
   never a `[fix]` (`roles.denied-tracking-step`). The reviewer writes an untagged

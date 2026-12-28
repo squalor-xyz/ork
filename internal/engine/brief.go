@@ -25,7 +25,11 @@ import (
 )
 
 // BriefSection is one headed part of a brief that is specific to the round.
-type BriefSection struct{ Title, Body string }
+// CitesEarlier says the body points the role to Earlier reports (S1454).
+type BriefSection struct {
+	Title, Body  string
+	CitesEarlier bool
+}
 
 var blankLine = regexp.MustCompile(`\n[ \t]*\n`)
 
@@ -848,8 +852,30 @@ func BuildBrief(in BriefInput) (string, error) {
 		for _, r := range in.Earlier {
 			fmt.Fprintf(&b, "### %s\n\n%s\n\n", r.Name, strings.TrimSpace(r.Text))
 		}
+	} else if citesEarlier(in.Sections) {
+		fmt.Fprintf(&b, "## Earlier reports\n\n%s\n\n", noEarlierReports(in))
 	}
 	return strings.TrimRight(b.String(), "\n") + "\n", nil
+}
+
+// citesEarlier reports whether a round section points the role to Earlier
+// reports (S1454).
+func citesEarlier(sections []BriefSection) bool {
+	return slices.ContainsFunc(sections, func(s BriefSection) bool { return s.CitesEarlier })
+}
+
+// noEarlierReports says why a brief that points to Earlier reports has none
+// (S1454): a resumed session does not repeat them, a Handoff replaces them, and
+// otherwise no earlier report could be read.
+func noEarlierReports(in BriefInput) string {
+	switch {
+	case in.Resumed:
+		return "None are in this brief: ork resumed your earlier session and does not repeat them. Reports written since your last round are not here either."
+	case in.Handoff != nil:
+		return "None are in this brief: this round starts from the Handoff section instead."
+	default:
+		return "None are in this brief: ork has no earlier report to include."
+	}
 }
 
 // writeHandoff writes the Handoff section of a claude-local or codex-local

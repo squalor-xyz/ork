@@ -150,6 +150,10 @@ func TestArchitectShapeErrorPausesAndRetryResumesIt(t *testing.T) {
 	if req.Role != "architect" || req.Resume != "architect-session" || !strings.Contains(req.Brief, "Owner needed") || filepath.Base(req.ReportPath) != "architect-1-attempt-3.md" {
 		t.Fatalf("retry: %+v", req)
 	}
+	// S1454: the resumed architect has no Earlier reports, and its brief says so.
+	if s, ok := section(req.Brief, "## Earlier reports"); !ok || !strings.Contains(s, "None are in this brief: ork resumed your earlier session and does not repeat them.") {
+		t.Errorf("resumed architect brief lacks the Earlier reports sentence:\n%s", req.Brief)
+	}
 }
 
 func TestArchitectRoundIsALedgerStepUnderTheOrchestrator(t *testing.T) {
