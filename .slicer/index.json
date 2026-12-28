@@ -99831,10 +99831,25 @@
       "id": "S2182",
       "title": "Promote a row with no slice file before its spec-ahead draft",
       "short_title": "Promote a row with no slice file before its spec-ahead draft",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a976f127-03d9-4ad2-9b19-18092028d02d",
+          "kind": "",
+          "text": "**2026-12-28** — Promoted a no_files row before its spec-ahead draft, committing the promoted files under specMu; pick rules and draft-stop commit covered by tests",
+          "created_at": "2026-12-28T21:53:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99852,7 +99867,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

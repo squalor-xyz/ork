@@ -41,6 +41,13 @@ func (d *Daemon) recordSpecAhead(ctx context.Context, deps engine.Deps, proj reg
 	if err := deps.Slicer.Note(ctx, runrec.Writer{}, proj.Path, id, SpecAheadNote); err != nil {
 		fmt.Fprintf(os.Stderr, "autopilot: spec-ahead note on %s failed: %v\n", id, err)
 	}
+	d.commitSpecAhead(ctx, deps, proj, id)
+}
+
+// commitSpecAhead commits the item's tracking files on main when wake_commit
+// is on, keeping the branch check, render and commit of recordSpecAhead. A
+// failure is written to stderr and stops nothing.
+func (d *Daemon) commitSpecAhead(ctx context.Context, deps engine.Deps, proj registry.Project, id string) {
 	if !proj.WakeCommit {
 		return
 	}
@@ -317,6 +324,35 @@ func (d *Daemon) setAsked(k redraftKey, spec string) error {
 	return nil
 }
 
+// promoteRow gives a no_files row a slice file from its notes, so a draft has
+// a spec to write into (S2182). The caller holds specMu. The promote.md file
+// is kept in the item's spec directory.
+func (d *Daemon) promoteRow(ctx context.Context, deps engine.Deps, proj registry.Project, id string) error {
+	detail, err := deps.Slicer.Show(ctx, proj.Path, id)
+	if err != nil {
+		return err
+	}
+	why := strings.Join(detail.Notes, "\n\n")
+	if len(detail.Notes) == 0 {
+		why = detail.Title
+	}
+	lines := strings.Split(strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(why), "\n")
+	for i, line := range lines {
+		if strings.HasPrefix(line, "#") {
+			lines[i] = " " + line
+		}
+	}
+	dir := d.specDir(proj.Name, id)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "promote.md")
+	if err := os.WriteFile(path, []byte(fmt.Sprintf("## %s\n\n### Why\n\n%s\n", detail.Title, strings.Join(lines, "\n"))), 0o644); err != nil {
+		return err
+	}
+	return deps.Slicer.Promote(ctx, runrec.Writer{}, proj.Path, id, path)
+}
+
 // specAhead is the spec-ahead step of an autopilot pass (S1619, *proposed*; adj
 // 1083, adj 857, adj 972). When the project has fewer than buffer ready slices,
 // it drafts, applies and spec-checks the next batch unspecced slices as ork wave
@@ -351,6 +387,10 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 	items, err := deps.Slicer.List(ctx, proj.Path)
 	if err != nil {
 		return nil, nil, err
+	}
+	byID := map[string]slicercli.Item{}
+	for _, item := range items {
+		byID[item.ID] = item
 	}
 	ready, pick := SpecAheadPick(plan, items, batch)
 	if ready >= buffer || len(pick) == 0 {
@@ -414,6 +454,23 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 					continue
 				}
 			}
+		}
+		if !byID[id].HasSlice {
+			// Reloaded: the caller may have set wake_commit after proj was
+			// loaded, as the apply path reloads before its commit.
+			fresh := proj
+			for _, p := range f.Projects {
+				if p.Name == proj.Name {
+					fresh = p
+				}
+			}
+			d.runs.specMu.Lock()
+			if err := d.promoteRow(ctx, deps, proj, id); err != nil {
+				d.runs.specMu.Unlock()
+				return drafted, skipped, err
+			}
+			d.commitSpecAhead(ctx, deps, fresh, id)
+			d.runs.specMu.Unlock()
 		}
 		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
 		if err != nil {

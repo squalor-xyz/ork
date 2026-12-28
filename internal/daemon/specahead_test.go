@@ -112,6 +112,25 @@ func TestSpecAheadPickRules(t *testing.T) {
 	if _, pick := SpecAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
 		t.Errorf("batch 5: pick %v", pick)
 	}
+	// no_files picks with and without a slice file, in list order with
+	// unspecified picks; held, blocked, claimed and done no_files do not, and
+	// the batch limit counts both kinds.
+	var plan2 slicercli.ParallelPlan
+	const plan2JSON = `{"waves":[{"wave":1,"items":[{"id":"A"}]}],"unplaced":[{"id":"N1","reason":"no_files"},{"id":"N2","reason":"no_files"},{"id":"N3","reason":"no_files"},{"id":"N4","reason":"no_files"},{"id":"N5","reason":"no_files"},{"id":"N6","reason":"no_files"},{"id":"X1","reason":"other"}],"held":[{"id":"N3","flags":["hold"]}],"blocked":[{"id":"N4","waiting_on":["A"]}],"unspecified":[{"id":"U9"},{"id":"N1"}]}`
+	if err := json.Unmarshal([]byte(plan2JSON), &plan2); err != nil {
+		t.Fatal(err)
+	}
+	var items2 []slicercli.Item
+	const list2JSON = `[{"id":"N1","status":"open","has_slice":false},{"id":"N2","status":"open","has_slice":true},{"id":"U9","status":"open","has_slice":true},{"id":"N3","status":"open","has_slice":false},{"id":"N4","status":"open","has_slice":false},{"id":"N5","status":"open","has_slice":false,"claim":{"owner":"x"}},{"id":"N6","status":"done","has_slice":false},{"id":"X1","status":"open","has_slice":false}]`
+	if err := json.Unmarshal([]byte(list2JSON), &items2); err != nil {
+		t.Fatal(err)
+	}
+	if ready, pick := SpecAheadPick(&plan2, items2, 5); ready != 1 || !reflect.DeepEqual(pick, []string{"N1", "N2", "U9"}) {
+		t.Errorf("no_files: ready %d, pick %v; want 1 and [N1 N2 U9]", ready, pick)
+	}
+	if _, pick := SpecAheadPick(&plan2, items2, 2); !reflect.DeepEqual(pick, []string{"N1", "N2"}) {
+		t.Errorf("batch 2 counts both kinds: pick %v", pick)
+	}
 }
 
 // Only slices placed in a wave count toward the buffer (S1457).
@@ -903,6 +922,93 @@ func aheadDirty(t *testing.T, P string, items ...string) {
 func aheadUntracked(t *testing.T, P string) string {
 	t.Helper()
 	return trackingGit(t, P, "ls-files", "--others", "--exclude-standard")
+}
+
+const promotePlan = `{"waves":[{"wave":1,"items":[{"id":"R1"},{"id":"R2"},{"id":"R3"}]}],"unplaced":[{"id":"S1","reason":"no_files"}],"unspecified":[]}`
+
+const promoteList = `[{"id":"S1","status":"open","has_slice":false}]`
+
+var promoteOK = clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`}
+
+func writePromoteRow(t *testing.T, rig *specRig) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(`{"id":"S1","title":"Promote me","slice":{"id":"S1","title":"T","sections":[{"heading":"Why","body":"why S1"}]},"notes":["row body"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A no_files row is promoted from its notes before its draft, then drafted
+// and spec-checked (S2182).
+func TestSpecAheadPromotesARowBeforeItsDraft(t *testing.T) {
+	rig, proj := aheadRig(t, promotePlan, promoteList, promoteOK)
+	writePromoteRow(t, rig)
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v; want [S1] and none", drafted, skipped)
+	}
+	var file string
+	for _, c := range rig.fake.CallsTo("slicer") {
+		if len(c.Args) >= 6 && c.Args[0] == "promote" && c.Args[1] == "S1" && c.Args[2] == "--file" {
+			file = c.Args[3]
+			if !reflect.DeepEqual(c.Args[4:], []string{"--render", "--json", "--lean", "--root", proj.Path}) {
+				t.Errorf("promote args %v", c.Args)
+			}
+		}
+	}
+	if file == "" {
+		t.Fatal("no promote S1 call was made")
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "## Promote me\n\n### Why\n\nrow body\n"; string(data) != want {
+		t.Errorf("promote file %q, want %q", data, want)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || !reflect.DeepEqual(reqs[0].SpecItems, []string{"S1"}) {
+		t.Errorf("spec checks: %+v", reqs)
+	}
+}
+
+// A failed promote stops spec-ahead before the draft role runs (S2182).
+func TestSpecAheadPromoteFailureStopsBeforeDraft(t *testing.T) {
+	failing := clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stderr: "promote broke", Exit: 1}
+	rig, proj := aheadRig(t, promotePlan, promoteList, failing)
+	writePromoteRow(t, rig)
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err == nil {
+		t.Fatal("specAhead returned no error for a failed promote")
+	}
+	if len(rig.drafts) != 0 {
+		t.Errorf("the draft role ran %d times, want 0", len(rig.drafts))
+	}
+}
+
+// A promoted row whose draft stops with an owner question is still committed
+// (S2182, S2057).
+func TestSpecAheadCommitsAPromotedRowWhoseDraftStops(t *testing.T) {
+	rig, proj := aheadRig(t, promotePlan, promoteList, promoteOK, aheadRender)
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].WakeCommit = true })
+	aheadGitRepo(t, rig, proj.Path)
+	aheadDirty(t, proj.Path, "S1")
+	writePromoteRow(t, rig)
+	rig.draft = askingReport
+	before := trackingGit(t, proj.Path, "rev-parse", "HEAD")
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drafted) != 0 || len(skipped) != 1 || skipped[0].Item != "S1" {
+		t.Fatalf("drafted %v, skipped %+v; want S1 skipped and nothing drafted", drafted, skipped)
+	}
+	if subjects := trackingGit(t, proj.Path, "log", "--format=%s", before+"..HEAD"); subjects != "Tracking edits on main after spec-ahead of S1" {
+		t.Errorf("commits %q, want the promoted-row commit", subjects)
+	}
+	if left := trackingGit(t, proj.Path, "status", "--porcelain", "--", ".slicer/slices/S1.json", ".slicer/render/slices/S1.md"); left != "" {
+		t.Errorf("S1 files still changed: %q", left)
+	}
 }
 
 // Spec-ahead commits each slice it drafts on main right after the draft is
