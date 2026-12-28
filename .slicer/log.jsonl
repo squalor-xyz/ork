@@ -20670,3 +20670,10 @@
 {"when": "2026-12-28T21:36:04Z", "item": "S2199", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T21:36:05Z", "item": "S2200", "action": "add", "from": "", "to": "open", "note": "Flaky CI: give the lively-role watchdog tests a 1 s silence limit"}
 {"when": "2026-12-28T21:36:05Z", "item": "S2200", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T21:45:51Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T21:45:51Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T21:45:52Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T21:45:52Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T21:45:53Z", "item": "S1462", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T21:45:54Z", "item": "S1462", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-28T21:45:55Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
