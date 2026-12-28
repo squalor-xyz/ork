@@ -25,7 +25,11 @@ import (
 )
 
 // BriefSection is one headed part of a brief that is specific to the round.
-type BriefSection struct{ Title, Body string }
+// CitesEarlier says the body points the role to Earlier reports (S1454).
+type BriefSection struct {
+	Title, Body  string
+	CitesEarlier bool
+}
 
 var blankLine = regexp.MustCompile(`\n[ \t]*\n`)
 
@@ -848,8 +852,30 @@ func BuildBrief(in BriefInput) (string, error) {
 		for _, r := range in.Earlier {
 			fmt.Fprintf(&b, "### %s\n\n%s\n\n", r.Name, strings.TrimSpace(r.Text))
 		}
+	} else if citesEarlier(in.Sections) {
+		fmt.Fprintf(&b, "## Earlier reports\n\n%s\n\n", noEarlierReports(in))
 	}
 	return strings.TrimRight(b.String(), "\n") + "\n", nil
+}
+
+// citesEarlier reports whether a round section points the role to Earlier
+// reports (S1454).
+func citesEarlier(sections []BriefSection) bool {
+	return slices.ContainsFunc(sections, func(s BriefSection) bool { return s.CitesEarlier })
+}
+
+// noEarlierReports says why a brief that points to Earlier reports has none
+// (S1454): a resumed session does not repeat them, a Handoff replaces them, and
+// otherwise no earlier report could be read.
+func noEarlierReports(in BriefInput) string {
+	switch {
+	case in.Resumed:
+		return "None are in this brief: ork resumed your earlier session and does not repeat them. Reports written since your last round are not here either."
+	case in.Handoff != nil:
+		return "None are in this brief: this round starts from the Handoff section instead."
+	default:
+		return "None are in this brief: ork has no earlier report to include."
+	}
 }
 
 // writeHandoff writes the Handoff section of a claude-local or codex-local
@@ -1773,12 +1799,13 @@ func SliceCheckDir(ctx context.Context, gitBin, projectPath, worktree string) st
 }
 
 // SliceCheckCommandWarnings flags unrunnable commands and missing path arguments,
-// and the advisory rewrap phrase warnings (S1312). The caller supplies the
-// worktree, or the checkout before that tree exists.
+// and the advisory rewrap phrase warnings (S1312) and wrapped count warnings
+// (S1424). The caller supplies the worktree, or the checkout before that tree
+// exists.
 // A first word that names a Files path is exempt only while that path does not
 // exist there.
 func SliceCheckCommandWarnings(raw, worktree string) []string {
-	return append(SliceCheckBlockingWarnings(raw, worktree), SliceCheckAdvisoryWarnings(raw)...)
+	return append(SliceCheckBlockingWarnings(raw, worktree), SliceCheckAdvisoryWarnings(raw, worktree)...)
 }
 
 // SliceCheckBlockingWarnings is SliceCheckCommandWarnings without the advisory
@@ -1791,10 +1818,12 @@ func SliceCheckBlockingWarnings(raw, worktree string) []string {
 
 // SliceCheckAdvisoryWarnings returns the warnings that only inform. They appear
 // in the run plan and never refuse a run start or hold a spec check (S1312,
-// adj 1370).
-func SliceCheckAdvisoryWarnings(raw string) []string {
+// adj 1370). dir is the folder the Check rows run in; the wrapped count
+// warnings read the Markdown files there (S1424).
+func SliceCheckAdvisoryWarnings(raw, dir string) []string {
 	sections := sliceChecklistSections(raw)
-	return rewrapPhraseWarnings(sections["Implement"], checkBodyEntries(sections["Check"]))
+	entries := checkBodyEntries(sections["Check"])
+	return append(rewrapPhraseWarnings(sections["Implement"], entries), wrappedCountWarnings(entries, dir)...)
 }
 
 // rewrapPhraseWarnings warns about each Check entry that runs rg or grep with a
