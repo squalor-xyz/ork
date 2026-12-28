@@ -3926,6 +3926,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Added or removed words alone are not flagged (adj 1185). The check is
     advisory and does not block the run.
 
+  - *Proposed (S1438):* reviewer and gate briefs include `## Repeated comment blocks`
+    when one added line has a comment block directly above it and an equal
+    block directly below it (`internal/engine/repeatcomment.go`,
+    `repeatedCommentSection`). Lines match after trimming spaces. The section
+    lists up to 20 findings with paths and line ranges. The check is advisory
+    and does not block the run.
+    The check reads `.go`, `.cs`, `.js` and `.ts` files with `//` comments, and `.py` and `.sh` files with `#` comments (adj 1425).
+
   - *Proposed (S1139):* reviewer and gate briefs include `## Ported regexps`
     when a changed Go regexp has fewer literal characters than the Python
     regexp of the same name (`internal/engine/portedregex.go`,
