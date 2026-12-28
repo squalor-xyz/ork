@@ -20719,3 +20719,4 @@
 {"when": "2026-12-28T23:02:36Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-28T23:02:36Z", "item": "S1465", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-28T23:02:37Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T23:12:36Z", "item": "S2171", "action": "status", "from": "open", "to": "done", "note": "Landed S2171", "by": "Jon Robbins"}

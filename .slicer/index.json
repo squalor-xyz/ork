@@ -99414,7 +99414,7 @@
       "id": "S2171",
       "title": "Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects",
       "short_title": "Autopilot spec-ahead drafts no_files slices (promoting rows first) and shares each pass across projects",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
