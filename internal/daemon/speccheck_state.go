@@ -33,6 +33,9 @@ type storedSpecAnswers struct {
 	Fingerprint string `json:"fingerprint"`
 	Decisions   string `json:"decisions"`
 	OwnerNeeded string `json:"owner_needed,omitempty"`
+	// Findings are the check's finding notices on the item, kept with the answers
+	// so that a carve that runs after a reload still has them (S2187).
+	Findings []string `json:"findings,omitempty"`
 }
 
 func writeSpecJSON(path string, value any) error {
@@ -102,7 +105,7 @@ func (d *Daemon) loadSpecAnswersLocked(project, item, fp string) error {
 		return nil
 	}
 	d.runs.mu.Lock()
-	d.runs.specs[specKey(project, item)] = specEntry{fingerprint: fp, ready: true, decisions: a.Decisions, ownerNeeded: engine.SpecOwnerText(a.OwnerNeeded)}
+	d.runs.specs[specKey(project, item)] = specEntry{fingerprint: fp, ready: true, decisions: a.Decisions, ownerNeeded: engine.SpecOwnerText(a.OwnerNeeded), found: a.Findings}
 	d.runs.mu.Unlock()
 	return nil
 }

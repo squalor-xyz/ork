@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/carve.go` (`CarveConfig`, `RunCarve`)\n- `internal/engine/brief.go` (`BriefInput`, `BuildBrief`)\n- `internal/daemon/speccheck.go` (`carveSlivers` and its two callers)\n- `internal/roles/prompts/carve.md` (one rule)\n- `internal/roles/testdata/golden` (the carve golden, rewritten by the test flag)\n- `internal/engine/carve_test.go` (new test below)\n- `internal/daemon/carve_test.go` (new test below)\n- `docs/design.md` (the carving paragraph)"
+      "body": "- `internal/engine/carve.go` (`CarveConfig`, `RunCarve`)\n- `internal/engine/brief.go` (`BriefInput`, `BuildBrief`)\n- `internal/daemon/speccheck.go` (`carveSlivers` and its two callers)\n- `internal/daemon/speccheck_state.go` (`storedSpecAnswers`, `loadSpecAnswersLocked`: the findings are kept with the owner answers)\n- `internal/roles/prompts/carve.md` (one rule)\n- `internal/roles/testdata/golden` (the carve golden, rewritten by the test flag)\n- `internal/engine/carve_test.go` (new test below)\n- `internal/daemon/carve_test.go` (new test below)\n- `docs/design.md` (the carving paragraph)"
     },
     {
       "heading": "Failing tests",
