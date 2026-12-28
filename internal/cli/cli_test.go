@@ -3769,9 +3769,11 @@ func TestDashboardPublishUsageText(t *testing.T) {
 		{[]string{"dashboard", "publish", "--help"}, []string{"ork dashboard publish [--out DIR]"}},
 		{[]string{"help", "settings"}, []string{
 			"[--dashboard-artifact SLUG]",
+			"[--local-slot-cap N]",
+			"show global_cap, local_slot_cap and",
 			"stored and effective, dashboard_artifact and vendor_out_minutes",
 			"[--vendor-out-minutes VENDOR=N]...",
-			"change them; SLUG is the artifact of the published all-projects page; VENDOR=N sets how many minutes an automatic out mark of that vendor lasts (default 60, codex 120); 0 or an empty SLUG clears one; allowed while runs are unfinished",
+			"change them; --local-slot-cap is the most local rounds at once (default 2); SLUG is the artifact of the published all-projects page; VENDOR=N sets how many minutes an automatic out mark of that vendor lasts (default 60, codex 120); 0 or an empty SLUG clears one; allowed while runs are unfinished",
 		}},
 		{[]string{"help", "projects"}, []string{"[--report-artifact SLUG]"}},
 	} {

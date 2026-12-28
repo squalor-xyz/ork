@@ -358,7 +358,7 @@ func TestAutoRefillKeysAnUnkeyedQuestion(t *testing.T) {
 func TestAutoRefillWithNoFreeSlotStartsNothing(t *testing.T) {
 	rig := newRefillRig(t, 1, refillPlan("S1", "S2"), []string{"S1", "S2"}, refillLocalRoute("S2"))
 	rig.hold(t, "S9", false)
-	for i := 1; i <= engine.LocalSlotCap; i++ {
+	for i := 1; i <= engine.DefaultLocalSlotCap; i++ {
 		rig.hold(t, fmt.Sprintf("L%d", i), true)
 	}
 	before := len(rig.fake.Calls())
@@ -708,8 +708,8 @@ func TestAutoStatusSaysWhyASlotStayedFree(t *testing.T) {
 	}
 	free := report.Projects[0].Free
 	wantSlices := []AutoSkip{{Item: "S2", Reason: "needs-owner"}, {Item: "S3", Reason: "missing Check"}}
-	if free == nil || free.Cloud != 2 || free.Local != engine.LocalSlotCap || !reflect.DeepEqual(free.Slices, wantSlices) {
-		t.Errorf("free = %+v, want cloud 2, local %d and S2, S3 with their reasons", free, engine.LocalSlotCap)
+	if free == nil || free.Cloud != 2 || free.Local != engine.DefaultLocalSlotCap || !reflect.DeepEqual(free.Slices, wantSlices) {
+		t.Errorf("free = %+v, want cloud 2, local %d and S2, S3 with their reasons", free, engine.DefaultLocalSlotCap)
 	}
 }
 
@@ -767,7 +767,7 @@ func TestAutoRefillLooksPastAnUnreadyFirstSet(t *testing.T) {
 func TestAutoRefillLeavesNoFreeWhenTheSlotsAreTaken(t *testing.T) {
 	rig := newRefillRig(t, 2, refillPlan("S1", "S2"), []string{"S1", "S2"})
 	rig.hold(t, "S9", false)
-	for i := 1; i <= engine.LocalSlotCap; i++ {
+	for i := 1; i <= engine.DefaultLocalSlotCap; i++ {
 		rig.hold(t, fmt.Sprintf("L%d", i), true)
 	}
 
@@ -792,14 +792,14 @@ func TestAutoRefillNamesTheFullPool(t *testing.T) {
 
 	cloud.expect(t, "S1")
 	cloud.expectNone(t)
-	if !reflect.DeepEqual(started, []string{"S1"}) || free == nil || free.Cloud != 0 || free.Local != engine.LocalSlotCap ||
+	if !reflect.DeepEqual(started, []string{"S1"}) || free == nil || free.Cloud != 0 || free.Local != engine.DefaultLocalSlotCap ||
 		!reflect.DeepEqual(free.Slices, []AutoSkip{{Item: "S2", Reason: "no free cloud slot"}}) {
 		t.Errorf("cloud pool: started %v free %+v, want S1 and S2 for the cloud pool", started, free)
 	}
 
 	local := newRefillRig(t, 4, refillPlan("S1", "S2", "S3"), []string{"S1", "S2", "S3"}, refillLocalRoute("S1"))
 	local.hold(t, "S9", false)
-	for i := 1; i <= engine.LocalSlotCap; i++ {
+	for i := 1; i <= engine.DefaultLocalSlotCap; i++ {
 		local.hold(t, fmt.Sprintf("L%d", i), true)
 	}
 
@@ -815,7 +815,7 @@ func TestAutoRefillNamesTheFullPool(t *testing.T) {
 	// The local pool is full, so S1 waits in the first set; the pass then starts S2
 	// from a later set. S1 still waits for the local pool, not for the set.
 	mixed := newRefillRig(t, 3, `{"width":4,"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]},{"wave":2,"items":[{"id":"S2","title":"T"}]}]}`, []string{"S1", "S2"}, refillLocalRoute("S1"), refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.5", 1}))
-	for i := 1; i <= engine.LocalSlotCap; i++ {
+	for i := 1; i <= engine.DefaultLocalSlotCap; i++ {
 		mixed.hold(t, fmt.Sprintf("L%d", i), true)
 	}
 
@@ -840,7 +840,7 @@ func TestAutoRefillNeverCountsNegativeFreeSlots(t *testing.T) {
 	started, _, free := rig.refillFree(t)
 
 	rig.expectNone(t)
-	if len(started) != 0 || free == nil || free.Cloud != 0 || free.Local != engine.LocalSlotCap {
+	if len(started) != 0 || free == nil || free.Cloud != 0 || free.Local != engine.DefaultLocalSlotCap {
 		t.Errorf("started %v free %+v, want nothing started and no cloud slot free", started, free)
 	}
 }

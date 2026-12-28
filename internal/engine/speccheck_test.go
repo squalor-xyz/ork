@@ -289,7 +289,7 @@ func TestLocalSpecCheckSharesTheRolePool(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()
 			var holders []func()
-			for range LocalSlotCap {
+			for range DefaultLocalSlotCap {
 				release, _, err := h.deps.Vendors.Acquire(ctx, "claude-local")
 				if err != nil {
 					t.Fatal(err)

@@ -244,8 +244,8 @@ ork (TUI)  ork status --json (CLI)
   | `projects.rm` | `{"name"}` | none; *proposed* `project_busy` refuses unfinished runs |
   | `projects.set` (*proposed*, S161) | `{"name", ...}` plus at least one of `push`, `bell` (a boolean, S224, *proposed*), `ui_doc`, `ui_pass_skills` (a list, S209), `spec_check_rows` (a list, S258), `ui_pass_rows` (a list, S344), `worktree_pattern`, `branch_pattern`, `check_command`, `check_minutes`, `cap`, `budget_minutes`, `budget_tokens` and, from S174, `environment_lines` (a list), `ref_bundle` (a list of absolute file paths, S1420, adj 1014), `permissions` (`{ROLE: "read-only" or [patterns] or null}`) and `vendor_env` (`{VENDOR: {KEY: "value" or null}}`), and, from S265 (*proposed*), `implementer_preset` (`go` or `python`) and `allow_add` (`{ROLE: [patterns]}`), and `dry_run` (a boolean, S248, *proposed*), which the field check ignores | `SetProjectResult` (`{project,added?,already_listed?}`, S307, adj 512), with pattern lists grouped by role; with `dry_run` the project as it would be saved, without saving it, every check of a real call running; otherwise the project as saved; in both the project's `vendor_env` masks every value as `***` and the saved registry keeps the real values (S192, adj 701); an omitted field keeps its value, `""` or 0 clears one, `[]` clears `ui_pass_skills`, `spec_check_rows` or `ui_pass_rows`; `null` removes one role or one vendor key, and the other roles and keys stay; `allow_add` appends the patterns not yet in the role's list (from the built-in default when the role has no entry) and `implementer_preset` sets the implementer's list first, so `allow_add` in the same call follows it; `bad_params` for an unknown field, no field, an invalid value, an unknown preset, or `permissions` naming a role that `allow_add` or `implementer_preset` names (a refusal about a role starts with `permissions.ROLE: `, and an unknown role lists the valid roles; S192); `not_found`; `project_busy` while a run is unfinished and the call sets a field other than `cap`, `bell`, `budget_minutes`, `budget_tokens`, `worktree_pattern` or `branch_pattern` (S265, S224, *proposed*; the message names the refused fields as command line flags, for example `--push`); a call that sets `cap` also starts the queued runs that now fit, as `settings.set` does |
   | `project.setup` (*proposed*, S249) | `{"project","step","preview"?}` | `{"command","done","adj"?}`; steps `slicer-init`, `relay-roles-init`, `adj-init`, `adj-off`; previews run nothing; adj steps return the current registry flag and refuse writes while runs are unfinished (`project_busy`); tool errors retain their code and message |
-  | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","effective_global_cap","effective_daemon_idle_minutes","owner"?,"file_answers"}`; the first two are the stored values (0 is unset); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
-  | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
+  | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","local_slot_cap","effective_global_cap","effective_daemon_idle_minutes","effective_local_slot_cap","owner"?,"file_answers"}`; the first three are the stored values (0 is unset; `local_slot_cap` is decided, adj 1342, and built in S2138); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
+  | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"local_slot_cap"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
   | `auto.set` (*proposed*, S1594) | `{"project","on"}` | `{"name","on"}`; stores the project's `auto` switch; `bad_params` for no project, `not_found` for an unknown one; not refused while runs are unfinished |
   | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"pass_started"?,"tracking"?,"push"?,"error"?,"free"?}],"error"?}`; every registry project in its order; `free` (S1984; adj 1250) is `{"cloud","local","slices"?}` when the last pass's refill left a slot free and returned no error, and `slices` lists each slice that did not start with its reason, in walk order; `last_pass` is RFC 3339 UTC; `pass_started` (S1929; adj 1271) is the start of a running pass, RFC 3339 UTC, while the project has no result from it yet; `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
 
@@ -660,7 +660,7 @@ ork (TUI)  ork status --json (CLI)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
    first implementer row in the admitted plan fixes the cap class for the
    run's lifetime (S301, owner answer 2026-11-09, PRIMARY). A local-primary
-   run instead reserves one slot in the shared local pool of two (S1405, adj 1008), taking
+   run instead reserves one slot in the shared local pool of two unless `local_slot_cap` sets another size (S1405, adj 1008; S2138, adj 1342), taking
    no global or project slot (adj 192). This reservation covers cloud
    fallback, review and gate rounds, and the fix rounds that follow them. An
    approval wait or a pause gives the slot back, so a queued local run can
@@ -4854,7 +4854,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     local-primary run, which uses its run's reservation serially. The
     built-in caps are `codex` 1
     and `claude` unlimited. The three local launchers share two slots total
-    (S301, adj 187; S1405, adj 1008), independently of cloud vendor slots. Rounds on a full
+    by default (`local_slot_cap`; S2138, adj 1342; S301, adj 187; S1405,
+    adj 1008), independently of cloud vendor slots. Rounds on a full
     vendor wait, oldest first. The
     wait comes before the ledger step and the role record, so it is not role
     run time (the budget never counts it) and not silence for the watchdog.
@@ -4964,11 +4965,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `slicer show`, `slicer goals`, `slicer list`, `slicer deps`, `slicer find`,
   `slicer check` (adj 504, including `slicer check --root DIR`),
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
-  with `go -C`), `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
+  with `go -C`), `go list` (also with `go -C`; S1408, adj 1394), the exact `go env`, `go env GOROOT`, `go env GOPATH`, `go env GOOS` and `go env GOARCH` forms, `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
   see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
   wildcards, including `adj lint --root DIR`. The trailing `*` of the `gofmt -l`
   and `gofmt -d` entries admits a later `-w`, which formats the file in place,
-  and `-cpuprofile`, which writes a CPU profile to any path (S773).
+  and `-cpuprofile`, which writes a CPU profile to any path (S773). The trailing `*` of `go list` admits `-toolexec` and `-exec`, which run a program; the owner accepted that risk (S1408, adj 1394). `go env` is exact, so `go env -w` and `go env -u` stay denied.
   S358 adds an exact-file Edit/Write exception for
   the local progress note described under Roles.
   adj 519 adds plain `slicer COMMAND --help` (the command must end in
@@ -7184,16 +7185,17 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   (slicer first, adj only if that succeeded). `--adj` clears only the adj pin.
   A project with adj off keeps the slicer-only unpin (`unpinned NAME`). JSON
   adds `adj_pinned` when an adj pin was set or cleared.
-- `settings show` and `settings set [--global-cap N] [--daemon-idle-minutes N]`
+- `settings show` and `settings set [--global-cap N] [--local-slot-cap N] [--daemon-idle-minutes N]`
   (*proposed*, S174, owner decision 2026-10-29): the file-level registry
   settings, over `settings.get` and `settings.set`. `show` prints
-  `global_cap=VALUE (effective N)` and `daemon_idle_minutes=VALUE (effective
-  N)`, with `unset` for a stored 0 and the effective value 4 and 10 when
+  `global_cap=VALUE (effective N)`, `local_slot_cap=VALUE (effective N)`
+  (S2138, adj 1342) and `daemon_idle_minutes=VALUE (effective N)`, with
+  `unset` for a stored 0 and the effective values 2, 2 and 10 when
   unset. `set` needs at least one flag; 0 clears one; a negative number, a
   non-number, an unknown subcommand or flag and no flag are usage errors
   (*proposed*, S314: `--owner NAME` and `--file-answers on|off` also set the
   registry's `owner` and `file_answers`; `show` prints `owner=NAME|unset` and
-  `file_answers=on|off` after the two numbers; `--file-answers` takes only
+  `file_answers=on|off` after the three numbers; `--file-answers` takes only
   `on` or `off`)
   (exit 2) before the daemon starts. Text: `updated settings: FIELD=VALUE,
   ...` with the stored value (`unset` for 0). JSON: `{"settings":{...}}` for

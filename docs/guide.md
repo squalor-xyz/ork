@@ -351,10 +351,11 @@ older file is tightened at its next save). Still do not put secrets in
 prints `vendor_env=VENDOR:(no keys)`. A refusal about a role starts with
 `permissions.ROLE:`, and an unknown role lists the valid roles.
 
-Two settings belong to the whole registry. Change them with `ork settings set
-[--global-cap N] [--daemon-idle-minutes N]` and read them with `ork settings
-show`. `global_cap` defaults to 2 and `daemon_idle_minutes` to 10; 0 clears
-one. Unlike `projects set`, `settings set` works while runs are unfinished, and
+Three settings belong to the whole registry. Change them with `ork settings set
+[--global-cap N] [--local-slot-cap N] [--daemon-idle-minutes N]` and read them
+with `ork settings show`. `global_cap` defaults to 2, `local_slot_cap` (the most
+local rounds at once, over all projects; adj 1342, S2138) to 2 and
+`daemon_idle_minutes` to 10; 0 clears one. Unlike `projects set`, `settings set` works while runs are unfinished, and
 a higher cap starts queued runs at once. `ork settings show global-cap` prints
 just the effective value (`2`), and `ork settings increase --global-cap 1` or
 `ork settings decrease --global-cap 1` steps an integer setting and prints the
@@ -1052,8 +1053,8 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 A paused frontier-primary run holds no slot, so other runs start while it waits
 for you. A paused local-primary run (the first implementer row of its admitted
 plan is `claude-local`, `codex-local` or `grok-local`) gives its slot in the
-shared local pool of two back while it is paused or waits for your approval, so
-a queued local run can start. It keeps its slot through cloud review and gate
+shared local pool (`local_slot_cap`, default 2) back while it is paused or
+waits for your approval, so a queued local run can start. It keeps its slot through cloud review and gate
 rounds and through fix rounds, and it takes no global or project slot
 (`docs/design.md:434-444`). Answering or retrying it takes a local slot again;
 with the pool full it waits for one, ahead of queued runs, and the same notice,

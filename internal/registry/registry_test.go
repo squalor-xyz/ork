@@ -473,6 +473,7 @@ func TestValidate(t *testing.T) {
 		{"duplicate name", `{"version":1,"projects":[{"name":"a","path":"/p"},{"name":"a","path":"/q"}]}`, "duplicate"},
 		{"relative path", `{"version":1,"projects":[{"name":"a","path":"p"}]}`, "absolute"},
 		{"negative cap", `{"version":1,"global_cap":-1,"projects":[]}`, "global_cap"},
+		{"negative local slot cap", `{"version":3,"local_slot_cap":-1,"projects":[]}`, "local_slot_cap must not be negative"},
 		{"unknown key", `{"version":1,"projects":[{"name":"a","path":"/p","bogus":1}]}`, "bogus"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

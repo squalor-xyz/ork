@@ -93,6 +93,7 @@ name that is already registered is never sent.
 {
   "version": 3,
   "global_cap": 2,
+  "local_slot_cap": 2,
   "daemon_idle_minutes": 10,
   "owner": "Jon Robbins",
   "file_answers": false,
@@ -402,7 +403,7 @@ Notes on the fields:
   also sets `adj`: `adj-init` enables it only after `adj init` succeeds,
   and `adj-off` disables it without changing adj's files. Both save under
   the registry and runs locks and refuse unfinished runs.
-  `global_cap`, `daemon_idle_minutes`,
+  `global_cap`, `local_slot_cap` (S2138; adj 1342), `daemon_idle_minutes`,
   `owner`, `file_answers`, `dashboard_artifact` (S1589) and `vendor_out_minutes` (S1533, adj 1043) are file-level and belong to `ork settings set`,
   below). The daemon validates
   each value, refuses while the project has unfinished runs, and saves under
@@ -451,12 +452,12 @@ Notes on the fields:
   the role's process temp directory (S271; slice runs use the short
   state-root path, S437, adj 491). `ref_bundle` (S1420, adj 1014) is replaced as a whole the same way: absolute clean paths of regular files with distinct base names, copied read-only (0444) under their base names into each run's refs dir when the run starts; *proposed:* a file that cannot be read then fails the launch. A started run does not copy it again and reads only its base names, for the Port modules not staged warning (S1221), so a call that sets it is allowed while runs are unfinished.
 - `ork settings set` (*proposed*, S174, owner decision 2026-10-29) writes the
-  file-level `global_cap` and `daemon_idle_minutes`; 0 clears one. Unlike
+  file-level `global_cap`, `local_slot_cap` and `daemon_idle_minutes`; 0 clears one. Unlike
   `projects set` it is not refused while runs are unfinished: the cap is read
   for every admission and the idle minutes each time the idle clock arms.
   Raising the cap starts queued runs that now fit; lowering it never stops a
   running one. `ork settings show` prints the stored and the effective values
-  (2 busy runs and 10 minutes when unset); `ork settings show KEY` prints one
+  (2 busy runs, 2 local rounds and 10 minutes when unset); `ork settings show KEY` prints one
   effective value, and `increase`/`decrease` step `global_cap` or
   `daemon_idle_minutes` through the same write (*proposed*, S1777). *Proposed (S314):* `--owner NAME`
   (empty clears it) and `--file-answers on|off` write `owner` and
@@ -1384,7 +1385,7 @@ the ledger run is absent from the active snapshot. In `ork status`,
 - **One directory per run,** so parallel runs never write the same file.
 - **Strict keys:** an unknown key in `projects.json` is an error naming it;
   new fields come with a version bump (`registry.unknown-keys`).
-- **Zero means unset:** `global_cap`, `daemon_idle_minutes`, `cap` and
+- **Zero means unset:** `global_cap`, `local_slot_cap`, `daemon_idle_minutes`, `cap` and
   `check_minutes` of 0 read as absent, and the default applies
   (`registry.zero-values`). `ork settings set` and `ork projects set` clear a
   value by writing 0, and ork does not write a zero value.

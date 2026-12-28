@@ -43,6 +43,10 @@ var globFlagRisks = map[string][]globFlagRisk{
 		{Flags: []string{"-w"}, Effect: "formats the file in place"},
 		{Flags: []string{"-cpuprofile"}, Effect: "writes a CPU profile to any path"},
 	},
+	"go": {
+		{Flags: []string{"-toolexec"}, Effect: "runs the named program on each tool invocation"},
+		{Flags: []string{"-exec"}, Effect: "runs the named program to execute the built binary"},
+	},
 	"diff": {
 		{Flags: []string{"--from-file", "--to-file"}, Effect: "compares against a named file, so it reads outside the grant's paths"},
 		{Flags: []string{"-X", "--exclude-from"}, Effect: "reads exclude patterns from a named file, so it reads outside the grant's paths"},

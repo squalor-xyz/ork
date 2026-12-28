@@ -20430,6 +20430,9 @@
 {"when": "2026-12-27T17:41:38Z", "item": "S2136", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-27T17:41:38Z", "item": "S2136", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-27T17:41:39Z", "item": "S2136", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-27T18:04:59Z", "item": "S2138", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-27T18:39:17Z", "item": "S2138", "action": "note", "from": "", "to": "", "note": "ork settings set --local-slot-cap N stores the local pool si", "by": "Jon Robbins"}
+{"when": "2026-12-27T18:39:18Z", "item": "S2138", "action": "status", "from": "started", "to": "done", "note": "ork settings set --local-slot-cap N stores the local pool size in the registry and the daemon admits N local rounds at once (raised values and queued rounds at once); unset or 0 keeps the default 2; a negative value is refused both by the daemon and when the registry loads; ork settings and ork help show the new key and the stored and effective value; a restarted daemon keeps the stored value.", "by": "Jon Robbins"}
 {"when": "2026-12-27T17:52:31Z", "item": "S2136", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-27T18:28:58Z", "item": "S2136", "action": "note", "from": "", "to": "", "note": "Each local round records its input, cached and output tokens", "by": "Jon Robbins"}
 {"when": "2026-12-27T18:28:58Z", "item": "S2136", "action": "status", "from": "started", "to": "done", "note": "Each local round records its input, cached and output tokens, time to first model output, output tokens per second and the local roles running when it started, and ork show RUN prints them on one local: line under the role.", "by": "Jon Robbins"}
@@ -20445,3 +20448,14 @@
 {"when": "2026-12-27T19:39:32Z", "item": "S2170", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-28T15:45:23Z", "item": "S2170", "action": "note", "from": "", "to": "", "note": "All five review findings on the Codex reviewer and gate brie", "by": "Jon Robbins"}
 {"when": "2026-12-28T15:45:23Z", "item": "S2170", "action": "status", "from": "started", "to": "done", "note": "All five review findings on the Codex reviewer and gate brief and docs are already fixed in the worktree and verified by the reviewer-start tests and the full suite, which shows the same one sandbox-environment failure as before (TestClaudeRoundEnvSetsTMPDIR).", "by": "Jon Robbins"}
+{"when": "2026-12-27T19:16:30Z", "item": "S1408", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-27T19:43:12Z", "item": "S1408", "action": "note", "from": "", "to": "", "note": "Read-only roles may run go list (plain or with a worktree-pi", "by": "Jon Robbins"}
+{"when": "2026-12-27T19:43:13Z", "item": "S1408", "action": "status", "from": "started", "to": "done", "note": "Read-only roles may run go list (plain or with a worktree-pinned go -C) and the five exact go env forms; go env -w, go env -u and other go env forms stay denied; the -toolexec and -exec risk of go list* is recorded in globFlagRisks and the LocalReadOnlyAllowlist comment (adj 1394).", "by": "Jon Robbins"}
+{"when": "2026-12-28T15:37:50Z", "item": "S2137", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T15:37:50Z", "item": "S2137", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T15:37:51Z", "item": "S2137", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T15:37:51Z", "item": "S2137", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T15:37:51Z", "item": "S2137", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-28T15:37:52Z", "item": "S2140", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-28T15:38:03Z", "item": "S1423", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T15:38:03Z", "item": "S1429", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of the landed S1452 (adj 1422)."}

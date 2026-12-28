@@ -279,10 +279,12 @@ func (d *Daemon) initRunManager() {
 				fmt.Fprintf(os.Stderr, "vendor marks: %v\n", err)
 			}
 		}
-		// The stored length of an automatic mark (S1533; adj 1043). A registry that
-		// cannot be read leaves the defaults.
+		// The stored length of an automatic mark (S1533; adj 1043) and the stored
+		// local pool size (S2138; adj 1342). A registry that cannot be read leaves
+		// the defaults.
 		if f, err := registry.Load(d.registryPath()); err == nil {
 			deps.Vendors.SetOutMinutes(f.VendorOutMinutes)
+			deps.Vendors.SetLocalCap(f.LocalSlotCap)
 		}
 	}
 	if deps.Inbox == nil && d.cfg.Paths.Dir != "" {
@@ -2384,7 +2386,7 @@ func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held
 		if held || d.runs.deps.Vendors.HasSlot("claude-local") {
 			return ""
 		}
-		return fmt.Sprintf("local pool cap %d", engine.LocalSlotCap)
+		return fmt.Sprintf("local pool cap %d", d.runs.deps.Vendors.LocalCap())
 	}
 	return d.blockedByLocked(f, rec.Project)
 }
@@ -2445,7 +2447,7 @@ func (d *Daemon) slotUseLocked(f *registry.File) SlotUse {
 		global = defaultGlobalCap
 	}
 	total, _ := d.frontierSlotsLocked("")
-	return SlotUse{CloudUsed: total, CloudCap: global, LocalUsed: d.runs.deps.Vendors.HeldLocal(), LocalCap: engine.LocalSlotCap}
+	return SlotUse{CloudUsed: total, CloudCap: global, LocalUsed: d.runs.deps.Vendors.HeldLocal(), LocalCap: d.runs.deps.Vendors.LocalCap()}
 }
 
 // chainHolds reports that a chain has started, has not been stopped, and
