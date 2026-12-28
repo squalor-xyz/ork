@@ -379,7 +379,7 @@ func TestBlockerTitlesAreReadOncePerDistinctBlocker(t *testing.T) {
 			}
 			d, _, p := runDaemon(t, nil, title, clitest.Route{Tool: "slicer", Args: []string{"deps"}, Prefix: true, Stdout: `{"blocked_by":["S9","S8"]}`})
 			for attempt := 0; attempt < 2; attempt++ {
-				err := d.blockedItems(context.Background(), p, []string{"S2", "S3", "S2"})
+				err := d.blockedItems(context.Background(), p, []RunParams{{Project: p.Name, Item: "S2"}, {Project: p.Name, Item: "S3"}, {Project: p.Name, Item: "S2"}})
 				if err == nil || ipc.ErrorOf(err).Code != CodeRefused {
 					t.Fatalf("error: %v", err)
 				}

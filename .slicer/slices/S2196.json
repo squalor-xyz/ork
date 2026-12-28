@@ -1,0 +1,39 @@
+{
+  "id": "S2196",
+  "title": "Name or skip an unreadable file inside a cited directory instead of pausing the round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261228-174559-bf401c99 for S1423 (discovered from S1423):\n\nName or skip an unreadable file inside a cited directory instead of pausing the round\nPLAUSIBLE, from reading the code. `copyCitedDir` returns the first read or walk error, so one unreadable file or subdirectory anywhere under a cited directory pauses the round for every vendor. On the base that directory was skipped. `readGrantPaths` (`internal/engine/citedpaths.go:360-366`) promises to refuse an unreadable grant at the answer, but for a directory it opens only the top level. The spec does not say what should happen, and a single unreadable cited file pauses the round today by design.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

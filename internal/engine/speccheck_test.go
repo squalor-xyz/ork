@@ -537,7 +537,7 @@ func TestSpecCheckMarksReadyAndQuestions(t *testing.T) {
 		t.Fatalf("%d role rounds, want 1", len(reqs))
 	}
 	req := reqs[0]
-	if req.Role != RoleSpecCheck || !req.ReadOnly || len(req.Allowlist) != 0 || req.Worktree != h.P {
+	if req.Role != RoleSpecCheck || !req.ReadOnly || !reflect.DeepEqual(req.Allowlist, SpecTrackerReads()) || req.Worktree != h.P {
 		t.Errorf("request: %+v", req)
 	}
 	for _, want := range []string{"Role: spec-check", "S10, S11", `"body":"eleven"`, `"id":"S11"`, "(ork saves your final message there; you cannot write it)"} {
@@ -1517,7 +1517,7 @@ func TestSpecFingerprintNoSpecIsASentinel(t *testing.T) {
 
 func TestSpecCheckIsAReadOnlyRole(t *testing.T) {
 	p, err := ResolvePermission(registry.Project{}, RoleSpecCheck)
-	if err != nil || !p.ReadOnly || len(p.Allow) != 0 {
+	if err != nil || !p.ReadOnly || !reflect.DeepEqual(p.Allow, SpecTrackerReads()) {
 		t.Fatalf("%+v %v", p, err)
 	}
 	_, err = ResolvePermission(registry.Project{Permissions: map[string]registry.Permission{RoleSpecCheck: {Allow: []string{"Bash(rm *)"}}}}, RoleSpecCheck)
@@ -2080,7 +2080,7 @@ func TestSpecCheckResumesTheSameSessionOnAShapeError(t *testing.T) {
 	if second.Resume != "sess-1" {
 		t.Errorf("the second round resumed %q, want sess-1", second.Resume)
 	}
-	if second.Role != RoleSpecCheck || !second.ReadOnly || len(second.Allowlist) != 0 || second.Worktree != h.P {
+	if second.Role != RoleSpecCheck || !second.ReadOnly || !reflect.DeepEqual(second.Allowlist, SpecTrackerReads()) || second.Worktree != h.P {
 		t.Errorf("resumed request: %+v", second)
 	}
 	if second.Vendor != first.Vendor || second.Model != first.Model || second.Effort != first.Effort {

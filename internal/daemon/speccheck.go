@@ -37,6 +37,8 @@ type SpecCheckParams struct {
 	Project string                                     `json:"project"`
 	Items   []string                                   `json:"items"`
 	Lineups map[string]map[string][]runrec.LineupEntry `json:"lineups,omitempty"`
+	// Slivers names the items to run as a chain of their slivers (S1475).
+	Slivers []string `json:"slivers,omitempty"`
 	// SpecAhead marks a spec-ahead call: it holds one global_cap slot while it
 	// runs and fails with CodeCapFull when the cap is full (S1780).
 	SpecAhead bool `json:"spec_ahead,omitempty"`
@@ -362,7 +364,11 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 	if err != nil {
 		return nil, err
 	}
-	if err := d.blockedItems(ctx, proj, items); err != nil {
+	blocked := make([]RunParams, 0, len(items))
+	for _, item := range items {
+		blocked = append(blocked, RunParams{Project: proj.Name, Item: item, Lineup: p.Lineups[item], Slivers: slices.Contains(p.Slivers, item)})
+	}
+	if err := d.blockedItems(ctx, proj, blocked); err != nil {
 		return nil, err
 	}
 	deps := d.runDeps(proj)

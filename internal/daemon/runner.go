@@ -86,6 +86,11 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 				}
 			}
 		}
+		// A spec check and a spec draft may run the slicer and adj reads in
+		// engine.SpecTrackerReads (S2176, launch.spec-role-tracker-reads).
+		if req.Role == engine.RoleSpecCheck || req.Role == engine.RoleSpecDraft {
+			allowlist = append(allowlist, engine.SpecTrackerReads()...)
+		}
 	}
 	// A UI pass on claude or claude-local may write its renders under its run
 	// temp dir (S369, S667, adj 372, 374 and 687, *proposed*). Plan mode cannot

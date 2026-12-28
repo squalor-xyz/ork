@@ -436,6 +436,10 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 				// A spec check may run git --version (S1133).
 				want += ",Bash(git --version)"
 			}
+			if role == engine.RoleSpecCheck || role == engine.RoleSpecDraft {
+				// A spec check and a spec draft may run the tracker reads (S2176).
+				want += "," + strings.Join(engine.SpecTrackerReads(), ",")
+			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
 					t.Errorf("read-only spec: allowlist %q, WriteDir %q; want %q and no write directory", s.Allowlist, s.WriteDir, want)
@@ -1594,7 +1598,7 @@ func TestClaudeProgressPermissionIsOneAbsoluteFile(t *testing.T) {
 
 // A claude-local UI pass also gets the write rule for its temp dir (S667).
 func TestClaudeReadOnlyRoleArguments(t *testing.T) {
-	for _, role := range []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleUI} {
+	for _, role := range []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleSpecDraft, engine.RoleUI} {
 		for _, vendor := range []string{"claude-local", "claude"} {
 			t.Run(role+"/"+vendor, func(t *testing.T) {
 				perm, err := engine.ResolvePermission(registry.Project{}, role)
@@ -1617,6 +1621,10 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 					if role == engine.RoleSpecCheck {
 						// A spec check may run git --version (S1133).
 						readOnly += ",Bash(git --version)"
+					}
+					if role == engine.RoleSpecCheck || role == engine.RoleSpecDraft {
+						// A spec check and a spec draft may run the tracker reads (S2176).
+						readOnly += "," + strings.Join(engine.SpecTrackerReads(), ",")
 					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}

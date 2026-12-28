@@ -1,0 +1,39 @@
+{
+  "id": "S2194",
+  "title": "Let a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261228-165052-f9ca50d1 for S1475 (discovered from S1475):\n\nLet a parent start its own sliver chain when the matrix, not an override, gives a local implementer whose vendor column is not Local\n`internal/daemon/runs.go:2139` looks only at the override lineup. CONFIRMED with a probe using the `refillLocalRoute` matrix row (agent `claude-local`, no vendor). `planRun` returned a chain of 2 slivers, but `blockedItems` refused with \"S1 waits on S1a ... S1b\". An autopilot pass sends no override, so on such a matrix it could carve and then be refused. This project's matrix marks every local row `Local`, so it is not affected. A fix means planning before the refusal and relaxing the call assertions of the tests listed above.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

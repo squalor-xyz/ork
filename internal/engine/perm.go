@@ -583,11 +583,42 @@ func readOnlyRole(role string) bool {
 	return role == RoleReviewer || role == RoleGate || role == RoleArchitect || role == RoleUI || role == RoleSpecCheck || role == RoleSpecDraft
 }
 
+// specTrackerReads are the slicer and adj commands a spec check and a spec
+// draft may run (launch.spec-role-tracker-reads, adj 1427). No listed form
+// writes. The adj help forms are exact entries, one per command that `adj -h`
+// lists, so no adj write matches (`adj decide 1 x --by Jon --why --help` stays
+// denied). An exact entry admits only that form.
+//
+// Residual risk: a trailing `*` admits every flag of its command. The flags
+// those commands print (--root, --json, --lean, --limit, --item, --action,
+// --by, --since, --until, -r, --recursive, --width, --max-attempts, --tree,
+// --size, --flag, --no-flag, --status, --tag, --ref, --key, --key-prefix,
+// --format, --max-bytes) only read. --root names another project, and -r
+// reads every project below the start directory.
+//
+// Left out: slicer next (its --render writes), slicer refs (its --fix writes)
+// and slicer config (it can set a key).
+var specTrackerReads = []string{
+	"Bash(slicer --help)", "Bash(slicer --version)", "Bash(slicer import --skeleton)", "Bash(adj --help)", "Bash(adj ai)", "Bash(adj inbox)",
+	"Bash(slicer status*)", "Bash(slicer stats*)", "Bash(slicer log*)", "Bash(slicer sections*)", "Bash(slicer next-id*)", "Bash(slicer plan-parallel*)",
+	"Bash(adj list*)", "Bash(adj context*)",
+	"Bash(adj init --help)", "Bash(adj ask --help)", "Bash(adj decide --help)", "Bash(adj reject --help)", "Bash(adj withdraw --help)",
+	"Bash(adj supersede --help)", "Bash(adj narrow --help)", "Bash(adj amend --help)", "Bash(adj show --help)", "Bash(adj list --help)",
+	"Bash(adj inbox --help)", "Bash(adj check --help)", "Bash(adj context --help)", "Bash(adj lint --help)", "Bash(adj renumber --help)",
+	"Bash(adj import-adr --help)", "Bash(adj repos --help)", "Bash(adj contract --help)", "Bash(adj version --help)", "Bash(adj ai --help)",
+}
+
+// SpecTrackerReads returns a copy of specTrackerReads (S2176).
+func SpecTrackerReads() []string {
+	return slices.Clone(specTrackerReads)
+}
+
 // ResolvePermission returns the permission of a role in a project. The
 // implementer gets the registry's permissions.implementer, else the built-in
 // default (an empty list counts as no entry). The reviewer, the gate, the
 // architect, the UI pass, the spec check and the spec draft are read-only; a registry entry that gives one of them an
-// allowlist is an error.
+// allowlist is an error. The spec check and the spec draft also get the
+// tracker reads in Allow (S2176, specTrackerReads).
 func ResolvePermission(p registry.Project, role string) (Permission, error) {
 	if role == RolePart {
 		// A part has the implementer's permission, less the slicer writes.
@@ -607,7 +638,11 @@ func ResolvePermission(p registry.Project, role string) (Permission, error) {
 		if has && entry.Preset != "" && entry.Preset != presetReadOnly {
 			return Permission{}, fmt.Errorf("role %s: unknown permission preset %q", role, entry.Preset)
 		}
-		return Permission{ReadOnly: true}, nil
+		perm := Permission{ReadOnly: true}
+		if role == RoleSpecCheck || role == RoleSpecDraft {
+			perm.Allow = slices.Clone(specTrackerReads)
+		}
+		return perm, nil
 	case role == RoleImplementer:
 		if has && entry.Preset != "" {
 			if entry.Preset != presetReadOnly {
