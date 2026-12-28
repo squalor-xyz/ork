@@ -1,0 +1,39 @@
+{
+  "id": "S2176",
+  "title": "Let spec-check and spec-draft roles run the slicer and adj commands that only read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec roles get `LocalReadOnlyAllowlist`, a hand-kept list that leaves out several commands that only read. Each missing one has become its own slice: S1849, S1969, S1976, S2008. On 2026-12-28 a carve was lost because it tried `slicer import --skeleton`. The owner approved the read-only `slicer` and `adj` commands for these roles on 2026-12-28 (`launch.spec-role-tracker-reads`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go`: the new list and `ResolvePermission`.\n- `internal/engine/perm_test.go`\n- `docs/design.md`: the spec role permission paragraph."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecRolesGetTheTrackerReads` in `internal/engine/perm_test.go`: for the spec check and the spec draft, `ResolvePermission` admits each command of the list in Implement step 1. For the reviewer, the gate, the architect and the UI pass, the list is unchanged. For every role, `slicer set S1 --size S`, `slicer import x.md`, `slicer next --render`, `slicer config`, `adj decide 1 x` and `adj inbox -i` stay denied."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/perm.go`, add `specTrackerReads`, with a doc comment that says each entry only reads and names `launch.spec-role-tracker-reads`:\n   - exact entries: `slicer --help`, `slicer --version`, `slicer import --skeleton`, `adj --help`, `adj ai`, `adj inbox`;\n   - entries with a trailing `*`: `slicer status`, `slicer stats`, `slicer log`, `slicer sections`, `slicer next-id`, `slicer plan-parallel`, `adj list`, `adj context`;\n   - `adj * --help`, in the form of the existing `slicer * --help` entry.\n2. In `ResolvePermission`, append the list for `RoleSpecCheck` and `RoleSpecDraft` only. The carve runs as the spec check, so it gets the list too.\n3. Leave out `slicer next` (its `--render` writes), `slicer refs` (its `--fix` writes) and `slicer config` (it can set a key).\n4. In `docs/design.md`, extend the existing paragraph on the spec roles' permission. Mark it *proposed* with this slice's id.\n5. Record a changelog entry with `slicer changelog add`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a spec check, a carve and a spec draft can run the listed slicer and adj commands, which only read; no role gains a command that writes; the other read-only roles keep their list.\n\n- `go test ./internal/engine -run TestSpecRolesGetTheTrackerReads -v` prints `--- PASS: TestSpecRolesGetTheTrackerReads`\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit."
+    }
+  ],
+  "notes": []
+}

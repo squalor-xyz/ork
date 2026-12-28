@@ -20462,3 +20462,5 @@
 {"when": "2026-12-28T15:49:20Z", "item": "S2174", "action": "add", "from": "", "to": "open", "note": "Accept a finished, valid carve, spec-check or spec-draft report when a command was denied"}
 {"when": "2026-12-28T15:49:20Z", "item": "S2175", "action": "add", "from": "", "to": "open", "note": "File decided tool feedback in the background, so ork status does not wait for it"}
 {"when": "2026-12-28T15:52:01Z", "item": "S2174", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T15:53:21Z", "item": "S2176", "action": "add", "from": "", "to": "open", "note": "Let spec-check and spec-draft roles run the slicer and adj commands that only read"}
+{"when": "2026-12-28T15:53:21Z", "item": "S2177", "action": "add", "from": "", "to": "open", "note": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty"}
