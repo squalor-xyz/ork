@@ -2437,19 +2437,26 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     row in Needs you like any other; no UI changes. A target without adj, or a
     key adj already holds, asks nothing and leaves `file_error` (it names the
     existing record); this never stops the run.
-  - **Filing on a decision** (*proposed*, S388). The daemon's fetcher wrapper,
-    on each fetched `decided` part, takes the records whose key starts with
-    `tool-feedback.` and whose decision is `file`, and that it has not handled
+  - **Filing on a decision** (*proposed*, S388; S2175 runs it in the background).
+    The daemon's fetcher wrapper, on each fetched `decided` part, starts a
+    background job for the project. The job takes the records whose key starts
+    with `tool-feedback.` and whose decision is `file`, and that it has not handled
     since it started, and publishes each in that project (S2098): the title is
     the `Proposal:` line, the key `tool-feedback-SLUG-HASH`, and `--discovered-from`
     the first ref when there is one. It goes through `engine.PublishFeedback`, so
     it adds the item and its Why in a temporary worktree of the upstream main and
     pushes one commit, as an accept does (`internal/engine/toolfeedback.go`,
     `FileDecidedToolFeedback`; `internal/daemon/toolfeedback.go`,
-    `fileDecidedToolFeedback`). `drop` publishes nothing. A restart sees the
-    record again and publishes nothing new, as the key already names its item. A
-    failed publish, such as a dirty or unready checkout or a failed push, is printed
-    and tried again on the next fetch. The TUI and `ork
+    `startToolFeedbackFiling` and `fileDecidedToolFeedback`). The fetch does not
+    wait for the job, so `ork status` does not either. A fetch that finds a job
+    running for the project starts none, and the next fetch tries again. `drop`
+    publishes nothing. A restart sees the record again and publishes nothing new,
+    as the key already names its item. A failed publish, such as a failed push, is
+    printed and tried again on the next fetch. A checkout that cannot take a write
+    (uncommitted changes, not on main, no upstream, a failed fetch, or local commits
+    the upstream lacks) ends the job at its first record, with one line, because
+    every later record would fail the same way. The daemon's stop cancels the job
+    and waits for it. The TUI and `ork
     adj answer` refresh the decided part after they decide; the relay-session
     orchestrator's direct `adj decide` (`--by` the owner, `--why` citing the
     session) is seen on the next scheduled refresh. ork itself never runs `adj
@@ -2458,8 +2465,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   - **Stage each entry of slicer's feedback log** (*proposed*, S726; adj 778
     `feedback.triage-state`, 779 `feedback.log-scope`, 780
     `feedback.log-triage`; S2098 stages the entries instead of asking them). In
-    the same decided-part wrapper, after the filing
-    above, the daemon reads the log of the registered project that the slug
+    the same background job of the decided part (S2175), after the filing above,
+    the daemon reads the log of the registered project that the slug
     `slicer` names, when it has adj, with `slicer feedback --json --lean`
     (`internal/daemon/feedbacklog.go`, `askSlicerFeedbackLog`); it never reads
     the log file, and other projects' logs are not read (slicer only). An
@@ -2473,7 +2480,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     no record holds (`internal/engine/toolfeedback.go`, `StageFeedbackLog`). An
     open, decided or closed adj record holds the key, and such an entry is not
     staged; its result names the record. Two entries with the same key in one
-    pass are staged once, and a mutex makes overlapping fetches one pass at a
+    pass are staged once, and a mutex makes overlapping passes run one at a
     time. A failed read is printed and the next fetch tries again. Staging asks
     adj nothing and decides nothing. ork never decides these records.
 

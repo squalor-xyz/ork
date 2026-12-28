@@ -84,29 +84,42 @@ func publishGit(ctx context.Context, d Deps, dir string, network bool, args ...s
 	return strings.TrimSpace(string(res.Stdout)), err
 }
 
+// ErrNotReady is the cause of each refusal of publishReady: the main checkout of a
+// project cannot take a write until its owner settles it (S2175). The refusals keep
+// their messages.
+var ErrNotReady = errors.New("the main checkout cannot take a write")
+
+// notReady is a refusal of publishReady. It shows its own message and matches
+// ErrNotReady, and it keeps the error it wraps.
+type notReady struct{ err error }
+
+func (e notReady) Error() string        { return e.err.Error() }
+func (e notReady) Unwrap() error        { return e.err }
+func (e notReady) Is(target error) bool { return target == ErrNotReady }
+
 // publishReady returns the reason the main checkout of p cannot take a write, or
 // nil. It fetches the upstream, so the check is against what is there now.
 func publishReady(ctx context.Context, d Deps, p registry.Project) error {
 	if out, err := publishGit(ctx, d, p.Path, false, "status", "--porcelain"); err != nil {
-		return err
+		return notReady{err}
 	} else if out != "" {
-		return fmt.Errorf("the main checkout of %s has uncommitted changes; commit or settle them, then accept again", p.Name)
+		return notReady{fmt.Errorf("the main checkout of %s has uncommitted changes; commit or settle them, then accept again", p.Name)}
 	}
 	if branch, err := publishGit(ctx, d, p.Path, false, "symbolic-ref", "--short", "HEAD"); err != nil || branch != filingBaseBranch {
-		return fmt.Errorf("the main checkout of %s is not on %s; check it out, then accept again", p.Name, filingBaseBranch)
+		return notReady{fmt.Errorf("the main checkout of %s is not on %s; check it out, then accept again", p.Name, filingBaseBranch)}
 	}
 	if _, err := publishGit(ctx, d, p.Path, false, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"); err != nil {
-		return fmt.Errorf("%s has no upstream; set one, then accept again", filingBaseBranch)
+		return notReady{fmt.Errorf("%s has no upstream; set one, then accept again", filingBaseBranch)}
 	}
 	if _, err := publishGit(ctx, d, p.Path, true, "fetch"); err != nil {
-		return fmt.Errorf("fetch in %s: %w", p.Name, err)
+		return notReady{fmt.Errorf("fetch in %s: %w", p.Name, err)}
 	}
 	ahead, err := publishGit(ctx, d, p.Path, false, "rev-list", "--count", "@{u}..HEAD")
 	if err != nil {
-		return err
+		return notReady{err}
 	}
 	if ahead != "0" {
-		return fmt.Errorf("the local %s of %s has %s commits its upstream lacks; push or reset them, then accept again", filingBaseBranch, p.Name, ahead)
+		return notReady{fmt.Errorf("the local %s of %s has %s commits its upstream lacks; push or reset them, then accept again", filingBaseBranch, p.Name, ahead)}
 	}
 	return nil
 }

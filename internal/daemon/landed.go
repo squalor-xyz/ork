@@ -63,13 +63,14 @@ func (f landingFetcher) Fetch(ctx context.Context, p registry.Project, part sour
 		}
 	case source.Decided:
 		// A decided tool feedback question is filed once, whoever decided it
-		// (S388, *proposed*).
-		if records, ok := v.([]adjcli.Record); ok {
-			f.d.fileDecidedToolFeedback(ctx, p, records)
+		// (S388, *proposed*). The filing and the slicer feedback log pass (S726,
+		// *proposed*; adj 778, 780) run in a background job, so this fetch, and
+		// ork status that waits for it, does not (S2175).
+		var records []adjcli.Record
+		if r, ok := v.([]adjcli.Record); ok {
+			records = r
 		}
-		// An entry of slicer's feedback log that adj does not hold is asked
-		// once (S726, *proposed*; adj 778, 780).
-		f.d.askSlicerFeedbackLog(ctx, p)
+		f.d.startToolFeedbackFiling(p, records)
 	}
 	return v, err
 }

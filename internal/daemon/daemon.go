@@ -217,6 +217,12 @@ func (d *Daemon) Run(ctx context.Context) error {
 		cancel()
 		<-autoDone
 	}()
+	// The tool feedback filing jobs (S2175) end before the runs close, as the
+	// autopilot pass does. The cancel stops a job in a slicer call at once.
+	defer func() {
+		cancel()
+		d.joinToolFeedbackFiling()
+	}()
 	idle := &idleTimer{
 		clock:       d.cfg.Clock,
 		timeout:     d.idleTimeout,
