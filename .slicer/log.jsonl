@@ -20464,3 +20464,21 @@
 {"when": "2026-12-28T15:52:01Z", "item": "S2174", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-28T15:53:21Z", "item": "S2176", "action": "add", "from": "", "to": "open", "note": "Let spec-check and spec-draft roles run the slicer and adj commands that only read"}
 {"when": "2026-12-28T15:53:21Z", "item": "S2177", "action": "add", "from": "", "to": "open", "note": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty"}
+{"when": "2026-12-28T16:01:34Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:01:35Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:01:35Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:01:36Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:01:36Z", "item": "S1424", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:01:37Z", "item": "S1424", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:03:38Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:03:39Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:03:39Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:03:40Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:03:40Z", "item": "S1428", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:03:41Z", "item": "S1428", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-28T16:05:52Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-28T16:05:52Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-28T16:05:53Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-28T16:05:53Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-28T16:05:54Z", "item": "S1438", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-28T16:05:55Z", "item": "S1438", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
