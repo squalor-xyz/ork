@@ -43,6 +43,9 @@ type CarveConfig struct {
 	Item    string
 	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
 	Dir     string               // the caller owns it
+	// Findings are the spec check's findings on the item, which the carve brief
+	// names so that the slivers cover them (S2187).
+	Findings []string
 }
 
 var errCarveStatusChanged = errors.New("the main checkout changed during the carve")
@@ -109,7 +112,7 @@ entries:
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: "[" + strings.TrimSpace(string(raw)) + "]", EnvLines: cfg.Project.EnvironmentLines,
-			Carve:      true,
+			Carve: true, Findings: cfg.Findings,
 			CitedPaths: cited, CitedCopies: copies,
 		})
 		if err != nil {

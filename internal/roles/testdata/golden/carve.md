@@ -53,6 +53,10 @@ brief and this prompt disagree, the brief wins; say so in your report.
    Check for the last sliver. Do not add scope and do not review code quality.
 4. Make as few slivers as the files allow. A slice whose work cannot be cut so that
    every sliver has one or two files is one you cannot carve.
+5. Your brief may name the findings the spec check raised on this slice, under
+   `## Spec check findings`. A finding that corrects the spec wins over the spec text.
+   Each finding goes into the sliver it affects. When a finding needs no sliver, say
+   why in your report, in prose outside the sliver blocks.
 
 ## Report
 

@@ -887,7 +887,7 @@ slice.
       (`spec.answer` takes the lineup for that). The carve runs the spec check
       row (r16, its fallbacks too) once, read-only,
       under the spec check's lock and fingerprint, with ork's own carve prompt
-      (`internal/roles/prompts/carve.md`) in place of the spec check's. The role
+      (`internal/roles/prompts/carve.md`) in place of the spec check's. *Proposed (S2187):* the carve also gets the findings the check raised on the spec, under a `## Spec check findings` heading, and its prompt says a finding that corrects the spec wins over the spec text. The findings are saved with the owner answers until the run starts or the spec changes, so a carve that failed and runs again still has them. The role
       writes a `## Slivers` report: one `### N. Title` block for each sliver, in
       run order, with its `Effort:` (1 or 2; none means 1), `Files:` (one or two),
       `Failing tests:` and `Check:`.

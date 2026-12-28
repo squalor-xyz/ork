@@ -186,6 +186,39 @@ func TestRunCarveIsOneReadOnlyPassOfTheSpecCheckRow(t *testing.T) {
 	}
 }
 
+// The spec check's findings on the slice reach the carve brief under their own
+// heading; a carve with none has no such heading (S2187).
+func TestRunCarveBriefNamesTheSpecCheckFindings(t *testing.T) {
+	const first, second = "commit the promoted files when the draft ends early", "do not let a skipped pick use up a project's turn"
+	h := specHarnessStatusReads(t, nil, "")
+	h.runner.script = carveScript(carveReport)
+	cfg := carveConfig(h, t)
+	cfg.Findings = []string{first, second}
+	if _, err := RunCarve(context.Background(), h.deps, cfg); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 {
+		t.Fatalf("%d rounds, want 1", len(reqs))
+	}
+	// The prompt itself names the heading inside backticks, so the heading is
+	// matched as a line of the brief.
+	const heading = "\n## Spec check findings\n"
+	for _, want := range []string{heading, first, second} {
+		if !strings.Contains(reqs[0].Brief, want) {
+			t.Errorf("the carve brief lacks %q", want)
+		}
+	}
+	h = specHarnessStatusReads(t, nil, "")
+	h.runner.script = carveScript(carveReport)
+	if _, err := RunCarve(context.Background(), h.deps, carveConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	if reqs := h.runner.requests(); len(reqs) != 1 || strings.Contains(reqs[0].Brief, heading) {
+		t.Errorf("a carve with no findings names a findings section")
+	}
+}
+
 func TestRunCarveRefusesARoleThatChangedTheTree(t *testing.T) {
 	h := specHarnessStatusReads(t, nil, "", " M edited.go\n")
 	h.runner.script = carveScript(carveReport)

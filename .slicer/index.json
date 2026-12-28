@@ -71547,7 +71547,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c5a2dd60-592a-4406-b354-eed9be6281f3",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T20:49:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -71575,7 +71590,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "139bed4a-75a2-439d-a6e1-d2450161ebcb",
+          "kind": "",
+          "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-28T20:51:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -99853,10 +99883,25 @@
       "id": "S2187",
       "title": "Give the carve role the spec check's findings, so the slivers cover them",
       "short_title": "Carve sees the spec check's findings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "66cb57d4-f87a-44cd-ae26-47c4ac12a0c3",
+          "kind": "",
+          "text": "**2026-12-28** — The spec check's findings now survive an owner answer whose carve fails: they are saved with the answers, so the next check's carve still gets them, and a reused adj decision keeps them too; the targeted tests pass and the full suite has one failure, TestClaudeRoundEnvSetsTMPDIR, which depends on the ork launch environment.",
+          "created_at": "2026-12-28T20:41:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -99874,7 +99919,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
