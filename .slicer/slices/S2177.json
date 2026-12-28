@@ -1,0 +1,39 @@
+{
+  "id": "S2177",
+  "title": "Spec draft proposes the slice's size and effort, and ork sets them when they are empty",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The matrix picks an implementer by size and effort. The local rows r40 and r52 need size S and effort 1 or 2. On 2026-12-28, 412 of 428 open slices had no size and 363 had no effort, because nothing sets them when a slice is drafted. So every autopilot run after the matrix change of 2026-12-27 (adj 1405) went to a cloud row."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specdraft.go`: `SpecDraft`, `ParseSpecDraft` and `specDraftFormat`.\n- `internal/engine/specdraft_test.go`\n- `internal/roles/prompts/spec-draft.md`: the report format and one rule.\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/daemon/specdraft.go`: the apply of a draft.\n- `internal/daemon/specahead_test.go`\n- `internal/slicercli/write.go`: one write that sets size and effort.\n- `docs/design.md`: the spec draft paragraph."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestParseSpecDraftReadsSizeAndEffort` in `internal/engine/specdraft_test.go`: a `## Estimate` block with `Size: M` and `Effort: 2` gives those values. No block gives empty values and no error. A size other than S, M or L, or an effort other than 1, 2 or 3, is a shape problem.\n- `TestSpecAheadSetsAnEmptySizeAndEffort` in `internal/daemon/specahead_test.go`: a drafted slice with no size and no effort gets both through one `slicer set`. A slice that has a size keeps it and gets only the effort. A slice that has both gets no `slicer set`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add `Size string` and `Effort int` to `SpecDraft`. `ParseSpecDraft` reads them from an optional `## Estimate` block with one `Size:` and one `Effort:` line. Add the block to `specDraftFormat`.\n2. In the prompt, ask for the block and define the values: size S is one behavior in a few files that one role finishes in one round, M is several behaviors or packages, L needs a design first; effort 1 is mechanical, 2 needs normal judgment, 3 is hard to get right. Say to judge from the drafted Files and Failing tests. Rewrite the golden with `go test ./internal/roles -update` and review the diff.\n3. In the daemon, after the sections of a draft are applied, set the proposed size and effort only where the slice's field is empty. A value that a person set is never changed. Use one `slicer set ID --size S --effort N --render --json --lean` call, with only the flags that apply.\n4. The set is committed with the drafted slice files by the same code that commits those.\n5. In `docs/design.md`, extend the existing spec draft paragraph. Mark it *proposed* with this slice's id.\n6. Record a changelog entry with `slicer changelog add`.\n\nNot in this slice: estimating slices that already have a spec; the local-fit rule in `internal/daemon/localfit.go`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a slice that autopilot drafts ends with a size and an effort; a value set by a person is never overwritten; a draft without the estimate still applies.\n\n- `go test ./internal/engine -run TestParseSpecDraftReadsSizeAndEffort -v` prints `--- PASS: TestParseSpecDraftReadsSizeAndEffort`\n- `go test ./internal/daemon -run TestSpecAheadSetsAnEmptySizeAndEffort -v` prints `--- PASS: TestSpecAheadSetsAnEmptySizeAndEffort`\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit."
+    }
+  ],
+  "notes": []
+}
