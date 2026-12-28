@@ -20732,3 +20732,6 @@
 {"when": "2026-12-28T23:13:26Z", "item": "S2205", "action": "add", "from": "", "to": "open", "note": "Keep `pass in progress` on a project between its refill and the shared spec-ahead step"}
 {"when": "2026-12-28T23:13:27Z", "item": "S2205", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-28T23:13:28Z", "item": "S2205", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-28T23:15:47Z", "item": "S2206", "action": "add", "from": "", "to": "open", "note": "ork spec draft run by hand gives the drafter the decided draft questions of the slice, as an autopilot redraft does"}
+{"when": "2026-12-28T23:15:47Z", "item": "S2206", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-28T23:15:47Z", "item": "S2206", "action": "edit", "from": "", "to": "", "note": "Why"}
