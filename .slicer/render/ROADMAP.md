@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2173 items · — 431 · done 1180 · retired 562
+2173 items · — 430 · done 1180 · retired 563
 
 ## v1.6
 
@@ -193,7 +193,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 139 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | — |
 | 140 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
 | 141 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
-| 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  |  | — |
+| 142 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  | Duplicate of the landed S1452 (adj 1422). | retired |
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  |  | — |
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
@@ -621,10 +621,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 567 | [S2134](slices/S2134.md) | check a spec's Removed phrases against the diff's docs and code before review and list the hits in the brief |  | - |  | discovered from S2098 | — |
 | 568 | [S2135](slices/S2135.md) | compare the exact reply strings an Implement step lists in backticks with the string literals in the changed cli files and flag the mismatches |  | - |  | discovered from S2098 | — |
 | 569 | [S2136](slices/S2136.md) | Log per local round: prompt, cached and output tokens, time to first event, output tok/s and local roles running at the time; show in ork show | M | - |  |  | done |
-| 570 | [S2137](slices/S2137.md) | Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude | S | - |  |  | — |
+| 570 | [S2137](slices/S2137.md) | Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude | S | 2 |  |  | — |
 | 571 | [S2138](slices/S2138.md) | Make the local slot cap a daemon setting, default 2 | S | - |  |  | — |
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
-| 573 | S2140 | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | - |  |  | — |
+| 573 | S2140 | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | — |
 | 574 | S2141 | Replay a fixed local eval set against a chosen local row and print a comparison table | M | - |  |  | — |
 | 575 | S2142 | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |
