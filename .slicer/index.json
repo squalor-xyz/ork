@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2211,
+  "next_id": 2212,
   "preamble": "",
   "passes": [
     {
@@ -97031,7 +97031,7 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S2098"
+        "S2211"
       ],
       "note_records": [],
       "claim": null,
@@ -101037,6 +101037,34 @@
         "reason": "",
         "importance": 3,
         "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2211",
+      "title": "Local size trial: a counted project setting gives the next N slices of a size to the local implementer whole, without carving, and reports the results beside haiku's",
+      "short_title": "Counted local size trial",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2100",
+        "parent": "",
+        "cites": [],
+        "key": "local-size-trial-2026-12-29",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 2,
         "attempts": 0
       }

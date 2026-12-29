@@ -20803,3 +20803,7 @@
 {"when": "2026-12-29T15:05:38Z", "item": "S1471", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T15:05:38Z", "item": "S1471", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-29T15:05:39Z", "item": "S1471", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T15:17:07Z", "item": "S2211", "action": "add", "from": "", "to": "open", "note": "Local size trial: a counted project setting gives the next N slices of a size to the local implementer whole, without carving, and reports the results beside haiku's"}
+{"when": "2026-12-29T15:17:07Z", "item": "S2211", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T15:17:07Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T15:17:07Z", "item": "S2100", "action": "set", "from": "", "to": "", "note": "depends_on S2098→S2211"}
