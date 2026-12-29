@@ -72016,7 +72016,7 @@
       "id": "S1462",
       "title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
       "short_title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72061,6 +72061,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "77b83462-b26c-4d34-8102-478ac7b9b754",
+          "kind": "",
+          "text": "**2026-12-29** — Spec check now flags missing docs/guide.md and docs/design.md for new CLI render fixtures, with updated section text, design doc, tests and changelog entry.",
+          "created_at": "2026-12-29T16:59:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -72080,7 +72094,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

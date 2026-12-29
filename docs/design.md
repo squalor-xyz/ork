@@ -3463,6 +3463,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
     is advisory.
 
+    (S1621, S1462, *proposed*): when a slice's Implement names a new CLI
+    render fixture, the spec check brief lists it under
+    `## New CLI render fixtures` with a line for the table file
+    `internal/engine/clifixtures.go` when Files lacks it, and a line naming
+    each of `docs/guide.md` and `docs/design.md` that is present in the
+    checkout and that Files lacks, since `TestRenderFixtureDocsListEveryFixture`
+    needs the fixture in each document's `-render-fixture` list
+    (`internal/engine/clifixturefiles.go`, `cliFixtureFindings`). The list is
+    advisory.
+
     (S1318, *proposed*): when a slice's `Removed phrases:` line names a phrase,
     the slice's Files lists a path under `internal/cli/` but not
     `internal/cli/render_test.go`, and that file holds the phrase (ignoring
