@@ -20873,3 +20873,5 @@
 {"when": "2026-12-29T17:09:54Z", "item": "S1471", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "note", "from": "", "to": "", "note": "Added calls: line in Implement now limits reply-sequence com", "by": "Jon Robbins"}
 {"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "status", "from": "started", "to": "done", "note": "Added calls: line in Implement now limits reply-sequence commands; declared spans skip go test/vet and -update skips, none yields no commands, unbackticked non-none lines fall back to all spans.", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:26:24Z", "item": "S1478", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the render flag on notes, S1812 and S2077 (adj 1462)"}
+{"when": "2026-12-29T17:26:25Z", "item": "S1479", "action": "retire", "from": "open", "to": "retired", "note": "Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464)"}

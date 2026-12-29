@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2214 items · — 416 · done 1221 · retired 577
+2214 items · — 414 · done 1221 · retired 579
 
 ## v1.6
 
@@ -230,8 +230,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 176 | [S1475](slices/S1475.md) | Bug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch. | S | 2 |  |  | done |
 | 177 | [S1476](slices/S1476.md) | Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files. | S | 1 |  |  | — |
 | 178 | [S1477](slices/S1477.md) | Local-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree. | S | 1 |  |  | — |
-| 179 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  |  | — |
-| 180 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  |  | — |
+| 179 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  | Covered by the render flag on notes, S1812 and S2077 (adj 1462) | retired |
+| 180 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  | Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464) | retired |
 | 181 | [S1480](slices/S1480.md) | run the checks on a trial merge of the current main before asking the owner to approve |  | - |  |  | — |
 | 182 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  |  | — |
 | 183 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
