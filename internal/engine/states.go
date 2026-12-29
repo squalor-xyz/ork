@@ -1538,13 +1538,14 @@ func (e *Engine) review(ctx context.Context) error {
 		}
 		// A diff that changes only internal/engine files and docs (brief or prompt
 		// text) changes no screen, so no UI round runs (S987, adj 921). A diff
-		// that cannot be read keeps the UI round.
+		// with no file outside the tracking paths also runs no UI pass (S1450,
+		// adj 1438). A diff that cannot be read keeps the UI round.
 		var mergeBase string
 		var paths []string
 		var pathsErr error
 		if ui {
 			mergeBase, paths, pathsErr = e.branchChange(ctx, rec)
-			if pathsErr == nil && engineOnlyDiff(paths) {
+			if pathsErr == nil && (engineOnlyDiff(paths) || emptyRound(paths)) {
 				ui = false
 			}
 		}

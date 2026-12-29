@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2208,
+  "next_id": 2210,
   "preamble": "",
   "passes": [
     {
@@ -71431,7 +71431,7 @@
       "id": "S1450",
       "title": "before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty",
       "short_title": "before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71441,6 +71441,20 @@
           "text": "**2026-12-28** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-28T21:30:50Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b41781e6-88e2-4757-bc50-faba49e10a76",
+          "kind": "",
+          "text": "**2026-12-29** — UI pass skipped when branch diff contains only tracking paths; reviewer and gate still run.",
+          "created_at": "2026-12-29T13:55:28Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71467,7 +71481,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -98254,7 +98268,7 @@
       "title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
       "short_title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -98311,7 +98325,7 @@
       "title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
       "short_title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -98368,7 +98382,7 @@
       "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "short_title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -100838,6 +100852,77 @@
         "urgency": 3,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S2208",
+      "title": "CI failed: CI on 16e06d8",
+      "short_title": "CI failed: CI on 16e06d8",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "67e31fbe-e997-47e1-afa3-565108340b94",
+          "kind": "",
+          "text": "**2026-12-29** — CI run https://github.com/squalor-xyz/ork/actions/runs/52532000336 failed on 16e06d8885696aa3a244675bf0088f1925cc2157.\n\n```\nxpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9979072Z start queued runs: registry /tmp/TestQueuedRunStartsWithCachedRegistryglobal3417997594/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9980883Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryglobal3417997594/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9982746Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryglobal3417997594/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9984473Z start queued runs: registry /tmp/TestQueuedRunStartsWithCachedRegistryglobal3417997594/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9986429Z relay report p: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9987654Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9988998Z relay report p: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9990558Z start queued runs: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9992120Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9993321Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9994700Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9996249Z relay report p: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9998038Z relay report p: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:41.9999827Z start queued runs: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0001848Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0003602Z handoff: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0005471Z start queued runs: registry /tmp/TestQueuedRunStartsWithCachedRegistryproject2747425893/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0007211Z relay report p: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0009036Z handoff: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0010976Z relay report p: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0012871Z start queued runs: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0014574Z handoff: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0016225Z handoff: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0017890Z start queued runs: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0019444Z start queued runs: registry /tmp/TestQueuedRunUsesLatestJobEndRegistry152447744/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0020549Z start queued runs: registry /tmp/TestQueuedRunWaitsForFirstGoodRegistryRead1793851733/001/projects.json: unexpected end of JSON input (registry)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0021885Z reconcile recover: kill process group 987654: kill refused\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0022434Z run recover: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0023007Z relay report removed: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0023472Z run recover: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0023920Z reconcile failed: kill process group 987654: kill refused\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0024586Z run failed: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0025090Z run queued: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0025813Z relay report removed: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0026408Z run missing: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0026883Z reconcile failed: kill process group 987654: first kill failure\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0027516Z run missing-a: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0028248Z run missing-b: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0028957Z run missing: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0029586Z run missing: project \"removed\" is not registered\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0031379Z spec draft: release the question of S1: record the question of S1: rename /tmp/TestSpecAheadAskedFileWriteFailuresan_answer_that_cannot_releas469874506/002/state/.auto-asked.json-2070718264 /tmp/TestSpecAheadAskedFileWriteFailuresan_answer_that_cannot_releas469874506/002/state/auto-asked.json: file exists\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0033386Z autopilot: spec-ahead commit of S1 skipped: the main checkout is on other, not the base branch main\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0034657Z autopilot: spec-ahead commit of S1 skipped: slicer render: /tmp/TestSpecAheadGoesOnWhenTheDraftCommitFails449459136/003/slicer render --json --root /tmp/TestSpecAheadGoesOnWhenTheDraftCommitFails449459136/002/p: exit 1: render broke\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0036361Z autopilot: spec-ahead commit of S2 skipped: slicer render: /tmp/TestSpecAheadGoesOnWhenTheDraftCommitFails449459136/003/slicer render --json --root /tmp/TestSpecAheadGoesOnWhenTheDraftCommitFails449459136/002/p: exit 1: render broke\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0038294Z autopilot: spec-ahead commit of S1 failed: git commit: git -C /tmp/TestSpecAheadGoesOnWhenTheCommitIsRefused1121552441/002/p commit -m Tracking edits on main after spec-ahead of S1 -- :(literal).slicer/render/slices/S1.md :(literal).slicer/slices/S1.json: exit 1; ork staged .slicer/render/slices/S1.md, .slicer/slices/S1.json\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0040488Z autopilot: spec-ahead commit of S2 failed: git commit: git -C /tmp/TestSpecAheadGoesOnWhenTheCommitIsRefused1121552441/002/p commit -m Tracking edits on main after spec-ahead of S2 -- :(literal).slicer/render/slices/S2.md :(literal).slicer/slices/S2.json: exit 1; ork staged .slicer/render/slices/S2.md, .slicer/slices/S2.json\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0044210Z relay report q burndown: /tmp/TestDaemonReportProjectsWriteIndependently2166453234/003/slicer log --action status --action add --action retire --since 2026-12-15T13:40:00Z --limit 100000 --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p-q: exit 97: clitest: no route for slicer log --action status --action add --action retire --since 2026-12-15T13:40:00Z --limit 100000 --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p-q\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0047659Z relay report q spec checks: /tmp/TestDaemonReportProjectsWriteIndependently2166453234/003/slicer relay-run list --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p-q: exit 97: clitest: no route for slicer relay-run list --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p-q\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0051228Z relay report p burndown: /tmp/TestDaemonReportProjectsWriteIndependently2166453234/003/slicer log --action status --action add --action retire --since 2026-12-15T13:40:00Z --limit 100000 --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p: exit 97: clitest: no route for slicer log --action status --action add --action retire --since 2026-12-15T13:40:00Z --limit 100000 --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0055474Z relay report p spec checks: /tmp/TestDaemonReportProjectsWriteIndependently2166453234/003/slicer relay-run list --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p: exit 97: clitest: no route for slicer relay-run list --json --lean --root /tmp/TestDaemonReportProjectsWriteIndependently2166453234/001/p\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0057422Z tool feedback p adj #20: the main checkout of p has uncommitted changes; commit or settle them, then accept again\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0058788Z tool feedback p adj #20: slicer add: /tmp/TestFeedbackFilingEndsWhenTheDaemonStops3925979983/004/slicer add Show the run id --discovered-from S04 --key tool-feedback-ork-1a2b3c4d --render --json --lean --root /tmp/ork962589481/state/publish/6b842361da3c/worktree: context canceled\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0060328Z vendor marks: read the vendor marks: open /tmp/TestOwnerVendorMarkThatCannotBeStoredIsRefused4237820718/001/state/vendors-out.json: not a directory\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0061404Z autopilot retried runs: open /tmp/TestOwnerVendorMarkThatCannotBeStoredIsRefused4237820718/001/state/auto-retried.json: not a directory\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0062666Z autopilot redrafted questions: open /tmp/TestOwnerVendorMarkThatCannotBeStoredIsRefused4237820718/001/state/auto-redrafted.json: not a directory\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0063998Z autopilot unfiled questions: open /tmp/TestOwnerVendorMarkThatCannotBeStoredIsRefused4237820718/001/state/auto-asked.json: not a directory\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0065173Z autopilot questions: open /tmp/TestOwnerVendorMarkThatCannotBeStoredIsRefused4237820718/001/state/auto-questions.json: not a directory\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0066695Z vendor marks: read the vendor marks in /tmp/TestDaemonStartsWithNoMarksFromACorruptStore374970103/001/state/vendors-out.json: invalid character 'b' looking for beginning of object key string\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0069265Z ork: /tmp/TestWakeFileLaterCarriesThePullWarning1924040576/002/p: pull before filing: git -C /tmp/TestWakeFileLaterCarriesThePullWarning1924040576/002/p pull --ff-only: exit 128: From /tmp/TestWakeFileLaterCarriesThePullWarning1924040576/004/origin bbf58ae..d284bc2 main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0072116Z run status: run record /tmp/TestProjectWakeFileLaterKeepsTheListingError380583624/002/runs/r-bad/run.json: unexpected end of JSON input\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0073337Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0073878Z FAIL\tgithub.com/squalor-xyz/ork/internal/daemon\t236.598s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:40:42.0074628Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t6.291s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4806989Z ok  \tgithub.com/squalor-xyz/ork/internal/engine\t533.597s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4808008Z ok  \tgithub.com/squalor-xyz/ork/internal/feedbackinbox\t1.069s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4808768Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.036s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4809407Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.799s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4810074Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4810840Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4811574Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.146s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4812365Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.121s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4812896Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t9.097s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4813578Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.124s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4814218Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.538s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4814818Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t1.950s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4815542Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t2.600s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4816092Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t1.543s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4816714Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t125.298s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4817255Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.4817847Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-29T13:45:49.5709756Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-29T13:46:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-52532000336",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2209",
+      "title": "Allow a claude-local role to pipe `go test` and `go vet` into a bounded filter without an owner question",
+      "short_title": "Local roles: allow go test piped to tail",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "local-go-test-pipe",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],
