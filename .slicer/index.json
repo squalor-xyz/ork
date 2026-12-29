@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2216,
+  "next_id": 2217,
   "preamble": "",
   "passes": [
     {
@@ -101415,6 +101415,34 @@
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1436",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2216",
+      "title": "Keep-both merge must not stage a Go file that no longer parses",
+      "short_title": "Keep-both merge must not stage a Go file that no longer parses",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2211",
         "parent": "",
         "cites": [],
         "key": "",
