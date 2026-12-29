@@ -20904,3 +20904,8 @@
 {"when": "2026-12-29T19:28:10Z", "item": "S2216", "action": "add", "from": "", "to": "open", "note": "Keep-both merge must not stage a Go file that no longer parses"}
 {"when": "2026-12-29T19:28:10Z", "item": "S2216", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-29T19:28:11Z", "item": "S2216", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T19:28:58Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T19:28:58Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T19:28:59Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T19:28:59Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T19:29:01Z", "item": "S2215", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
