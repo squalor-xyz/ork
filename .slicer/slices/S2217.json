@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: no test in `internal/daemon` runs `git update-ref MERGE_HEAD`, and the package passes when the caller's `XDG_CONFIG_HOME` names a directory whose `ork/projects.json` is not a valid registry.\n- `go test ./internal/daemon -run 'TestMatrixSyncSkipsABusyOrUnfitCheckout|TestOwnerVendorMarksSurviveADaemonRestart' -count=1`\n- `go test ./internal/daemon`\n- `go vet ./...`\n- `gofmt -l .`"
+      "body": "- Acceptance: the merge-in-progress case writes the MERGE_HEAD file itself and no longer asks git to update that ref, and the package passes when the caller's XDG_CONFIG_HOME names a directory whose ork/projects.json is not a valid registry.\n- `go test ./internal/daemon -run 'TestMatrixSyncSkipsABusyOrUnfitCheckout|TestOwnerVendorMarksSurviveADaemonRestart' -count=1`\n- `go test ./internal/daemon`\n- `go vet ./...`\n- `gofmt -l .`"
     },
     {
       "heading": "Git",
