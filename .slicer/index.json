@@ -73281,7 +73281,7 @@
       "id": "S1491",
       "title": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied",
       "short_title": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -73291,6 +73291,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T19:49:22Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8f1af20d-921d-4c3b-9eb3-4823423cddd7",
+          "kind": "",
+          "text": "**2026-12-29** — Read-only briefs now tell roles to single-quote search text that holds a backtick, with the reason double quotes are denied.",
+          "created_at": "2026-12-29T21:25:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -73317,7 +73331,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

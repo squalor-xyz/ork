@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2220 items · — 405 · done 1232 · retired 583
+2220 items · — 404 · done 1233 · retired 583
 
 ## v1.6
 
@@ -237,7 +237,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 183 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 184 | [S1485](slices/S1485.md) | keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief |  | - |  | Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467) | retired |
 | 185 | [S1490](slices/S1490.md) | allow go mod download and go mod tidy in the profile for slices that add dependencies |  | - |  |  | — |
-| 186 | [S1491](slices/S1491.md) | let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied | S | 1 |  | discovered from S1487 | — |
+| 186 | [S1491](slices/S1491.md) | let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied | S | 1 |  | discovered from S1487 | done |
 | 187 | [S1493](slices/S1493.md) | Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 188 | [S1494](slices/S1494.md) | in the "Proposed text cites decided" check, ignore a record cited only inside a double-quoted example introduced by "such as" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1219 | retired |
 | 189 | [S1495](slices/S1495.md) | Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first. |  | - |  | Duplicate of S1492 (adj 1469) | retired |
