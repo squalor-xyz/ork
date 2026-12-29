@@ -11,6 +11,7 @@ bell                  on
 auto_land             on
 auto                  off
 auto_answer           off
+auto_answer_routine   off
 cap                   unset
 check_command         dotnet test
 round_check_command   unset

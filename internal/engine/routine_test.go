@@ -4,11 +4,14 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -243,6 +246,304 @@ func TestRoutineQueuedQuestionAnsweredByOrk(t *testing.T) {
 			if q.AnsweredBy != runrec.AnsweredByOrk || q.Answer != "1 - stdlib" {
 				t.Errorf("queued routine question: %+v, want ork's answer 1 - stdlib", q)
 			}
+		}
+	}
+}
+
+// S2142 (adj 1410, 1451, 1456, 1460): the project's auto_answer_routine setting
+// lets ork answer a question that a role marks routine, when the decision key is
+// not in a major area; a keyed answer is filed in adj as ork's own.
+
+// routineKey is the decision key of the keyed routine questions below.
+const routineKey = "wire.old-field"
+
+// autoRoutineOn turns on the routine setting of a project that does not use adj.
+var autoRoutineOn = func(o *harnessOpts) {
+	o.project = func(p *registry.Project) { p.AutoAnswerRoutine = true }
+}
+
+// routineAdjRoutes answers the adj calls of a keyed routine answer in the main
+// checkout P. The key is found in state: "not found", "decided", "open" or
+// "closed"; "failed" makes its check fail. ask files record 7, and decide succeeds.
+func routineAdjRoutes(state string) func(P, W string) []clitest.Route {
+	return func(P, W string) []clitest.Route {
+		routes := []clitest.Route{{Tool: "adj", Args: []string{"contract", "--json", "--root", P}, Stdout: `{"contract":"adj-json v1","version":1}`}}
+		if state == "failed" {
+			return append(routes, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Exit: 1, Stderr: "adj: no store"})
+		}
+		found := `{}`
+		if state != "not found" {
+			found = fmt.Sprintf(`{%q:[{"id":7,"key":%q}]}`, state, routineKey)
+		}
+		return append(routes,
+			clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: found},
+			clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "7\n"},
+			clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true})
+	}
+}
+
+// routineHarness is a harness whose project has the routine setting, and uses adj
+// when adj is set. Its adj fake answers as routineAdjRoutes says for state.
+func routineHarness(t *testing.T, adj bool, state string) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.AutoAnswerRoutine = true; p.Adj = adj }
+		o.routesFor = routineAdjRoutes(state)
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	return h
+}
+
+// routineAdjWrites lists the ask and decide calls the adj fake saw.
+func routineAdjWrites(h *harness) [][]string {
+	var out [][]string
+	for _, c := range h.fake.CallsTo("adj") {
+		if c.Args[0] == "ask" || c.Args[0] == "decide" {
+			out = append(out, c.Args)
+		}
+	}
+	return out
+}
+
+// routineArg is the value that follows flag in args, or empty.
+func routineArg(args []string, flag string) string {
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] == flag {
+			return args[i+1]
+		}
+	}
+	return ""
+}
+
+// routineMarked is the block tail of a marked question with a decision key.
+func routineMarked(key string) string {
+	if key == "" {
+		return "\nRoutine: yes"
+	}
+	return "\nRoutine: yes\nDecision key: " + key
+}
+
+// A marked question is answered by ork whatever option it recommends, and a keyed
+// one whose key is not major too: as a pause, and as a finding that a change
+// answer sends to a fix round.
+func TestRoutineSettingAnswersChangeAndKeyedQuestions(t *testing.T) {
+	t.Run("pause, change recommendation", func(t *testing.T) {
+		h := newHarness(t, autoRoutineOn)
+		h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineChange, routineMarked(""))))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		checkRoutineAnswer(t, h, rec)
+	})
+	t.Run("pause, non-major key", func(t *testing.T) {
+		h := routineHarness(t, true, "not found")
+		h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineOptions, routineMarked(routineKey))))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		checkRoutineAnswer(t, h, rec)
+	})
+	t.Run("finding, change recommendation", func(t *testing.T) {
+		h := newHarness(t, autoRoutineOn)
+		reviewerSays(h, review(ownerFindingBlock("owner", routineChange, routineMarked("")), "nothing", "nothing", "nothing"))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 1 {
+			t.Fatalf("findings %+v", rec.Findings)
+		}
+		if f := rec.Findings[0]; f.Answer != routineAnswer || f.AnsweredBy != runrec.AnsweredByOrk || f.FixRound == 0 {
+			t.Errorf("finding %+v, want ork's change answer with a fix round", f)
+		}
+		if !slices.Contains(h.runner.roles(), "implementer-2") {
+			t.Errorf("role rounds %v, want a fix round", h.runner.roles())
+		}
+	})
+	t.Run("finding, non-major key", func(t *testing.T) {
+		h := routineHarness(t, true, "not found")
+		reviewerSays(h, review(ownerFindingBlock("owner", routineOptions, routineMarked(routineKey)), "nothing", "nothing", "nothing"))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 1 {
+			t.Fatalf("findings %+v", rec.Findings)
+		}
+		if f := rec.Findings[0]; f.Answer != routineAnswer || f.AnsweredBy != runrec.AnsweredByOrk || f.FixRound != 0 {
+			t.Errorf("finding %+v, want ork's keep answer and no fix round", f)
+		}
+	})
+}
+
+// A keyed routine answer is asked and decided in adj as ork's own, with the
+// standing delegation in its rationale. A keyless answer writes nothing to adj.
+func TestRoutineKeyedAnswerFiledInAdj(t *testing.T) {
+	checkDecision := func(t *testing.T, h *harness) {
+		t.Helper()
+		writes := routineAdjWrites(h)
+		if len(writes) != 2 || writes[0][0] != "ask" || writes[1][0] != "decide" {
+			t.Fatalf("adj writes %q, want one ask then one decide", writes)
+		}
+		if got := routineArg(writes[0], "--key"); got != routineKey {
+			t.Errorf("ask key %q, want %q", got, routineKey)
+		}
+		decide := writes[1]
+		if decide[1] != "7" || routineArg(decide, "--text") != routineAnswer || routineArg(decide, "--by") != "ork-autopilot" {
+			t.Errorf("decide %q, want record 7 answered %q by ork-autopilot", decide, routineAnswer)
+		}
+		if why := routineArg(decide, "--why"); !strings.Contains(why, "standing delegation") || !strings.Contains(why, "Drop the wire field?") {
+			t.Errorf("rationale %q, want the delegation and the question's title", why)
+		}
+	}
+	t.Run("pause", func(t *testing.T) {
+		h := routineHarness(t, true, "not found")
+		h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineOptions, routineMarked(routineKey))))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		checkRoutineAnswer(t, h, rec)
+		checkDecision(t, h)
+	})
+	t.Run("finding", func(t *testing.T) {
+		h := routineHarness(t, true, "not found")
+		reviewerSays(h, review(ownerFindingBlock("owner", routineOptions, routineMarked(routineKey)), "nothing", "nothing", "nothing"))
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		checkDecision(t, h)
+	})
+	t.Run("keyless", func(t *testing.T) {
+		h := routineHarness(t, true, "not found")
+		h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineOptions, routineMarked(""))))
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		checkRoutineAnswer(t, h, rec)
+		if writes := routineAdjWrites(h); len(writes) != 0 {
+			t.Errorf("a keyless answer wrote to adj: %q", writes)
+		}
+	})
+}
+
+// S2142 (adj 1456): ork reads the key's state once and acts on that read. adj may
+// report a record between the read and the answer, and ork then files nothing
+// further: it asks and decides its own record, never the one it did not file.
+func TestRoutineKeyedAnswerActsOnOneKeyRead(t *testing.T) {
+	for _, later := range []string{"decided", "open"} {
+		t.Run(later, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.project = func(p *registry.Project) { p.AutoAnswerRoutine = true; p.Adj = true }
+				o.routesFor = func(P, W string) []clitest.Route {
+					return []clitest.Route{
+						{Tool: "adj", Args: []string{"contract", "--json", "--root", P}, Stdout: `{"contract":"adj-json v1","version":1}`},
+						{Tool: "adj", Args: []string{"check"}, Prefix: true, Seq: []clitest.Reply{
+							{Stdout: `{}`},
+							{Stdout: fmt.Sprintf(`{%q:[{"id":9,"key":%q}]}`, later, routineKey)},
+						}},
+						{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "7\n"},
+						{Tool: "adj", Args: []string{"decide"}, Prefix: true},
+					}
+				}
+			})
+			h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+			h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineOptions, routineMarked(routineKey))))
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			writes := routineAdjWrites(h)
+			if len(writes) != 2 || writes[0][0] != "ask" || writes[1][0] != "decide" || writes[1][1] != "7" {
+				t.Fatalf("adj writes %q, want an ask, then a decide of record 7", writes)
+			}
+		})
+	}
+}
+
+// Each of these stays with the owner, as a pause and as a finding: no mark, a key
+// in a major area, a key adj holds as decided, open or closed, a keyed question
+// with no adj, one with file_answers off, and one whose adj check fails. ork files
+// nothing in adj, and the question no longer counts as routine.
+// ork:passes-on-base (it asserts that nothing is answered, which holds before the routine code exists).
+func TestRoutineSettingLeavesQuestionToOwner(t *testing.T) {
+	type leave struct {
+		name, key, state string
+		mark, adj, files bool
+	}
+	cases := []leave{
+		{name: "no mark", key: routineKey, state: "not found", adj: true, files: true},
+		{name: "decided", key: routineKey, state: "decided", mark: true, adj: true, files: true},
+		{name: "open", key: routineKey, state: "open", mark: true, adj: true, files: true},
+		{name: "closed", key: routineKey, state: "closed", mark: true, adj: true, files: true},
+		{name: "no adj", key: routineKey, state: "not found", mark: true, files: true},
+		{name: "file_answers off", key: routineKey, state: "not found", mark: true, adj: true},
+		{name: "failed adj call", key: routineKey, state: "failed", mark: true, adj: true, files: true},
+	}
+	for _, area := range []string{"stack", "release", "scope", "boundary", "vendor", "launch"} {
+		cases = append(cases, leave{name: "major " + area, key: area + ".field", state: "not found", mark: true, adj: true, files: true})
+	}
+	for _, c := range cases {
+		build := func() *harness {
+			h := routineHarness(t, c.adj, c.state)
+			if !c.files {
+				h.deps.FileAnswers = func() bool { return false }
+			}
+			return h
+		}
+		tail := ""
+		if c.mark {
+			tail = routineMarked(c.key)
+		} else {
+			tail = "\nDecision key: " + c.key
+		}
+		t.Run(c.name+", pause", func(t *testing.T) {
+			h := build()
+			h.runner.script = reviewerAsksOnce(ownerNeeded(ownerQuestion(routineOptions, tail)))
+			rec := requireState(t, h.start(), runrec.StatePaused)
+			if rec.Questions[0].Answer != "" || rec.Questions[0].AnsweredBy != "" {
+				t.Errorf("answered: %+v", rec.Questions[0])
+			}
+			if writes := routineAdjWrites(h); len(writes) != 0 {
+				t.Errorf("adj writes %q, want none", writes)
+			}
+			if RoutineQuestion(h.cfg.Project, rec) {
+				t.Errorf("the paused question still counts as routine")
+			}
+		})
+		t.Run(c.name+", finding", func(t *testing.T) {
+			h := build()
+			reviewerSays(h, review(ownerFindingBlock("owner", routineOptions, tail), "nothing", "nothing", "nothing"))
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if len(rec.Findings) != 1 || rec.Findings[0].Answer != "" || rec.Findings[0].AnsweredBy != "" {
+				t.Errorf("findings %+v", rec.Findings)
+			}
+			if writes := routineAdjWrites(h); len(writes) != 0 {
+				t.Errorf("adj writes %q, want none", writes)
+			}
+		})
+	}
+}
+
+// A draft's questions are routine only when every one is marked, and no key is in
+// a major area, no adj check note stands, and the text has a question block. The
+// decision text gives each question's key, or its number, with the recommendation.
+func TestRoutineDraftNeedsEveryQuestionRoutine(t *testing.T) {
+	const good = "Question: Which store?\nOptions:\n1. file: one file\n2. memory: in RAM\nRecommend: 2 - nothing reads it\nRoutine: yes\nDecision key: cache.store\n\n" +
+		"Question: Which flag?\nOptions:\n1. short: -x\n2. long: --extra\nRecommend: 2 - spelled out\nRoutine: yes\n"
+	routine, ok := RoutineDraft(good)
+	if !ok || routine != "cache.store: 2 - memory\n#2: 2 - long" {
+		t.Fatalf("all marked: %q, %v; want one line per question", routine, ok)
+	}
+	for name, text := range map[string]string{
+		"an unmarked question":                       strings.Replace(good, "Recommend: 2 - spelled out\nRoutine: yes\n", "Recommend: 2 - spelled out\n", 1),
+		"a major key":                                strings.Replace(good, "cache.store", "vendor.store", 1),
+		"an adj check note":                          strings.Replace(good, "Decision key: cache.store\n", "Decision key: cache.store\nadj check cache.store: decided as adj 3.\n", 1),
+		"no Question: block":                         "Some prose with no question.\n",
+		"a key above the first question":             "Decision key: stack.store\n" + good,
+		"an adj check note above the first question": "adj check cache.store: decided as adj 3.\n" + good,
+	} {
+		if got, ok := RoutineDraft(text); ok {
+			t.Errorf("%s: routine %q, want not routine", name, got)
+		}
+	}
+}
+
+// The Routine questions section is in a run's brief, and in the spec draft's brief,
+// only when the project's routine setting is on.
+func TestRoutineSettingBriefSection(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		h := newHarness(t, func(o *harnessOpts) {
+			o.project = func(p *registry.Project) { p.AutoAnswerRoutine = on }
+		})
+		h.start()
+		if got := strings.Contains(h.runner.requests()[0].Brief, "## Routine questions"); got != on {
+			t.Errorf("setting %v: run brief has the section %v", on, got)
+		}
+		draft := draftBriefSections(SpecDraftConfig{Project: registry.Project{AutoAnswerRoutine: on}, Item: "S04"})
+		found := slices.ContainsFunc(draft, func(s BriefSection) bool { return s.Title == "Routine questions" })
+		if found != on {
+			t.Errorf("setting %v: spec draft brief has the section %v", on, found)
 		}
 	}
 }

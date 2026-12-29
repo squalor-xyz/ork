@@ -637,6 +637,9 @@ func specDraftDenialNudge(denials []runrec.DeniedCommand, item string) string {
 // context and decision as adj holds them.
 func draftBriefSections(cfg SpecDraftConfig) []BriefSection {
 	sections := []BriefSection{{Title: "Spec draft", Body: "Draft the spec sections of " + cfg.Item + ". Report one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order. The slice may have no sections yet: draft them from its title. The project checkout is your working directory; you may not change it."}}
+	if cfg.Project.AutoAnswerRoutine { // S2142; adj 1410
+		sections = append(sections, routineSection())
+	}
 	if len(cfg.Decided) > 0 {
 		var b strings.Builder
 		b.WriteString("The owner decided these questions of an earlier draft. The decisions are settled: write every section to follow them, cite the adj number where a choice depends on one, and do not ask them again.\n")

@@ -20864,3 +20864,6 @@
 {"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "set", "from": "", "to": "", "note": "effort -→3"}
 {"when": "2026-12-29T16:24:39Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:37:47Z", "item": "S2142", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:46:44Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "S2142 fix round 1 applied: the key is read once in fileRouti", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:46:45Z", "item": "S2142", "action": "status", "from": "started", "to": "done", "note": "S2142 fix round 1 applied: the key is read once in fileRoutineAnswer, RoutineDraft refuses a key or adj check note above the first Question block, and the docs and help text match the shipped behaviour; all 11 named Check tests and go vet pass, and the full suite passes except TestClaudeRoundEnvSetsTMPDIR, which is outside this diff.", "by": "Jon Robbins"}

@@ -151,14 +151,18 @@ change the contract by itself.
 - `adj decide` runs only on an explicit owner action, as the owner, for
   example when the owner answers a question inside a slice
   (`owner.questions`) or confirms an open record with `ork adj answer`.
-  The latter always prompts and has no `--yes`. No role and no automatic
-  step triggers it. ork never rejects, supersedes or withdraws a record.
+  The latter always prompts and has no `--yes`. No role triggers it. The one
+  automatic exception is the project setting `auto_answer_routine` (S2142, adj
+  1410): ork then decides a question that a role marks `Routine: yes` and whose
+  key is outside the major areas, and a spec draft whose questions are all
+  routine, as `ork-autopilot` under the owner's standing delegation. ork never
+  rejects, supersedes or withdraws a record.
   *Proposed* exception (S388, adj 416 `feedback.who-answers`): a
   `tool-feedback.*` question may also be decided by the relay-session
   orchestrator as the owner's delegate, with `--by` the owner and a `--why`
-  that cites the session. It is the delegate's own `adj decide`; still no role
-  and no automatic ork step runs `adj decide`, and ork only reads the decision
-  and files the slice.
+  that cites the session. It is the delegate's own `adj decide`; apart from the
+  `auto_answer_routine` exception above, no role and no automatic ork step runs
+  `adj decide`, and ork only reads the decision and files the slice.
 - Slice result commits go on slice branches, only after the owner approves
   the slice (`git.commit`).
   In handoff mode, landing also commits the `.slicer` change on the base

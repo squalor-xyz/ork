@@ -1351,6 +1351,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.DirtyPaths = uncommittedPaths(status)
 		}
 	}
+	// S2142; adj 1410: with the routine setting, the role may mark its questions routine.
+	if e.proj.AutoAnswerRoutine {
+		in.Sections = append(in.Sections, routineSection())
+	}
 	brief, err := BuildBrief(in)
 	if err != nil {
 		return fail("brief", err)

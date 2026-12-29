@@ -98529,7 +98529,7 @@
       "id": "S2142",
       "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "short_title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -98574,6 +98574,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "28330483-c517-41eb-8ed8-2c0768ec8a0c",
+          "kind": "",
+          "text": "**2026-12-29** — S2142 fix round 1 applied: the key is read once in fileRoutineAnswer, RoutineDraft refuses a key or adj check note above the first Question block, and the docs and help text match the shipped behaviour; all 11 named Check tests and go vet pass, and the full suite passes except TestClaudeRoundEnvSetsTMPDIR, which is outside this diff.",
+          "created_at": "2026-12-29T17:46:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -98593,7 +98607,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

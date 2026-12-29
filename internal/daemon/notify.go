@@ -52,7 +52,7 @@ func notifyEvent(rec runrec.Record) string {
 
 func (n *notifier) changed(run *runrec.Run, before, after runrec.Record) {
 	event := notifyEvent(after)
-	if event == "" || event == notifyEvent(before) {
+	if event == "" || (event == notifyEvent(before) && !routineDeclined(before, after)) {
 		return
 	}
 	// adj 359: claim each occurrence, using its transition clock rather than
@@ -88,6 +88,15 @@ func (n *notifier) changed(run *runrec.Run, before, after runrec.Record) {
 		}
 		n.sendRun(run, after, proj, event, key)
 	}()
+}
+
+// routineDeclined reports whether after is the paused question of before, still
+// unanswered, whose routine mark ork has just cleared because it left the question
+// to the owner (S2142). That clearing is a change of the same event, so the notice
+// it earns is sent here.
+func routineDeclined(before, after runrec.Record) bool {
+	b, a := before.Pending, after.Pending
+	return b != nil && a != nil && b.Ask != nil && a.Ask != nil && b.Ask.Routine && !a.Ask.Routine && a.Answer == ""
 }
 
 // pendingQuestion sends the question notice of a paused run of an autopilot

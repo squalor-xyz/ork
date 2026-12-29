@@ -2302,6 +2302,40 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 	}
 }
 
+// S2142 (adj 1410): --auto-answer-routine on and off save the project's setting,
+// and projects show prints it; any other value is a usage error that never reaches
+// the daemon.
+func TestProjectsSetStoresAutoAnswerRoutine(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	for _, value := range []string{"on", "off"} {
+		code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-answer-routine", value)
+		if code != 0 || stdout != "updated p: auto_answer_routine="+value+"\n" {
+			t.Fatalf("%s: exit %d\nstdout: %q\nstderr: %q", value, code, stdout, stderr)
+		}
+		if saved, _ := registry.Load(w.regPath); saved.Projects[0].AutoAnswerRoutine != (value == "on") {
+			t.Fatalf("saved after %s: %+v", value, saved.Projects[0])
+		}
+		_, shown, _ := run(t, w.app, "projects", "show", "p")
+		row := ""
+		for _, line := range strings.Split(shown, "\n") {
+			if f := strings.Fields(line); len(f) == 2 && f[0] == "auto_answer_routine" {
+				row = f[1]
+			}
+		}
+		if row != value {
+			t.Fatalf("projects show has auto_answer_routine %q after %s:\n%s", row, value, shown)
+		}
+	}
+	starts := w.starts.Load()
+	code, _, stderr := run(t, w.app, "projects", "set", "p", "--auto-answer-routine", "maybe")
+	if code != 2 || !strings.Contains(stderr, `projects set: --auto-answer-routine takes on or off, got "maybe"`) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if w.starts.Load() != starts {
+		t.Fatal("a usage error started the daemon")
+	}
+}
+
 // S1899: --auto-answer on and off save the project's setting; any other value is
 // a usage error that never reaches the daemon.
 func TestProjectsSetStoresAutoAnswer(t *testing.T) {
