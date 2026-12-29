@@ -101417,7 +101417,7 @@
       "id": "S2215",
       "title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
       "short_title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -101427,6 +101427,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T19:29:00Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e5bc9c5b-1986-46a7-9a9d-12c914eae15c",
+          "kind": "",
+          "text": "**2026-12-29** — worktreeTree now preserves the original index mtime on its copy, so a same-size edit in the index mtime tick is seen; new deterministic test passes and the affected package is green.",
+          "created_at": "2026-12-29T19:56:04Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -101453,7 +101467,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
