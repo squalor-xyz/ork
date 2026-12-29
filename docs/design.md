@@ -1148,8 +1148,11 @@ slice.
     rule u10). On any other slice no UI round runs. Nor does one run on a
     slice whose diff, the run's tracking paths aside, changes only files
     under `internal/engine` and docs other than `docs/tui.md` and the web `docs/dashboard.md` (brief or
-    prompt text; S987, adj 921); a diff that cannot be read keeps the UI
-    pass. The UI pass is read-only with the fingerprint applied, gives no
+    prompt text; S987, adj 921), and no UI pass runs when no file outside
+    `.slicer/`, `decisions/` and `landed-changed/` changed, as after a refuted
+    claim or on a tracking-only slice; the reviewer still runs (S1450, adj
+    1438); a diff that cannot be read keeps the UI pass. The UI pass is
+    read-only with the fingerprint applied, gives no
     verdict, and reports sections (A) to (D) like the reviewer. It runs
     once, with the first review.
     The findings of the two reports go to one fix round. A sibling owner

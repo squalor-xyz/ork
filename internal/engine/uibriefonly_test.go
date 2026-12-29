@@ -4,8 +4,10 @@ package engine
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -35,6 +37,26 @@ func TestEngineOnlyDiff(t *testing.T) {
 				t.Fatalf("engineOnlyDiff(%q) = %v, want %v", tc.paths, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestUIPassSkippedOnTrackingOnlyDiff(t *testing.T) {
+	flagged := strings.Replace(uiSliceJSON(tuiFiles), `"status":"started"`, `"status":"started","fields":{"flags":["tracking-only"]}`, 1)
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRouteExact(W, "base", ".slicer/index.json", "decisions/0001-x.md", "landed-changed/S04.md"),
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: flagged},
+			}
+		}
+	})
+	h.cfg.Lineup[RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	want := []string{"implementer-1", "reviewer-1", "gate-1"}
+	if got := h.runner.roles(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles %v, want %v", got, want)
 	}
 }
 
