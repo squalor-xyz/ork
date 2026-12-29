@@ -20892,3 +20892,12 @@
 {"when": "2026-12-29T18:03:16Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-29T18:03:16Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T18:03:17Z", "item": "S2213", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T18:16:55Z", "item": "S2212", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:03:16Z", "item": "S2212", "action": "note", "from": "", "to": "", "note": "Round 2 fix applied — the third-daemon \"no pass at once\" che", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:03:16Z", "item": "S2212", "action": "status", "from": "started", "to": "done", "note": "Round 2 fix applied — the third-daemon \"no pass at once\" check now compares the whole AutoProject, so a wrong immediate pass fails; mutation verified red, product restored and green.", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:09:30Z", "item": "S1483", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed by S1941 (adj 1466)"}
+{"when": "2026-12-29T19:09:30Z", "item": "S1485", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467)"}
+{"when": "2026-12-29T19:11:26Z", "item": "S2215", "action": "add", "from": "", "to": "open", "note": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed"}
+{"when": "2026-12-29T19:11:35Z", "item": "S2215", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→1"}
+{"when": "2026-12-29T19:11:44Z", "item": "S2215", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T19:11:45Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Why"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2215,
+  "next_id": 2216,
   "preamble": "",
   "passes": [
     {
@@ -72913,7 +72913,7 @@
       "id": "S1483",
       "title": "ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.",
       "short_title": "ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72930,7 +72930,7 @@
         "key": "tool-feedback-ork-50732fea",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Already fixed by S1941 (adj 1466)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -72969,7 +72969,7 @@
       "id": "S1485",
       "title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
       "short_title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72986,7 +72986,7 @@
         "key": "tool-feedback-ork-110f6ffb",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -101275,7 +101275,7 @@
       "id": "S2212",
       "title": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass",
       "short_title": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -101285,6 +101285,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T18:01:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3ef79ca2-8f59-492e-895e-acf1da49921c",
+          "kind": "",
+          "text": "**2026-12-29** — Round 2 fix applied — the third-daemon \"no pass at once\" check now compares the whole AutoProject, so a wrong immediate pass fails; mutation verified red, product restored and green.",
+          "created_at": "2026-12-29T19:03:16Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -101311,7 +101325,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -101381,6 +101395,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2215",
+      "title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
+      "short_title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1436",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }

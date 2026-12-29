@@ -1769,7 +1769,10 @@ off PROJECT` takes it off (adj 1069, adj 1070); it is off by default.
 *Proposed (S1594):* every 10 minutes the daemon runs the wake steps for each
 project on the list, as `ork wait --wake` does: it commits tracking files,
 pushes and files later findings only where the project's `wake_commit`, `push`
-and `file_later` settings say so. Then it saves the session handoff. The daemon
+and `file_later` settings say so. Then it saves the session handoff. A daemon
+restart does not reset the 10-minute wait, a due pass starts when the daemon is
+up, and `ork auto status` keeps only the time of each project's last pass
+across a restart (adj 1461). The daemon
 does not idle-exit while a project is on the list, but nothing starts it again
 after a stop: the next `ork` command does. `ork auto status [--json]` shows
 each project's switch, its last pass (time in UTC, tracking and push states,
