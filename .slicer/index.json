@@ -98382,7 +98382,7 @@
       "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "short_title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {

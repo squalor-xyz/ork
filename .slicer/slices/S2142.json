@@ -1,0 +1,39 @@
+{
+  "id": "S2142",
+  "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "**2026-12-20** — Jon 2026-12-20 chat ('Yes'): spec-draft and run questions sat 9 h unanswered because only the outer session answers them by hand. Standing delegation: take the recommendation for routine questions (wording, test shape, check semantics, filing or merging feedback); only major calls wait (new dependency, reversing a decided adj record, release/tag/vendor timing, destructive or external actions, project direction, widening an allowlist). Needs owner design: how a question is classed routine vs major, a per-project setting, and the adj record shape. Related: S1759 (ork ai tick guide).\n\n**2026-12-27** — Spec waits on adj 1410 (autopilot.routine-delegation: how a question is classed routine, the setting and the record shape)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
