@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nLocal-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree.\n\nEvidence: ork-20261207-031858-534a919f (S61, claude-local/qwen3.6-35b-a3b): three denied permission questions 'go -C .../.worktrees/S61 api outline internal/queries/ --match parallel' and 'internal/cli/ --match par...'. The local-system.md is identical for S60 (ork-20261207-031857-88a455dc). Readlogs show correct outline/sym calls without --match, so the failure is intermittent and limited to --match calls, which only ork help documents. Found by a read-only subagent investigation; the model transcript and user-message brief are not stored, so the exact misstep is inferred."
+      "body": "claude-local roles sometimes turn `ork api outline PATH --match TEXT` into `go -C <worktree> api outline PATH --match TEXT`, which the allowlist denies. The evidence is in run ork-20261207-031858-534a919f (slicer-go S61, claude-local/qwen3.6-35b-a3b): three denied permission questions, all on `--match` calls. The exact misstep is inferred, because the model transcript was not stored.\n\nThe local system prompt's only complete command templates are `go -C DIR` and `git -C DIR` (`internal/roles/prompts/local-system.md`, the Bash bullet). One literal ork example, next to those templates and in the local brief, says that `-C` belongs to go and git only."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/roles/prompts/local-system.md:6`\n- `internal/roles/testdata/golden/local-system.md:6`\n- `internal/engine/brief.go:582`\n- `internal/engine/brief_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestPromptGoldens/local-system (existing test in `internal/roles/roles_test.go`, which does not change): with the new sentence added to the golden file, the embedded local system prompt must equal it. It fails until the prompt has the same text.\n- TestLocalBriefSaysHowToRunOrk (new, in `internal/engine/brief_test.go`): a table over `BuildBrief` that counts the sentence \"Run ork commands exactly as `ork api outline PATH --match TEXT`: `-C` is only for go and git; ork takes no `-C` and runs in your worktree.\" in the Helpers section.\n  - It appears once for a claude-local implementer, a read-only claude-local reviewer and a codex-local implementer.\n  - It is absent for a cloud claude implementer.\n  - It is absent for a read-only codex-local reviewer with a `BriefInput.TempDir`, which starts in its temp directory and not the worktree.\n  - It is absent for a claude-local implementer whose `BriefInput.Allow` admits no ork api command."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/roles/prompts/local-system.md`, extend the Bash bullet (the line that ends with \"`go -C DIR` or `git -C DIR`.\") with this sentence: Run ork commands exactly as `ork api outline PATH --match TEXT`: `-C` is only for go and git; ork takes no `-C` and runs in your worktree. Keep the prompt under 2,000 characters (it has 1548 now).\n2. Run `go test ./internal/roles -update` and check that the diff of `internal/roles/testdata/golden/local-system.md` is only that line.\n3. In `BuildBrief` in `internal/engine/brief.go`, after the line that appends \"The ork api commands read the current directory\", append the same sentence, with a leading space, to `helpers` when `IsLocalVendor(in.Vendor)` is true and `codexTempStartBrief(in)` is false. Keep it above the later blocks that replace `helpers` (denied allowlist, Codex UI pass, Grok plan mode), so those briefs do not get it. Cloud briefs do not change.\n4. Add TestLocalBriefSaysHowToRunOrk to `internal/engine/brief_test.go`. No existing test row should flip.\n5. Write the changelog entry with `slicer changelog add S1477 --text '...'`.\n\nEdited symbols: `BuildBrief`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a local-model role reads, in both its system prompt and its brief, one literal ork command and the statement that -C is only for go and git, while cloud briefs are unchanged.\n\n- `go -C DIR test -run TestPromptGoldens ./internal/roles`\n- `go -C DIR test -run TestLocalSystemPromptIsEmbeddedAndShort ./internal/roles`\n- `go -C DIR test -run TestLocalBriefSaysHowToRunOrk ./internal/engine`\n- `go -C DIR test -run TestBriefHelpersSayPhrases ./internal/engine`\n- `go -C DIR test -run TestBriefHelpersWhenTheAllowlistDeniesOrkAPI ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
