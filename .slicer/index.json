@@ -101406,7 +101406,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d5600089-0f8f-4c88-823f-55db236b6e82",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T19:29:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

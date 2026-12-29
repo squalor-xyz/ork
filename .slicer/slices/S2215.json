@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/roundoverlay.go:20-66`\n- `internal/engine/roundoverlay_test.go`\n- `landed-changed/S2215.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestWorktreeTreeSeesASameSizeEditInTheIndexMtimeTick`, in `internal/engine/roundoverlay_test.go`. It asserts that the tree returned by `worktreeTree` holds the new content of `x/a.go` after a same-size edit whose file mtime equals the index mtime. It must fail on the current code, where the tree still holds `return 1`.\n\nThe setup, which uses a real repository and no sleeps or repeated runs:\n1. Start from `roundOverlayEnv`.\n2. Run `git config core.trustctime false` in the worktree. A test cannot set ctime, so without this git could notice the edit through ctime alone and the test would pass by chance.\n3. Pick one fixed instant in the past, for example an hour ago truncated to the second.\n4. Set the mtime of `x/a.go` to that instant with `os.Chtimes`, then run `git add x/a.go` so that the index records it.\n5. Rewrite `x/a.go` in place with `writeFile`, using content of the same length (`return 2` in place of `return 1`).\n6. Set the mtime of `x/a.go` and of the index file to the same instant with `os.Chtimes`. Find the index with `git rev-parse --git-path index`, as `TestWorktreeTreeLeavesTheIndexAndTreeAlone` does.\n7. Run no `git status` or other index-refreshing command after step 6.\n8. Call `worktreeTree` and check `git show ID:x/a.go` for `return 2`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add the test described under Failing tests to `internal/engine/roundoverlay_test.go` and see it fail.\n2. In `(*Engine).worktreeTree` in `internal/engine/roundoverlay.go`, give the index copy the original index's modification time:\n   - Call `os.Stat` on the original index before reading it. If git replaces the index between the two calls, the copy then gets an older time than its data. That only makes git re-read more files, never fewer.\n   - After `os.WriteFile` writes the copy, call `os.Chtimes` on it with the stat result's `ModTime()` for both times. Return the error if it fails.\n   - Keep the missing-index case as it is now: an `os.ErrNotExist` from the stat or the read starts with an empty index and calls no `os.Chtimes`. The fake-git harness tests rely on this, because their index path does not exist.\n   - Any other stat or read error is returned.\n3. Add one sentence to the `worktreeTree` doc comment: the copy keeps the index's mtime so that git's racy-git check still re-reads a same-size edit (S2215).\n4. Write the changelog entry with the command below. It creates `landed-changed/S2215.md`; do not edit `CHANGELOG.md`.\n\n       slicer changelog add S2215 --text 'The fix-round overlay and the changed-files list no longer miss a same-size edit made just after the git index was written.'\n\nEdited symbols: `worktreeTree`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a same-size edit made in the same mtime tick as the index write appears in the tree ork writes, and the worktree's own index is still left unchanged.\n\n- `go -C DIR test -run TestWorktreeTreeSeesASameSizeEditInTheIndexMtimeTick ./internal/engine`\n- `go -C DIR test -run TestWorktreeTreeLeavesTheIndexAndTreeAlone ./internal/engine`\n- `go -C DIR test -run TestChangedSinceSection ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
