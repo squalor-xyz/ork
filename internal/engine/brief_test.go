@@ -4140,6 +4140,44 @@ func TestBriefHelpersSayPhrases(t *testing.T) {
 	}
 }
 
+// TestLocalBriefSaysHowToRunOrk checks local briefs name the literal ork api
+// example and that -C is only for go and git; cloud and temp-start briefs omit it.
+func TestLocalBriefSaysHowToRunOrk(t *testing.T) {
+	const sentence = "Run ork commands exactly as `ork api outline PATH --match TEXT`: `-C` is only for go and git; ork takes no `-C` and runs in your worktree."
+	for _, tc := range []struct {
+		name     string
+		role     string
+		vendor   string
+		readOnly bool
+		tempDir  string
+		allow    []string
+		want     int
+	}{
+		{"claude-local implementer", RoleImplementer, "claude-local", false, "", nil, 1},
+		{"claude-local reviewer", RoleReviewer, "claude-local", true, "", nil, 1},
+		{"codex-local implementer", RoleImplementer, "codex-local", false, "", nil, 1},
+		{"cloud claude implementer", RoleImplementer, "claude", false, "", nil, 0},
+		{"codex-local reviewer temp start", RoleReviewer, "codex-local", true, "/tmp/run", nil, 0},
+		{"claude-local implementer allowlist denies ork api", RoleImplementer, "claude-local", false, "", []string{"Read", "Grep", "Bash(git diff*)"}, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Allow = tc.role, tc.vendor, tc.readOnly, tc.allow
+			if tc.tempDir != "" {
+				in.TempDir = tc.tempDir
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, _ := section(got, "## Helpers")
+			if n := strings.Count(body, sentence); n != tc.want {
+				t.Errorf("Helpers section count of %q = %d, want %d\n%s", sentence, n, tc.want, body)
+			}
+		})
+	}
+}
+
 func TestBriefNamesTheHelpersForEveryRole(t *testing.T) {
 	const banned = "Never read a whole file over about 150 lines; Grep for the symbol and Read 150 lines around it."
 	for _, tc := range []struct {

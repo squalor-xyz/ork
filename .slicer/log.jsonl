@@ -20958,3 +20958,6 @@
 {"when": "2026-12-29T20:54:19Z", "item": "S1476", "action": "note", "from": "", "to": "", "note": "Read cap denials now append the offset-and-limit example cal", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:54:20Z", "item": "S1476", "action": "status", "from": "started", "to": "done", "note": "Read cap denials now append the offset-and-limit example call with the call's file path and role cap; caps and allow/deny behavior unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:47:29Z", "item": "S1508", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1110, S1593 and S1487 (adj 1471)"}
+{"when": "2026-12-29T21:04:36Z", "item": "S1477", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T21:13:05Z", "item": "S1477", "action": "note", "from": "", "to": "", "note": "Local-model system prompt and local briefs now give the lite", "by": "Jon Robbins"}
+{"when": "2026-12-29T21:13:06Z", "item": "S1477", "action": "status", "from": "started", "to": "done", "note": "Local-model system prompt and local briefs now give the literal `ork api outline PATH --match TEXT` example and state -C is only for go and git.", "by": "Jon Robbins"}
