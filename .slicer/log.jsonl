@@ -20825,3 +20825,45 @@
 {"when": "2026-12-29T15:39:54Z", "item": "S1436", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:41:17Z", "item": "S1436", "action": "note", "from": "", "to": "", "note": "Fixed reviewer finding: gate-2 brief assertion now checks th", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:41:18Z", "item": "S1436", "action": "status", "from": "started", "to": "done", "note": "Fixed reviewer finding: gate-2 brief assertion now checks the changed-since entry line, not just the path anywhere in the brief; mutation verified red, restored, engine suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-29T15:47:07Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T15:47:08Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T15:47:08Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T15:47:09Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T15:47:09Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T15:47:10Z", "item": "S2211", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T15:52:44Z", "item": "S2210", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T15:52:45Z", "item": "S2210", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T15:52:45Z", "item": "S2210", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T15:52:45Z", "item": "S2210", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T15:52:46Z", "item": "S2210", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T15:52:47Z", "item": "S2210", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T15:55:01Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T15:55:01Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T15:55:02Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T15:55:02Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T15:55:03Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T15:55:03Z", "item": "S1476", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-29T15:55:04Z", "item": "S1476", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "add", "from": "", "to": "open", "note": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass"}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:08:09Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:08:10Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T16:08:11Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T16:08:11Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T16:08:12Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T16:08:13Z", "item": "S1477", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-29T16:08:14Z", "item": "S1477", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "add", "from": "", "to": "open", "note": "ork daemon restart must not silently drop folders from the daemon's saved PATH"}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "add", "from": "", "to": "open", "note": "Check pause reason: name the tool the script could not find, not the script's shell"}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:24:35Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:24:36Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T16:24:37Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T16:24:37Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "set", "from": "", "to": "", "note": "effort -→3"}
+{"when": "2026-12-29T16:24:39Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
