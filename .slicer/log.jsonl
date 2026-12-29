@@ -20895,3 +20895,4 @@
 {"when": "2026-12-29T19:09:30Z", "item": "S1483", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed by S1941 (adj 1466)"}
 {"when": "2026-12-29T19:09:30Z", "item": "S1485", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467)"}
 {"when": "2026-12-29T19:11:26Z", "item": "S2215", "action": "add", "from": "", "to": "open", "note": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed"}
+{"when": "2026-12-29T19:11:35Z", "item": "S2215", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→1"}

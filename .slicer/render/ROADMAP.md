@@ -697,7 +697,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 643 | [S2212](slices/S2212.md) | Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass | S | 1 |  |  | done |
 | 644 | [S2213](slices/S2213.md) | ork daemon restart must not silently drop folders from the daemon's saved PATH | S | 1 |  |  | — |
 | 645 | [S2214](slices/S2214.md) | Check pause reason: name the tool the script could not find, not the script's shell | S | 1 |  |  | — |
-| 646 | S2215 | worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed | S | - |  | discovered from S1436 | — |
+| 646 | S2215 | worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed | S | 1 |  | discovered from S1436 | — |
 
 ---
 
