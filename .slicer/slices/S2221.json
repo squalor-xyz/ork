@@ -1,0 +1,39 @@
+{
+  "id": "S2221",
+  "title": "A rebuild restart must wait for a running spec draft",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Finding (2026-12-29): `ork spec draft ork S2100 --apply --check --answer ...` ended with \"spec draft failed: run manager is closed\". S1476 had just landed, and the daemon restarted on the new build while the draft was still running. The draft's work was lost; only the answers, already filed in adj, were kept. While no draft was running, `ork daemon status` said \"roles: idle\".\n\nNot checked: which code decides that the daemon is idle, and whether a spec check or a wave spec-ahead run is cut off in the same way.\n\nWanted: a rebuild restart waits for a running spec draft, as it waits for a running role, and the pending line of `ork status` counts it."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
