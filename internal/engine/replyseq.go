@@ -22,23 +22,43 @@ type replySequenceCommand struct {
 	words []string
 }
 
+const addedCallsMarker = "Added calls:"
+
 // replySequenceCommands extracts distinct command words from Implement
 // (S1075, S1077), omitting checkout arguments and uppercase placeholders
 // (S1124: a span with an -update argument is a golden rewrite and is skipped).
 // A go test or go vet span is a check the implementer runs by hand, so it is
-// skipped (S1254).
+// skipped (S1254). An `Added calls:` line in Implement (adj 1445) lists the
+// commands that count: its backticked spans are used alone, with no skips,
+// `none` yields no commands, and a line without backticks or `none` falls
+// back to every span of Implement.
 func replySequenceCommands(raw string) []replySequenceCommand {
+	body := ImplementBody(raw)
+	spans := backticked.FindAllStringSubmatch(body, -1)
+	declared := false
+	for _, line := range strings.Split(body, "\n") {
+		rest, ok := strings.CutPrefix(strings.TrimSpace(line), addedCallsMarker)
+		if !ok {
+			continue
+		}
+		if lineSpans := backticked.FindAllStringSubmatch(line, -1); len(lineSpans) > 0 {
+			spans, declared = lineSpans, true
+		} else if strings.TrimSuffix(strings.TrimSpace(rest), ".") == "none" {
+			return nil
+		}
+		break
+	}
 	var commands []replySequenceCommand
 	seen := map[string]bool{}
-	for _, span := range backticked.FindAllStringSubmatch(ImplementBody(raw), -1) {
+	for _, span := range spans {
 		fields := strings.Fields(span[1])
 		if len(fields) < 2 || !replySequenceTool.MatchString(fields[0]) {
 			continue
 		}
-		if slices.ContainsFunc(fields, func(f string) bool { return f == "-update" || strings.HasPrefix(f, "-update=") }) {
+		if !declared && slices.ContainsFunc(fields, func(f string) bool { return f == "-update" || strings.HasPrefix(f, "-update=") }) {
 			continue
 		}
-		if fields[0] == "go" {
+		if !declared && fields[0] == "go" {
 			rest := fields[1:]
 			if len(rest) >= 2 && rest[0] == "-C" {
 				rest = rest[2:]
@@ -86,7 +106,8 @@ type replySequenceUse struct {
 }
 
 // replySequenceFindings lists unlisted test routes with fixed replies for
-// commands named by Implement (S1075, S1077). Files, directories and literals
+// commands named by Implement (S1075, S1077), limited to the commands on an
+// `Added calls:` line in Implement when one declares them (adj 1445). Files, directories and literals
 // retain sorted path order and source order. Unparsable tests are skipped.
 // After those, it lists each unlisted test file in a helper's directory that
 // calls the helper by name (S1272). It returns nil when Files lists no

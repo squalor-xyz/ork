@@ -35,6 +35,8 @@ const (
 	MethodMatrixApply    = "matrix.apply"    // proposed (S250); params MatrixApplyParams, result MatrixApplyResult
 	MethodMatrixEdit     = "matrix.edit"     // proposed (S173); params MatrixEditParams, result MatrixEditResult
 	MethodMatrixCopy     = "matrix.copy"     // proposed (S261); params MatrixCopyParams, result MatrixCopyResult
+	MethodMatrixSetPin   = "matrix.set-pin"  // S2210 (adj 1455, adj 1457); params MatrixSetPinParams, result MatrixSetPinResult
+	MethodMatrixResync   = "matrix.resync"   // S2210 (adj 1457); params MatrixResyncParams, result MatrixResyncResult
 	MethodDaemonInfo     = "daemon.info"     // no params, result DaemonInfoResult
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
 	MethodDaemonDrain    = "daemon.drain"    // no params, result DrainResult
@@ -413,6 +415,9 @@ type ProjectStatus struct {
 	Errors        []PartError          `json:"errors,omitempty"`
 	Muted         bool                 `json:"muted,omitempty"`      // S1204, *proposed*: the project's asks are not shown
 	OwnerHold     bool                 `json:"owner_hold,omitempty"` // S1985, *proposed*: an auto-on project holds its questions until work stalls
+	// MatrixPin is "unpinned" or "drifted" when the project's role matrix is not
+	// synced from ork, and empty otherwise (S2210, adj 1455).
+	MatrixPin string `json:"matrix_pin,omitempty"`
 }
 
 // ShownNeedsYou is NeedsYou as ork status and the web dashboard show it
@@ -642,14 +647,15 @@ type ProjectSetupResult struct {
 type SetProjectParams struct {
 	Name               string                          `json:"name"`
 	Push               *bool                           `json:"push,omitempty"`
-	WakeCommit         *bool                           `json:"wake_commit,omitempty"`    // S803; adj 806 (decided): true or false; a started run does not read it
-	FileLater          *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
-	WakeRefile         *bool                           `json:"wake_refile,omitempty"`    // S1821; adj 1220 (filing.refile-trigger): true or false, off by default; a relay wake re-files after a clash when on, and only reports it when off; no run reads it
-	Bell               *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
-	NotifyCommand      *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
-	Muted              *bool                           `json:"muted,omitempty"`          // S1204, *proposed*: true or false; no run reads it
-	AutoLand           *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
-	AutoAnswer         *bool                           `json:"auto_answer,omitempty"`    // S1899; adj 1270: true lets ork answer a routine question that recommends a keep option; a started run reads it when a question pauses it
+	WakeCommit         *bool                           `json:"wake_commit,omitempty"`         // S803; adj 806 (decided): true or false; a started run does not read it
+	FileLater          *bool                           `json:"file_later,omitempty"`          // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
+	WakeRefile         *bool                           `json:"wake_refile,omitempty"`         // S1821; adj 1220 (filing.refile-trigger): true or false, off by default; a relay wake re-files after a clash when on, and only reports it when off; no run reads it
+	Bell               *bool                           `json:"bell,omitempty"`                // S224, *proposed*: true or false; a started run does not read it
+	NotifyCommand      *string                         `json:"notify_command,omitempty"`      // S311, proposed; empty clears it
+	Muted              *bool                           `json:"muted,omitempty"`               // S1204, *proposed*: true or false; no run reads it
+	AutoLand           *bool                           `json:"auto_land,omitempty"`           // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
+	AutoAnswer         *bool                           `json:"auto_answer,omitempty"`         // S1899; adj 1270: true lets ork answer a routine question that recommends a keep option; a started run reads it when a question pauses it
+	AutoAnswerRoutine  *bool                           `json:"auto_answer_routine,omitempty"` // S2142; adj 1410: true lets ork answer a routine question under the owner's standing delegation; a started run reads it when a question pauses it
 	UIDoc              *string                         `json:"ui_doc,omitempty"`
 	HelpCommand        *string                         `json:"help_command,omitempty"`
 	UIPassSkills       *[]string                       `json:"ui_pass_skills,omitempty"`
@@ -693,7 +699,7 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.WakeRefile == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.AutoAnswer == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.ReviewerScripts == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.WakeRefile == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.AutoAnswer == nil && p.AutoAnswerRoutine == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.ReviewerScripts == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && p.LocalTrial == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
@@ -714,14 +720,14 @@ func (p SetProjectParams) SetsNothing() bool {
 // feedback entry (S1763; adj 1146, decided).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 // Auto-answer is among them too: a started run reads it when a question pauses it
-// (S1899).
+// (S1899). Auto-answer-routine is among them too (S2142).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
 	for _, f := range []struct {
 		flag string
 		set  bool
 	}{
-		{"--push", p.Push != nil}, {"--auto-land", p.AutoLand != nil}, {"--auto-answer", p.AutoAnswer != nil}, {"--ui-doc", p.UIDoc != nil},
+		{"--push", p.Push != nil}, {"--auto-land", p.AutoLand != nil}, {"--auto-answer", p.AutoAnswer != nil}, {"--auto-answer-routine", p.AutoAnswerRoutine != nil}, {"--ui-doc", p.UIDoc != nil},
 		{"--help-command", p.HelpCommand != nil}, {"--ui-pass-skills", p.UIPassSkills != nil},
 		{"--reviewer-scripts", p.ReviewerScripts != nil},
 		{"--spec-check-rows", p.SpecCheckRows != nil}, {"--ui-pass-rows", p.UIPassRows != nil}, {"--check", p.CheckCommand != nil},

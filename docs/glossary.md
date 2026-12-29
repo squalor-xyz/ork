@@ -214,7 +214,8 @@ assumption, numbered `C01`.... Owner: slicer (`slicer catalog`).
 ## Decisions
 
 **Owner.** The person who decides. Only the owner runs `adj decide`,
-`reject` or `supersede`. This is a convention, not enforced. Owner:
+`reject` or `supersede`, except ork's `ork-autopilot` answers under the project
+setting `auto_answer_routine` (S2142, adj 1410). This is a convention, not enforced. Owner:
 adjudicate.
 
 **Decision record.** One file per question or answer in `decisions/`, with

@@ -452,6 +452,10 @@ type Project struct {
 	// option, when a role marks it routine (S1899; adj 1270). Off by default.
 	AutoAnswer bool `json:"auto_answer,omitempty"`
 
+	// AutoAnswerRoutine (S2142; adj 1410) says ork answers a question a role marks
+	// routine, under the owner's standing delegation. Off by default.
+	AutoAnswerRoutine bool `json:"auto_answer_routine,omitempty"`
+
 	// SpecAheadBuffer is the number of ready slices the autopilot keeps specced
 	// ahead (S1898; adj 1175). Zero means unset: SpecAheadBufferOr gives 8.
 	SpecAheadBuffer int `json:"spec_ahead_buffer,omitempty"`
@@ -480,6 +484,16 @@ func ParseLocalTrial(s string) (LocalTrial, error) {
 		return LocalTrial{}, fmt.Errorf("local_trial: N must be a positive integer, got %q", s)
 	}
 	return LocalTrial{Size: size, Runs: runs}, nil
+
+	// MatrixUnpinned says the project's role matrix is not pinned to ork's: a
+	// sync leaves it alone (S2210; adj 1455, adj 1457). Absent means pinned.
+	MatrixUnpinned bool `json:"matrix_unpinned,omitempty"`
+	// MatrixMark is the digest of the rows and rules that came from ork at the
+	// last sync (S2210; adj 1457). Empty means never synced.
+	MatrixMark string `json:"matrix_mark,omitempty"`
+	// MatrixDrifted says the matrix was edited in the pinned project, so the sync
+	// stopped until the owner unpins or re-syncs it (S2210; adj 1455, adj 1457).
+	MatrixDrifted bool `json:"matrix_drifted,omitempty"`
 }
 
 // SpecAheadBufferOr is the spec-ahead buffer of the project: SpecAheadBuffer,

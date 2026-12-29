@@ -200,6 +200,18 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.matrixCopy(ctx, p)
+	case MethodMatrixSetPin:
+		var p MatrixSetPinParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixSetPin(p)
+	case MethodMatrixResync:
+		var p MatrixResyncParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixResync(ctx, p)
 	case MethodSpecCheck:
 		var p SpecCheckParams
 		if err := decode(params, &p); err != nil {
@@ -627,6 +639,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		NeedsYou:     len(s.Open.Value),
 		ActiveRelays: []Relay{},
 		EngineRuns:   s.EngineRuns,
+		MatrixPin:    matrixPinOf(p),
 	}
 	for _, r := range s.Open.Value {
 		rec := OpenRecord{ID: r.ID, Key: r.Key, Title: r.Title, Refs: slices.Clone(r.Refs)}
@@ -1061,6 +1074,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.AutoAnswer != nil {
 		proj.AutoAnswer = *p.AutoAnswer // S1899; adj 1270
+	}
+	if p.AutoAnswerRoutine != nil {
+		proj.AutoAnswerRoutine = *p.AutoAnswerRoutine // S2142; adj 1410
 	}
 	if p.UIPassSkills != nil {
 		proj.UIPassSkills = append([]string(nil), (*p.UIPassSkills)...)

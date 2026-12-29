@@ -34,6 +34,7 @@ prints the bytes per run and a total; dry-run lists them without removing files.
 | Fixture candidates: raw output of every non-ok vendor round or round with denials, mode 0600 | `~/.local/state/ork/fixtures/<vendor>/` |
 | The owner's vendor marks (S299, *proposed*), mode 0600 | `~/.local/state/ork/vendors-out.json` |
 | *Proposed (S1618):* the ids of the runs the autopilot retried once (adj 1086), a JSON list, mode 0600, replaced through a temporary file and rename; an id whose run is gone is dropped at the next write | `~/.local/state/ork/auto-retried.json` |
+| The autopilot pass times only (adj 1461): a JSON object with `ended`, when the last completed pass ended, and `projects`, each project's last pass time, mode 0600, replaced through a temporary file and rename; no result of a pass is stored | `~/.local/state/ork/auto-passed.json` |
 | The decided draft question each item was last redrafted from by the autopilot (S1954, adj 1229), a JSON list of `project`, `item` and `adj`, mode 0600, replaced through a temporary file and rename; written when a redraft starts and dropped when the redraft stopped by the cap or a move of main | `~/.local/state/ork/auto-redrafted.json` |
 | *Proposed (S1985):* the notices the autopilot has sent for owner questions and the local date of the last morning summary, a JSON object with `sent` and `summary`, mode 0600, written through a temporary file and rename when one of them changes | `~/.local/state/ork/auto-questions.json` |
 | *Proposed (S2098):* the feedback inbox, a JSON object with each tool feedback entry's key, tool, kind, proposal, project, title, sources and publish state (staged, dropped or published, with the item id or the last publish error), mode 0600, replaced through a temporary file and rename; written when an entry is staged, merged, dropped or accepted | `~/.local/state/ork/feedback-inbox.json` |
@@ -303,6 +304,13 @@ Notes on the fields:
   while the project has unfinished runs. An older ork refuses a registry with
   `auto_answer` because `Load` uses strict keys.
 
+- `auto_answer_routine` (S2142; adj 1410) says ork answers a question a role marks
+  routine under the owner's standing delegation, as design.md's Structured questions
+  describes. Absent means off. `ork projects set NAME --auto-answer-routine on|off`
+  writes it (`on` stores `true`). A started run reads it when a role's report asks the
+  owner a question, so the call is refused while the project has unfinished runs. An
+  older ork refuses a registry with `auto_answer_routine` because `Load` uses strict keys.
+
 - `auto` (*proposed*, S1594; adj 1069, adj 1070) says the project is on the
   autopilot allowlist: the daemon runs its wake steps every 10 minutes and
   does not idle-exit. Absent means off. The owner sets it with `ork auto
@@ -326,6 +334,14 @@ Notes on the fields:
   empty value clears it). A plan reads it, but only at plan time, so it may
   change while runs are unfinished. An older ork refuses a registry with
   `local_trial` because `Load` uses strict keys.
+
+- `matrix_unpinned`, `matrix_mark` and `matrix_drifted` (S2210; adj 1455, adj
+  1457) keep a project's role matrix in step with ork's. Absent `matrix_unpinned`
+  means pinned. `ork roles matrix unpin` sets it and `pin` clears it. The sync
+  stores `matrix_mark`, the digest of the project's rows that came from ork, and
+  sets `matrix_drifted` when those rows were edited here. A pin change clears
+  both. An older ork refuses a registry with these keys because `Load` uses
+  strict keys.
 
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
@@ -784,7 +800,7 @@ slice is marked done and whether an implementer round ran after the role's last
 report. Neither fact is stored: the status comes from `slicer show`, and the
 fix round from the `roles[]` rows. A missing field leaves the
 original resumed instructions in place.
-This field does not replace `tree_sha256` or change its older comparisons. S1421 (adj 1015): implementer fix-round rows save `roles[].start_tree`, the git tree id of the worktree when the round started, omitted when empty.
+This field does not replace `tree_sha256` or change its older comparisons. S1421 (adj 1015): implementer fix-round rows and, *proposed* (S1436), reviewer and gate rows save `roles[].start_tree`, the git tree id of the worktree when the round started, omitted when empty.
 *Proposed (S317):* slice Check commands add rows to `checks[]` with `slice:
 true`, `command`, `exit`, `ok`, `seconds`, `log` and `log_sha256`. Unsupported
 commands have `not_run: "not run by ork: orchestrator"` and no execution.
@@ -1044,9 +1060,10 @@ Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
 
 `answered_by` (omitted when empty; S1899, adj 1270) is `ork` on an answer that
-ork gave under the project's `auto_answer` setting, on a finding or on a question
+ork gave under the project's `auto_answer` or `auto_answer_routine` (S2142) setting, on a finding or on a question
 in `questions`; an owner's answer leaves it empty. `routine` (omitted when false;
-S1899, adj 1270) is the role's `Routine: yes` mark, kept on the question's `ask`.
+S1899, adj 1270) is the role's `Routine: yes` mark, kept on the question's `ask`. A pause that ork leaves to the owner (S2142) drops `routine` from the pause's `ask`,
+so the pause no longer counts as routine; the question keeps its mark in `questions`.
 
 `filing_warning` (omitted when empty; *proposed*, S1644, adj 1110, decided) is
 the last warning of a pull before filing in this run: before ork files a slice

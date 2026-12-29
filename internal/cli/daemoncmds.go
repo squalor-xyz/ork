@@ -74,6 +74,9 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 		if p.Muted {
 			name += " (muted)"
 		}
+		if p.MatrixPin != "" { // S2210
+			name += " (matrix " + p.MatrixPin + ")"
+		}
 		needsYou := p.ShownNeedsYou()
 		if p.Muted {
 			// The asks stay open in the daemon; only this text leaves them out.
@@ -86,6 +89,9 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 			}
 		}
 		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, needsYou, inProgress, len(p.ActiveRelays))
+		if p.MatrixPin == daemon.MatrixPinDrifted { // S2210
+			fmt.Fprintf(o.stdout, "  role matrix differs from ork's and is not synced\n    take ork's: ork roles matrix resync %s\n    keep this one: ork roles matrix unpin %s\n", p.Name, p.Name)
+		}
 		// The daemon's own rebuild: the drain that holds role starts, or the failure (S431).
 		if p.Rebuild != nil {
 			fmt.Fprintf(o.stdout, "  %s\n", p.Rebuild.Message)
@@ -430,6 +436,11 @@ func printProjects(w io.Writer, list []registry.Project) {
 		if len(p.UIPassSkills) > 0 {
 			words = append(words, "ui-pass-skills="+strings.Join(p.UIPassSkills, ","))
 		}
+		if p.MatrixDrifted { // S2210
+			words = append(words, "matrix=drifted")
+		} else if p.MatrixUnpinned {
+			words = append(words, "matrix=unpinned")
+		}
 		cell := "-"
 		if len(words) > 0 {
 			cell = strings.Join(words, " ")
@@ -442,6 +453,20 @@ func printProjects(w io.Writer, list []registry.Project) {
 		fmt.Fprintln(tw)
 	}
 	tw.Flush()
+}
+
+// matrixPin is the role matrix row of projects show (S2210, adj 1455): source
+// for ork, which the others sync from, else unpinned, drifted or pinned.
+func matrixPin(p registry.Project) string {
+	switch {
+	case p.Name == "ork":
+		return "source"
+	case p.MatrixUnpinned:
+		return "unpinned"
+	case p.MatrixDrifted:
+		return "drifted"
+	}
+	return "pinned"
 }
 
 // printProjectShow prints a project's settings, one block per owner (S247,
@@ -490,7 +515,8 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"wake_refile", onOff(p.WakeRefile)},
 		{"bell", onOff(p.BellOn())}, {"auto_land", onOff(p.AutoLandOn())},
 		// S1623 (proposed): the autopilot switch, right after auto_land.
-		{"auto", onOff(p.Auto)}, {"auto_answer", onOff(p.AutoAnswer)}, {"cap", unsetOr(p.Cap)},
+		{"auto", onOff(p.Auto)}, {"auto_answer", onOff(p.AutoAnswer)}, {"auto_answer_routine", onOff(p.AutoAnswerRoutine)}, {"cap", unsetOr(p.Cap)},
+		{"matrix_pin", matrixPin(p)}, // S2210, adj 1455
 		{"check_command", text(p.CheckCommand)}, {"round_check_command", text(p.RoundCheckCommand)},
 		{"build_command", text(p.BuildCommand)}, {"contract_probe", text(p.ContractProbe)}, {"slicer_check_command", text(p.SlicerCheckCommand)}, {"no_verify_check", onOff(p.NoVerifyCheck)},
 		{"check_minutes", unsetOr(p.CheckMinutes)}, {"budget_minutes", unsetOr(p.Budgets.Minutes)},
@@ -641,6 +667,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	notify := fs.String("notify", "", "the notification command; empty clears it")
 	autoLand := fs.String("auto-land", "", "on or off: approve and land a passing run with no approve call (on unless set off)")
 	autoAnswer := fs.String("auto-answer", "", "on or off: ork answers a routine owner question with its keep recommendation (off unless set on)")
+	autoAnswerRoutine := fs.String("auto-answer-routine", "", "on or off: ork answers a question a role marks routine, under the owner's standing delegation (off unless set on)")
 	uiDoc := fs.String("ui-doc", "", "the UI design doc, a path inside the project")
 	helpCommand := fs.String("help-command", "", "the project CLI command prefix for spec-check --help; empty clears it")
 	reportArtifact := fs.String("report-artifact", "", "the artifact slug of the published relay report; empty clears it")
@@ -758,6 +785,15 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			p.AutoAnswer = &on
 		default:
 			return o.usage("projects set: --auto-answer takes on or off, got %q", *autoAnswer)
+		}
+	}
+	if given["auto-answer-routine"] {
+		switch *autoAnswerRoutine {
+		case "on", "off":
+			on := *autoAnswerRoutine == "on"
+			p.AutoAnswerRoutine = &on
+		default:
+			return o.usage("projects set: --auto-answer-routine takes on or off, got %q", *autoAnswerRoutine)
 		}
 	}
 	if given["auto-rebuild"] {
@@ -910,7 +946,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --local-trial, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-answer-routine, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --local-trial, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -963,6 +999,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.AutoAnswer != nil {
 		changed = append(changed, map[bool]string{true: "auto_answer=on", false: "auto_answer=off"}[proj.AutoAnswer])
+	}
+	if p.AutoAnswerRoutine != nil {
+		changed = append(changed, map[bool]string{true: "auto_answer_routine=on", false: "auto_answer_routine=off"}[proj.AutoAnswerRoutine])
 	}
 	if p.AutoRebuild != nil {
 		changed = append(changed, map[bool]string{true: "auto_rebuild=on", false: "auto_rebuild=off"}[proj.AutoRebuild])

@@ -1113,3 +1113,116 @@ func TestAutoClientMethods(t *testing.T) {
 		t.Errorf("AutoPass = %+v, %v, want a pass of alpha", passed, err)
 	}
 }
+
+// restartAutoDaemon starts a second daemon on the same config, as recoverRig.restart does.
+func restartAutoDaemon(t *testing.T, d *Daemon) *Daemon {
+	t.Helper()
+	d2 := New(d.cfg)
+	t.Cleanup(d2.closeRuns)
+	if err := d2.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return d2
+}
+
+func startAutoLoop(t *testing.T, d *Daemon, clock *fakeClock) context.CancelFunc {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	go d.autoLoop(ctx)
+	waitFor(t, "auto loop timer armed", func() bool { return clock.Pending() == 1 })
+	return cancel
+}
+
+func stopAutoLoop(t *testing.T, cancel context.CancelFunc, clock *fakeClock) {
+	t.Helper()
+	waitFor(t, "auto loop next timer armed", func() bool { return clock.Pending() == 1 })
+	cancel()
+	waitFor(t, "auto loop stopped", func() bool { return clock.Pending() == 0 })
+}
+
+// S2212: a restart at 12:04 keeps the wait until 12:10.
+func TestAutoLoopKeepsTheWaitAcrossARestart(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	d.autoPass(context.Background())
+	clock.Advance(4 * time.Minute)
+	d2 := restartAutoDaemon(t, d)
+	cancel := startAutoLoop(t, d2, clock)
+	defer stopAutoLoop(t, cancel, clock)
+	clock.Advance(5*time.Minute + 59*time.Second)
+	settle()
+	if got := autoReport(t, d2).Projects[0].LastPass; got != "2026-10-19T12:00:00Z" {
+		t.Fatalf("a pass ran before 12:10: %s", got)
+	}
+	clock.Advance(time.Second)
+	waitFor(t, "pass at 12:10", func() bool { return autoReport(t, d2).Projects[0].LastPass == "2026-10-19T12:10:00Z" })
+}
+
+// S2212: a due pass runs at once after a restart, and a further restart does not run one again.
+func TestAutoLoopStartsADuePassSoonAfterARestart(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	d.autoPass(context.Background())
+	clock.Advance(25 * time.Minute)
+	d2 := restartAutoDaemon(t, d)
+	cancel := startAutoLoop(t, d2, clock)
+	clock.Advance(0)
+	waitFor(t, "due pass at 12:25", func() bool { return autoReport(t, d2).Projects[0].LastPass == "2026-10-19T12:25:00Z" })
+	stopAutoLoop(t, cancel, clock)
+	d3 := restartAutoDaemon(t, d2)
+	cancel3 := startAutoLoop(t, d3, clock)
+	defer stopAutoLoop(t, cancel3, clock)
+	clock.Advance(0)
+	settle()
+	if got, want := autoReport(t, d3).Projects[0], (AutoProject{Name: "p", On: true, LastPass: "2026-10-19T12:25:00Z"}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("a pass ran at once on the third daemon: %+v", got)
+	}
+	clock.Advance(9*time.Minute + 59*time.Second)
+	settle()
+	if got := autoReport(t, d3).Projects[0].LastPass; got != "2026-10-19T12:25:00Z" {
+		t.Fatalf("a pass ran before 12:35: %s", got)
+	}
+	clock.Advance(time.Second)
+	waitFor(t, "pass at 12:35", func() bool { return autoReport(t, d3).Projects[0].LastPass == "2026-10-19T12:35:00Z" })
+}
+
+// S2212: auto.status of a restarted daemon keeps only the last pass time.
+func TestAutoStatusKeepsTheLastPassAcrossARestart(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	d.autoPass(context.Background())
+	d2 := restartAutoDaemon(t, d)
+	want := AutoProject{Name: "p", On: true, LastPass: "2026-10-19T12:00:00Z"}
+	if got := autoReport(t, d2).Projects[0]; !reflect.DeepEqual(got, want) {
+		t.Errorf("auto.status after restart = %+v, want %+v", got, want)
+	}
+}
+
+// S2212: a cancelled pass does not move the end time, so the next daemon runs it when due.
+func TestAutoLoopDoesNotCountACancelledPass(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	d.autoPass(context.Background())
+	clock.Advance(10 * time.Minute)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	d.autoPassFor(ctx, "")
+	clock.Advance(time.Minute)
+	d2 := restartAutoDaemon(t, d)
+	c := startAutoLoop(t, d2, clock)
+	defer stopAutoLoop(t, c, clock)
+	clock.Advance(0)
+	waitFor(t, "pass at 12:11", func() bool { return autoReport(t, d2).Projects[0].LastPass == "2026-10-19T12:11:00Z" })
+}

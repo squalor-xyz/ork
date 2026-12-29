@@ -12,3 +12,7 @@ import (
 func lockMainFile(ctx context.Context, path string) (func(), error) {
 	return nil, errors.New("the main lock is supported on Unix systems only")
 }
+
+func tryLockMainFile(path string) (func(), bool, error) {
+	return nil, false, errors.New("the main lock is supported on Unix systems only")
+}

@@ -71,7 +71,8 @@ type SessionRestart struct {
 type RoleRecord struct {
 	StartTreeSHA256 string `json:"start_tree_sha256,omitempty"` // proposed: full tree content at read-only round start
 	// StartTree is the git tree id of the worktree when an implementer fix round
-	// started (S1421, adj 1015 engine.fix-round-overlay).
+	// started (S1421, adj 1015 engine.fix-round-overlay), and also at the start
+	// of reviewer and gate rounds (S1436).
 	StartTree string `json:"start_tree,omitempty"`
 
 	Restarts   []SessionRestart `json:"restarts,omitempty"`

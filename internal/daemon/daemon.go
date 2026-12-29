@@ -123,6 +123,7 @@ func New(cfg Config) *Daemon {
 	d := &Daemon{cfg: cfg, ready: make(chan struct{}), focus: map[*ipc.Conn][]string{}}
 	d.rebuild.wake = make(chan struct{}, 1)
 	d.initRunManager()
+	d.auto.ended, d.auto.last = loadAutoPassed(cfg.Paths.Dir)
 	d.auto.retried = loadAutoRetried(cfg.Paths.Dir)
 	d.auto.redrafted = loadAutoRedrafted(cfg.Paths.Dir)
 	d.auto.asked = loadAutoAsked(cfg.Paths.Dir)

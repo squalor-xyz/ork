@@ -517,6 +517,8 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 		key := specAheadKey(id, 1)
 		redraft := redraftKey{proj.Name, id}
 		var decided []engine.DecidedDraftQuestion
+		// autoDecided says an earlier draft record of the slice was decided by ork (S2142; adj 1453).
+		autoDecided := false
 		from := 0 // the adj number a redraft starts from; 0 for a first draft
 		if filing {
 			found, next, err := draftQuestions(ctx, deps, proj, w, id)
@@ -543,6 +545,9 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 						return false, nil, false, err
 					}
 					decided = append(decided, engine.DecidedDraftQuestion{ID: q.id, Key: q.key, Context: rec.Context, Decision: rec.Decision})
+					if rec.DecidedBy == engine.RoutineDecider {
+						autoDecided = true
+					}
 				}
 				if err := d.setRedrafted(redraft, latest.id); err != nil {
 					return false, nil, false, err
@@ -607,7 +612,11 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 			}
 		}
 		if strings.TrimSpace(draft.OwnerNeeded) != "" {
-			s := specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f)
+			s, filed := specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f)
+			// One draft record per slice is decided by ork (S2142; adj 1453).
+			if filed != 0 && proj.AutoAnswerRoutine && !autoDecided {
+				s = decideDraftRoutine(ctx, deps, proj, id, filed, draft.OwnerNeeded, s)
+			}
 			return false, &s, false, nil
 		}
 		var sections []string
@@ -677,18 +686,38 @@ func capFull(err error) bool {
 	return e != nil && e.Code == CodeCapFull
 }
 
+// decideDraftRoutine decides draft record n of item id, which specAheadAsk filed,
+// as ork's own under the owner's standing delegation, when every question of the
+// draft text is routine (S2142; adj 1451). The skip names the record. A failed
+// decide leaves the record open, and the skip says so.
+func decideDraftRoutine(ctx context.Context, deps engine.Deps, proj registry.Project, id string, n int, text string, skip AutoSkip) AutoSkip {
+	decision, ok := engine.RoutineDraft(text)
+	if !ok {
+		return skip
+	}
+	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
+	why := "Decided by ork under the owner's standing delegation (project setting auto_answer_routine): Spec draft of " + id + " needs an owner answer"
+	if err := deps.Adj.Decide(ctx, w, proj.Path, n, decision, why, engine.RoutineDecider); err != nil {
+		skip.Reason = fmt.Sprintf("draft question; adj %d; not decided by ork: %s", n, firstLine(err.Error()))
+		return skip
+	}
+	skip.Reason = fmt.Sprintf("draft question decided by ork; adj %d", n)
+	return skip
+}
+
 // specAheadAsk files the Owner needed text of a draft as one adj question and
-// returns the skip that says so (S1619, *proposed*; adj 1083). With no adj, or
-// with file_answers off, nothing is filed and the skip says why; the caller keeps
-// the draft's spec fingerprint for that question (S1986).
+// returns the skip that says so (S1619, *proposed*; adj 1083), and the record's ID
+// (0 when nothing was filed; S2142). With no adj, or with file_answers off, nothing
+// is filed and the skip says why; the caller keeps the draft's spec fingerprint for
+// that question (S1986).
 //
 // The question is filed under key, the first key not found for the item (adj 1235).
-func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, id, key, text string, f *registry.File) AutoSkip {
+func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, id, key, text string, f *registry.File) (AutoSkip, int) {
 	switch {
 	case !proj.Adj:
-		return AutoSkip{Item: id, Reason: "draft question; project has no adj"}
+		return AutoSkip{Item: id, Reason: "draft question; project has no adj"}, 0
 	case !f.FileAnswersOn():
-		return AutoSkip{Item: id, Reason: "draft question; file_answers is off"}
+		return AutoSkip{Item: id, Reason: "draft question; file_answers is off"}, 0
 	}
 	n, err := engine.AskRecord(ctx, deps, engine.AskRecordConfig{Project: proj, Spec: adjcli.AskSpec{
 		Title:   "Spec draft of " + id + " needs an owner answer",
@@ -698,7 +727,7 @@ func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, 
 		By:      "ork autopilot",
 	}})
 	if err != nil {
-		return AutoSkip{Item: id, Reason: "adj ask failed: " + firstLine(err.Error())}
+		return AutoSkip{Item: id, Reason: "adj ask failed: " + firstLine(err.Error())}, 0
 	}
-	return AutoSkip{Item: id, Reason: fmt.Sprintf("draft question; adj %d", n)}
+	return AutoSkip{Item: id, Reason: fmt.Sprintf("draft question; adj %d", n)}, n
 }

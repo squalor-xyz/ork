@@ -4,13 +4,17 @@ package daemon
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/handoff"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 )
@@ -27,10 +31,70 @@ const (
 // autoPassEvery is the time from the end of one pass to the start of the next.
 const autoPassEvery = 10 * time.Minute
 
-// autoState is what the last pass did. It is kept in memory only, so a new
-// daemon has none. Its lock is a leaf lock.
+// autoPassedFile holds only pass times (adj 1461), so the wait survives a restart.
+const autoPassedFile = "auto-passed.json"
+
+// loadAutoPassed reads the pass times. A missing file gives nothing; a file
+// that cannot be read or parsed is reported and also gives nothing.
+func loadAutoPassed(dir string) (time.Time, map[string]autoLast) {
+	out := map[string]autoLast{}
+	if dir == "" {
+		return time.Time{}, out
+	}
+	b, err := os.ReadFile(filepath.Join(dir, autoPassedFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return time.Time{}, out
+	}
+	var file struct {
+		Ended    time.Time            `json:"ended,omitzero"`
+		Projects map[string]time.Time `json:"projects"`
+	}
+	if err == nil {
+		err = json.Unmarshal(b, &file)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot pass times: %v\n", err)
+		return time.Time{}, out
+	}
+	for name, at := range file.Projects {
+		out[name] = autoLast{at: at}
+	}
+	return file.Ended, out
+}
+
+// saveAutoPassedLocked writes the pass times, with d.auto.mu held. A write
+// error is reported on stderr and does not stop the pass.
+func (d *Daemon) saveAutoPassedLocked() {
+	dir := d.cfg.Paths.Dir
+	if dir == "" {
+		return
+	}
+	file := struct {
+		Ended    time.Time            `json:"ended,omitzero"`
+		Projects map[string]time.Time `json:"projects"`
+	}{Ended: d.auto.ended, Projects: map[string]time.Time{}}
+	for name, last := range d.auto.last {
+		file.Projects[name] = last.at
+	}
+	if err := ipc.MkdirPrivate(dir); err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot pass times: %v\n", err)
+		return
+	}
+	b, err := json.Marshal(file)
+	if err == nil {
+		err = handoff.WriteFile(filepath.Join(dir, autoPassedFile), append(b, '\n'))
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot pass times: %v\n", err)
+	}
+}
+
+// autoState is what the last pass did. The pass times (ended and each last's at)
+// outlive the daemon in auto-passed.json; the rest is in memory only, so a new
+// daemon has none of it. Its lock is a leaf lock.
 type autoState struct {
 	mu         sync.Mutex
+	ended      time.Time           // when the last completed pass ended, from auto-passed.json
 	last       map[string]autoLast // by project name
 	handoffErr string
 	retried    map[string]bool       // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
@@ -66,6 +130,7 @@ type autoLast struct {
 	drafted    []string
 	aheadErr   string
 	free       *AutoFree // the free slots the refill left and why its slices waited (S1984; adj 1250)
+	matrixErr  string    // the role matrix sync's error, empty when it synced or was skipped (S2210)
 }
 
 // autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
@@ -120,8 +185,8 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 			}
 			item.Started, item.Skipped, item.Retried, item.Drafted, item.Landed = last.started, last.skipped, last.retried, last.drafted, last.landed
 			item.Free = last.free
-			if last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
-				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
+			if last.matrixErr != "" || last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
+				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.matrixErr, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
 		}
 		if at, ok := d.auto.pending[proj.Name]; ok {
@@ -224,6 +289,11 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			autoProjects = append(autoProjects, proj)
 		}
 		last := autoLast{at: d.cfg.Clock.Now()}
+		// The role matrix syncs before the land (S2210, adj 1455). A skip is not an
+		// error; a failed sync is this project's pass error.
+		if _, err := d.matrixSync(ctx, proj.Name); err != nil {
+			last.matrixErr = ipc.ErrorOf(err).Message
+		}
 		var landErr error
 		last.landed, landErr = d.autoLand(ctx, proj)
 		if landErr != nil {
@@ -250,6 +320,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			d.auto.last = map[string]autoLast{}
 		}
 		d.auto.last[proj.Name] = last
+		d.saveAutoPassedLocked()
 		delete(d.auto.pending, proj.Name)
 		if idx == lastIdx {
 			// Re-mark under this same lock, so no reader sees the pass as
@@ -283,6 +354,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			last.aheadErr = ipc.ErrorOf(res.err).Message
 		}
 		d.auto.last[proj.Name] = last
+		d.saveAutoPassedLocked()
 		delete(d.auto.pending, proj.Name)
 		d.auto.mu.Unlock()
 		for _, id := range res.drafted {
@@ -294,7 +366,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		if last.res != nil {
 			wakeErr = wakeErrors(last.res)
 		}
-		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
+		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.matrixErr, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
 		if reason != "" {
 			d.runs.notifications.autoNotify(proj, "auto-failure", reason)
 		}
@@ -315,6 +387,10 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	}
 	d.auto.mu.Lock()
 	d.auto.handoffErr = text
+	if ctx.Err() == nil {
+		d.auto.ended = d.cfg.Clock.Now()
+		d.saveAutoPassedLocked()
+	}
 	d.auto.mu.Unlock()
 	return true
 }
@@ -395,11 +471,24 @@ func (d *Daemon) autoPublish(ctx context.Context, f *registry.File) {
 // loop's goroutine, not on the timer's, so two passes never overlap. A request
 // from autoPassNow (S1646, *proposed*) runs there too, and the timer restarts
 // after it, as after any pass. A request taken after ctx ended is not run; the
-// loop returns and closes stopped (S1688).
+// loop returns and closes stopped (S1688). The first timer runs for what is
+// left of the interval since the last completed pass, so a restart does not
+// reset the wait and a due pass starts as soon as the loop is up; every later
+// timer is autoPassEvery.
 func (d *Daemon) autoLoop(ctx context.Context) {
 	now, stopped := make(chan autoNowReq), make(chan struct{})
 	d.auto.mu.Lock()
 	d.auto.now, d.auto.stopped = now, stopped
+	wait := autoPassEvery
+	if !d.auto.ended.IsZero() {
+		wait = autoPassEvery - d.cfg.Clock.Now().Sub(d.auto.ended)
+		if wait < 0 {
+			wait = 0
+		}
+		if wait > autoPassEvery {
+			wait = autoPassEvery
+		}
+	}
 	d.auto.mu.Unlock()
 	defer func() {
 		d.auto.mu.Lock()
@@ -411,7 +500,8 @@ func (d *Daemon) autoLoop(ctx context.Context) {
 		// A new channel for each timer, so a timer that fired while a requested
 		// pass ran does not start a second pass at once.
 		fire := make(chan struct{}, 1)
-		timer := d.cfg.Clock.AfterFunc(autoPassEvery, func() { fire <- struct{}{} })
+		timer := d.cfg.Clock.AfterFunc(wait, func() { fire <- struct{}{} })
+		wait = autoPassEvery
 		select {
 		case <-ctx.Done():
 			timer.Stop()

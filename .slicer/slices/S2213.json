@@ -1,0 +1,39 @@
+{
+  "id": "S2213",
+  "title": "ork daemon restart must not silently drop folders from the daemon's saved PATH",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork daemon restart` saves the PATH of the shell it runs in, and every later daemon start uses that saved PATH (`SaveStartPath`, `internal/daemon/restart.go`, S1641). A restart from a shell with fewer folders therefore silently drops folders the daemon had. On 2026-12-29 an agent's shell without `~/.cargo/bin` ran `ork daemon restart --rebuild`. The ainal run ork-20261229-154106-32507602 (S67) then paused because `cargo` was not found, and sat idle until the PATH was put back by hand.\n\nAs decided in adj 1463 (`restart.path-drop`, keep-with-flag), a restart saves the shell's PATH plus the existing folders of the saved PATH that the shell lacks, added at the end. It names them in a warning. A new `--drop-path` flag drops them on purpose. This holds for a plain restart, `--rebuild` and `--drain`, so unattended restarts keep working and lose no tools."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/restart.go`\n- `internal/daemon/restart_test.go`\n- `internal/cli/lifecycle.go`\n- `internal/cli/lifecycle_test.go`\n- `internal/cli/rebuild_test.go`\n- `internal/cli/cli.go`\n- `testdata/golden/usage.txt`\n- `docs/state.md`\n- `docs/design.md`\n- `docs/guide.md`\n- `landed-changed/S2213.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSaveRestartPath (`internal/daemon/restart_test.go`) covers these cases of `SaveRestartPath`:\n  - With no saved file, the file holds the given PATH unchanged and no folder is returned.\n  - The saved PATH holds two existing folders the new PATH lacks, one folder both have, one folder that does not exist, one regular file, one relative entry and a repeat of a missing folder. The file holds the new PATH followed by only the two existing folders, once each, in saved order, and those two are returned. The file mode is 0600.\n  - With drop set, the file holds exactly the new PATH and no folder is returned.\n- TestDaemonRestartKeepsSavedPathFolders (`internal/cli/lifecycle_test.go`):\n  - A saved PATH holds an existing folder that the shell's PATH lacks. `daemon restart` exits 0, stderr names that folder and `--drop-path`, and the saved file holds the shell's PATH followed by the folder.\n  - `daemon restart --drop-path` then exits 0, the saved file holds only the shell's PATH, and stderr has no dropped-folder warning.\n  - `daemon stop --drop-path` exits 2 with \"--drop-path needs daemon restart\".\n- TestDaemonRestartDrainKeepsSavedPathFolders (`internal/cli/rebuild_test.go`): against a fake daemon that answers `daemon.drain`, `daemon restart --drain` keeps the missing folder in the saved file and names it on stderr, with stdout as before. With `--drop-path` added, the file holds only the shell's PATH.\n- TestUsageTextGolden (existing, `internal/cli/golden_test.go`): the usage golden shows `[--drop-path]` on the daemon restart line."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/restart.go`, add `SaveRestartPath(paths Paths, path string, drop bool) (kept []string, err error)`, marked *proposed* (S2213, adj 1463).\n   - When drop is false, read the saved PATH with `startPath` and split both values with `filepath.SplitList`.\n   - A saved entry is kept when it is absolute, `os.Stat` says it is a directory, and its `filepath.Clean` form is neither in the new PATH nor already kept.\n   - Append the kept entries, in saved order, to the end of the new PATH, joined with `os.PathListSeparator`. An empty new PATH becomes just the kept entries.\n   - With nothing kept, or with drop set, write the given string unchanged.\n   - Write through `SaveStartPath`, whose signature does not change. Return no kept folders when the write fails.\n2. In `internal/cli/lifecycle.go`, in `daemonCommand`, add the bool flag `drop-path` with a short description. After the `--rebuild` check, refuse it for any subcommand but restart with the usage error \"--drop-path needs daemon restart\". It combines with `--force`, `--rebuild` and `--drain`.\n3. In the same file, replace both `SaveStartPath` calls (the `--drain` branch and the restart branch) with one shared helper that calls `SaveRestartPath` with `os.Getenv(\"PATH\")` and the flag.\n   - A write error prints the existing \"cannot save the daemon PATH\" warning.\n   - A non-empty kept list prints one line to stderr, also with `--json`, with each folder passed through `runrec.PlainText`: `ork: warning: this shell's PATH lacks folders of the saved daemon PATH; kept at the end: DIR, DIR (--drop-path drops them)`.\n4. In `internal/cli/cli.go`, change the usage line to `ork daemon restart [--force] [--rebuild | --drain] [--drop-path]`. Then rewrite the golden with `go test ./internal/cli -update` and check that only that line of `testdata/golden/usage.txt` changed.\n5. Add the tests named under Failing tests. The CLI restart test uses `newWorld`, saves the old PATH with `daemon.SaveStartPath`, and wraps `w.app.Start` to wait for the old daemon, as `TestDaemonRestartSavesThePath` does.\n6. Update the docs, extending existing lines rather than inserting bare lines into a paragraph, and mark the behavior *proposed* (S2213, adj 1463).\n   - `docs/state.md`: the daemon-path table row says that a restart keeps the existing saved folders the shell lacks unless `--drop-path` is given.\n   - `docs/design.md`: the \"Stop and restart (S46)\" bullet gets the same rule, citing (`internal/daemon/restart.go`, `SaveRestartPath`), and the command list line for daemon restart gets `[--drop-path]`.\n   - `docs/guide.md`: the command list line gets `[--drop-path]`, and the troubleshooting row about a tool not found on the daemon's PATH says that a restart keeps saved folders and how to drop them.\n7. Run `slicer changelog add S2213 --text 'ork daemon restart keeps the existing folders of the saved daemon PATH that the shell lacks, and names them in a warning; --drop-path drops them.'`\n\nEdited symbols: `daemonCommand`\nAdded calls: none"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a daemon restart from a shell that lacks existing folders of the saved PATH keeps those folders at the end and names them in a warning, and with --drop-path the saved PATH is exactly the shell's PATH.\n\n- `go -C DIR test -run TestSaveRestartPath ./internal/daemon`\n- `go -C DIR test -run TestStartExeUsesTheSavedPath ./internal/daemon`\n- `go -C DIR test -run TestDaemonRestartKeepsSavedPathFolders ./internal/cli`\n- `go -C DIR test -run TestDaemonRestartDrainKeepsSavedPathFolders ./internal/cli`\n- `go -C DIR test -run TestDaemonRestartSavesThePath ./internal/cli`\n- `go -C DIR test -run TestUsageTextGolden ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

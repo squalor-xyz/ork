@@ -254,6 +254,7 @@ The registry holds optional per-project settings. Change them with
 | `--wake-refile on\|off` | re-file an ID clash with origin on a relay wake (`ork wait --wake`) and on an autopilot pass, as `ork refile P` does, after the tracking commit and before the push (S1821, adj 1220); off by default. With it off, the wake only reports the clash. A started run does not read it, so it may change while runs are unfinished |
 | `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding, no change answer without a fix round (S1881) and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--auto-answer on\|off` | ork answers an owner question that a role marks `Routine: yes` when it has no decision key and its recommended option is a keep option, with that option, and `ork show` marks the answer as ork's; off unless set on (adj 1270, S1899). Refused while runs are unfinished: a started run reads it when a role's report asks the owner a question |
+| `--auto-answer-routine on\|off` | ork answers an owner question that a role marks `Routine: yes`, under the owner's standing delegation (S2142, adj 1410): a keyless question with any recommended option, or a keyed one whose key is not in a major area (stack, release, scope, boundary, vendor, launch), when adj files the answer as `ork-autopilot`; ork also decides a spec draft whose questions are all routine (adj 1451). Off unless set on. Refused while runs are unfinished, as `--auto-answer` is |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
 | `--mute on\|off` | *Proposed (S1204):* leave the project's asks (open records, held items, spec questions) out of `ork status`, which shows `NAME (muted)`; they stay open. Off when unset. Allowed while runs are unfinished. A mute also leaves them out of the web dashboard (adj 1161) and the TUI's Needs you list (adj 1162); the TUI reads it at start, so restart ork to apply it there |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
@@ -422,6 +423,29 @@ land in the other projects. Row ids in copied rules are rewritten to the
 project's own. The change is left uncommitted in each project; a project
 with no matrix is skipped, with the `ork projects setup NAME relay-roles-init`
 command to run. It needs a slicer that has `relay-roles apply`.
+
+Every registered project follows ork's matrix unless you unpin it (S2210; adj
+1455, adj 1457). A sync runs before a run, a wave or an autopilot pass starts,
+and a project with no matrix gets ork's rows and rules at its first sync. The
+sync copies the rows that came from ork through `slicer relay-roles apply`,
+keeps the project's own spec check and UI pass rows, and commits the two matrix
+files as `Sync the role matrix from ork`.
+
+The mark is a digest of the rows that came from ork. Edits to the project's own
+spec check and UI pass rows, and to the rules that name them, do not drift the
+matrix; an edit to any other row does. So does a first sync with no stored mark
+when the matrices differ. A drifted project's syncs write nothing, and its run
+plan and `ork status` say so. `ork roles matrix pin NAME` clears the mark, so
+the next sync follows the first-sync rule. `ork roles matrix unpin NAME` stops
+the sync. `ork roles matrix resync NAME` overwrites the matrix with ork's after
+a preview and a `[y/N]` question (Enter is no; `--yes` skips it), first commits
+any uncommitted matrix edits, and clears the drift.
+
+A sync that does not write leaves a note on the run's plan, for example when a
+spec check holds the spec lock, the checkout is not on main, or a run of the
+project is landing; the launch goes on. `ork status` and `ork projects list`
+show a drifted or unpinned matrix, and `ork projects show` has a `matrix_pin`
+row.
 
 `ork projects set PROJECT --ui-pass-rows r36,r14` selects the UI pass rows
 in order: the first usable row runs and later rows are fallbacks. The list
@@ -1753,7 +1777,10 @@ off PROJECT` takes it off (adj 1069, adj 1070); it is off by default.
 *Proposed (S1594):* every 10 minutes the daemon runs the wake steps for each
 project on the list, as `ork wait --wake` does: it commits tracking files,
 pushes and files later findings only where the project's `wake_commit`, `push`
-and `file_later` settings say so. Then it saves the session handoff. The daemon
+and `file_later` settings say so. Then it saves the session handoff. A daemon
+restart does not reset the 10-minute wait, a due pass starts when the daemon is
+up, and `ork auto status` keeps only the time of each project's last pass
+across a restart (adj 1461). The daemon
 does not idle-exit while a project is on the list, but nothing starts it again
 after a stop: the next `ork` command does. `ork auto status [--json]` shows
 each project's switch, its last pass (time in UTC, tracking and push states,
@@ -1785,7 +1812,7 @@ lists them as drafted. When `wake_commit` is on, the pass also commits that
 slice's tracking files on main right after the apply, and with it off it commits
 nothing (S2057, adj 1296). A draft with an owner question is not applied: the pass
 files the question in adj as `autopilot.ITEM-draft`, or as `autopilot.ITEM-draft-2`
-and so on when that key is taken (adj 1235), and skips the slice. While the
+and so on when that key is taken (adj 1235), and skips the slice. With `auto_answer_routine` on and every question of the draft routine, ork decides that record itself, once per slice, and the skip says `draft question decided by ork; adj N`; the next pass redrafts. While the
 latest question is open or closed, every later pass skips the slice with no new
 draft (adj 1233). When the latest question is decided, the pass redrafts the
 slice once from it, and the decided questions go into the brief as adj holds

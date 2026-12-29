@@ -84,6 +84,7 @@ type Deps struct {
 	LookPath       func(name string) (string, error)                // finds a vendor's helper binary before its round starts (adj 1202); nil means no helper preflight
 	RefileTools    RefileTools                                      // the slicer and adj calls a refile makes (S1821); nil means the slicer and adj CLIs
 	Inbox          *feedbackinbox.Store                             // the feedback inbox tool feedback is staged in (S2098, *proposed*); nil stages nothing and reports an error
+	FileAnswers    func() bool                                      // whether ork files answers in adj (S2142); nil means on
 
 	// Behind reports whether the running ork binary is behind main for the
 	// project (S598, *proposed*; adj 591); nil means not behind.

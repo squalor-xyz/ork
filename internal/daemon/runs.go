@@ -149,6 +149,9 @@ type RunPlan struct {
 	LocalTrial        string                          `json:"local_trial,omitempty"` // S2211: trial size this plan runs under, when a local trial applies
 	Note              string                          `json:"note,omitempty"`        // why rule-based roles could not be identified
 	Warnings          []string                        `json:"warnings,omitempty"`    // proposed (S265): setup problems, see engine.SetupWarnings
+	// MatrixNote says why the role matrix sync before the plan was skipped or
+	// failed; the launch goes on with the current matrix (S2210, adj 1457).
+	MatrixNote string `json:"matrix_note,omitempty"`
 }
 
 // SliverPlan is one sliver of a chain the owner confirms as one plan (S62).
@@ -513,6 +516,12 @@ func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 			codexLocal:  codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex-local"), root: p.Path},
 			grokLocal:   grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok-local"), root: p.Path},
 		}
+	}
+	// S2142; adj 1456: a keyed routine answer is filed in adj only while file_answers
+	// is on. A registry that cannot be read files nothing.
+	deps.FileAnswers = func() bool {
+		f, err := d.loadRegistry()
+		return err == nil && f.FileAnswersOn()
 	}
 	return deps
 }
@@ -1496,18 +1505,21 @@ func noCheckRefusal(project string) error {
 }
 
 func (d *Daemon) startRun(ctx context.Context, p RunParams) (runrec.Record, error) {
-	reply, err := d.startRunReply(ctx, p)
+	reply, err := d.startRunReply(ctx, p, "")
 	return reply.Record, err
 }
 
 // startRunReply starts the slice, or resumes the stopped run of the item when
 // its worktree is unchanged (S296, *proposed*; owner decision 2026-11-07). The
-// message says which, and why a stopped run was not resumed.
-func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, error) {
+// message says which, and why a stopped run was not resumed. matrixNote is why
+// the role matrix sync before the launch did not write (S2210, adj 1457); the
+// launch goes on and the message carries the note.
+func (d *Daemon) startRunReply(ctx context.Context, p RunParams, matrixNote string) (RunReply, error) {
 	plan, err := d.planRun(ctx, p)
 	if err != nil {
 		return RunReply{}, err
 	}
+	plan.MatrixNote = matrixNote
 	if !p.AllowNoCheck && plan.effective.CheckCommand == "" {
 		return RunReply{}, noCheckRefusal(plan.project.Name)
 	}
@@ -1528,14 +1540,18 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 		return RunReply{}, err
 	}
 	if p.Expected != nil {
-		shown, _ := json.Marshal(p.Expected)
-		current, _ := json.Marshal(plan)
+		// The matrix note is not part of what the owner confirmed: a note that
+		// differs from the plan's does not stop the start (S2210).
+		expected, current := *p.Expected, *plan
+		expected.MatrixNote, current.MatrixNote = "", ""
+		shown, _ := json.Marshal(&expected)
+		now, _ := json.Marshal(&current)
 		// The trial note's count changes as runs start; a count change alone
 		// must not refuse a confirmed start (adj 1459). admitRun recounts.
 		normalize := func(b []byte) string {
 			return trialCountRE.ReplaceAllString(string(b), "trial run: size $1, # of $2 runs left")
 		}
-		if normalize(shown) != normalize(current) {
+		if normalize(shown) != normalize(now) {
 			return RunReply{}, errors.New("plan changed; run the command again to confirm it")
 		}
 	}
@@ -1577,7 +1593,7 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 		}
 		rec = resumed.m.engine.Snapshot()
 	}
-	return RunReply{Record: rec, Message: message}, nil
+	return RunReply{Record: rec, Message: withMatrixNote(message, matrixNote)}, nil
 }
 
 // resumeLaunch is a stopped run an admission resumed: its job started, and
@@ -2312,6 +2328,9 @@ func (d *Daemon) startWave(ctx context.Context, p WaveStartParams) (*WaveResult,
 		}
 		holds = WaveOrder(ids, overlap.Overlap)
 	}
+	// The role matrix syncs once, before the first member is planned (S2210, adj
+	// 1457). A skipped or failed sync is a note on each member; the wave goes on.
+	matrixNote := d.matrixSyncNote(ctx, project)
 	// A member that did not start leaves no run to wait on.
 	failed := map[string]bool{}
 	result := &WaveResult{Wave: newWaveID(time.Now()), Name: p.Name, Items: []WaveItemResult{}}
@@ -2327,11 +2346,11 @@ func (d *Daemon) startWave(ctx context.Context, p WaveStartParams) (*WaveResult,
 			result.Items = append(result.Items, waveItem(item.Item, runrec.Record{}, err))
 			continue
 		}
-		reply, err := d.startRunReply(ctx, item)
+		reply, err := d.startRunReply(ctx, item, matrixNote)
 		if err != nil {
 			failed[item.Item] = true
 		} else if len(behind) > 0 {
-			reply.Message = holdMessage(behind)
+			reply.Message = withMatrixNote(holdMessage(behind), matrixNote)
 		}
 		result.Items = append(result.Items, waveItem(item.Item, reply.Record, err, reply.Message))
 	}
@@ -3481,8 +3500,14 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		if err := decode(params, &p); err != nil {
 			return nil, err
 		}
+		// The role matrix syncs before the plan or the launch (S2210, adj 1457).
 		if method == MethodRunPlan {
-			return d.planRun(ctx, p)
+			matrixNote := d.matrixSyncNote(ctx, p.Project)
+			plan, err := d.planRun(ctx, p)
+			if plan != nil {
+				plan.MatrixNote = matrixNote
+			}
+			return plan, err
 		}
 		// A project with no check command refuses the start before the spec
 		// gate asks the owner anything (adj 191). startRun checks it again.
@@ -3492,10 +3517,11 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 				return nil, noCheckRefusal(proj.Name)
 			}
 		}
+		matrixNote := d.matrixSyncNote(ctx, p.Project)
 		if err := d.specGate(ctx, p.Project, p.Item); err != nil {
 			return nil, err
 		}
-		return d.startRunReply(ctx, p)
+		return d.startRunReply(ctx, p, matrixNote)
 	}
 	var p RunAction
 	if err := decode(params, &p); err != nil {

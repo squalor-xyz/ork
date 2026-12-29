@@ -79,6 +79,12 @@ func (a *App) rolesMatrix(ctx context.Context, o *output, args []string) int {
 	if len(args) > 0 && args[0] == "copy" {
 		return a.rolesMatrixCopy(ctx, o, args[1:])
 	}
+	if len(args) > 0 && (args[0] == "pin" || args[0] == "unpin") {
+		return a.rolesMatrixPin(ctx, o, args[0] == "pin", args[1:])
+	}
+	if len(args) > 0 && args[0] == "resync" {
+		return a.rolesMatrixResync(ctx, o, args[1:])
+	}
 	fs := flag.NewFlagSet("roles matrix", flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args)
@@ -287,6 +293,130 @@ func printMatrixCopy(w io.Writer, r daemon.MatrixCopyResult) {
 		default:
 			fmt.Fprintf(w, "%s: %s\n", p.Project, p.Status)
 		}
+	}
+}
+
+// rolesMatrixPin pins a project's role matrix to ork's, or unpins it (S2210, adj
+// 1455). A change clears the mark, so the next sync follows the first-sync rule.
+func (a *App) rolesMatrixPin(ctx context.Context, o *output, pinned bool, args []string) int {
+	verb := "unpin"
+	if pinned {
+		verb = "pin"
+	}
+	fs := flag.NewFlagSet("roles matrix "+verb, flag.ContinueOnError)
+	fs.BoolVar(&o.json, "json", o.json, "print JSON")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return o.usage("roles matrix %s: %v", verb, err)
+	}
+	if len(pos) != 1 {
+		return o.usage("roles matrix %s takes PROJECT, got %d arguments", verb, len(pos))
+	}
+	var out daemon.MatrixSetPinResult
+	if code := a.call(ctx, o, daemon.MethodMatrixSetPin, daemon.MatrixSetPinParams{Project: pos[0], Pinned: pinned}, &out); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(out)
+	}
+	if pinned {
+		fmt.Fprintf(o.stdout, "%s: role matrix pinned to ork's\n", out.Project)
+		fmt.Fprintf(o.stdout, "  if it differs from ork's now, run: ork roles matrix resync %s\n", out.Project)
+	} else {
+		fmt.Fprintf(o.stdout, "%s: role matrix unpinned; ork no longer syncs it\n", out.Project)
+	}
+	return ExitOK
+}
+
+// rolesMatrixResync overwrites a project's role matrix with ork's, and its own
+// edits go (S2210, adj 1457). It previews with a dry run, asks (Enter is no)
+// unless --yes, then writes bound to the digest the preview showed. A write
+// commits the matrix files with uncommitted edits first. With --json the prompt
+// goes to stderr and stdout holds the result as the daemon sent it.
+func (a *App) rolesMatrixResync(ctx context.Context, o *output, args []string) int {
+	fs := flag.NewFlagSet("roles matrix resync", flag.ContinueOnError)
+	fs.BoolVar(&o.json, "json", o.json, "print JSON")
+	yes := fs.Bool("yes", false, "write without asking")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return o.usage("roles matrix resync: %v", err)
+	}
+	if len(pos) != 1 {
+		return o.usage("roles matrix resync takes PROJECT, got %d arguments", len(pos))
+	}
+	name := pos[0]
+	var preview daemon.MatrixResyncResult
+	if code := a.call(ctx, o, daemon.MethodMatrixResync, daemon.MatrixResyncParams{Project: name, DryRun: true}, &preview); code != ExitOK {
+		return code
+	}
+	if !o.json {
+		printMatrixResync(o.stdout, preview, "commit first")
+	}
+	// Nothing to change still writes: the write stores the mark and clears drift,
+	// and it asks nothing (S2210, adj 1457).
+	changes := preview.Status == daemon.CopyWouldChange || len(preview.Uncommitted) > 0
+	if changes && !*yes {
+		prompts := o.stdout
+		if o.json {
+			prompts = o.stderr
+		}
+		input := a.Input
+		if input == nil {
+			input = os.Stdin
+		}
+		question := fmt.Sprintf("Overwrite %s's role matrix with ork's? Its own spec check and UI pass rows stay. [y/N] ", name)
+		if preview.Status != daemon.CopyWouldChange {
+			// Only uncommitted files pend: the write commits them and changes nothing else.
+			question = fmt.Sprintf("Commit %s's matrix files? [y/N] ", name)
+		}
+		fmt.Fprint(prompts, question)
+		line, err := readLine(bufio.NewReader(input), prompts)
+		if err != nil && err != io.EOF {
+			return o.failErr(err)
+		}
+		if yesNo(strings.TrimSpace(line)) != "yes" {
+			if o.json {
+				return o.printJSON(preview)
+			}
+			fmt.Fprintln(o.stdout, "nothing written")
+			return ExitOK
+		}
+	}
+	var written daemon.MatrixResyncResult
+	if code := a.call(ctx, o, daemon.MethodMatrixResync, daemon.MatrixResyncParams{Project: name, Expect: preview.Digest}, &written); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(written)
+	}
+	printMatrixResyncWritten(o.stdout, written)
+	return ExitOK
+}
+
+// printMatrixResyncWritten prints what a re-sync wrote, without the steps the
+// preview already showed: the files committed first, then the status with its
+// step count, or one line when the matrix already matched ork's.
+func printMatrixResyncWritten(w io.Writer, r daemon.MatrixResyncResult) {
+	for _, path := range r.Uncommitted {
+		fmt.Fprintf(w, "committed first: %s\n", path)
+	}
+	if r.Status != daemon.CopyChanged {
+		fmt.Fprintf(w, "%s: role matrix matches ork's; drift cleared\n", r.Project)
+		return
+	}
+	noun := "steps"
+	if len(r.Steps) == 1 {
+		noun = "step"
+	}
+	fmt.Fprintf(w, "%s: %s (%d %s)\n", r.Project, r.Status, len(r.Steps), noun)
+}
+
+// printMatrixResync prints a re-sync's steps as a copy prints them, then each
+// matrix file with uncommitted edits, labelled as the caller says.
+func printMatrixResync(w io.Writer, r daemon.MatrixResyncResult, label string) {
+	printMatrixCopy(w, daemon.MatrixCopyResult{Projects: []daemon.MatrixCopyProject{{Project: r.Project, Status: r.Status, Steps: r.Steps, Warnings: r.Warnings}}})
+	for _, path := range r.Uncommitted {
+		fmt.Fprintf(w, "%s: %s\n", label, path)
 	}
 }
 
