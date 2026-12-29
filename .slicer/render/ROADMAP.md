@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2220 items · — 408 · done 1230 · retired 582
+2220 items · — 407 · done 1230 · retired 583
 
 ## v1.6
 
@@ -242,7 +242,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 188 | [S1494](slices/S1494.md) | in the "Proposed text cites decided" check, ignore a record cited only inside a double-quoted example introduced by "such as" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1219 | retired |
 | 189 | [S1495](slices/S1495.md) | Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first. |  | - |  | Duplicate of S1492 (adj 1469) | retired |
 | 190 | [S1507](slices/S1507.md) | grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions |  | - |  |  | — |
-| 191 | [S1508](slices/S1508.md) | list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers |  | - |  |  | — |
+| 191 | [S1508](slices/S1508.md) | list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers |  | - |  | Covered by S1110, S1593 and S1487 (adj 1471) | retired |
 | 192 | [S1509](slices/S1509.md) | at launch, grant read access to reference paths a slice names outside the worktree, or refuse to start the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 193 | [S1510](slices/S1510.md) | in the "New files that already exist" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses |  | - |  | duplicate of S1512 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1496 | retired |
 | 194 | [S1511](slices/S1511.md) | provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line |  | - |  |  | — |

@@ -20954,3 +20954,4 @@
 {"when": "2026-12-29T20:23:33Z", "item": "S2219", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:24:03Z", "item": "S2220", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ffdef36"}
 {"when": "2026-12-29T20:24:04Z", "item": "S2220", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:47:29Z", "item": "S1508", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1110, S1593 and S1487 (adj 1471)"}
