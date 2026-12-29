@@ -1212,6 +1212,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.roundOverlaySection(ctx, rec, tmpDir); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := e.changedSinceSection(ctx, rec, session, tmpDir); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.staleDocsSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -1365,12 +1368,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	defer stop()
 	// S1421, adj 1015 (engine.fix-round-overlay = write-tree): the worktree as a
 	// git tree at the start of an implementer fix round, so the reviewer and the
-	// gate can revert only that round's change. A failed write leaves it empty:
-	// the overlays are advisory and never stop the run.
-	var fixStartTree string
-	if r.role == RoleImplementer && r.part == "" && !r.finish && r.n > 1 {
+	// gate can revert only that round's change. S1436: reviewer and gate rounds
+	// also save it, so a resumed gate can list what changed since its session
+	// last reported. A failed write leaves it empty: the overlays are advisory
+	// and never stop the run.
+	var startTreeID string
+	if (r.role == RoleImplementer && r.part == "" && !r.finish && r.n > 1) || r.role == RoleReviewer || r.role == RoleGate {
 		if id, err := e.worktreeTree(ctx, rec.Worktree, tmpDir); err == nil {
-			fixStartTree = id
+			startTreeID = id
 		}
 	}
 	idx := -1
@@ -1386,7 +1391,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			}
 		}
 		rr.Roles = append(rr.Roles, runrec.RoleRecord{
-			StartTreeSHA256: startTree, StartTree: fixStartTree,
+			StartTreeSHA256: startTree, StartTree: startTreeID,
 			Role: r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			ShapeRetry: retry,
 			Step:       stepID, StartedAt: e.d.now(),

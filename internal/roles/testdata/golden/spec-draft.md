@@ -112,6 +112,11 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    and the fragment lies within one string literal of the test, for example
    Added roles: `RoleArchitect` "the architect also gets this sentence". ork
    lists the test table rows that pin the role to false for that sentence.
+   Implement may also carry one line that starts with `Added calls:`, with no
+   list marker or step number. The line names in backticks each command to
+   which the slice adds or changes a call, or says none. ork then lists test
+   reply sequences only for those commands, and without the line it lists
+   them for every command Implement names.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 7. Estimate the slice's size and effort, judged from the Files and Failing tests you

@@ -25,21 +25,30 @@ var (
 
 // cliFixtureFindings lists the backticked names that an Implement line about
 // internal/cli/render_test.go and a fixture adds, which the checkout's
-// cliRenderFixtureFiles table does not list, when Files lacks the file that
-// holds the table (S1621, *proposed*). It returns nil for a checkout without
-// that file or one whose table cannot be read.
+// cliRenderFixtureFiles table does not list, and for each such name a line
+// for every documentation file that lists the fixtures in its
+// `-render-fixture` list when Files lacks it (S1621, S1462, *proposed*). It
+// returns nil for a checkout without the table file or one whose table cannot
+// be read.
 func cliFixtureFindings(root, raw string) []string {
 	if info, err := os.Stat(filepath.Join(root, cliFixturesPath)); err != nil || !info.Mode().IsRegular() {
 		return nil
 	}
+	var listed []string
 	for _, line := range strings.Split(sliceChecklistSections(raw)["Files"], "\n") {
-		if m := filesLine.FindStringSubmatch(line); m != nil && lineAnchor.ReplaceAllString(m[1], "") == cliFixturesPath {
-			return nil
+		if m := filesLine.FindStringSubmatch(line); m != nil {
+			listed = append(listed, lineAnchor.ReplaceAllString(m[1], ""))
 		}
 	}
 	table := worktreeCLIFixtureFiles(root)
 	if table == nil {
 		return nil
+	}
+	var docPaths []string
+	for _, path := range []string{"docs/guide.md", "docs/design.md"} {
+		if info, err := os.Stat(filepath.Join(root, path)); err == nil && info.Mode().IsRegular() && !slices.Contains(listed, path) {
+			docPaths = append(docPaths, path)
+		}
 	}
 	var findings []string
 	var seen []string
@@ -56,7 +65,16 @@ func cliFixtureFindings(root, raw string) []string {
 				continue
 			}
 			seen = append(seen, name)
-			findings = append(findings, fmt.Sprintf("- `%s` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `%s`, which Files does not list.", name, cliFixturesPath))
+			if !slices.Contains(listed, cliFixturesPath) {
+				findings = append(findings, fmt.Sprintf("- `%s` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `%s`, which Files does not list.", name, cliFixturesPath))
+			}
+			if len(docPaths) > 0 {
+				var quoted []string
+				for _, path := range docPaths {
+					quoted = append(quoted, "`"+path+"`")
+				}
+				findings = append(findings, fmt.Sprintf("- `%s` looks like a new CLI render fixture; `TestRenderFixtureDocsListEveryFixture` needs it in the `-render-fixture` list of %s, which Files does not list.", name, strings.Join(quoted, " and ")))
+			}
 		}
 	}
 	return findings
@@ -81,7 +99,7 @@ func cliFixtureSection(findings map[string][]string) *BriefSection {
 			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
 		}
 	}
-	b.WriteString("\nFor each line above, write a Finding: line after the slice's Ready: add `" + cliFixturesPath + "` to Files and an Implement step that adds the fixture and the files that print it. This list is advisory.")
+	b.WriteString("\nFor each line above, write a Finding: line after the slice's Ready: add each file the line says Files does not list, and an Implement step that adds the fixture there and in the files that print it. This list is advisory.")
 	return &BriefSection{Title: "New CLI render fixtures", Body: b.String()}
 }
 

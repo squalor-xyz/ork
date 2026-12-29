@@ -20822,6 +20822,9 @@
 {"when": "2026-12-29T15:20:26Z", "item": "S1473", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-29T15:20:27Z", "item": "S1473", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-29T15:31:15Z", "item": "S2100", "action": "set", "from": "", "to": "", "note": "depends_on S2211→S2098,S2211"}
+{"when": "2026-12-29T15:39:54Z", "item": "S1436", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:41:17Z", "item": "S1436", "action": "note", "from": "", "to": "", "note": "Fixed reviewer finding: gate-2 brief assertion now checks th", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:41:18Z", "item": "S1436", "action": "status", "from": "started", "to": "done", "note": "Fixed reviewer finding: gate-2 brief assertion now checks the changed-since entry line, not just the path anywhere in the brief; mutation verified red, restored, engine suite green.", "by": "Jon Robbins"}
 {"when": "2026-12-29T15:47:07Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-29T15:47:08Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-29T15:47:08Z", "item": "S2211", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -20867,3 +20870,11 @@
 {"when": "2026-12-29T16:37:47Z", "item": "S2142", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T17:46:44Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "S2142 fix round 1 applied: the key is read once in fileRouti", "by": "Jon Robbins"}
 {"when": "2026-12-29T17:46:45Z", "item": "S2142", "action": "status", "from": "started", "to": "done", "note": "S2142 fix round 1 applied: the key is read once in fileRoutineAnswer, RoutineDraft refuses a key or adj check note above the first Question block, and the docs and help text match the shipped behaviour; all 11 named Check tests and go vet pass, and the full suite passes except TestClaudeRoundEnvSetsTMPDIR, which is outside this diff.", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:48:39Z", "item": "S1462", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:59:37Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "Spec check now flags missing docs/guide.md and docs/design.m", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:59:38Z", "item": "S1462", "action": "status", "from": "started", "to": "done", "note": "Spec check now flags missing docs/guide.md and docs/design.md for new CLI render fixtures, with updated section text, design doc, tests and changelog entry.", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:09:54Z", "item": "S1471", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "note", "from": "", "to": "", "note": "Added calls: line in Implement now limits reply-sequence com", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "status", "from": "started", "to": "done", "note": "Added calls: line in Implement now limits reply-sequence commands; declared spans skip go test/vet and -update skips, none yields no commands, unbackticked non-none lines fall back to all spans.", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:26:24Z", "item": "S1478", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the render flag on notes, S1812 and S2077 (adj 1462)"}
+{"when": "2026-12-29T17:26:25Z", "item": "S1479", "action": "retire", "from": "open", "to": "retired", "note": "Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464)"}

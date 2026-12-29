@@ -79,6 +79,41 @@ func TestReplySequenceFindings(t *testing.T) {
 	}
 }
 
+func TestReplySequenceFindingsAddedCallsLine(t *testing.T) {
+	root := t.TempDir()
+	writeReplySequenceFixture(t, root)
+	other := []string{"- `p/a_test.go:12` (`otherRoute`) routes `git -C W diff` with a fixed sequence of replies (Seq); it answers `git diff` that Implement names, so one more call to that command shifts the reply each later call gets."}
+	all := []string{
+		"- `p/a_test.go:3` (`seqRoute`) routes `git -C W status --porcelain` with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
+		"- `p/a_test.go:6` (`prefixRoute`) routes `git -C W status` (Prefix, so it matches any call that starts with those words) with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
+	}
+	cases := []struct {
+		name, implement string
+		want            []string
+	}{
+		{"declared diff only", "Call `git -C W status --porcelain`.\nAdded calls: `git diff`", other},
+		{"declared none", "Call `git -C W status --porcelain`.\nAdded calls: none", nil},
+		{"declared none period", "Call `git -C W status --porcelain`.\nAdded calls: none.", nil},
+		{"declared no backticks", "Call `git -C W status --porcelain`.\nAdded calls: git status", all},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`"}, [2]string{"Implement", c.implement})
+			if got := replySequenceFindings(root, raw); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %q\nwant %q", got, c.want)
+			}
+		})
+	}
+}
+
+func TestReplySequenceCommandsCountsDeclaredGoTest(t *testing.T) {
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", "Added calls: `go -C W test ./x`"})
+	want := []replySequenceCommand{{"go", []string{"test", "./x"}}}
+	if got := replySequenceCommands(raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v\nwant %+v", got, want)
+	}
+}
+
 func TestReplySequenceCommandsSkipsGoldenUpdate(t *testing.T) {
 	raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update`, then `go -C W test ./internal/cli -run TestX`."})
 	if got := replySequenceCommands(raw); got != nil {

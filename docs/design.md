@@ -3404,7 +3404,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
     (`internal/engine/replyseq.go`, `replySequenceFindings`); the list is empty
-    when Files lists no non-test Go file (S1460, adj 1439). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
+    when Files lists no non-test Go file (S1460, adj 1439). An `Added calls:`
+    line in Implement limits the commands to those it lists, or none, and
+    without it every backticked command counts (S1471, adj 1445). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
 
     (S1158, adj 1282): the spec check brief lists under
     `## Command call counts` each call, in a test file that Files does not list
@@ -3476,6 +3478,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     that name the table are read, and the table's own file is skipped
     (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
     is advisory.
+
+    (S1621, S1462, *proposed*): when a slice's Implement names a new CLI
+    render fixture, the spec check brief lists it under
+    `## New CLI render fixtures` with a line for the table file
+    `internal/engine/clifixtures.go` when Files lacks it, and a line naming
+    each of `docs/guide.md` and `docs/design.md` that is present in the
+    checkout and that Files lacks, since `TestRenderFixtureDocsListEveryFixture`
+    needs the fixture in each document's `-render-fixture` list
+    (`internal/engine/clifixturefiles.go`, `cliFixtureFindings`). The list is
+    advisory.
 
     (S1318, *proposed*): when a slice's `Removed phrases:` line names a phrase,
     the slice's Files lists a path under `internal/cli/` but not
@@ -3847,6 +3859,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect. For each test the slice added whose body, or a same-file function it calls, runs `exec.Command`, `exec.CommandContext` or `os.StartProcess` or holds a `#!/` string, ork runs (S1270, adj 978) `go test -v -count=1 -run '^NAME$'` on the worktree, at most five per section with the two-minute timeout, and lists a test that passed in (0.00s) under a Fast tests that launch a fake process paragraph with its PASS line and the rerun command; a failed, skipped or slower run adds nothing.
 
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
+
+    *Proposed (S1436):* reviewer and gate rounds also save `roles[].start_tree`. A resumed gate gets a `## Changed since your last report` section that lists, with status letters, the files that differ between the tree of its session's last ok round and the current worktree, tracking files left out, at most 100. A failed read says the check is incomplete and does not block the run.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. A .NET diff (no Go file, and a
