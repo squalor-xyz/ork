@@ -4,6 +4,8 @@ package engine
 
 import (
 	"context"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"strings"
@@ -56,6 +58,8 @@ func keepBothInsertions(text string) (string, bool) {
 }
 
 // keepBothFile resolves only insert-only conflicts with all three index stages.
+// For a .go file it parses the joined text first and leaves the conflict as
+// git made it when the joined text does not parse.
 func (e *Engine) keepBothFile(ctx context.Context, rec runrec.Record, base, f string) (bool, error) {
 	W := rec.Worktree
 	stages := e.unmergedStages(ctx, W, f)
@@ -91,6 +95,11 @@ func (e *Engine) keepBothFile(ctx context.Context, rec runrec.Record, base, f st
 	text, ok := keepBothInsertions(string(b))
 	if !ok {
 		return false, nil
+	}
+	if strings.HasSuffix(f, ".go") {
+		if _, err := parser.ParseFile(token.NewFileSet(), f, text, parser.SkipObjectResolution); err != nil {
+			return false, nil
+		}
 	}
 	path := filepath.Join(W, f)
 	mode := os.FileMode(0o644)

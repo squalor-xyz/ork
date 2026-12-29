@@ -104,6 +104,63 @@ func TestLandKeepsInsertionsAndPausesOnTheRest(t *testing.T) {
 	}
 }
 
+func TestLandKeepsBothOnlyWhenTheJoinedGoParses(t *testing.T) {
+	const ancestor = "package p\n\ntype T struct {\n\tA int\n}\n"
+	rows := []struct {
+		name, branch, base string
+	}{
+		{
+			name:   "does not parse",
+			branch: "package p\n\ntype T struct {\n\tA int\n\tB int\n}\n\nfunc f() {\n\tg()\n}\n",
+			base:   "package p\n\ntype T struct {\n\tA int\n\tC int\n\tD int\n}\n",
+		},
+		{
+			name:   "parses",
+			branch: "package p\n\ntype T struct {\n\tA int\n\tB int\n}\n",
+			base:   "package p\n\ntype T struct {\n\tA int\n\tC int\n}\n",
+		},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			env := newLandEnv(t)
+			env.moveBase("x.go", ancestor)
+			gitRun(t, env.W, "merge", "--no-edit", "main")
+			writeFile(t, filepath.Join(env.W, "x.go"), row.branch)
+			env.moveBase("x.go", row.base)
+			if row.name == "does not parse" {
+				writeFile(t, filepath.Join(env.W, "shared.txt"), "branch\n")
+				env.moveBase("shared.txt", "base\n")
+			}
+			env.approve()
+			if row.name == "does not parse" {
+				rec := requireConflictPause(t, env)
+				if !strings.Contains(rec.Reason, "x.go") || !strings.Contains(rec.Reason, "shared.txt") {
+					t.Errorf("reason = %q", rec.Reason)
+				}
+				if got := unmerged(t, env); !strings.Contains(got, "x.go") || !strings.Contains(got, "shared.txt") {
+					t.Errorf("unmerged = %q", got)
+				}
+				if !hasConflictMarkers(filepath.Join(env.W, "x.go")) {
+					t.Error("markers lost in x.go")
+				}
+				if got := keptInsertions(t, env); len(got) != 0 {
+					t.Errorf("kept = %v", got)
+				}
+				return
+			}
+			requireState(t, env.e, runrec.StateCommitted)
+			got := gitRun(t, env.P, "show", "main:x.go")
+			ia, ib, ic := strings.Index(got, "A int"), strings.Index(got, "B int"), strings.Index(got, "C int")
+			if ia < 0 || ib <= ia || ic <= ib {
+				t.Errorf("merged content = %q", got)
+			}
+			if got := keptInsertions(t, env); !slices.Equal(got, []string{"x.go"}) {
+				t.Errorf("kept = %v", got)
+			}
+		})
+	}
+}
+
 func TestLandDoesNotKeepBothInTrackingFiles(t *testing.T) {
 	for _, path := range []string{trackingConflictPath, "decisions/0001-x.md"} {
 		t.Run(path, func(t *testing.T) {
