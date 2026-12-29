@@ -131,6 +131,10 @@ type Result struct {
 	// vendor (S2136, *proposed*). It is not persisted; the engine keeps the round's
 	// share as RoleRecord.Local.
 	Usage RoundUsage
+	// ServedModel is the model id a local vendor's stream reported (S2140);
+	// empty when it reported none. Not persisted here; the engine keeps it
+	// in RoleRecord.Local.ServedModel.
+	ServedModel string
 }
 
 // RoundUsage is a local round's token counts (S2136, *proposed*). Input counts

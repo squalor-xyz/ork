@@ -174,6 +174,8 @@ type LocalMetrics struct {
 	// LocalRoles is how many local vendor processes were running when the round
 	// started, this one included (S2136, *proposed*).
 	LocalRoles int `json:"local_roles,omitempty"`
+	// ServedModel is the model id the server reported beside the row model (S2140).
+	ServedModel string `json:"served_model,omitempty"`
 }
 
 // Running reports whether the role was started and has no end recorded.

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2209 items · — 417 · done 1215 · retired 577
+2209 items · — 416 · done 1216 · retired 577
 
 ## v1.6
 
@@ -624,7 +624,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 570 | [S2137](slices/S2137.md) | Keep a codex-local round's raw --json event stream when S1797 flags a no-output stall, as S1218 does for claude | S | 2 |  |  | done |
 | 571 | [S2138](slices/S2138.md) | Make the local slot cap a daemon setting, default 2 | S | - |  |  | done |
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
-| 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | — |
+| 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | done |
 | 574 | [S2141](slices/S2141.md) | Replay a fixed local eval set against a chosen local row and print a comparison table | M `[needs-owner]` | - |  |  | — |
 | 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |

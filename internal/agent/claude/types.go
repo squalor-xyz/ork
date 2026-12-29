@@ -52,6 +52,7 @@ const (
 type Event struct {
 	ContextTokens int // current message input, including cached input; never cumulative
 	Kind          EventKind
+	Model         string // message start: the model the server reports
 	SessionID     string
 	Text          string  // EventTextDelta: the delta
 	Result        *Result // EventResult

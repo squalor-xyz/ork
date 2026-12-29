@@ -615,6 +615,9 @@ func usageFixture() daemon.UsageResult {
 		Exits:    []daemon.UsageExit{{Role: "implementer", Vendor: "codex", Class: "out_of_credits", Count: 2}},
 		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 2}, {Rounds: 2, Runs: 1}},
 		Findings: []daemon.UsageFinding{{Role: "reviewer", Fix: 2, Owner: 1, Later: 0}},
+		LocalModels: []daemon.UsageLocalModel{
+			{Role: "implementer", Vendor: "claude-local", Model: "local", Served: "served-x", Rounds: 1},
+		},
 	}
 }
 
@@ -764,6 +767,65 @@ func TestStatsUsagePerRoleAndModel(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestStatsUsagePrintsServedModels(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 3,
+		Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 2, Tokens: 150, Seconds: 90},
+			{Role: "implementer", Vendor: "claude-local", Model: strings.Repeat("m", 60), Steps: 2, Tokens: 10, Seconds: 10},
+		},
+		LocalModels: []daemon.UsageLocalModel{
+			{Role: "implementer", Vendor: "claude-local", Model: strings.Repeat("m", 60), Served: strings.Repeat("s", 60), Rounds: 2},
+			{Role: "implementer", Vendor: "claude-local", Model: "local", Served: "", Rounds: 1},
+		},
+		Exits: []daemon.UsageExit{}, Rounds: []daemon.UsageRounds{{Rounds: 1, Runs: 3}}, Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d stderr %q", code, stderr)
+	}
+	if !strings.Contains(out, "\nlocal models\n") {
+		t.Fatalf("no local models table:\n%s", out)
+	}
+	if !strings.Contains(out, "served") {
+		t.Fatalf("local models table has no served column:\n%s", out)
+	}
+	dash := false
+	for _, line := range strings.Split(out, "\n") {
+		if f := strings.Fields(line); len(f) == 5 && f[3] == "-" && f[4] == "1" {
+			dash = true
+		}
+	}
+	if !dash {
+		t.Fatalf("empty served id not shown as -:\n%s", out)
+	}
+	// The local-models table sits between the main table and the exits block.
+	mainIdx := strings.Index(out, "usage: 3 runs")
+	localIdx := strings.Index(out, "local models")
+	exitsIdx := strings.Index(out, "exits: none")
+	if !(mainIdx < localIdx && localIdx < exitsIdx) {
+		t.Fatalf("local models out of order: main %d local %d exits %d:\n%s", mainIdx, localIdx, exitsIdx, out)
+	}
+	// Round counts survive clipping of the long model and served ids.
+	for _, want := range []string{"  2\n", "  1\n"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("round count %q lost after clipping:\n%s", want, out)
+		}
+	}
+	assertUsageWidth(t, out)
+
+	code, out, stderr = run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--json")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("JSON exit %d stderr %q", code, stderr)
+	}
+	var back daemon.UsageResult
+	mustJSON(t, out, &back)
+	if len(back.LocalModels) != 2 || back.LocalModels[0].Served != strings.Repeat("s", 60) {
+		t.Fatalf("JSON local models %+v", back.LocalModels)
+	}
 }
 
 func TestStatsUsageCountsExits(t *testing.T) {

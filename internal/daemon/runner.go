@@ -214,6 +214,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		return engine.RoundUsage{Input: a.Input + b.Input, Cached: a.Cached + b.Cached, Output: a.Output + b.Output}
 	}
 	var streamedDone engine.RoundUsage
+	var servedModel string
 	processTemp := req.TMPDir
 	if processTemp == "" {
 		processTemp = req.TempDir
@@ -242,6 +243,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 			// S2136, adj 1417: text and usage events carry model output; init does not.
 			if req.OnOutput != nil && (ev.Kind == claude.EventTextDelta || ev.Kind == claude.EventUsage) {
 				req.OnOutput()
+			}
+			if ev.UsageStart && servedModel == "" && ev.Model != "" {
+				servedModel = ev.Model
 			}
 			if ev.ContextTokens > 0 {
 				lastContext = ev.ContextTokens
@@ -292,6 +296,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
 		Tokens: int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens)}
 	if req.Vendor == "claude-local" {
+		result.ServedModel = servedModel
 		// S2136: the input total counts every input kind; the cache read is its cached part.
 		result.Usage = split(round.Usage)
 		if round.Result == nil {

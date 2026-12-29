@@ -25,6 +25,37 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
+func TestClaudeLocalRunnerReportsTheServedModel(t *testing.T) {
+	lines := []string{
+		`{"type":"stream_event","event":{"type":"message_start","message":{"model":"served-first","usage":{"input_tokens":0}}}}`,
+		`{"type":"stream_event","event":{"type":"message_start","message":{"model":"served-second","usage":{"input_tokens":2}}}}`,
+		`{"type":"result","usage":{"input_tokens":3,"output_tokens":1}}`,
+	}
+	run := func(vendor string) engine.Result {
+		r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+			for _, line := range lines {
+				ev, err := claude.ParseLine([]byte(line))
+				if err != nil {
+					t.Fatal(err)
+				}
+				s.OnEvent(ev)
+			}
+			return claude.Round{}, nil
+		}}
+		res, err := r.Run(context.Background(), engine.Request{Vendor: vendor})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res
+	}
+	if got := run("claude-local").ServedModel; got != "served-first" {
+		t.Fatalf("claude-local ServedModel = %q, want %q", got, "served-first")
+	}
+	if got := run("claude").ServedModel; got != "" {
+		t.Fatalf("cloud ServedModel = %q, want empty", got)
+	}
+}
+
 func TestRoleTMPDIRIsWritableByTheRole(t *testing.T) {
 	for _, vendor := range []string{"claude", "claude-local", "codex", "codex-local"} {
 		for _, resume := range []string{"", "session"} {

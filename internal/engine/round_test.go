@@ -2880,20 +2880,21 @@ func TestLocalRoundRecordsItsMetrics(t *testing.T) {
 				req.OnOutput()
 				req.OnContext(30000)
 				req.OnContext(70001) // over the fresh-session threshold, so ork ends this session
-				return Result{Session: "local-session", Usage: RoundUsage{Input: 100, Cached: 40, Output: 10}}, ctx.Err()
+				return Result{Session: "local-session", Usage: RoundUsage{Input: 100, Cached: 40, Output: 10}, ServedModel: "served-first"}, ctx.Err()
 			}
 			clock.at(5 * time.Second)
 			req.OnOutput()
 			clock.at(12 * time.Second)
 			res := defaultResult(req)
 			res.Usage = RoundUsage{Input: 200, Cached: 10, Output: 20}
+			res.ServedModel = "served-second"
 			return res, nil
 		}
 		h.deps.Runner = hr
 		rec := h.start().Snapshot()
 		// The sum of both sessions, and the first model output of the round, which
 		// the second session does not move: 30 tokens over the 10 s from 2 s to 12 s.
-		want := runrec.LocalMetrics{InputTokens: 300, CachedTokens: 50, OutputTokens: 30, FirstEventMS: 2000, OutputTokPerSec: 3, LocalRoles: 1}
+		want := runrec.LocalMetrics{InputTokens: 300, CachedTokens: 50, OutputTokens: 30, FirstEventMS: 2000, OutputTokPerSec: 3, LocalRoles: 1, ServedModel: "served-first"}
 		if role := rec.Roles[0]; len(role.Restarts) != 1 || role.Local == nil || *role.Local != want {
 			t.Fatalf("restarts %d, local %+v; want one restart and local %+v", len(role.Restarts), role.Local, want)
 		}
@@ -2928,6 +2929,34 @@ func TestLocalRoundRecordsItsMetrics(t *testing.T) {
 			t.Errorf("cloud round local = %+v, want none", rec.Roles[0].Local)
 		}
 	})
+}
+
+func TestLocalRoundRecordsTheServedModel(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleImplementer {
+			return Result{}, nil
+		}
+		res := defaultResult(req)
+		res.ServedModel = "served-x"
+		return res, nil
+	}
+	rec := h.start().Snapshot()
+	if role := rec.Roles[0]; role.Local == nil || role.Local.ServedModel != "served-x" || role.Model != "local" {
+		t.Fatalf("role = %+v local = %+v, want ServedModel served-x and Model local", role, role.Local)
+	}
+	h2 := newHarness(t)
+	h2.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	h2.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleImplementer {
+			return Result{}, nil
+		}
+		return defaultResult(req), nil
+	}
+	if role := h2.start().Snapshot().Roles[0]; role.Local == nil || role.Local.ServedModel != "" {
+		t.Fatalf("no-id local = %+v, want empty ServedModel", role.Local)
+	}
 }
 
 // S1417 (adj 1010, temp-home): the implementer round of a go-preset project

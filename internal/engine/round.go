@@ -160,11 +160,11 @@ func codexShare(usage RoundUsage, earlier []runrec.RoleRecord, session string) R
 // usage, its first model output from its start (0 when it had none) and its
 // output rate from that output to its end (0 when either is missing). A cloud
 // round has none, so it returns nil.
-func localRecord(vendor string, usage RoundUsage, started, ended time.Time, first *time.Time, roles int) *runrec.LocalMetrics {
+func localRecord(vendor string, usage RoundUsage, started, ended time.Time, first *time.Time, roles int, servedModel string) *runrec.LocalMetrics {
 	if !IsLocalVendor(vendor) {
 		return nil
 	}
-	m := &runrec.LocalMetrics{InputTokens: usage.Input, CachedTokens: usage.Cached, OutputTokens: usage.Output, LocalRoles: roles}
+	m := &runrec.LocalMetrics{InputTokens: usage.Input, CachedTokens: usage.Cached, OutputTokens: usage.Output, LocalRoles: roles, ServedModel: servedModel}
 	if first == nil {
 		return m
 	}
@@ -1442,6 +1442,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	var firstOutput atomic.Pointer[time.Time]
 	var onOutput func()
 	var localUsage RoundUsage
+	var servedModel string
 	if IsLocalVendor(entry.Vendor) {
 		onOutput = func() {
 			now := e.d.now()
@@ -1498,6 +1499,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		})
 		endSession()
 		localUsage = localUsage.plus(res.Usage)
+		if servedModel == "" {
+			servedModel = res.ServedModel
+		}
 		res = stepUsage(entry.Vendor, e.run.Snapshot().Roles[:idx], res)
 		res.Tokens += spentTokens
 		res.CostUSD += spentCost
@@ -1581,7 +1585,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				role := &rr.Roles[idx]
 				role.EndedAt = e.d.now()
 				role.Exit = "cancelled"
-				role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
+				role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles, servedModel)
 				if res.Reason != "" {
 					role.Reason = failReason("cancelled", res.Reason, nil)
 				}
@@ -1613,7 +1617,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if err := e.run.Update(func(rr *runrec.Record) {
 			role := &rr.Roles[idx]
 			role.EndedAt, role.Exit, role.Reason = e.d.now(), "died", reason
-			role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
+			role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles, servedModel)
 			role.Session, role.Tokens, role.CostUSD = res.Session, res.Tokens, res.CostUSD
 			role.SessionTokens, role.SessionCostUSD = res.SessionTokens, res.SessionCostUSD
 		}); err != nil {
@@ -1743,7 +1747,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role := &rr.Roles[idx]
 		role.EndedAt = e.d.now()
 		role.Exit = string(class)
-		role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles)
+		role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles, servedModel)
 		if class != ExitOK {
 			role.Reason = failReason(class, res.Reason, runErr)
 		}

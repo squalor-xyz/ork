@@ -156,6 +156,9 @@ type UsageResult struct {
 	Findings       []UsageFinding     `json:"findings"`
 	// Chains counts the sliver chains among the counted runs (S1587).
 	Chains UsageChains `json:"chains"`
+	// LocalModels counts local rounds by role, vendor, row model and the
+	// served model id the vendor's stream reported (S2140).
+	LocalModels []UsageLocalModel `json:"local_models"`
 	// Outside holds the model calls made outside a run, as slicer's ledger
 	// records them since OutsideSince. OutsideError says why the ledger was
 	// not read (S1587).
@@ -183,6 +186,16 @@ type UsageOutside struct {
 	Role    string `json:"role"`
 	Runs    int    `json:"runs"`
 	Seconds int    `json:"seconds"`
+}
+
+// UsageLocalModel is local rounds grouped by role, vendor, row model and
+// the served model id (S2140); Rounds counts the role records.
+type UsageLocalModel struct {
+	Role   string `json:"role"`
+	Vendor string `json:"vendor"`
+	Model  string `json:"model"`
+	Served string `json:"served"`
+	Rounds int    `json:"rounds"`
 }
 
 // UsageRow is one role, vendor and model: the steps, their own tokens and

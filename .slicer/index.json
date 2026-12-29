@@ -98295,7 +98295,7 @@
       "id": "S2140",
       "title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
       "short_title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -98340,6 +98340,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "c36e74bf-2a9a-4d23-82c6-99e7395bb0de",
+          "kind": "",
+          "text": "**2026-12-29** — Human checks at approval (S2140):\n- later: After landing and a daemon rebuild, run one claude-local round and read the project's usage report. The local-models table should show the row model and, under served, the id of the model the Studio actually ran, not \"-\". If the server only echoes the requested name, or codex-local's stream turns out to carry a model id, file a follow-up.",
+          "created_at": "2026-12-29T15:31:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3da84ecd-9dd3-493c-a295-be1caa1861d6",
+          "kind": "",
+          "text": "**2026-12-29** — Fix round 1 applied: served-model capture is no longer gated on input tokens, the zero-usage test covers it, and the three doc/wire-comment findings are corrected. Full suite matches the round-1 baseline (7547 passed, 1 pre-existing failure).",
+          "created_at": "2026-12-29T15:31:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -98359,7 +98387,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

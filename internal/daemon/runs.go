@@ -4473,6 +4473,8 @@ func usageEmptyFix(dir string, rec runrec.Record) bool {
 
 type usageKey struct{ role, vendor, model string }
 
+type localModelKey struct{ role, vendor, model, served string }
+
 type usageAcc struct {
 	steps, tokens, seconds int
 	cost                   float64
@@ -4530,6 +4532,7 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 		return UsageResult{}, err
 	}
 	rows := map[usageKey]*usageAcc{}
+	localModels := map[localModelKey]int{}
 	exits := map[exitKey]int{}
 	reasons := map[UsageExitReason]int{}
 	rounds := map[int]int{}
@@ -4605,6 +4608,13 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 					reasons[UsageExitReason{Role: role.Role, Vendor: role.Vendor, Class: role.Exit, Reason: reason}]++
 				}
 			}
+			if localVendor(role.Vendor) {
+				served := ""
+				if role.Local != nil {
+					served = role.Local.ServedModel
+				}
+				localModels[localModelKey{role.Role, role.Vendor, role.Model, served}]++
+			}
 			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
 			if fix+owner+later == 0 {
 				continue
@@ -4628,6 +4638,7 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 		Rounds:         make([]UsageRounds, 0, len(rounds)),
 		EmptyFixRounds: empty,
 		Findings:       make([]UsageFinding, 0, len(findings)),
+		LocalModels:    make([]UsageLocalModel, 0, len(localModels)),
 		Outside:        []UsageOutside{},
 	}
 	chains.Chains = len(chainIDs)
@@ -4686,6 +4697,30 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			Role: key.role, Vendor: key.vendor, Model: key.model,
 			Steps: acc.steps, Tokens: acc.tokens, Seconds: acc.seconds,
 			CostUSD: usageCostValue(acc.known, acc.cost),
+		})
+	}
+	localKeys := make([]localModelKey, 0, len(localModels))
+	for key := range localModels {
+		localKeys = append(localKeys, key)
+	}
+	slices.SortFunc(localKeys, func(a, b localModelKey) int {
+		if c := usageRoleRank(a.role) - usageRoleRank(b.role); c != 0 {
+			return c
+		}
+		if a.role != b.role {
+			return strings.Compare(a.role, b.role)
+		}
+		if a.vendor != b.vendor {
+			return strings.Compare(a.vendor, b.vendor)
+		}
+		if a.model != b.model {
+			return strings.Compare(a.model, b.model)
+		}
+		return strings.Compare(a.served, b.served)
+	})
+	for _, key := range localKeys {
+		res.LocalModels = append(res.LocalModels, UsageLocalModel{
+			Role: key.role, Vendor: key.vendor, Model: key.model, Served: key.served, Rounds: localModels[key],
 		})
 	}
 	exitKeys := make([]exitKey, 0, len(exits))

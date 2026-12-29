@@ -4147,7 +4147,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   whose first turn is already over the fresh threshold ends the round with the
   reason `local prompt is N tokens, over the 70,000-token threshold` and no
   restart, because a fresh session would start from the same prompt. The
-  round's first context is kept as the role's `prompt_tokens`. A local round also records its input, cached and output tokens, its time to first model output, its output tokens per second and the local roles running when it started (S2136; adj 1416 counts running local processes, adj 1417 ends the first-event time at model output), and `ork show RUN` prints them. The fresh
+  round's first context is kept as the role's `prompt_tokens`. A local round also records its input, cached and output tokens, its time to first model output, its output tokens per second, the local roles running when it started and the model id the server reported (S2136; adj 1416 counts running local processes, adj 1417 ends the first-event time at model output, adj 1408 reads the served id from the stream and codex-local records none), and `ork show RUN` prints them, except the served id, which `ork stats --usage` lists. The fresh
   session after a threshold restart starts from the original brief, which holds
   the S1244 handoff, with the progress note, the read log and a new diff stat
   after it.
@@ -5898,7 +5898,7 @@ report text. Finding tags are counted in the triaged fix text, so tags
 quoted inside owner or later findings do not count as fixes. Only text
 columns are clipped to fit 80 columns; numeric counts are preserved. Clipped
 cells start with `~` and retain their suffix to distinguish related model
-names; JSON carries the full names.
+names; JSON carries the full names. After the main table, when any local rounds are present, a separate local-models table lists them by role, vendor, row model and served id with round counts (S2140; adj 1449), and a cloud-only report is unchanged.
 Under `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
 kept by review triage counts separately alongside tagged fixes. Triage
 computes `FixCount` before combining segments into fix text, preserving the

@@ -1242,7 +1242,7 @@ with a skipped count, with a failed test and a failed package, exiting with no
 failure with and without a stderr tail, and the JSON form), `feedback`
 (`ork feedback`: a staged entry, an entry already filed, and an asked adj
 record; `ork feedback consolidate`: the list and the apply, S1823), and `stats-usage`
-(`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per
+(`ork stats --usage`: the per-role and model table with a known and an unknown cost, the local-models table, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
@@ -1637,7 +1637,7 @@ includes `state` and `where` on each draft.
 prints, instead of slicer's statistics, totals from the run records ork still
 keeps. Per role, vendor and model it shows steps, tokens, cost and role time.
 A cost the vendor did not report is `-`. A reported cost, including a step
-whose own cost is zero, is dollars and cents. Then it shows non-ok exits per
+whose own cost is zero, is dollars and cents. When there are local rounds, a local models table counts them by role, vendor, model and the model id the server reported (`-` when it reported none). Then it shows non-ok exits per
 role, vendor and exit class; how many runs had each round count; how many
 runs reached round 2 with no fix finding in a round-1 reviewer, architect, UI
 pass or gate report; and fix, owner and later findings per role. Tokens and

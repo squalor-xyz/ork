@@ -195,19 +195,28 @@ type usageOutside struct {
 	Seconds int    `json:"seconds"`
 }
 
+type usageLocalModel struct {
+	Role   string `json:"role"`
+	Vendor string `json:"vendor"`
+	Model  string `json:"model"`
+	Served string `json:"served"`
+	Rounds int    `json:"rounds"`
+}
+
 type usageBody struct {
-	Project        string         `json:"project"`
-	Since          string         `json:"since"`
-	Runs           int            `json:"runs"`
-	Rows           []usageRow     `json:"rows"`
-	Exits          []usageExit    `json:"exits"`
-	Rounds         []usageRounds  `json:"rounds"`
-	EmptyFixRounds int            `json:"empty_fix_rounds"`
-	Findings       []usageFinding `json:"findings"`
-	Chains         usageChains    `json:"chains"`
-	Outside        []usageOutside `json:"outside"`
-	OutsideSince   string         `json:"outside_since"`
-	OutsideError   string         `json:"outside_error"`
+	Project        string            `json:"project"`
+	Since          string            `json:"since"`
+	Runs           int               `json:"runs"`
+	Rows           []usageRow        `json:"rows"`
+	Exits          []usageExit       `json:"exits"`
+	Rounds         []usageRounds     `json:"rounds"`
+	EmptyFixRounds int               `json:"empty_fix_rounds"`
+	Findings       []usageFinding    `json:"findings"`
+	Chains         usageChains       `json:"chains"`
+	LocalModels    []usageLocalModel `json:"local_models"`
+	Outside        []usageOutside    `json:"outside"`
+	OutsideSince   string            `json:"outside_since"`
+	OutsideError   string            `json:"outside_error"`
 }
 
 // putSliver stores one run of a sliver chain, or a lone sliver when chain is
@@ -462,6 +471,42 @@ func TestStatsUsagePerRoleAndModel(t *testing.T) {
 	}
 	if len(got.Rounds) != 1 || got.Rounds[0].Rounds != 1 || got.Rounds[0].Runs != 3 {
 		t.Fatalf("rounds %+v", got.Rounds)
+	}
+}
+
+func TestStatsUsageSplitsLocalModelsByServedID(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	local := func(served string, hasLocal bool) runrec.RoleRecord {
+		r := usageRole("implementer", "claude-local", "local", 1, 10, 0, 0, 0, "ok", "2026-11-20T10:00:00Z", "2026-11-20T10:01:00Z", "")
+		if hasLocal {
+			r.Local = &runrec.LocalMetrics{ServedModel: served}
+		}
+		return r
+	}
+	putUsageRun(t, store, runrec.Record{ID: "l1", Project: p.Name, Item: "S1", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{local("served-b", true)}}, "2026-11-20T09:00:00Z")
+	putUsageRun(t, store, runrec.Record{ID: "l2", Project: p.Name, Item: "S2", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{local("served-a", true), local("served-a", true)}}, "2026-11-21T09:00:00Z")
+	putUsageRun(t, store, runrec.Record{ID: "l3", Project: p.Name, Item: "S3", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{local("", false)}}, "2026-11-22T09:00:00Z")
+	putUsageRun(t, store, runrec.Record{ID: "c1", Project: p.Name, Item: "S4", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{usageRole("implementer", "claude", "sonnet", 1, 10, 1, 1, 0, "ok", "2026-11-22T10:00:00Z", "2026-11-22T10:01:00Z", "")}}, "2026-11-22T09:00:00Z")
+	got := usageRead(t, d, `{"project":"p"}`)
+	want := []usageLocalModel{
+		{Role: "implementer", Vendor: "claude-local", Model: "local", Served: "", Rounds: 1},
+		{Role: "implementer", Vendor: "claude-local", Model: "local", Served: "served-a", Rounds: 2},
+		{Role: "implementer", Vendor: "claude-local", Model: "local", Served: "served-b", Rounds: 1},
+	}
+	if len(got.LocalModels) != len(want) {
+		t.Fatalf("local models %+v, want %+v", got.LocalModels, want)
+	}
+	for i := range want {
+		if got.LocalModels[i] != want[i] {
+			t.Fatalf("local models %+v, want %+v", got.LocalModels, want)
+		}
+	}
+	if row := usageRowOf(got.Rows, "implementer", "claude-local", "local"); row.Steps != 4 {
+		t.Fatalf("main local row %+v, want 4 steps", row)
 	}
 }
 
