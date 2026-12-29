@@ -45,3 +45,26 @@ func lockMainFile(ctx context.Context, path string) (func(), error) {
 		}
 	}
 }
+
+// tryLockMainFile takes the main writer without waiting (S2210). ok is false when
+// another holds it; the file is then closed and nothing is held.
+func tryLockMainFile(path string) (func(), bool, error) {
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return nil, false, err
+	}
+	for {
+		err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+		if err == nil {
+			return func() { f.Close() }, true, nil
+		}
+		if errors.Is(err, syscall.EINTR) {
+			continue
+		}
+		f.Close()
+		if errors.Is(err, syscall.EWOULDBLOCK) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+}

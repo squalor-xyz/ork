@@ -417,6 +417,29 @@ project's own. The change is left uncommitted in each project; a project
 with no matrix is skipped, with the `ork projects setup NAME relay-roles-init`
 command to run. It needs a slicer that has `relay-roles apply`.
 
+Every registered project follows ork's matrix unless you unpin it (S2210; adj
+1455, adj 1457). A sync runs before a run, a wave or an autopilot pass starts,
+and a project with no matrix gets ork's rows and rules at its first sync. The
+sync copies the rows that came from ork through `slicer relay-roles apply`,
+keeps the project's own spec check and UI pass rows, and commits the two matrix
+files as `Sync the role matrix from ork`.
+
+The mark is a digest of the rows that came from ork. Edits to the project's own
+spec check and UI pass rows, and to the rules that name them, do not drift the
+matrix; an edit to any other row does. So does a first sync with no stored mark
+when the matrices differ. A drifted project's syncs write nothing, and its run
+plan and `ork status` say so. `ork roles matrix pin NAME` clears the mark, so
+the next sync follows the first-sync rule. `ork roles matrix unpin NAME` stops
+the sync. `ork roles matrix resync NAME` overwrites the matrix with ork's after
+a preview and a `[y/N]` question (Enter is no; `--yes` skips it), first commits
+any uncommitted matrix edits, and clears the drift.
+
+A sync that does not write leaves a note on the run's plan, for example when a
+spec check holds the spec lock, the checkout is not on main, or a run of the
+project is landing; the launch goes on. `ork status` and `ork projects list`
+show a drifted or unpinned matrix, and `ork projects show` has a `matrix_pin`
+row.
+
 `ork projects set PROJECT --ui-pass-rows r36,r14` selects the UI pass rows
 in order: the first usable row runs and later rows are fallbacks. The list
 uses matrix row IDs, trims spaces and refuses duplicates and invalid IDs.

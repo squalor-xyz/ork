@@ -268,6 +268,8 @@ var wireMethods = map[string]bool{
 	"matrix.apply":         true,
 	"matrix.copy":          true,
 	"matrix.edit":          true,
+	"matrix.resync":        true,
+	"matrix.set-pin":       true,
 	"project.refile":       true,
 	"project.setup":        true,
 	"project.wake":         true,

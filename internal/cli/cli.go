@@ -496,6 +496,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               copy FROM's role matrix to other projects; each
                               keeps its own Spec check and UI pass rows; asks
                               per project unless --yes
+  ork roles matrix pin P      sync P's role matrix from ork's before each run,
+                              wave and autopilot pass
+  ork roles matrix unpin P    stop syncing P's role matrix from ork's
+  ork roles matrix resync P [--yes] [--json]
+                              overwrite P's role matrix with ork's, after a
+                              preview and a question unless --yes
   ork daemon run              serve the daemon in the foreground
   ork daemon status           show daemon build, state and running roles
   ork daemon stop [--force]   stop the daemon

@@ -12,6 +12,7 @@ auto_land             on
 auto                  off
 auto_answer           off
 cap                   unset
+matrix_pin            pinned
 check_command         dotnet test
 round_check_command   unset
 build_command         unset

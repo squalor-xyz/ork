@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2214 items · — 419 · done 1218 · retired 577
+2214 items · — 418 · done 1219 · retired 577
 
 ## v1.6
 
@@ -626,7 +626,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
 | 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | done |
 | 574 | [S2141](slices/S2141.md) | Replay a fixed local eval set against a chosen local row and print a comparison table | M `[needs-owner]` | - |  |  | — |
-| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
+| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | 3 |  |  | — |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |
 | 577 | [S2144](slices/S2144.md) | the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card |  | - |  | discovered from S2098 | — |
 | 578 | [S2145](slices/S2145.md) | Align the `ork feedback inbox` columns, or cut the proposal to fit the width |  | 1 |  | discovered from S2098 | — |
@@ -692,7 +692,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 638 | [S2207](slices/S2207.md) | Red CI: keep the pass's pending mark until spec-ahead ends | S | 1 | daemon | discovered from S2171 | done |
 | 639 | S2208 | CI failed: CI on 16e06d8 |  | - |  |  | — |
 | 640 | [S2209](slices/S2209.md) | Local roles: allow go test piped to tail | S | 1 |  |  | — |
-| 641 | [S2210](slices/S2210.md) | Pin role matrices to ork's | M | 2 |  | discovered from S261 | — |
+| 641 | [S2210](slices/S2210.md) | Pin role matrices to ork's | M | 2 |  | discovered from S261 | done |
 | 642 | [S2211](slices/S2211.md) | Counted local size trial | S | 2 |  | discovered from S2100 | — |
 | 643 | [S2212](slices/S2212.md) | Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass | S | 1 |  |  | — |
 | 644 | [S2213](slices/S2213.md) | ork daemon restart must not silently drop folders from the daemon's saved PATH | S | 1 |  |  | — |

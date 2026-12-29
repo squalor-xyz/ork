@@ -35,6 +35,8 @@ const (
 	MethodMatrixApply    = "matrix.apply"    // proposed (S250); params MatrixApplyParams, result MatrixApplyResult
 	MethodMatrixEdit     = "matrix.edit"     // proposed (S173); params MatrixEditParams, result MatrixEditResult
 	MethodMatrixCopy     = "matrix.copy"     // proposed (S261); params MatrixCopyParams, result MatrixCopyResult
+	MethodMatrixSetPin   = "matrix.set-pin"  // S2210 (adj 1455, adj 1457); params MatrixSetPinParams, result MatrixSetPinResult
+	MethodMatrixResync   = "matrix.resync"   // S2210 (adj 1457); params MatrixResyncParams, result MatrixResyncResult
 	MethodDaemonInfo     = "daemon.info"     // no params, result DaemonInfoResult
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
 	MethodDaemonDrain    = "daemon.drain"    // no params, result DrainResult
@@ -359,6 +361,9 @@ type ProjectStatus struct {
 	Errors        []PartError          `json:"errors,omitempty"`
 	Muted         bool                 `json:"muted,omitempty"`      // S1204, *proposed*: the project's asks are not shown
 	OwnerHold     bool                 `json:"owner_hold,omitempty"` // S1985, *proposed*: an auto-on project holds its questions until work stalls
+	// MatrixPin is "unpinned" or "drifted" when the project's role matrix is not
+	// synced from ork, and empty otherwise (S2210, adj 1455).
+	MatrixPin string `json:"matrix_pin,omitempty"`
 }
 
 // ShownNeedsYou is NeedsYou as ork status and the web dashboard show it

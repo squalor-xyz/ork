@@ -66,6 +66,7 @@ type autoLast struct {
 	drafted    []string
 	aheadErr   string
 	free       *AutoFree // the free slots the refill left and why its slices waited (S1984; adj 1250)
+	matrixErr  string    // the role matrix sync's error, empty when it synced or was skipped (S2210)
 }
 
 // autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
@@ -120,8 +121,8 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 			}
 			item.Started, item.Skipped, item.Retried, item.Drafted, item.Landed = last.started, last.skipped, last.retried, last.drafted, last.landed
 			item.Free = last.free
-			if last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
-				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
+			if last.matrixErr != "" || last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
+				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.matrixErr, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
 		}
 		if at, ok := d.auto.pending[proj.Name]; ok {
@@ -224,6 +225,11 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 			autoProjects = append(autoProjects, proj)
 		}
 		last := autoLast{at: d.cfg.Clock.Now()}
+		// The role matrix syncs before the land (S2210, adj 1455). A skip is not an
+		// error; a failed sync is this project's pass error.
+		if _, err := d.matrixSync(ctx, proj.Name); err != nil {
+			last.matrixErr = ipc.ErrorOf(err).Message
+		}
 		var landErr error
 		last.landed, landErr = d.autoLand(ctx, proj)
 		if landErr != nil {
@@ -294,7 +300,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		if last.res != nil {
 			wakeErr = wakeErrors(last.res)
 		}
-		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
+		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.matrixErr, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
 		if reason != "" {
 			d.runs.notifications.autoNotify(proj, "auto-failure", reason)
 		}

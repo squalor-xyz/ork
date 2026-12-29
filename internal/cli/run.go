@@ -336,6 +336,9 @@ func printRunPlan(w io.Writer, p daemon.RunPlan, budgetsOverridden bool) {
 		check += " (from " + p.CheckSource + ")" // S246
 	}
 	fmt.Fprintf(w, "%s %s\nworktree: %s\nbranch: %s\ncheck: %s\n", p.Project.Name, p.Item, p.Worktree, p.Branch, check)
+	if p.MatrixNote != "" {
+		fmt.Fprintf(w, "role matrix: %s\n", p.MatrixNote) // S2210: why the sync did not write
+	}
 	if p.Parent != "" && p.Item != p.Parent {
 		fmt.Fprintf(w, "parent: %s\n", p.Parent)
 	}

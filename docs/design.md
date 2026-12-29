@@ -5888,6 +5888,11 @@ ork roles matrix apply P (--file PATH | --stdin) [--dry-run] [--json]
 ork roles matrix copy FROM (TO... | --all) [--dry-run] [--yes] [--json]
                             copy FROM's role matrix to other projects (S261,
                             proposed)
+ork roles matrix pin|unpin P
+                            sync P's role matrix from ork's, or stop (S2210)
+ork roles matrix resync P [--yes] [--json]
+                            overwrite P's role matrix with ork's after a preview
+                            and a question (S2210)
 ork projects add|list|rm|set|setup|pin|unpin
                             manage the registry
 ork doctor [--upgrade]      check versions, CLIs, logins, contract, ork path,
@@ -7318,6 +7323,45 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   project, and each project keeps its own spec check and UI pass rows (rule
   named, settings listed and Local trial rows) and the rules that name them
   (owner decisions 2026-11-25 and 2026-11-24).
+
+- `roles matrix pin P` and `roles matrix unpin P` (*proposed*, S2210; adj
+  1455): call `matrix.set-pin`. Pin prints `P: role matrix pinned to ork's`,
+  then `  if it differs from ork's now, run: ork roles matrix resync P`; unpin
+  prints `P: role matrix unpinned; ork no longer syncs it`. Both refuse the
+  project `ork`, and both clear the mark and the drift.
+- `roles matrix resync P [--yes] [--json]` (*proposed*, S2210; adj 1457):
+  previews through `matrix.resync` with a dry run, printing the steps as
+  `roles matrix copy` does, then `committed first: PATH` for each matrix file
+  with uncommitted edits. A change, or uncommitted matrix files, asks
+  `Overwrite P's role matrix with ork's? Its own spec check and UI pass rows
+  stay. [y/N] `, or `Commit P's matrix files? [y/N] ` when the matrix already
+  matches. Enter, `n` and closed input are no; `--yes` does not ask. A yes
+  writes with the preview's digest as `expect`, and the daemon refuses a
+  digest that no longer matches. A changed write prints `P: changed (N steps)`
+  after its `committed first:` lines, without the steps again. A matching
+  matrix is written too: it stores the mark, clears the drift and prints
+  `P: role matrix matches ork's; drift cleared`. With `--json` the question
+  goes to stderr and stdout holds the result.
+- The role matrix sync (S2210; adj 1455, adj 1457; no command of its own):
+  `run.plan` and `run.start` sync before they plan, a wave syncs once before
+  its first member is planned, and an autopilot pass syncs each project it
+  runs before it lands. Only pinned projects other than `ork` are synced. The
+  sync takes the spec lock and the main checkout lock without waiting. It
+  skips with a reason when the spec lock or the main lock is held, a run of
+  the project is landing, or the checkout is not on main with a merge in
+  progress. The reason is the note on the plan or the start reply, and the
+  launch goes on. The sync dry-runs ork's matrix against the project's. A
+  change is written only when the stored mark is the matrix's current mark;
+  otherwise the project is marked drifted and nothing is written. A written
+  change applies with the dry run's revision as `expect`, stores the new mark,
+  and commits the two matrix files and any other path that was clean before
+  the write, as `Sync the role matrix from ork`. The mark is the digest of the
+  rows and rules that came from ork: the project's own spec check and UI pass
+  rows, and the rules that name them, are left out. A project with no matrix
+  is initialised first, and a failed write removes that example matrix. A
+  resync commits uncommitted matrix files first, as `Tracking edits on main
+  before matrix re-sync of P`, and only then applies the sync.
+
 - `doctor`: `{"ok","tools":[{"name","required","present","path","version",
   "ok","error"}],"contract":{"accepted":[10,11],"found","ok","error",
   "projects":[{"project","pinned","found","ok","error","adj_pinned","adj_found","adj_error"}]},"binary",

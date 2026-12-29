@@ -200,6 +200,18 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.matrixCopy(ctx, p)
+	case MethodMatrixSetPin:
+		var p MatrixSetPinParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixSetPin(p)
+	case MethodMatrixResync:
+		var p MatrixResyncParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixResync(ctx, p)
 	case MethodSpecCheck:
 		var p SpecCheckParams
 		if err := decode(params, &p); err != nil {
@@ -621,6 +633,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		NeedsYou:     len(s.Open.Value),
 		ActiveRelays: []Relay{},
 		EngineRuns:   s.EngineRuns,
+		MatrixPin:    matrixPinOf(p),
 	}
 	for _, r := range s.Open.Value {
 		rec := OpenRecord{ID: r.ID, Key: r.Key, Title: r.Title, Refs: slices.Clone(r.Refs)}

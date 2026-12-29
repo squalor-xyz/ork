@@ -317,6 +317,14 @@ Notes on the fields:
   it, so it may change while runs are unfinished. An older ork refuses a
   registry with `spec_ahead_buffer` because `Load` uses strict keys.
 
+- `matrix_unpinned`, `matrix_mark` and `matrix_drifted` (S2210; adj 1455, adj
+  1457) keep a project's role matrix in step with ork's. Absent `matrix_unpinned`
+  means pinned. `ork roles matrix unpin` sets it and `pin` clears it. The sync
+  stores `matrix_mark`, the digest of the project's rows that came from ork, and
+  sets `matrix_drifted` when those rows were edited here. A pin change clears
+  both. An older ork refuses a registry with these keys because `Load` uses
+  strict keys.
+
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
   `docs/ui.md`). The UI pass's brief names it, so the pass judges the screens
