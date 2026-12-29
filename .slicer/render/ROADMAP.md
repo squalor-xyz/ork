@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2214 items · — 418 · done 1219 · retired 577
+2214 items · — 412 · done 1223 · retired 579
 
 ## v1.6
 
@@ -197,7 +197,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch | S | 2 |  | discovered from S1421 | — |
+| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch | S | 2 |  | discovered from S1421 | done |
 | 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
 | 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | done |
 | 149 | [S1439](slices/S1439.md) | Restate the design.md S1417 sentence as decided rather than *Proposed* |  | 1 |  | discovered from S1417 | — |
@@ -217,21 +217,21 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 163 | [S1459](slices/S1459.md) | when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go |  | - |  | duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1431 | retired |
 | 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | done |
 | 165 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence | S | 2 |  | discovered from S1456 | done |
-| 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture | S | 1 |  | discovered from S1431 | — |
+| 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture | S | 1 |  | discovered from S1431 | done |
 | 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths | S | 2 |  | discovered from S1457 | — |
 | 168 | [S1466](slices/S1466.md) | include the Earlier reports section, or say that the implementer left no report |  | - |  | Covered by S1454 and S1455 (adj 1442) · discovered from S1457 | retired |
 | 169 | [S1467](slices/S1467.md) | before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check |  | - |  | duplicate of S1465 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1432 | retired |
 | 170 | [S1468](slices/S1468.md) | Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none |  | - |  | Duplicate of S1452 (adj 1443) · discovered from S1457 | retired |
 | 171 | [S1469](slices/S1469.md) | Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished |  | 1 |  | discovered from S1432 | — |
 | 172 | [S1470](slices/S1470.md) | allow the project check command as listed in the brief, or drop it from the allowed forms |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1432 | retired |
-| 173 | [S1471](slices/S1471.md) | list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it | S | 2 |  | discovered from S1071 | — |
+| 173 | [S1471](slices/S1471.md) | list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it | S | 2 |  | discovered from S1071 | done |
 | 174 | [S1472](slices/S1472.md) | do not list the compound project check as an allowed form when the permission check denies it |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1064 | retired |
 | 175 | [S1473](slices/S1473.md) | check the Files anchors moved note against the symbol resolution before printing it | S | 2 |  | discovered from S1064 | — |
 | 176 | [S1475](slices/S1475.md) | Bug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch. | S | 2 |  |  | done |
 | 177 | [S1476](slices/S1476.md) | Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files. | S | 1 |  |  | — |
 | 178 | [S1477](slices/S1477.md) | Local-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree. | S | 1 |  |  | — |
-| 179 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  |  | — |
-| 180 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  |  | — |
+| 179 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  | Covered by the render flag on notes, S1812 and S2077 (adj 1462) | retired |
+| 180 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  | Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464) | retired |
 | 181 | [S1480](slices/S1480.md) | run the checks on a trial merge of the current main before asking the owner to approve |  | - |  |  | — |
 | 182 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  |  | — |
 | 183 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
@@ -626,7 +626,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
 | 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | done |
 | 574 | [S2141](slices/S2141.md) | Replay a fixed local eval set against a chosen local row and print a comparison table | M `[needs-owner]` | - |  |  | — |
-| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | 3 |  |  | — |
+| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | 3 |  |  | done |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |
 | 577 | [S2144](slices/S2144.md) | the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card |  | - |  | discovered from S2098 | — |
 | 578 | [S2145](slices/S2145.md) | Align the `ork feedback inbox` columns, or cut the proposal to fit the width |  | 1 |  | discovered from S2098 | — |
