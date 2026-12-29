@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2214 items · — 412 · done 1223 · retired 579
+2214 items · — 410 · done 1223 · retired 581
 
 ## v1.6
 
@@ -233,9 +233,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 179 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  | Covered by the render flag on notes, S1812 and S2077 (adj 1462) | retired |
 | 180 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  | Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464) | retired |
 | 181 | [S1480](slices/S1480.md) | run the checks on a trial merge of the current main before asking the owner to approve |  | - |  |  | — |
-| 182 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  |  | — |
+| 182 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  | Already fixed by S1941 (adj 1466) | retired |
 | 183 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 184 | [S1485](slices/S1485.md) | keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief |  | - |  |  | — |
+| 184 | [S1485](slices/S1485.md) | keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief |  | - |  | Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467) | retired |
 | 185 | [S1490](slices/S1490.md) | allow go mod download and go mod tidy in the profile for slices that add dependencies |  | - |  |  | — |
 | 186 | [S1491](slices/S1491.md) | let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied |  | - |  | discovered from S1487 | — |
 | 187 | [S1493](slices/S1493.md) | Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
