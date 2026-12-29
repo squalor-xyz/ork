@@ -63,8 +63,10 @@ ork (TUI)  ork status --json (CLI)
   decision key, or under `autopilot.ITEM-qN` when it has none
   (`autoAskSpecQuestion`; adj 1071). A project with no adj, or with
   `file_answers` off, files nothing and skips the slice. The started and
-  skipped slices are kept for `auto.status`, with the free slots the step left
-  and why each slice that did not start waited (`AutoFree`, S1984; adj 1250;
+  skipped slices are kept for `auto.status`, a slice skipped with reason
+  `finding` with the finding texts in `findings` (`internal/daemon/autorefill.go`,
+  `autoNotReady`; adj 1454), and with them the free slots the step left and
+  why each slice that did not start waited (`AutoFree`, S1984; adj 1250;
   none when the step returned an error), and an error of the step, or owner
   text the spec check leaves with no question, joins the
   project's error. A project's error is kept for

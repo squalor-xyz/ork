@@ -1749,7 +1749,7 @@ and `file_later` settings say so. Then it saves the session handoff. The daemon
 does not idle-exit while a project is on the list, but nothing starts it again
 after a stop: the next `ork` command does. `ork auto status [--json]` shows
 each project's switch, its last pass (time in UTC, tracking and push states,
-the slices the pass started and skipped, and any error) and the pass interval. While a pass runs, each project it covers with no result from it yet shows `pass in progress since` and the start time of the whole pass (adj 1271).
+the slices the pass started and skipped, and any error) and the pass interval. With `--json`, on `ork auto status` and on `ork auto pass`, a slice skipped with reason `finding` also carries the finding texts in `findings`. While a pass runs, each project it covers with no result from it yet shows `pass in progress since` and the start time of the whole pass (adj 1271).
 For a project with a slot left free, unless its refill step ended with an
 error, it also shows the free cloud and local counts, then up to 5 slices with
 their reasons and a count of the rest (S1984; adj 1250). *Proposed (S1617):* after the wake steps the pass

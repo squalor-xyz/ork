@@ -1157,11 +1157,13 @@ type AutoFree struct {
 }
 
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,
-// *proposed*).
+// *proposed*). Findings holds the spec check's findings when the reason is
+// `finding` (adj 1454).
 type AutoSkip struct {
-	filed  []int
-	Item   string `json:"item"`
-	Reason string `json:"reason"`
+	filed    []int
+	Item     string   `json:"item"`
+	Reason   string   `json:"reason"`
+	Findings []string `json:"findings,omitempty"`
 }
 
 // RelayAnswerParams is an explicitly confirmed external ledger answer. Proposed.

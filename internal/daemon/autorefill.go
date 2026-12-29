@@ -325,6 +325,7 @@ func (d *Daemon) autoNotReady(ctx context.Context, proj registry.Project, f *reg
 		skip.Reason = "waits on adj " + strings.Join(ids, ", ")
 	case len(res.Findings) > 0:
 		skip.Reason = "finding"
+		skip.Findings = res.Findings
 	default:
 		skip.Reason = "spec check is not ready"
 	}

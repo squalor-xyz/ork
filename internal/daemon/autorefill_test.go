@@ -455,8 +455,8 @@ func TestAutoRefillSkipsASliceWithoutASpec(t *testing.T) {
 	}
 }
 
-// Implement step 3: a slice whose spec check holds a finding is skipped with the
-// reason `finding`, not the finding text, which could fill the status line.
+// Implement step 3: a slice whose spec check holds a finding is skipped with
+// the reason `finding`, and the status reply carries the finding texts.
 func TestAutoRefillSkipsASliceWithAFindingByName(t *testing.T) {
 	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"})
 	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
@@ -464,11 +464,16 @@ func TestAutoRefillSkipsASliceWithAFindingByName(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	started, skipped := rig.refill(t)
+	rig.d.autoPass(context.Background())
 
 	rig.expect(t, "S2")
-	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "finding"}}) {
-		t.Errorf("started %v skipped %v, want [S2] and S1 with a finding", started, skipped)
+	report := autoReport(t, rig.d)
+	if len(report.Projects) != 1 || !reflect.DeepEqual(report.Projects[0].Started, []string{"S2"}) || len(report.Projects[0].Skipped) != 1 {
+		t.Fatalf("status = %+v, want started [S2] and one skip", report.Projects)
+	}
+	skip := report.Projects[0].Skipped[0]
+	if skip.Item != "S1" || skip.Reason != "finding" || len(skip.Findings) != 1 || !strings.Contains(skip.Findings[0], "q quit") {
+		t.Errorf("skip = %+v, want S1 with reason finding and one finding containing q quit", skip)
 	}
 }
 
