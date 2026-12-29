@@ -66,6 +66,23 @@ func (a *App) warnStale(ctx context.Context, o *output, build string) {
 	}
 }
 
+// saveRestartPath saves the shell PATH for later daemon starts (S2213,
+// adj 1463), keeping existing saved folders the shell lacks unless drop.
+func (a *App) saveRestartPath(o *output, drop bool) {
+	kept, err := daemon.SaveRestartPath(daemon.PathsIn(filepath.Dir(a.Socket)), os.Getenv("PATH"), drop)
+	if err != nil {
+		fmt.Fprintf(o.stderr, "ork: warning: cannot save the daemon PATH: %v\n", err)
+		return
+	}
+	if len(kept) > 0 {
+		names := make([]string, len(kept))
+		for i, d := range kept {
+			names[i] = runrec.PlainText(d)
+		}
+		fmt.Fprintf(o.stderr, "ork: warning: this shell's PATH lacks folders of the saved daemon PATH; kept at the end: %s (--drop-path drops them)\n", strings.Join(names, ", "))
+	}
+}
+
 // daemonCommand never starts a daemon just to stop it. Restart waits until
 // the old socket is removed, then uses the usual start-and-connect path.
 func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
@@ -87,6 +104,7 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	force := fs.Bool("force", false, "cancel active work")
 	rebuild := fs.Bool("rebuild", false, "build the self-host project before restarting")
 	drain := fs.Bool("drain", false, "drain before rebuilding and restarting")
+	dropPath := fs.Bool("drop-path", false, "drop saved PATH folders the shell lacks")
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args[1:])
 	if err != nil {
@@ -100,6 +118,9 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	}
 	if *drain && (sub != "restart" || *rebuild || *force) {
 		return o.usage("--drain needs daemon restart without --rebuild or --force")
+	}
+	if *dropPath && sub != "restart" {
+		return o.usage("--drop-path needs daemon restart")
 	}
 	restartApp := *a
 	c, err := daemon.Dial(ctx, a.Socket)
@@ -126,9 +147,7 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 			if err != nil {
 				return o.failErr(err)
 			}
-			if err := daemon.SaveStartPath(daemon.PathsIn(filepath.Dir(a.Socket)), os.Getenv("PATH")); err != nil {
-				fmt.Fprintf(o.stderr, "ork: warning: cannot save the daemon PATH: %v\n", err)
-			}
+			a.saveRestartPath(o, *dropPath)
 			if o.json {
 				return o.printJSON(result)
 			}
@@ -187,12 +206,11 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 		}
 	}
 	if sub == "restart" {
-		// S1641 (*proposed*): the PATH of this shell is the one every daemon
-		// that starts later runs with. Only an explicit restart saves it. A
-		// write error is a warning: the restart itself still works.
-		if err := daemon.SaveStartPath(daemon.PathsIn(filepath.Dir(a.Socket)), os.Getenv("PATH")); err != nil {
-			fmt.Fprintf(o.stderr, "ork: warning: cannot save the daemon PATH: %v\n", err)
-		}
+		// S1641 (*proposed*): the PATH of this shell, plus the existing saved
+		// folders it lacks unless --drop-path (S2213, adj 1463), is the one
+		// every daemon that starts later runs with. Only an explicit restart
+		// saves it. A write error is a warning: the restart itself still works.
+		a.saveRestartPath(o, *dropPath)
 		c, err := restartApp.connect(ctx)
 		if err != nil {
 			return o.fail(ExitFailure, codeDaemon, err.Error())

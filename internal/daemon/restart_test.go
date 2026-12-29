@@ -6,8 +6,64 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
+
+// S2213 (adj 1463): SaveRestartPath keeps existing saved folders the new
+// PATH lacks, unless drop is set.
+func TestSaveRestartPath(t *testing.T) {
+	join := func(parts ...string) string { return strings.Join(parts, string(filepath.ListSeparator)) }
+	paths := Paths{Dir: t.TempDir()}
+	newPath := join("/shell/bin", "/usr/bin")
+	kept, err := SaveRestartPath(paths, newPath, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(kept) != 0 {
+		t.Errorf("no saved file: kept %v, want none", kept)
+	}
+	got, _ := startPath(paths)
+	if got != newPath {
+		t.Errorf("no saved file: saved %q, want %q", got, newPath)
+	}
+	keep1 := t.TempDir()
+	keep2 := t.TempDir()
+	both := t.TempDir()
+	missing := filepath.Join(t.TempDir(), "missing")
+	file := filepath.Join(t.TempDir(), "regular")
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	saved := join(keep1, missing, both, "relative/bin", keep2, file, keep1)
+	if err := SaveStartPath(paths, saved); err != nil {
+		t.Fatal(err)
+	}
+	newPath2 := join("/shell/bin", both)
+	kept, err = SaveRestartPath(paths, newPath2, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(kept, []string{keep1, keep2}) {
+		t.Errorf("kept = %v, want [%s %s]", kept, keep1, keep2)
+	}
+	if got, _ := startPath(paths); got != join(newPath2, keep1, keep2) {
+		t.Errorf("saved = %q, want %q", got, join(newPath2, keep1, keep2))
+	}
+	if info, err := os.Stat(filepath.Join(paths.Dir, "daemon-path")); err != nil || info.Mode().Perm() != 0o600 {
+		t.Errorf("daemon-path mode: %v, %v", info, err)
+	}
+	kept, err = SaveRestartPath(paths, newPath2, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(kept) != 0 {
+		t.Errorf("drop: kept %v, want none", kept)
+	}
+	if got, _ := startPath(paths); got != newPath2 {
+		t.Errorf("drop: saved %q, want %q", got, newPath2)
+	}
+}
 
 // S1641 (*proposed*): a daemon that is started on demand runs with the PATH of
 // the last explicit `ork daemon restart`.

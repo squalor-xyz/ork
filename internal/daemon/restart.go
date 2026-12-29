@@ -80,6 +80,45 @@ func SaveStartPath(paths Paths, path string) error {
 	return err
 }
 
+// SaveRestartPath saves path for later daemon starts (S2213, adj 1463).
+// Unless drop is set, existing folders of the previously saved PATH that the
+// new PATH lacks are kept at the end, and returned. The write goes through
+// SaveStartPath; on error no kept folders are returned.
+func SaveRestartPath(paths Paths, path string, drop bool) ([]string, error) {
+	var kept []string
+	if !drop {
+		if saved, ok := startPath(paths); ok {
+			inNew := map[string]bool{}
+			for _, e := range filepath.SplitList(path) {
+				inNew[filepath.Clean(e)] = true
+			}
+			seen := map[string]bool{}
+			for _, e := range filepath.SplitList(saved) {
+				if !filepath.IsAbs(e) || inNew[filepath.Clean(e)] || seen[filepath.Clean(e)] {
+					continue
+				}
+				info, err := os.Stat(e)
+				if err != nil || !info.IsDir() {
+					continue
+				}
+				seen[filepath.Clean(e)] = true
+				kept = append(kept, e)
+			}
+			if len(kept) > 0 {
+				if path == "" {
+					path = strings.Join(kept, string(filepath.ListSeparator))
+				} else {
+					path += string(filepath.ListSeparator) + strings.Join(kept, string(filepath.ListSeparator))
+				}
+			}
+		}
+	}
+	if err := SaveStartPath(paths, path); err != nil {
+		return nil, err
+	}
+	return kept, nil
+}
+
 // startPath is the PATH SaveStartPath saved, and false when there is none.
 func startPath(paths Paths) (string, bool) {
 	b, err := os.ReadFile(filepath.Join(paths.Dir, startPathFile))

@@ -297,6 +297,63 @@ func TestDaemonRestartSavesThePath(t *testing.T) {
 	}
 }
 
+// S2213 (adj 1463): a restart keeps existing saved PATH folders the shell
+// lacks, names them, and --drop-path drops them.
+func TestDaemonRestartKeepsSavedPathFolders(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	start := w.app.Start
+	w.app.Start = func(ctx context.Context) error {
+		if done := w.daemonDone; done != nil {
+			select {
+			case <-done:
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(5 * time.Second):
+				return fmt.Errorf("old daemon did not finish")
+			}
+		}
+		return start(ctx)
+	}
+	keep := t.TempDir()
+	shell := "/s2213/shell/bin"
+	if err := daemon.SaveStartPath(w.paths, keep+string(filepath.ListSeparator)+"/saved/bin"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", shell)
+	file := filepath.Join(w.paths.Dir, "daemon-path")
+	code, _, stderr := run(t, w.app, "daemon", "restart")
+	if code != 0 {
+		t.Fatal(stderr)
+	}
+	if !strings.Contains(stderr, keep) || !strings.Contains(stderr, "--drop-path") {
+		t.Errorf("stderr %q names kept folder and --drop-path", stderr)
+	}
+	if got, _ := os.ReadFile(file); string(got) != shell+string(filepath.ListSeparator)+keep {
+		t.Errorf("saved %q, want shell PATH followed by %s", got, keep)
+	}
+	if code, _, stderr := run(t, w.app, "daemon", "restart", "--drop-path"); code != 0 {
+		t.Fatal(stderr)
+	}
+	if got, _ := os.ReadFile(file); string(got) != shell {
+		t.Errorf("drop: saved %q, want %q", got, shell)
+	}
+	// The --drop-path run must not warn; check via a fresh restart with drop
+	// after re-saving the folder.
+	if err := daemon.SaveStartPath(w.paths, keep); err != nil {
+		t.Fatal(err)
+	}
+	code, _, stderr = run(t, w.app, "daemon", "restart", "--drop-path")
+	if code != 0 {
+		t.Fatal(stderr)
+	}
+	if strings.Contains(stderr, "kept at the end") {
+		t.Errorf("drop warned: %q", stderr)
+	}
+	if code, _, stderr := run(t, w.app, "daemon", "stop", "--drop-path"); code != 2 || !strings.Contains(stderr, "--drop-path needs daemon restart") {
+		t.Errorf("stop --drop-path: %d %q", code, stderr)
+	}
+}
+
 func TestDaemonStopBusyAndForce(t *testing.T) {
 	for _, force := range []bool{false, true} {
 		t.Run(fmt.Sprint(force), func(t *testing.T) {

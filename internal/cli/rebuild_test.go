@@ -147,6 +147,59 @@ func TestDaemonRestartDrainReplies(t *testing.T) {
 	}
 }
 
+// S2213 (adj 1463): --drain keeps existing saved PATH folders the shell
+// lacks, and --drop-path drops them.
+func TestDaemonRestartDrainKeepsSavedPathFolders(t *testing.T) {
+	serve := func(socket string) {
+		l, err := ipc.Listen(socket)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		s := &ipc.Server{Handler: func(_ context.Context, method string, _ json.RawMessage) (any, error) {
+			if method != daemon.MethodDaemonDrain {
+				return nil, fmt.Errorf("unexpected method %s", method)
+			}
+			return daemon.DrainResult{Started: true, Message: "rebuild pending: building"}, nil
+		}}
+		go func() { defer close(done); s.Serve(ctx, l) }()
+		t.Cleanup(func() { cancel(); l.Close(); <-done })
+	}
+	for _, drop := range []bool{false, true} {
+		dir := shortDir(t)
+		socket := filepath.Join(dir, "daemon.sock")
+		serve(socket)
+		keep := t.TempDir()
+		if err := daemon.SaveStartPath(daemon.Paths{Dir: dir}, keep); err != nil {
+			t.Fatal(err)
+		}
+		shell := "/s2213/shell/bin"
+		t.Setenv("PATH", shell)
+		args := []string{"daemon", "restart", "--drain"}
+		if drop {
+			args = append(args, "--drop-path")
+		}
+		code, out, stderr := run(t, &App{Socket: socket}, args...)
+		if code != 0 {
+			t.Fatalf("drop=%v: %d %q", drop, code, stderr)
+		}
+		if out != "rebuild pending: building\nthe daemon restarts when no role runs; follow it with ork daemon status\n" {
+			t.Errorf("drop=%v: stdout %q", drop, out)
+		}
+		want := shell
+		if !drop {
+			want += string(filepath.ListSeparator) + keep
+			if !strings.Contains(stderr, keep) || !strings.Contains(stderr, "--drop-path") {
+				t.Errorf("stderr %q names kept folder and --drop-path", stderr)
+			}
+		}
+		if got, _ := os.ReadFile(filepath.Join(dir, "daemon-path")); string(got) != want {
+			t.Errorf("drop=%v: saved %q, want %q", drop, got, want)
+		}
+	}
+}
+
 func TestRebuildBeforeRestart(t *testing.T) {
 	a, trace := rebuildDaemon(t, rebuildStatus)
 	code, out, stderr := run(t, a, "daemon", "restart", "--rebuild")

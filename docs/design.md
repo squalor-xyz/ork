@@ -121,7 +121,10 @@ ork (TUI)  ork status --json (CLI)
   is given. The daemon closes admission before cancelling and waiting for
   jobs. It writes the reply before closing the socket. The CLI waits for
   the socket to disappear. `ork daemon restart` then starts the current
-  executable and waits for it to answer. Stopping an absent daemon succeeds.
+  executable and waits for it to answer. A restart keeps the existing saved
+  PATH folders the shell lacks, naming them in a warning, unless `--drop-path`
+  is given (S2213, adj 1463; `internal/daemon/restart.go`, `SaveRestartPath`).
+  Stopping an absent daemon succeeds.
   A socket that refuses connections also means absent; restart uses the normal
   start path, which clears the dead daemon's stale socket.
   *Proposed:* both commands use the normal exit codes and accept `--json`.
@@ -5910,7 +5913,7 @@ ork daemon run              serve the daemon in the foreground
 ork daemon status           show daemon build, state and running roles
 ork daemon stop [--force]   stop the daemon; on a daemon that predates
                             daemon.stop, print the pid and a kill hint
-ork daemon restart [--force] [--rebuild]
+ork daemon restart [--force] [--rebuild] [--drop-path]
                             stop and start the current executable
 ork roles print [ROLE]      print the embedded role prompts
 ork roles matrix P          show the role matrix as slicer prints it, then
