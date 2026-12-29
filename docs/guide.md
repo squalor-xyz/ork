@@ -263,7 +263,13 @@ The registry holds optional per-project settings. Change them with
 | `--reviewer-scripts A,B` | comma-separated project scripts, stored in `reviewer_scripts`, that a claude or claude-local reviewer and gate may run as `python3 -I -B WORKTREE/SCRIPT`, alone or with any arguments (on claude-local the approval hook still denies an argument that names a path outside the worktree); `''` clears it. A started run reads it, so the call is refused while runs are unfinished (*proposed*, S1123, adj 1266) |
 | `--feedback-for TOOL[,TOOL]` | tool names whose tool feedback this project receives instead of the project registered under that name, for example `ork projects set slicer-go --feedback-for slicer`; `''` clears (*proposed*, S1763) |
 | `--spec-check-rows rNN,rNN` | the matrix rows the spec check runs on, in order: the first with an adapter runs, the next is its fallback; **a row listed here leaves every run's reviewer and gate chains**; `""` clears it, and with none set ork uses every row the matrix's `Spec check row (rNN)` rules name, in rule order (*proposed*, S258) |
+| `--local-trial SIZE:N` | a counted local size trial (S2211; adj 1458, adj 1459): the next N well-specified slices of size S, M or L with effort 1 or 2 and a Files path go to the local implementer whole, without carving, until the count is spent; a plan reads it, so it may change while runs are unfinished; `''` clears it |
 | `--dry-run` | takes no value: every check a real call runs, including the busy check, still runs, and the output shows the project as it would be saved, without saving it; it still needs a field flag, so `--dry-run` alone is a usage error (*proposed*, S248) |
+
+`ork stats [PROJECT] --trial` reports a project's trial runs beside the
+haiku figures for the trial size, with the runs left counted from the
+marked run records; it is a separate read from `--score`, `--usage` and
+`--friction`.
 
 *Proposed (S311):* the notification executable runs in the project directory
 with `ORK_EVENT`, `ORK_PROJECT`, `ORK_RUN`, `ORK_ITEM`, `ORK_STATE`,
@@ -297,7 +303,7 @@ The slicer project's affected-test selector is the example for `--reviewer-scrip
 An empty value or 0 clears a field. While the project has unfinished runs the
 command is refused, except a call that sets only `--cap`, `--bell`, `--mute`,
 `--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
-`--build`, `--wake-commit`, `--file-later`, `--wake-refile`, `--ref-bundle` or `--feedback-for`, which no running
+`--build`, `--wake-commit`, `--file-later`, `--wake-refile`, `--ref-bundle`, `--feedback-for` or `--local-trial`, which no running
 slice reads (*proposed*, S265). The refusal names the fields it will not change
 now; set them after the runs finish or stop. The daemon needs no restart: the
 next run uses the new values (`docs/design.md:2704-2716`, `docs/state.md:188-211`).
@@ -417,6 +423,29 @@ land in the other projects. Row ids in copied rules are rewritten to the
 project's own. The change is left uncommitted in each project; a project
 with no matrix is skipped, with the `ork projects setup NAME relay-roles-init`
 command to run. It needs a slicer that has `relay-roles apply`.
+
+Every registered project follows ork's matrix unless you unpin it (S2210; adj
+1455, adj 1457). A sync runs before a run, a wave or an autopilot pass starts,
+and a project with no matrix gets ork's rows and rules at its first sync. The
+sync copies the rows that came from ork through `slicer relay-roles apply`,
+keeps the project's own spec check and UI pass rows, and commits the two matrix
+files as `Sync the role matrix from ork`.
+
+The mark is a digest of the rows that came from ork. Edits to the project's own
+spec check and UI pass rows, and to the rules that name them, do not drift the
+matrix; an edit to any other row does. So does a first sync with no stored mark
+when the matrices differ. A drifted project's syncs write nothing, and its run
+plan and `ork status` say so. `ork roles matrix pin NAME` clears the mark, so
+the next sync follows the first-sync rule. `ork roles matrix unpin NAME` stops
+the sync. `ork roles matrix resync NAME` overwrites the matrix with ork's after
+a preview and a `[y/N]` question (Enter is no; `--yes` skips it), first commits
+any uncommitted matrix edits, and clears the drift.
+
+A sync that does not write leaves a note on the run's plan, for example when a
+spec check holds the spec lock, the checkout is not on main, or a run of the
+project is landing; the launch goes on. `ork status` and `ork projects list`
+show a drifted or unpinned matrix, and `ork projects show` has a `matrix_pin`
+row.
 
 `ork projects set PROJECT --ui-pass-rows r36,r14` selects the UI pass rows
 in order: the first usable row runs and later rows are fallbacks. The list
@@ -1247,7 +1276,9 @@ record; `ork feedback consolidate`: the list and the apply, S1823), and `stats-u
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
-empty report.
+empty report. The `stats-trial` fixture (`ork stats --trial`) shows the local
+size trial runs beside the haiku figures for the trial size, and the empty
+report.
 
 *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source of
 the page `ork dashboard --project NAME --html` writes, with a target release,
@@ -1673,7 +1704,7 @@ Without PROJECT it uses the registered project at the current directory.
 `--since` excludes runs created before that UTC date. `--json` lists every
 attempt and group without report text. Unknown size is `-`; unknown cost is
 `-` in text and null in JSON. With no attempts, text says
-`no implementer attempts recorded`. Score, usage and friction are
+`no implementer attempts recorded`. Score, usage, friction and trial are
 separate reads.
 
 The fixed weights are landed 30, first pass 25, fewer fix rounds 15, fewer
@@ -1837,7 +1868,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork                          open the TUI
     ork --version
     ork status [--project P] [--summary]
-    ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
+    ork stats [PROJECT] [--since DATE] [--usage | --friction | --score | --trial] [--json]
     ork handoff save [--prompt FILE] [--scratch DIR] [--json] | resume [--json] | note add|list|done
     ork auto on|off PROJECT | status [--json]
     ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]

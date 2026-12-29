@@ -1013,6 +1013,44 @@ func TestRegistryKeepsSpecCheckRows(t *testing.T) {
 	}
 }
 
+// TestRegistryKeepsTheMatrixPinKeys checks the role matrix pin keys (S2210,
+// adj 1455, adj 1457): they survive Save and Load, and a project with none of
+// them set writes none of them.
+func TestRegistryKeepsTheMatrixPinKeys(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	f := &File{Version: Version, Projects: []Project{
+		{Name: "a", Path: "/p/a", MatrixUnpinned: true, MatrixMark: "sha256:abc", MatrixDrifted: true},
+		{Name: "b", Path: "/p/b"},
+	}}
+	if err := Save(path, f); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	for _, key := range []string{"matrix_unpinned", "matrix_mark", "matrix_drifted"} {
+		if strings.Count(string(saved), `"`+key+`"`) != 1 {
+			t.Fatalf("%s is not written once:\n%s", key, saved)
+		}
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := back.Projects[0], back.Projects[1]
+	if !a.MatrixUnpinned || a.MatrixMark != "sha256:abc" || !a.MatrixDrifted {
+		t.Fatalf("loaded pin keys of a: %+v", a)
+	}
+	if b.MatrixUnpinned || b.MatrixMark != "" || b.MatrixDrifted {
+		t.Fatalf("loaded pin keys of b: %+v", b)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "matrix_") {
+		t.Fatalf("a project with no pin keys wrote some:\n%s", saved)
+	}
+}
+
 // TestValidateRefBundle covers the ref_bundle list (S1420, adj 1014).
 func TestValidateRefBundle(t *testing.T) {
 	for _, ok := range [][]string{nil, {}, {"/a/cli_track.py", "/b/errors.py"}} {
@@ -1145,5 +1183,24 @@ func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
 	err := ValidateSpecCheckRows([]string{"r16", "r16"})
 	if err == nil || !strings.Contains(err.Error(), `"r16" is listed twice`) {
 		t.Errorf("duplicate: %v", err)
+	}
+}
+
+func TestParseLocalTrial(t *testing.T) {
+	for _, tc := range []struct {
+		in, size string
+		runs     int
+	}{
+		{"M:3", "M", 3}, {"S:1", "S", 1}, {"L:2", "L", 2},
+	} {
+		got, err := ParseLocalTrial(tc.in)
+		if err != nil || got.Size != tc.size || got.Runs != tc.runs || !got.SetAt.IsZero() {
+			t.Errorf("%q: got %+v, err %v; want %s %d", tc.in, got, err, tc.size, tc.runs)
+		}
+	}
+	for _, bad := range []string{"", "M", "M:0", "M:-1", "M:x", "X:2", "m:3"} {
+		if _, err := ParseLocalTrial(bad); err == nil || !strings.Contains(err.Error(), "local_trial") {
+			t.Errorf("%q: err %v; want error naming local_trial", bad, err)
+		}
 	}
 }

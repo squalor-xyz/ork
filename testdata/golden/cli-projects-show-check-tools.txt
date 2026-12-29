@@ -13,6 +13,7 @@ auto                  off
 auto_answer           off
 auto_answer_routine   off
 cap                   unset
+matrix_pin            pinned
 check_command         dotnet test
 round_check_command   unset
 build_command         unset
@@ -33,6 +34,7 @@ feedback_for          unset
 ui_pass_rows          unset
 notify_command        unset
 reviewer_scripts      unset
+local_trial           unset
 environment_line      unset
 ref_bundle            unset
 permission            unset

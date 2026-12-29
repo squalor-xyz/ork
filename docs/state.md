@@ -325,6 +325,24 @@ Notes on the fields:
   it, so it may change while runs are unfinished. An older ork refuses a
   registry with `spec_ahead_buffer` because `Load` uses strict keys.
 
+- `local_trial` (S2211; adj 1458, adj 1459) is a counted local size trial:
+  `size` (S, M or L), `runs` and `set_at`. The next `runs` well-specified
+  slices of `size` with effort 1 or 2 and a Files path go to the local
+  implementer whole, without carving, and each such run record carries a
+  `local_trial` mark with the size; runs left are counted from those records.
+  The owner sets it with `ork projects set NAME --local-trial SIZE:N` (an
+  empty value clears it). A plan reads it, but only at plan time, so it may
+  change while runs are unfinished. An older ork refuses a registry with
+  `local_trial` because `Load` uses strict keys.
+
+- `matrix_unpinned`, `matrix_mark` and `matrix_drifted` (S2210; adj 1455, adj
+  1457) keep a project's role matrix in step with ork's. Absent `matrix_unpinned`
+  means pinned. `ork roles matrix unpin` sets it and `pin` clears it. The sync
+  stores `matrix_mark`, the digest of the project's rows that came from ork, and
+  sets `matrix_drifted` when those rows were edited here. A pin change clears
+  both. An older ork refuses a registry with these keys because `Load` uses
+  strict keys.
+
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
   `docs/ui.md`). The UI pass's brief names it, so the pass judges the screens
@@ -1000,6 +1018,13 @@ The daemon echoes the record's `wave` on the engine-run row (omitted when
 empty; *proposed*, S222), so the TUI can tell which runs share a wave. It
 also echoes `wave_name` on the engine-run row (omitted when empty; *proposed*,
 S326), so `ork status --json` shows which saved wave started the run.
+
+`local_trial` (omitted when empty; S2211, adj 1458) marks a run planned
+under a counted local size trial and holds the trial size; the runs left
+are counted from records carrying this mark, created at or after the
+setting's `set_at`. An older ork refuses a record with `local_trial`
+through strict keys.
+
 The `architect` state runs only when the lineup includes that role (adj #151),
 after accepted reviewer findings and before the gate (adj #123). Its whole
 report becomes `architect` feedback for a fix round (adj #150).

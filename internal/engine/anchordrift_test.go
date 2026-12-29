@@ -61,7 +61,7 @@ func TestAnchorDriftFindings(t *testing.T) {
 		{"two anchors, second moved", "- `a/x.go:257-261` (`Cap`), `a/x.go:360-363` (`GlobalCap`; read only)", "@@ -300,0 +301,15 @@", []string{"- `a/x.go:360-363` is now `a/x.go:375-378` (moved down 15 lines since the Files section was written)."}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}, nil); !reflect.DeepEqual(got, tc.want) {
+			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}, nil, nil); !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
 		})
@@ -75,7 +75,7 @@ func TestAnchorDriftFindingsSplitsTheNotePerAnchor(t *testing.T) {
 		notes = append(notes, note)
 		return nil
 	}
-	anchorDriftFindings("- `a/x.go:50-55` (`F`), `a/x.go:60` (`G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup)
+	anchorDriftFindings("- `a/x.go:50-55` (`F`), `a/x.go:60` (`G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup, nil)
 	if want := []string{" (`F`), ", " (`G`)"}; !reflect.DeepEqual(notes, want) {
 		t.Fatalf("notes = %q; want %q", notes, want)
 	}
@@ -106,7 +106,7 @@ func TestAnchorDriftFindingsNamesTheTarget(t *testing.T) {
 				}
 				return []codemap.Target{{Kind: "func", Name: tc.symbol, Start: tc.start, End: tc.end}}
 			}
-			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s`%s", tc.anchor, note), map[string]string{"a/x.go": tc.diff}, lookup)
+			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s`%s", tc.anchor, note), map[string]string{"a/x.go": tc.diff}, lookup, nil)
 			if !reflect.DeepEqual(got, []string{tc.want}) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
@@ -131,9 +131,51 @@ func TestAnchorDriftFindingsNamesEveryTarget(t *testing.T) {
 			lookup := func(path, note string) []codemap.Target {
 				return []codemap.Target{{Kind: "func", Name: "F", Start: 53, End: 60}, {Kind: "func", Name: "G", Start: tc.start, End: tc.end}}
 			}
-			got := anchorDriftFindings("- `a/x.go:50-55` (`F`, `G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup)
+			got := anchorDriftFindings("- `a/x.go:50-55` (`F`, `G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup, nil)
 			if !reflect.DeepEqual(got, []string{tc.want}) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// S1473: a moved line whose bullet names no symbol lists the symbols the
+// checkout now has at the written range.
+func TestAnchorDriftFindingsAnnotatesAnUnnamedBullet(t *testing.T) {
+	const moved = "- `a/x.go:50-55` is now `a/x.go:53-58` (moved down 3 lines since the Files section was written)."
+	const changed = "- `a/x.go:722`: commits since the Files section was written changed lines in this range; read it again."
+	for _, tc := range []struct {
+		label  string
+		anchor string
+		diff   string
+		named  []codemap.Target
+		ranged []codemap.Target
+		want   string
+	}{
+		{"one symbol", "50-55", "@@ -10,0 +11,3 @@", nil, []codemap.Target{{Kind: "var", Name: "a", Start: 50, End: 50}}, moved + " At the written range the checkout now has var `a` at `a/x.go:50`."},
+		{"five symbols capped at three", "50-55", "@@ -10,0 +11,3 @@", nil, []codemap.Target{{Kind: "var", Name: "a", Start: 50, End: 50}, {Kind: "func", Name: "F", Start: 52, End: 52}, {Kind: "func", Name: "G", Start: 53, End: 55}, {Kind: "func", Name: "H", Start: 56, End: 56}, {Kind: "func", Name: "I", Start: 57, End: 57}}, moved + " At the written range the checkout now has var `a` at `a/x.go:50`, func `F` at `a/x.go:52`, func `G` at `a/x.go:53-55`, and 2 more."},
+		{"no symbol", "50-55", "@@ -10,0 +11,3 @@", nil, nil, moved},
+		{"named held", "50-55", "@@ -10,0 +11,3 @@", []codemap.Target{{Kind: "func", Name: "F", Start: 54, End: 57}}, []codemap.Target{{Kind: "var", Name: "a", Start: 50, End: 50}}, moved},
+		{"named not held", "50-55", "@@ -10,0 +11,3 @@", []codemap.Target{{Kind: "func", Name: "F", Start: 53, End: 60}}, []codemap.Target{{Kind: "var", Name: "a", Start: 50, End: 50}}, moved + " The bullet names func `F`, now at `a/x.go:53-60`; the moved range does not hold all of it."},
+		{"changed", "722", driftDiff, nil, []codemap.Target{{Kind: "var", Name: "a", Start: 722, End: 722}}, changed},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			var rangeCalls [][3]int
+			named := func(path, note string) []codemap.Target { return tc.named }
+			ranged := func(path string, start, end int) []codemap.Target {
+				rangeCalls = append(rangeCalls, [3]int{start, end, len(rangeCalls)})
+				return tc.ranged
+			}
+			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s` (prose)", tc.anchor), map[string]string{"a/x.go": tc.diff}, named, ranged)
+			if !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+			if tc.label == "one symbol" || tc.label == "five symbols capped at three" || tc.label == "no symbol" {
+				if !reflect.DeepEqual(rangeCalls, [][3]int{{50, 55, 0}}) {
+					t.Fatalf("range calls = %v; want written range 50-55", rangeCalls)
+				}
+			} else if len(rangeCalls) != 0 {
+				t.Fatalf("range calls = %v; want none", rangeCalls)
 			}
 		})
 	}
@@ -153,7 +195,7 @@ func TestAnchorDriftFindingsRefindsTheNamedItem(t *testing.T) {
 		t.Fatal(err)
 	}
 	lookup := func(path, note string) []codemap.Target { return codemap.NamedTargets(root, path, note) }
-	got := anchorDriftFindings("- `docs/spec.md:50-55` (the S814 item)", map[string]string{"docs/spec.md": "@@ -10,0 +11,3 @@"}, lookup)
+	got := anchorDriftFindings("- `docs/spec.md:50-55` (the S814 item)", map[string]string{"docs/spec.md": "@@ -10,0 +11,3 @@"}, lookup, nil)
 	want := moved + " The bullet names item `- S814 opens the item`, now at `docs/spec.md:70-72`; the moved range does not hold all of it."
 	if !reflect.DeepEqual(got, []string{want}) {
 		t.Fatalf("findings = %q; want %q", got, want)
@@ -167,6 +209,8 @@ func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
 			"- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."},
 		{"TestFileAnchorDriftNamesEveryTarget", "package x\n\nfunc F() {}\n\nfunc G() {}\n", "- `internal/x.go:50-55` (`F`, `G`)",
 			"- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it. The bullet names func `G`, now at `internal/x.go:5`; the moved range does not hold all of it."},
+		{"TestFileAnchorDriftNamesTheSymbolsAtTheWrittenRange", "package x\n" + strings.Repeat("\n", 48) + "var a = 1\n\nfunc F() {}\n", "- `internal/x.go:50-55` (the constants and functions)",
+			"- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). At the written range the checkout now has var `a` at `internal/x.go:50`, func `F` at `internal/x.go:52`."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var root string

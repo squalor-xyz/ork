@@ -35,6 +35,8 @@ const (
 	MethodMatrixApply    = "matrix.apply"    // proposed (S250); params MatrixApplyParams, result MatrixApplyResult
 	MethodMatrixEdit     = "matrix.edit"     // proposed (S173); params MatrixEditParams, result MatrixEditResult
 	MethodMatrixCopy     = "matrix.copy"     // proposed (S261); params MatrixCopyParams, result MatrixCopyResult
+	MethodMatrixSetPin   = "matrix.set-pin"  // S2210 (adj 1455, adj 1457); params MatrixSetPinParams, result MatrixSetPinResult
+	MethodMatrixResync   = "matrix.resync"   // S2210 (adj 1457); params MatrixResyncParams, result MatrixResyncResult
 	MethodDaemonInfo     = "daemon.info"     // no params, result DaemonInfoResult
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
 	MethodDaemonDrain    = "daemon.drain"    // no params, result DrainResult
@@ -60,6 +62,7 @@ const (
 	MethodStatsFriction  = "stats.friction"  // proposed (S727); params FrictionParams, result FrictionResult
 	MethodStatsUsage     = "stats.usage"     // proposed (S386); params UsageParams, result UsageResult
 	MethodStatsScore     = "stats.score"     // proposed (S858); params ScoreParams, result ScoreResult
+	MethodStatsTrial     = "stats.trial"     // proposed (S2211); params TrialParams, result TrialResult
 	MethodSubscribe      = "subscribe"       // params SubscribeParams, no result
 	MethodRefresh        = "refresh"         // params RefreshParams, no result
 )
@@ -292,6 +295,59 @@ type ScoreGroup struct {
 	Score        int      `json:"score"`
 }
 
+// TrialParams selects a project's local size trial report (S2211; adj 1458, 1459).
+type TrialParams struct {
+	Project string `json:"project,omitempty"`
+	Since   string `json:"since,omitempty"`
+}
+
+// TrialResult holds the trial setting, its runs left, the marked runs and the
+// trial and haiku summaries by size (S2211; adj 1459).
+type TrialResult struct {
+	Project  string       `json:"project"`
+	Since    string       `json:"since,omitempty"`
+	Size     string       `json:"size,omitempty"`
+	Runs     int          `json:"runs,omitempty"`
+	Left     int          `json:"left"`
+	Active   bool         `json:"active"`
+	Attempts []TrialRun   `json:"attempts"`
+	Groups   []TrialGroup `json:"groups"`
+}
+
+// TrialRun reports one marked trial run with an implementer round (S2211).
+type TrialRun struct {
+	Run         string  `json:"run"`
+	Item        string  `json:"item"`
+	Size        string  `json:"size"`
+	State       string  `json:"state"`
+	Vendor      string  `json:"vendor"`
+	Model       string  `json:"model"`
+	Landed      string  `json:"landed"`
+	FirstPass   bool    `json:"first_pass"`
+	FixRounds   int     `json:"fix_rounds"`
+	FixFindings int     `json:"fix_findings"`
+	EscalatedTo string  `json:"escalated_to,omitempty"`
+	Minutes     float64 `json:"minutes"`
+	Tokens      int64   `json:"tokens"`
+	Context     int64   `json:"context,omitempty"`
+	Restarts    int     `json:"restarts"`
+}
+
+// TrialGroup folds finished runs of one kind for one size (S2211).
+type TrialGroup struct {
+	Kind        string   `json:"kind"`
+	Size        string   `json:"size"`
+	Tries       int      `json:"tries"`
+	Landed      int      `json:"landed"`
+	First       int      `json:"first"`
+	FixRounds   float64  `json:"fix_rounds"`
+	FixFindings float64  `json:"fix_findings"`
+	Escalated   int      `json:"escalated"`
+	Minutes     float64  `json:"minutes"`
+	Tokens      float64  `json:"tokens"`
+	Context     *float64 `json:"context,omitempty"`
+}
+
 // StatusParams selects the projects of a status call. An empty Project means
 // every registered project.
 type StatusParams struct {
@@ -359,6 +415,9 @@ type ProjectStatus struct {
 	Errors        []PartError          `json:"errors,omitempty"`
 	Muted         bool                 `json:"muted,omitempty"`      // S1204, *proposed*: the project's asks are not shown
 	OwnerHold     bool                 `json:"owner_hold,omitempty"` // S1985, *proposed*: an auto-on project holds its questions until work stalls
+	// MatrixPin is "unpinned" or "drifted" when the project's role matrix is not
+	// synced from ork, and empty otherwise (S2210, adj 1455).
+	MatrixPin string `json:"matrix_pin,omitempty"`
 }
 
 // ShownNeedsYou is NeedsYou as ork status and the web dashboard show it
@@ -620,6 +679,7 @@ type SetProjectParams struct {
 	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`        // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch and not again; a started run reads only its base names, for the Port modules not staged warning (S1221)
 	ReportArtifact     *string                         `json:"report_artifact,omitempty"`   // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
 	SpecAheadBuffer    *int                            `json:"spec_ahead_buffer,omitempty"` // S1898; adj 1175: the ready slices the autopilot keeps specced ahead; 0 clears it to 8; no run reads it
+	LocalTrial         *string                         `json:"local_trial,omitempty"`       // S2211; adj 1458, 1459: SIZE:N; empty clears; a run reads it at plan time, so setting it while runs are unfinished is allowed
 	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`
 	Preset             *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
 	AllowAdd           map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
@@ -641,7 +701,7 @@ type SetProjectResult struct {
 func (p SetProjectParams) SetsNothing() bool {
 	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.WakeRefile == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.AutoAnswer == nil && p.AutoAnswerRoutine == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.ReviewerScripts == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
-		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
+		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && p.LocalTrial == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a

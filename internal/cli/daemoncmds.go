@@ -74,6 +74,9 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 		if p.Muted {
 			name += " (muted)"
 		}
+		if p.MatrixPin != "" { // S2210
+			name += " (matrix " + p.MatrixPin + ")"
+		}
 		needsYou := p.ShownNeedsYou()
 		if p.Muted {
 			// The asks stay open in the daemon; only this text leaves them out.
@@ -86,6 +89,9 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 			}
 		}
 		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, needsYou, inProgress, len(p.ActiveRelays))
+		if p.MatrixPin == daemon.MatrixPinDrifted { // S2210
+			fmt.Fprintf(o.stdout, "  role matrix differs from ork's and is not synced\n    take ork's: ork roles matrix resync %s\n    keep this one: ork roles matrix unpin %s\n", p.Name, p.Name)
+		}
 		// The daemon's own rebuild: the drain that holds role starts, or the failure (S431).
 		if p.Rebuild != nil {
 			fmt.Fprintf(o.stdout, "  %s\n", p.Rebuild.Message)
@@ -430,6 +436,11 @@ func printProjects(w io.Writer, list []registry.Project) {
 		if len(p.UIPassSkills) > 0 {
 			words = append(words, "ui-pass-skills="+strings.Join(p.UIPassSkills, ","))
 		}
+		if p.MatrixDrifted { // S2210
+			words = append(words, "matrix=drifted")
+		} else if p.MatrixUnpinned {
+			words = append(words, "matrix=unpinned")
+		}
 		cell := "-"
 		if len(words) > 0 {
 			cell = strings.Join(words, " ")
@@ -442,6 +453,20 @@ func printProjects(w io.Writer, list []registry.Project) {
 		fmt.Fprintln(tw)
 	}
 	tw.Flush()
+}
+
+// matrixPin is the role matrix row of projects show (S2210, adj 1455): source
+// for ork, which the others sync from, else unpinned, drifted or pinned.
+func matrixPin(p registry.Project) string {
+	switch {
+	case p.Name == "ork":
+		return "source"
+	case p.MatrixUnpinned:
+		return "unpinned"
+	case p.MatrixDrifted:
+		return "drifted"
+	}
+	return "pinned"
 }
 
 // printProjectShow prints a project's settings, one block per owner (S247,
@@ -491,6 +516,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"bell", onOff(p.BellOn())}, {"auto_land", onOff(p.AutoLandOn())},
 		// S1623 (proposed): the autopilot switch, right after auto_land.
 		{"auto", onOff(p.Auto)}, {"auto_answer", onOff(p.AutoAnswer)}, {"auto_answer_routine", onOff(p.AutoAnswerRoutine)}, {"cap", unsetOr(p.Cap)},
+		{"matrix_pin", matrixPin(p)}, // S2210, adj 1455
 		{"check_command", text(p.CheckCommand)}, {"round_check_command", text(p.RoundCheckCommand)},
 		{"build_command", text(p.BuildCommand)}, {"contract_probe", text(p.ContractProbe)}, {"slicer_check_command", text(p.SlicerCheckCommand)}, {"no_verify_check", onOff(p.NoVerifyCheck)},
 		{"check_minutes", unsetOr(p.CheckMinutes)}, {"budget_minutes", unsetOr(p.Budgets.Minutes)},
@@ -502,6 +528,12 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"feedback_for", list(p.FeedbackFor)}, // S1763, *proposed*
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
 		{"reviewer_scripts", list(p.ReviewerScripts)},
+		{"local_trial", func() string {
+			if p.LocalTrial == nil {
+				return "unset"
+			}
+			return fmt.Sprintf("%s:%d", p.LocalTrial.Size, p.LocalTrial.Runs)
+		}()},
 	}
 	if len(p.EnvironmentLines) == 0 {
 		rows = append(rows, [2]string{"environment_line", "unset"})
@@ -659,6 +691,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	budgetMinutes := fs.Int("budget-minutes", 0, "the run time budget in minutes")
 	budgetTokens := fs.Int("budget-tokens", 0, "the run token budget")
 	specAheadBuffer := fs.Int("spec-ahead-buffer", 0, "draft specs ahead while fewer than N slices are ready (default 8); 0 clears it")
+	localTrial := fs.String("local-trial", "", "SIZE:N gives the next N slices of size S, M or L to the local implementer whole; empty clears it (S2211)")
 	preset := fs.String("preset", "", "go or python: set the implementer's allowlist to the language's list")
 	replaceAllow := fs.Bool("replace-allow", false, "make the --allow patterns replace the role's list instead of adding to it")
 	var envLines, permissions, allows, vendorEnvs, unsetVendorEnvs stringList
@@ -879,6 +912,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if given["spec-ahead-buffer"] {
 		p.SpecAheadBuffer = specAheadBuffer
 	}
+	if given["local-trial"] {
+		p.LocalTrial = localTrial
+	}
 	if given["env-line"] {
 		lines := []string(slices.Clone(envLines))
 		if len(lines) == 1 && lines[0] == "" {
@@ -910,7 +946,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-answer-routine, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-answer-routine, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --local-trial, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -1029,6 +1065,13 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.SpecAheadBuffer != nil {
 		changed = append(changed, number("spec_ahead_buffer", proj.SpecAheadBuffer))
+	}
+	if p.LocalTrial != nil {
+		if proj.LocalTrial == nil {
+			changed = append(changed, "local_trial=unset")
+		} else {
+			changed = append(changed, fmt.Sprintf("local_trial=%s:%d", proj.LocalTrial.Size, proj.LocalTrial.Runs))
+		}
 	}
 	if p.EnvironmentLines != nil {
 		if len(proj.EnvironmentLines) == 0 {

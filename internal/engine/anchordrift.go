@@ -70,7 +70,9 @@ func shiftRange(hunks []diffHunk, start, end int) (newStart, newEnd int, changed
 
 type namedTargetFunc func(path, note string) []codemap.Target
 
-func anchorDriftFindings(files string, diffs map[string]string, lookup namedTargetFunc) []string {
+type rangeTargetFunc func(path string, start, end int) []codemap.Target
+
+func anchorDriftFindings(files string, diffs map[string]string, lookup namedTargetFunc, rangeLookup rangeTargetFunc) []string {
 	var out []string
 	for _, line := range strings.Split(files, "\n") {
 		if !anchorListMarker.MatchString(line) {
@@ -95,6 +97,7 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 			}
 			a, b, changed := shiftRange(parseZeroContextHunks(diffs[m[1]]), start, end)
 			targetNote := ""
+			var named []codemap.Target
 			if lookup != nil && (changed || a != start) {
 				noteEnd := len(line)
 				if k+1 < len(spans) {
@@ -102,7 +105,8 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 				}
 				note := line[idx[1]:noteEnd]
 				// S1492 (proposed): a sentence for each target, in note order.
-				for _, t := range lookup(m[1], note) {
+				named = lookup(m[1], note)
+				for _, t := range named {
 					if !changed && t.Start >= a && t.End <= b {
 						continue
 					}
@@ -124,6 +128,22 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 			delta := a - start
 			if delta == 0 {
 				continue
+			}
+			if len(named) == 0 && rangeLookup != nil {
+				if targets := rangeLookup(m[1], start, end); len(targets) > 0 {
+					parts := make([]string, 0, 4)
+					for _, t := range targets[:min(3, len(targets))] {
+						anchor := fmt.Sprintf("%s:%d", m[1], t.Start)
+						if t.End != t.Start {
+							anchor += fmt.Sprintf("-%d", t.End)
+						}
+						parts = append(parts, fmt.Sprintf("%s `%s` at `%s`", t.Kind, t.Name, anchor))
+					}
+					if len(targets) > 3 {
+						parts = append(parts, fmt.Sprintf("and %d more", len(targets)-3))
+					}
+					targetNote += fmt.Sprintf(" At the written range the checkout now has %s.", strings.Join(parts, ", "))
+				}
 			}
 			direction := "down"
 			if delta < 0 {
@@ -218,6 +238,8 @@ func fileAnchorDrift(ctx context.Context, d Deps, root, checkout, id, files stri
 	}
 	return anchorDriftFindings(files, diffs, func(path, note string) []codemap.Target {
 		return codemap.NamedTargets(root, path, note)
+	}, func(path string, start, end int) []codemap.Target {
+		return codemap.RangeTargets(root, path, start, end)
 	})
 }
 

@@ -1,0 +1,39 @@
+{
+  "id": "S2217",
+  "title": "Daemon tests must not depend on the host git version or on the real user registry",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI on main has been red since S2210 landed (2026-12-29, runs 52596598193, 52596915670, 52599815805 and 52600012094). The subtest \"a merge in progress\" of `TestMatrixSyncSkipsABusyOrUnfitCheckout` runs `git update-ref MERGE_HEAD HEAD`, and the git on the CI host refuses it: \"refusing to update pseudoref 'MERGE_HEAD'\". git 2.43.0 on the owner's host allows it.\n\nSecond case, same package: `TestOwnerVendorMarksSurviveADaemonRestart` reads the real `~/.config/ork/projects.json`, because its daemon has no registry of its own and `registry.DefaultPath` falls back to the user's. S2213's round 3 went red with `unknown field \"matrix_mark\"` as soon as the installed ork wrote a field that the older branch does not know."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/matrixsync_test.go`\n- `internal/daemon/daemon_test.go`\n- `landed-changed/`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "No new test. `TestMatrixSyncSkipsABusyOrUnfitCheckout` already fails on the CI host, and `TestOwnerVendorMarksSurviveADaemonRestart` already fails when `XDG_CONFIG_HOME` names a directory whose `ork/projects.json` holds an unknown field."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In the case \"a merge in progress\" of `TestMatrixSyncSkipsABusyOrUnfitCheckout` (`internal/daemon/matrixsync_test.go`), stop using `git update-ref`. Read the commit id of HEAD with git and write it, with a newline, to the file `.git/MERGE_HEAD` of the test repository `rig.p` with os.WriteFile. The other cases stay as they are.\n2. In `TestMain` (`internal/daemon/daemon_test.go`), after `clitest.Main()`, create a temporary directory with os.MkdirTemp and set `XDG_CONFIG_HOME` to it with os.Setenv, so that no test of the package reads the user's registry. Remove the directory before os.Exit. If main already sets it there (S2213 may land first), leave that step out and say so in the report.\n3. Change no product code.\n4. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the merge-in-progress case writes the MERGE_HEAD file itself and no longer asks git to update that ref, and the package passes when the caller's XDG_CONFIG_HOME names a directory whose ork/projects.json is not a valid registry.\n- `go test ./internal/daemon -run 'TestMatrixSyncSkipsABusyOrUnfitCheckout|TestOwnerVendorMarksSurviveADaemonRestart' -count=1`\n- `go test ./internal/daemon`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

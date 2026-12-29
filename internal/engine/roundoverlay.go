@@ -22,6 +22,7 @@ import (
 // engine.fix-round-overlay = write-tree). It works on a copy of the worktree's
 // index in tmpDir (GIT_INDEX_FILE), so only git objects are added: no ref, no
 // index and no worktree file changes. That is why it is not a writes[] entry.
+// The copy keeps the index's mtime so that git's racy-git check still re-reads a same-size edit (S2215).
 // The copy is removed on every path.
 func (e *Engine) worktreeTree(ctx context.Context, worktree, tmpDir string) (string, error) {
 	out, err := e.gitRead(ctx, worktree, "rev-parse", "--git-path", "index")
@@ -37,10 +38,17 @@ func (e *Engine) worktreeTree(ctx context.Context, worktree, tmpDir string) (str
 	}
 	tmpIndex := filepath.Join(tmpDir, "round-index")
 	defer os.Remove(tmpIndex)
+	info, statErr := os.Stat(index)
 	data, err := os.ReadFile(index)
 	switch {
 	case err == nil:
+		if statErr != nil {
+			return "", statErr
+		}
 		if err := os.WriteFile(tmpIndex, data, 0o600); err != nil {
+			return "", err
+		}
+		if err := os.Chtimes(tmpIndex, info.ModTime(), info.ModTime()); err != nil {
 			return "", err
 		}
 	case errors.Is(err, os.ErrNotExist):

@@ -322,7 +322,7 @@ func TestReportHelpNamesOptions(t *testing.T) {
 			t.Errorf("stats help still names %s", flag)
 		}
 	}
-	if !strings.Contains(out, "model and slice size, with its scorecard\n") {
+	if !strings.Contains(out, "beside the haiku figures for the trial size\n") {
 		t.Errorf("stats help lost its last line:\n%s", out)
 	}
 }

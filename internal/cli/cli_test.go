@@ -2135,6 +2135,44 @@ func TestProjectsSetSpecAheadBuffer(t *testing.T) {
 	}
 }
 
+// --local-trial sets the counted local size trial (S2211, adj 1458, 1459).
+func TestProjectsSetLocalTrial(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: "/p/demo"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "demo", "--local-trial", "M:3")
+	if code != 0 || stdout != "updated demo: local_trial=M:3\n" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	saved, err := registry.Load(w.regPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Projects[0].LocalTrial == nil || saved.Projects[0].LocalTrial.Size != "M" || saved.Projects[0].LocalTrial.Runs != 3 {
+		t.Fatalf("saved: %+v", saved.Projects[0].LocalTrial)
+	}
+	code, stdout, _ = run(t, w.app, "projects", "set", "demo", "--local-trial", "")
+	if code != 0 || stdout != "updated demo: local_trial=unset\n" {
+		t.Fatalf("clear: exit %d stdout %q", code, stdout)
+	}
+	code, _, stderr = run(t, w.app, "projects", "set", "demo", "--local-trial", "M:0")
+	if code == 0 || !strings.Contains(stderr, "local_trial") {
+		t.Fatalf("bad value: exit %d stderr %q", code, stderr)
+	}
+}
+
+// The projects show block lists the local trial (S2211).
+func TestProjectsShowListsLocalTrial(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: "/p/demo", LocalTrial: &registry.LocalTrial{Size: "M", Runs: 3}})
+	_, stdout, _ := run(t, w.app, "projects", "show", "demo")
+	if !strings.Contains(stdout, "local_trial           M:3\n") {
+		t.Fatalf("show: %q", stdout)
+	}
+	w2 := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: "/p/demo"})
+	_, stdout, _ = run(t, w2.app, "projects", "show", "demo")
+	if !strings.Contains(stdout, "local_trial           unset\n") {
+		t.Fatalf("show unset: %q", stdout)
+	}
+}
+
 // --check is verified in the project's folder; --no-verify stores it anyway
 // (S295, *proposed*).
 func TestProjectsSetCheckVerifiesAndNoVerifyStoresIt(t *testing.T) {

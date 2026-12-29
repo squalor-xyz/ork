@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2215,
+  "next_id": 2218,
   "preamble": "",
   "passes": [
     {
@@ -72528,7 +72528,7 @@
       "id": "S1473",
       "title": "check the Files anchors moved note against the symbol resolution before printing it",
       "short_title": "check the Files anchors moved note against the symbol resolution before printing it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72538,6 +72538,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T15:20:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c0c1fb84-a93e-4d9f-b37e-f051bb46190c",
+          "kind": "",
+          "text": "**2026-12-29** — Moved Files anchors whose bullet names no symbol now list up to three symbols the checkout has at the written range.",
+          "created_at": "2026-12-29T19:47:17Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -72564,7 +72578,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72913,7 +72927,7 @@
       "id": "S1483",
       "title": "ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.",
       "short_title": "ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72930,7 +72944,7 @@
         "key": "tool-feedback-ork-50732fea",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Already fixed by S1941 (adj 1466)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -72969,7 +72983,7 @@
       "id": "S1485",
       "title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
       "short_title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72986,7 +73000,7 @@
         "key": "tool-feedback-ork-110f6ffb",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -73242,10 +73256,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "903b60b5-cdbf-43df-854e-ab2afe38e0f9",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T19:49:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -73259,7 +73288,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -73366,7 +73395,7 @@
       "id": "S1495",
       "title": "Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first.",
       "short_title": "Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -73383,7 +73412,7 @@
         "key": "tool-feedback-ork-4f85d890",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S1492 (adj 1469)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -101175,7 +101204,7 @@
       "id": "S2210",
       "title": "Pin projects to ork's role matrix: every registered project follows it unless unpinned, ork syncs changes, and a local edit is reported as drift",
       "short_title": "Pin role matrices to ork's",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -101185,6 +101214,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T15:52:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1b06d0e7-3204-4b27-b2a0-d122a726880c",
+          "kind": "",
+          "text": "**2026-12-29** — S2210 fix round 1 applied: resync of a matching matrix now binds and clears drift, a sync no longer drops or copies unnamed check rows, the drift and resync wording and output are fixed, and the docs cover the sync rules; the full suite passes with the TMPDIR environment test skipped.",
+          "created_at": "2026-12-29T18:51:13Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -101211,14 +101254,14 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S2211",
       "title": "Local size trial: a counted project setting gives the next N slices of a size to the local implementer whole, without carving, and reports the results beside haiku's",
       "short_title": "Counted local size trial",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -101228,6 +101271,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T15:47:10Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "82694126-042c-4936-9ad3-313147deed49",
+          "kind": "",
+          "text": "**2026-12-29** — Fixed the single UI-pass finding: `docs/guide.md:305` now lists `--local-trial` among the flags that may change while runs are unfinished.",
+          "created_at": "2026-12-29T19:25:44Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -101254,7 +101311,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -101395,6 +101452,134 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2215",
+      "title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
+      "short_title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d5600089-0f8f-4c88-823f-55db236b6e82",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T19:29:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e5bc9c5b-1986-46a7-9a9d-12c914eae15c",
+          "kind": "",
+          "text": "**2026-12-29** — worktreeTree now preserves the original index mtime on its copy, so a same-size edit in the index mtime tick is seen; new deterministic test passes and the affected package is green.",
+          "created_at": "2026-12-29T19:56:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1436",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S2216",
+      "title": "Keep-both merge must not stage a Go file that no longer parses",
+      "short_title": "Keep-both merge must not stage a Go file that no longer parses",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "8308d439-8773-48f9-a432-ab0fa0173679",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T19:33:13Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2211",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2217",
+      "title": "Daemon tests must not depend on the host git version or on the real user registry",
+      "short_title": "Daemon tests must not depend on the host git version or on the real user registry",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2210",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }

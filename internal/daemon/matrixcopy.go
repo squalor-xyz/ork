@@ -199,9 +199,20 @@ func checkRowSets(proj registry.Project, rules []slicercli.Rule) (spec, ui []str
 // not copy is refused (CodeCopyConflict). The texts of copied rules name the
 // source's row ids until rewrite gives the target's.
 func planMatrixCopy(sourceProject registry.Project, source *slicercli.Matrix, project registry.Project, target *slicercli.Matrix) (copyPlan, error) {
-	if len(slicercli.SpecCheckRowIDs(target.Rules)) == 0 {
+	return planMatrix(sourceProject, source, project, target, false)
+}
+
+// planMatrix is planMatrixCopy, or with sync the plan of a role matrix sync
+// (S2210, adj 1455). In the sync form a target with no Spec check rule is not
+// refused: it takes the source's spec check rows and the source's rules that
+// name only them. A target with no UI pass row of its own in that state takes
+// the source's UI pass row and its rules too. Every other target keeps its own.
+func planMatrix(sourceProject registry.Project, source *slicercli.Matrix, project registry.Project, target *slicercli.Matrix, sync bool) (copyPlan, error) {
+	targetHasSpecRule := len(slicercli.SpecCheckRowIDs(target.Rules)) > 0
+	if !sync && !targetHasSpecRule {
 		return copyPlan{}, &ipc.Error{Code: CodeNoSpecCheckRow, Message: "no rule names a Spec check row (rNN), and the copy keeps each project's own: add one with slicer relay-roles rule-add, then copy again"}
 	}
+	takeSpec := sync && !targetHasSpecRule
 	specIDs, uiIDs := checkRowSets(project, target.Rules)
 	targetRow := map[string]slicercli.Row{}
 	for _, r := range target.Rows {
@@ -221,9 +232,43 @@ func planMatrixCopy(sourceProject registry.Project, source *slicercli.Matrix, pr
 	for _, r := range slices.Concat(specQueue, uiQueue) {
 		kept[r.id] = true
 	}
+	takeUI := takeSpec && len(uiQueue) == 0
 
 	srcSpec, srcUI := checkRowSets(sourceProject, source.Rules)
-	skipped := func(id string) bool { return slices.Contains(srcSpec, id) || slices.Contains(srcUI, id) }
+	// A sync takes only the source's check rows that its rules name: a row that
+	// the source's settings alone list is left out, so no sync copies it (S2210).
+	ruleSpec, ruleUI := checkRowSets(registry.Project{}, source.Rules)
+	// takes is true for a source row the copy takes (S2210); the rest of the
+	// source's check rows are the source's own and are not copied.
+	takes := func(id string) bool {
+		return takeSpec && slices.Contains(ruleSpec, id) || takeUI && slices.Contains(ruleUI, id)
+	}
+	// namesTaken is true when a source rule names a row the sync takes.
+	namesTaken := func(text string) bool {
+		for _, token := range rowToken.FindAllString(text, -1) {
+			if takes(token) {
+				return true
+			}
+		}
+		return false
+	}
+	skipped := func(id string) bool {
+		return !takes(id) && (slices.Contains(srcSpec, id) || slices.Contains(srcUI, id))
+	}
+	// takenRule is true when a source rule names check rows and every one it
+	// names is taken, so the copy takes the rule (S2210).
+	takenRule := func(text string) bool {
+		named := 0
+		for _, token := range rowToken.FindAllString(text, -1) {
+			if slices.Contains(srcSpec, token) || slices.Contains(srcUI, token) {
+				if !takes(token) {
+					return false
+				}
+				named++
+			}
+		}
+		return named > 0
+	}
 
 	p := copyPlan{rowIDs: map[string]string{}, srcRows: map[string]bool{}}
 	pop := func(queue *[]plannedRow) {
@@ -236,6 +281,8 @@ func planMatrixCopy(sourceProject registry.Project, source *slicercli.Matrix, pr
 	for _, s := range source.Rows {
 		p.srcRows[s.ID] = true
 		switch {
+		case takes(s.ID):
+			// A row the sync takes is copied like the source's other rows.
 		case slices.Contains(srcSpec, s.ID):
 			pop(&specQueue)
 			continue
@@ -266,7 +313,13 @@ func planMatrixCopy(sourceProject registry.Project, source *slicercli.Matrix, pr
 	}
 	keptRules := len(p.rules)
 	for _, r := range source.Rules {
-		if ruleNamesCheckRow(r) {
+		if ruleNamesCheckRow(r) && !(sync && takenRule(r.Text)) {
+			// A rule that names a row the sync takes and one it keeps cannot be copied
+			// whole, and dropping it would leave the copied row unnamed (S2210).
+			if sync && namesTaken(r.Text) {
+				return copyPlan{}, &ipc.Error{Code: CodeCopyConflict, Message: fmt.Sprintf(
+					"rule %s names a row the sync takes and a row it keeps: %s keeps its own spec check and UI pass rows", r.ID, project.Name)}
+			}
 			continue
 		}
 		for _, token := range rowToken.FindAllString(r.Text, -1) {
@@ -672,7 +725,14 @@ func (d *Daemon) checkCopy(ctx context.Context, slicer slicercli.Client, from re
 		}
 		return nil, err
 	}
-	plan, err := planMatrixCopy(from, source, target, matrix)
+	return d.dryCopy(ctx, from, source, target, matrix, out, bind, false)
+}
+
+// dryCopy plans the copy of source onto target, whose matrix is matrix, and
+// dry-runs it. sync plans a role matrix sync instead (S2210). It returns the job
+// to write when the matrix would change, and fills out as checkCopy describes.
+func (d *Daemon) dryCopy(ctx context.Context, from registry.Project, source *slicercli.Matrix, target registry.Project, matrix *slicercli.Matrix, out *MatrixCopyProject, bind copyBinding, sync bool) (*copyJob, error) {
+	plan, err := planMatrix(from, source, target, matrix, sync)
 	if err != nil {
 		return nil, err
 	}
@@ -722,6 +782,11 @@ func (d *Daemon) checkCopy(ctx context.Context, slicer slicercli.Client, from re
 	if bind.digestBound && digest != bind.digest {
 		return nil, &ipc.Error{Code: CodeStalePreview, Message: fmt.Sprintf(
 			"the rows or rules the copy to %s would write differ from the ones the preview showed: preview again, then copy", target.Name)}
+	}
+	if sync {
+		// A sync's preview carries the digest even when nothing would change, so a
+		// resync of a matching matrix can bind its write to it (S2210).
+		out.Digest = digest
 	}
 	if !dry.Changed {
 		out.Status = CopyUnchanged

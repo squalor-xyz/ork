@@ -886,7 +886,12 @@ slice.
     and goes to the next cloud row. An owner's `--implementer` override is
     kept, so carving applies to an
     owner-chosen local implementer (`internal/daemon/localfit.go`,
-    `localFitProblems`). The owner approves once, on the chain plan that
+    `localFitProblems`). The exception is a counted local size trial
+    (S2211; adj 1458, adj 1459): while a project's `local_trial` setting
+    has runs left, a well-specified slice of the trial size with effort 1
+    or 2 and a Files path takes the matrix's whole-slice local implementer
+    rows first, is not carved, and is marked as a trial run; once the
+    count is spent, this fit and carving rule stands again. The owner approves once, on the chain plan that
     lists the filed slivers (adj 388):
     - A slice of size M or L, with no slivers, is carved. Before the spec check
       the plan shows `carve` and says so in its note, and files nothing: a plan
@@ -1250,7 +1255,9 @@ slice.
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
     S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report.
+    tables and the empty report. The `stats-trial` fixture (`ork stats
+    --trial`) shows the local size trial runs beside the haiku figures for the
+    trial size, and the empty report.
 
     *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
     of the page `ork dashboard --project NAME --html` writes, with a target
@@ -4337,7 +4344,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   item, found by its text, with its nested lines, and gives its current range
   the same way. *S1182, adj 1297:* a Python, JavaScript or C# bullet that names
   a symbol in backticks, bare or dotted, gets that symbol's current range the
-  same way.
+  same way. Since S1473 (adj 1446), a moved line whose bullet names none of
+  these also lists the symbols the checkout now has at the written range, at
+  most three (*proposed*) (`internal/codemap/codemap.go`, `RangeTargets`).
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
@@ -5826,7 +5835,8 @@ ork status [--project P] [--summary]
                             (S240, proposed: each run row starts with the
                             RUN id and shows when its state began);
                             --summary shows one project
-ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
+ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
+                            [--trial] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
@@ -5838,7 +5848,9 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             finding kinds, from the run records (S386,
                             proposed);
                             --score: the 0-100 implementer score per model
-                            and slice size (S858; adj 846)
+                            and slice size (S858; adj 846);
+                            --trial: the counted local size trial runs beside
+                            the haiku figures (S2211; adj 1459)
 ork handoff save [--prompt FILE] [--scratch DIR] [--json]
                             write the session handoff snapshot under the state
                             directory; the daemon also writes it on each run
@@ -5923,6 +5935,11 @@ ork roles matrix apply P (--file PATH | --stdin) [--dry-run] [--json]
 ork roles matrix copy FROM (TO... | --all) [--dry-run] [--yes] [--json]
                             copy FROM's role matrix to other projects (S261,
                             proposed)
+ork roles matrix pin|unpin P
+                            sync P's role matrix from ork's, or stop (S2210)
+ork roles matrix resync P [--yes] [--json]
+                            overwrite P's role matrix with ork's after a preview
+                            and a question (S2210)
 ork projects add|list|rm|set|setup|pin|unpin
                             manage the registry
 ork doctor [--upgrade]      check versions, CLIs, logins, contract, ork path,
@@ -5986,8 +6003,8 @@ landed and first pass are counts, with landing fixes, exits and shape retries
 summed. Group scores round the mean of integer attempt scores. Groups sort
 by vendor, model, then S, M, L, other sizes alphabetically, -, all. The CLI
 prints two tables at 80 columns, shortening model and vendor names as needed;
-JSON retains every attempt, group and full name. Score, usage and friction
-are separate reads; score also excludes report output.
+JSON retains every attempt, group and full name. Score, usage, friction and
+trial are separate reads; score also excludes report output.
 
 S03 ships `status`, `projects`, `roles print` and `doctor`
 (`cli.s03-commands`) in `internal/cli`; the binary wires them in S13
@@ -7357,6 +7374,45 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   project, and each project keeps its own spec check and UI pass rows (rule
   named, settings listed and Local trial rows) and the rules that name them
   (owner decisions 2026-11-25 and 2026-11-24).
+
+- `roles matrix pin P` and `roles matrix unpin P` (*proposed*, S2210; adj
+  1455): call `matrix.set-pin`. Pin prints `P: role matrix pinned to ork's`,
+  then `  if it differs from ork's now, run: ork roles matrix resync P`; unpin
+  prints `P: role matrix unpinned; ork no longer syncs it`. Both refuse the
+  project `ork`, and both clear the mark and the drift.
+- `roles matrix resync P [--yes] [--json]` (*proposed*, S2210; adj 1457):
+  previews through `matrix.resync` with a dry run, printing the steps as
+  `roles matrix copy` does, then `committed first: PATH` for each matrix file
+  with uncommitted edits. A change, or uncommitted matrix files, asks
+  `Overwrite P's role matrix with ork's? Its own spec check and UI pass rows
+  stay. [y/N] `, or `Commit P's matrix files? [y/N] ` when the matrix already
+  matches. Enter, `n` and closed input are no; `--yes` does not ask. A yes
+  writes with the preview's digest as `expect`, and the daemon refuses a
+  digest that no longer matches. A changed write prints `P: changed (N steps)`
+  after its `committed first:` lines, without the steps again. A matching
+  matrix is written too: it stores the mark, clears the drift and prints
+  `P: role matrix matches ork's; drift cleared`. With `--json` the question
+  goes to stderr and stdout holds the result.
+- The role matrix sync (S2210; adj 1455, adj 1457; no command of its own):
+  `run.plan` and `run.start` sync before they plan, a wave syncs once before
+  its first member is planned, and an autopilot pass syncs each project it
+  runs before it lands. Only pinned projects other than `ork` are synced. The
+  sync takes the spec lock and the main checkout lock without waiting. It
+  skips with a reason when the spec lock or the main lock is held, a run of
+  the project is landing, or the checkout is not on main with a merge in
+  progress. The reason is the note on the plan or the start reply, and the
+  launch goes on. The sync dry-runs ork's matrix against the project's. A
+  change is written only when the stored mark is the matrix's current mark;
+  otherwise the project is marked drifted and nothing is written. A written
+  change applies with the dry run's revision as `expect`, stores the new mark,
+  and commits the two matrix files and any other path that was clean before
+  the write, as `Sync the role matrix from ork`. The mark is the digest of the
+  rows and rules that came from ork: the project's own spec check and UI pass
+  rows, and the rules that name them, are left out. A project with no matrix
+  is initialised first, and a failed write removes that example matrix. A
+  resync commits uncommitted matrix files first, as `Tracking edits on main
+  before matrix re-sync of P`, and only then applies the sync.
+
 - `doctor`: `{"ok","tools":[{"name","required","present","path","version",
   "ok","error"}],"contract":{"accepted":[10,11],"found","ok","error",
   "projects":[{"project","pinned","found","ok","error","adj_pinned","adj_found","adj_error"}]},"binary",

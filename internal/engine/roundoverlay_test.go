@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -96,6 +97,36 @@ func TestWorktreeTreeLeavesTheIndexAndTreeAlone(t *testing.T) {
 	}
 	if left, _ := os.ReadDir(scratch); len(left) != 0 {
 		t.Errorf("the temporary index was left in the scratch directory: %v", left)
+	}
+}
+
+func TestWorktreeTreeSeesASameSizeEditInTheIndexMtimeTick(t *testing.T) {
+	env := roundOverlayEnv(t)
+	W := env.W
+	gitRun(t, W, "config", "core.trustctime", "false")
+	instant := time.Now().Add(-time.Hour).Truncate(time.Second)
+	a := filepath.Join(W, "x", "a.go")
+	if err := os.Chtimes(a, instant, instant); err != nil {
+		t.Fatal(err)
+	}
+	gitRun(t, W, "add", "x/a.go")
+	writeFile(t, a, "package x\n\nfunc A() int { return 2 }\n")
+	index := gitRun(t, W, "rev-parse", "--git-path", "index")
+	if !filepath.IsAbs(index) {
+		index = filepath.Join(W, index)
+	}
+	if err := os.Chtimes(a, instant, instant); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(index, instant, instant); err != nil {
+		t.Fatal(err)
+	}
+	id, err := env.e.worktreeTree(context.Background(), W, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := gitRun(t, W, "show", id+":x/a.go"); !strings.Contains(got, "return 2") {
+		t.Errorf("x/a.go in the tree: %q, want return 2", got)
 	}
 }
 
