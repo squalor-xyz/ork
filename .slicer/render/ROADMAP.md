@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2211 items · — 416 · done 1218 · retired 577
+2211 items · — 415 · done 1219 · retired 577
 
 ## v1.6
 
@@ -197,7 +197,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch | S | 2 |  | discovered from S1421 | — |
+| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch | S | 2 |  | discovered from S1421 | done |
 | 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
 | 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | done |
 | 149 | [S1439](slices/S1439.md) | Restate the design.md S1417 sentence as decided rather than *Proposed* |  | 1 |  | discovered from S1417 | — |

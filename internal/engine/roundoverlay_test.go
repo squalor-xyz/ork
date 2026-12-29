@@ -357,6 +357,8 @@ func fixRoundHarness(t *testing.T) (h *harness, repo, first, second string) {
 				{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-path", "index"}, Stdout: "index\n"},
 				{Tool: "git", Args: []string{"-C", W, "write-tree"}, Seq: []clitest.Reply{{Stdout: first + "\n"}, {Stdout: second + "\n"}}},
 				{Tool: "git", Args: []string{"-C", W, "diff-tree", "-r", "--name-only", "-z", "--no-renames", first, second}, Stdout: "internal/x/a.go\x00"},
+				{Tool: "git", Args: []string{"-C", W, "diff-tree", "-r", "--name-status", "-z", "--no-renames", first, second}, Stdout: "M\x00internal/x/a.go\x00"},
+				{Tool: "git", Args: []string{"-C", W, "diff-tree", "-r", "--name-status", "-z", "--no-renames", second, second}},
 				{Tool: "git", Args: []string{"-C", W, "show", first + ":internal/x/a.go"}, Stdout: "package x\n"},
 			}
 		}
@@ -366,7 +368,7 @@ func fixRoundHarness(t *testing.T) (h *harness, repo, first, second string) {
 }
 
 func TestFixRoundRecordsTheStartTree(t *testing.T) {
-	h, repo, first, _ := fixRoundHarness(t)
+	h, repo, first, second := fixRoundHarness(t)
 	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
 	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("role rounds %v, want %v", got, want)
@@ -385,8 +387,8 @@ func TestFixRoundRecordsTheStartTree(t *testing.T) {
 		t.Errorf("start_tree is a %q, want tree", got)
 	}
 	for _, name := range []string{"reviewer-2", "gate-2"} {
-		if got := trees[name]; got != "" {
-			t.Errorf("%s has start_tree %q", name, got)
+		if got := trees[name]; got == "" || got != second {
+			t.Errorf("%s start_tree = %q, want %q", name, got, second)
 		}
 	}
 }

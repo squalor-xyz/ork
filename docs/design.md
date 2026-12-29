@@ -3834,6 +3834,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
 
+    *Proposed (S1436):* reviewer and gate rounds also save `roles[].start_tree`. A resumed gate gets a `## Changed since your last report` section that lists, with status letters, the files that differ between the tree of its session's last ok round and the current worktree, tracking files left out, at most 100. A failed read says the check is incomplete and does not block the run.
+
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. A .NET diff (no Go file, and a
     `.cs` or `.csproj` file) gets a sentence instead: a .NET slice has no
