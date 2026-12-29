@@ -98311,7 +98311,7 @@
       "title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
       "short_title": "Replay a fixed local eval set against a chosen local row and print a comparison table",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
