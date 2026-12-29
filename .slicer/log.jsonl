@@ -20912,6 +20912,9 @@
 {"when": "2026-12-29T19:28:59Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-29T19:28:59Z", "item": "S2215", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T19:29:01Z", "item": "S2215", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:36:36Z", "item": "S1473", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:47:18Z", "item": "S1473", "action": "note", "from": "", "to": "", "note": "Moved Files anchors whose bullet names no symbol now list up", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:47:18Z", "item": "S1473", "action": "status", "from": "started", "to": "done", "note": "Moved Files anchors whose bullet names no symbol now list up to three symbols the checkout has at the written range.", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:33:11Z", "item": "S2216", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-29T19:33:11Z", "item": "S2216", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-29T19:33:12Z", "item": "S2216", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -20920,3 +20923,10 @@
 {"when": "2026-12-29T19:47:15Z", "item": "S2215", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:56:04Z", "item": "S2215", "action": "note", "from": "", "to": "", "note": "worktreeTree now preserves the original index mtime on its c", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:56:04Z", "item": "S2215", "action": "status", "from": "started", "to": "done", "note": "worktreeTree now preserves the original index mtime on its copy, so a same-size edit in the index mtime tick is seen; new deterministic test passes and the affected package is green.", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:49:18Z", "item": "S1491", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T19:49:19Z", "item": "S1491", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T19:49:20Z", "item": "S1491", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T19:49:20Z", "item": "S1491", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T19:49:21Z", "item": "S1491", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T19:49:21Z", "item": "S1491", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-29T19:49:22Z", "item": "S1491", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}

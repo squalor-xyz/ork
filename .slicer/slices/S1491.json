@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1487, project ork, item S1487:\n\nlet a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied\n\nEvidence: `slicer find \"`/api\" --root /home/jon/code/squalor-xyz/ork` and `slicer find \"`/tmp\" --root /home/jon/code/squalor-xyz/ork` were both denied with \"Permission for this tool use was denied\" and \"What required approval: Parse error\"; neither question above depends on these searches."
+      "body": "The spec check of S1487 reported tool feedback (friction) on ork: a role could not search slice text for a string that holds a backtick. Its two `slicer find` searches put the string in double quotes. There the shell reads a backtick as command substitution, and both were denied with \"Parse error\".\n\nThe search itself is possible. In the S1491 spec draft session (claude), `slicer find` with the same kind of string in single quotes ran and matched. So no permission or allowlist change is needed. The brief only has to say how to quote the string. Today its denied-forms line names command substitution but does not say that a backtick in double quotes is one."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go:362-364`, the deniedCommandForms constant.\n- `internal/engine/brief_test.go:389-428`, TestReadOnlyBriefsNameTheirShellRules; also TestClaudeAndCodexReadOnlyDoneWhen near line 3360.\n- `docs/design.md:5068-5082`, the paragraph on the denied forms every read-only brief names."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReadOnlyBriefsNameTheirShellRules`: each read-only brief, for every vendor and role in the test's table, holds exactly one denied-forms line, and that line has this sentence after the one about literal absolute paths: \"To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied.\"\n- `TestClaudeAndCodexReadOnlyDoneWhen`: the exact Done-when list of each claude and codex read-only role holds the same sentence in its denied-forms item, and is otherwise unchanged."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, add this sentence to the `deniedCommandForms` constant, after \"Use literal absolute paths with git -C and go -C.\" and before the `goTestRunForms` text: \"To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied.\" The sentence holds no backtick character. The constant already reaches the read-only Done-when lists and the claude-local implementer prompt, so add no other call site.\n2. In `internal/engine/brief_test.go`, update the expected denied-forms text in `TestReadOnlyBriefsNameTheirShellRules` and `TestClaudeAndCodexReadOnlyDoneWhen`. Add no new test.\n3. In `docs/design.md`, in the paragraph that says every read-only brief names the denied forms, say that the line also tells the role to single-quote search text that holds a backtick. Extend or rewrap existing lines; do not insert a bare line into the paragraph.\n4. Change no allowlist and no hook code.\n5. Add the changelog entry with `slicer changelog add S1491 --text '...'`, quoted with single quotes and with no apostrophe in the text.\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a read-only role's brief says to put search text that holds a backtick in single quotes, and why double quotes are denied.\n\n- `go -C DIR test -run TestReadOnlyBriefsNameTheirShellRules ./internal/engine`\n- `go -C DIR test -run TestClaudeAndCodexReadOnlyDoneWhen ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
