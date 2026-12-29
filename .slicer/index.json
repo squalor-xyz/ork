@@ -98254,7 +98254,7 @@
       "title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
       "short_title": "Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
