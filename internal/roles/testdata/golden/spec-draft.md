@@ -106,6 +106,12 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    names each function in backticks, for example Edited symbols: `repr`. ork lists
    the existing test lines that call it, so the step can say which test rows the
    change flips.
+   A step that adds a role to a brief condition also gets one line that starts
+   with `Added roles:`, with no list marker or step number. The line names each
+   role constant in backticks, then a double-quoted fragment of the sentence,
+   and the fragment lies within one string literal of the test, for example
+   Added roles: `RoleArchitect` "the architect also gets this sentence". ork
+   lists the test table rows that pin the role to false for that sentence.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 7. Estimate the slice's size and effort, judged from the Files and Failing tests you
