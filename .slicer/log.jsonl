@@ -20870,3 +20870,6 @@
 {"when": "2026-12-29T16:48:39Z", "item": "S1462", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:59:37Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "Spec check now flags missing docs/guide.md and docs/design.m", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:59:38Z", "item": "S1462", "action": "status", "from": "started", "to": "done", "note": "Spec check now flags missing docs/guide.md and docs/design.md for new CLI render fixtures, with updated section text, design doc, tests and changelog entry.", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:09:54Z", "item": "S1471", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "note", "from": "", "to": "", "note": "Added calls: line in Implement now limits reply-sequence com", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "status", "from": "started", "to": "done", "note": "Added calls: line in Implement now limits reply-sequence commands; declared spans skip go test/vet and -update skips, none yields no commands, unbackticked non-none lines fall back to all spans.", "by": "Jon Robbins"}

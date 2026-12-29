@@ -3390,7 +3390,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
     (`internal/engine/replyseq.go`, `replySequenceFindings`); the list is empty
-    when Files lists no non-test Go file (S1460, adj 1439). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
+    when Files lists no non-test Go file (S1460, adj 1439). An `Added calls:`
+    line in Implement limits the commands to those it lists, or none, and
+    without it every backticked command counts (S1471, adj 1445). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
 
     (S1158, adj 1282): the spec check brief lists under
     `## Command call counts` each call, in a test file that Files does not list
