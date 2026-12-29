@@ -626,7 +626,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
 | 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | done |
 | 574 | [S2141](slices/S2141.md) | Replay a fixed local eval set against a chosen local row and print a comparison table | M `[needs-owner]` | - |  |  | — |
-| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
+| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | 3 |  |  | — |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |
 | 577 | [S2144](slices/S2144.md) | the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card |  | - |  | discovered from S2098 | — |
 | 578 | [S2145](slices/S2145.md) | Align the `ork feedback inbox` columns, or cut the proposal to fit the width |  | 1 |  | discovered from S2098 | — |

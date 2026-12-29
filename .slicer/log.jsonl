@@ -20857,3 +20857,10 @@
 {"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "add", "from": "", "to": "open", "note": "Check pause reason: name the tool the script could not find, not the script's shell"}
 {"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:24:35Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:24:36Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T16:24:37Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T16:24:37Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T16:24:38Z", "item": "S2142", "action": "set", "from": "", "to": "", "note": "effort -→3"}
+{"when": "2026-12-29T16:24:39Z", "item": "S2142", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
