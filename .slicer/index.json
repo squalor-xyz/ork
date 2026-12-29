@@ -98560,6 +98560,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5c138fc9-d254-4784-9fcf-55d809acb005",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T16:24:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -98578,7 +98592,7 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
-        "effort": null,
+        "effort": 3,
         "attempts": 0
       }
     },
