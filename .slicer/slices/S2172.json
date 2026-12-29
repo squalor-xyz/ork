@@ -1,0 +1,39 @@
+{
+  "id": "S2172",
+  "title": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "**2026-12-27** — 2026-12-27 spec-ahead subagent: the 16:13 UTC ork pass skipped S2136, S1389, S2137 and S2138 with reason 'finding'. ork auto status --json carries only {item, reason}; the findings are in ~/.local/state/ork/spec-checks/ork/<item>/spec-check.md (internal/daemon/speccheck.go), outside the workspace, and no ork command prints them (ork help lists none). A spec writer cannot fix the spec without them."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

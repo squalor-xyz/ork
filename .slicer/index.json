@@ -99504,7 +99504,7 @@
       "title": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory",
       "short_title": "Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
