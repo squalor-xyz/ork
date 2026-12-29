@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2207 items · — 418 · done 1212 · retired 577
+2207 items · — 417 · done 1213 · retired 577
 
 ## v1.6
 
@@ -689,7 +689,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 635 | [S2204](slices/S2204.md) | Update the autopilot spec-ahead text in docs/guide.md for `no_files` slices, promotion and the round-robin |  | 1 |  | discovered from S2186 | — |
 | 636 | [S2205](slices/S2205.md) | Keep `pass in progress` on a project between its refill and the shared spec-ahead step |  | 1 |  | discovered from S2186 | — |
 | 637 | [S2206](slices/S2206.md) | ork spec draft run by hand gives the drafter the decided draft questions of the slice, as an autopilot redraft does | S | 1 |  | discovered from S1461 | — |
-| 638 | [S2207](slices/S2207.md) | Red CI: keep the pass's pending mark until spec-ahead ends | S | 1 | daemon | discovered from S2171 | — |
+| 638 | [S2207](slices/S2207.md) | Red CI: keep the pass's pending mark until spec-ahead ends | S | 1 | daemon | discovered from S2171 | done |
 
 ---
 

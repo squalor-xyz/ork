@@ -189,8 +189,17 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		return false
 	}
 	// Every project the pass runs is pending from the pass's start until its own
-	// result is stored (S1929; adj 1271).
+	// result is stored (S1929; adj 1271), then every project that ran is marked
+	// pending again under the last store's lock until the shared spec-ahead
+	// step finishes (S2207), so a running pass is never reported as finished
+	// in between.
 	started := d.cfg.Clock.Now()
+	lastIdx := -1
+	for i, proj := range f.Projects {
+		if autoRuns(proj, only) {
+			lastIdx = i
+		}
+	}
 	d.auto.mu.Lock()
 	if d.auto.pending == nil {
 		d.auto.pending = map[string]time.Time{}
@@ -205,7 +214,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	var autoProjects []registry.Project // the auto-on projects of a full pass (S1985)
 	var ranProjects []registry.Project  // every project the pass ran, for the shared spec-ahead step (S2185)
 	draftedReady := false               // a slice this pass drafted has a ready spec check (S1985)
-	for _, proj := range f.Projects {
+	for idx, proj := range f.Projects {
 		if !autoRuns(proj, only) {
 			continue
 		}
@@ -242,19 +251,18 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		}
 		d.auto.last[proj.Name] = last
 		delete(d.auto.pending, proj.Name)
+		if idx == lastIdx {
+			// Re-mark under this same lock, so no reader sees the pass as
+			// finished while the spec-ahead step still runs (S2207).
+			for _, ran := range ranProjects {
+				d.auto.pending[ran.Name] = started
+			}
+		}
 		d.auto.mu.Unlock()
 	}
 	if !on {
 		return false
 	}
-	d.auto.mu.Lock()
-	if d.auto.pending == nil {
-		d.auto.pending = map[string]time.Time{}
-	}
-	for _, proj := range ranProjects {
-		d.auto.pending[proj.Name] = started
-	}
-	d.auto.mu.Unlock()
 	// The shared spec-ahead step runs once over the projects that ran, after
 	// every refill, so a slice a refill is about to start is not drafted over
 	// (S1619; shared since S2185).
