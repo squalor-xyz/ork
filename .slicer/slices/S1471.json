@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1071, project ork, item S1071:\n\nlist a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it\n\nEvidence: the S1071 brief lists three baseoverlay_test.go harness lines for go test -run, but S1071 Implement says text only and adds no command call"
+      "body": "The spec-check brief lists `## Command reply sequences` lines for every command that a slice's Implement names in backticks, including commands the slice only mentions. The evidence is the S1071 brief: it listed three `baseoverlay_test.go` harness lines for `go test -run`, although S1071's Implement changed text only and added no command call. S1254 already skips `go test` and `go vet` spans, and S1460 empties the list for test-only slices, but any other command that is only mentioned still produces lines.\n\nA backticked command does not show whether the slice adds a call to it. The owner decided the rule in adj 1445 (speccheck.reply-call-rule, option 1, declared calls line): an optional `Added calls:` line in Implement lists the commands that count. Without the line, the list works as it does today."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go:25-67`\n- `internal/engine/replyseq_test.go`\n- `internal/roles/prompts/spec-draft.md:104-114`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `docs/design.md:3384-3391`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All new tests are in `internal/engine/replyseq_test.go` and use the existing reply-sequence fixture.\n\n- TestReplySequenceFindingsAddedCallsLine is a table test of `replySequenceFindings`, with Files listing `p/a.go`:\n  - Implement names `git -C W status --porcelain` in prose and has a line `Added calls:` with a backticked `git diff`. The result is only the line for `otherRoute` (`p/a_test.go:12`, routes `git -C W diff`, answers `git diff`), with no `seqRoute` or `prefixRoute` line.\n  - Implement names `git -C W status --porcelain` in prose and has the line `Added calls: none`. The result is nil.\n  - The same with `Added calls: none.` (trailing period). The result is nil.\n  - Implement names the status command and has an `Added calls:` line with no backticks and not `none` (for example `Added calls: git status`). The result is the same `seqRoute` and `prefixRoute` lines as without the line.\n- TestReplySequenceCommandsCountsDeclaredGoTest: Implement has a line `Added calls:` with a backticked `go -C W test ./x`. `replySequenceCommands` returns one command, tool go with words test and ./x, although the same span in prose is skipped.\n\nThe existing tests in the file have no `Added calls:` line and stay unchanged. They cover the behaviour without the line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/replyseq.go`, add the constant `addedCallsMarker` with the value `Added calls:`.\n2. In `replySequenceCommands`, look in `ImplementBody(raw)` for the first line that starts with the marker after trimming spaces, as `markerSymbols` reads its marker lines.\n   - If the rest of that line holds at least one backticked span, take the commands from the spans of that line only.\n   - If the rest, trimmed of spaces and a trailing period, is `none`, return no commands.\n   - Otherwise, or with no such line, read every span of Implement as today.\n3. Parse the spans of a declared line into command words as today (same tool pattern, `-C` and placeholder handling, and duplicate removal). Do not apply the `-update` or `go test` and `go vet` skips to them: the line lists the commands that count (adj 1445).\n4. Update the doc comments of `replySequenceCommands` and `replySequenceFindings` to name the line and adj 1445. Leave the finding texts and the section's closing advice as they are.\n5. In `internal/roles/prompts/spec-draft.md`, step 5, after the `Added roles:` paragraph, add a short paragraph in the same style. It says that Implement may carry one line that starts with `Added calls:`, with no list marker or step number. The line names in backticks each command to which the slice adds or changes a call, or says none. ork then lists test reply sequences only for those commands, and without the line it lists them for every command Implement names. Keep it ASCII. Then run `go test ./internal/roles -update` and review the golden diff.\n6. In `docs/design.md`, in the `(S1075, *proposed*)` paragraph, extend an existing line with one sentence: an `Added calls:` line in Implement limits the commands to those it lists, or none, and without it every backticked command counts (S1471, adj 1445). Do not insert a bare line into the paragraph.\n7. Run `slicer changelog add S1471 --text 'A spec may carry an Added calls: line in Implement; the spec-check Command reply sequences list then covers only the commands on that line.'`\n\nEdited symbols: `replySequenceCommands`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice's Implement declares its added calls, the spec-check brief lists reply-sequence lines only for those commands, and none when it declares none; a slice without the line gets the same list as before.\n\n- `go -C DIR test -run TestReplySequenceFindingsAddedCallsLine ./internal/engine`\n- `go -C DIR test -run TestReplySequenceCommandsCountsDeclaredGoTest ./internal/engine`\n- `go -C DIR test -run TestReplySequenceFindings ./internal/engine`\n- `go -C DIR test -run TestPromptGoldens ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

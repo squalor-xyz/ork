@@ -619,6 +619,22 @@ func TestSpecDraftPrompt(t *testing.T) {
 	}
 }
 
+func TestSpecDraftPromptAsksForTheAddedRolesLine(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"Added roles:",
+		"role constant in backticks",
+		"double-quoted fragment of the sentence",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	if !ascii(p) {
+		t.Error("spec-draft prompt holds a non-ASCII character")
+	}
+}
+
 // S730 (adj 759, draft.answer-fold): a redraft after the owner answered gets
 // an Owner answers section in its brief; the prompt says how to use it.
 func TestSpecDraftPromptTellsTheRoleHowToUseOwnerAnswers(t *testing.T) {

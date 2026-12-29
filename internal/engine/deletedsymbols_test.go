@@ -99,6 +99,10 @@ func TestDeletedSymbolSection(t *testing.T) {
 // files and implement, and S11, and returns the brief. The checkout holds
 // internal/engine/prose.go and internal/engine/prose_test.go.
 func deletedSymBrief(t *testing.T, files, implement string) string {
+	return deletedSymBriefWithTree(t, deletedSymTree, files, implement)
+}
+
+func deletedSymBriefWithTree(t *testing.T, tree map[string]string, files, implement string) string {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
@@ -113,7 +117,7 @@ func deletedSymBrief(t *testing.T, files, implement string) string {
 			}
 		}
 	})
-	for path, body := range deletedSymTree {
+	for path, body := range tree {
 		writeWireMethodFile(t, h.P, path, body)
 	}
 	var brief string

@@ -3499,6 +3499,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `## Edited const value test lines` (`internal/engine/editedsymbols.go`,
     `editedConstValueFindings`). That list is advisory too.
 
+    (S1461, *proposed*; adj 1448 decided the marker line): when a slice's
+    Implement has an `Added roles:` line naming a role constant in backticks and
+    a double-quoted fragment of a brief sentence, the spec check brief lists
+    each test table row that pins that role to false for that sentence, under
+    `## Added role false rows`, in slice id order. The list is advisory
+    (`internal/engine/addedroles.go`, `addedRoleFalseRowFindings`).
+
     (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
     but not `docs/state.md`, the spec check brief lists it under
     `## Run record fields without docs/state.md`
