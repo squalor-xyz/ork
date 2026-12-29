@@ -20898,6 +20898,9 @@
 {"when": "2026-12-29T18:16:55Z", "item": "S2212", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:03:16Z", "item": "S2212", "action": "note", "from": "", "to": "", "note": "Round 2 fix applied — the third-daemon \"no pass at once\" che", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:03:16Z", "item": "S2212", "action": "status", "from": "started", "to": "done", "note": "Round 2 fix applied — the third-daemon \"no pass at once\" check now compares the whole AutoProject, so a wrong immediate pass fails; mutation verified red, product restored and green.", "by": "Jon Robbins"}
+{"when": "2026-12-29T19:08:10Z", "item": "S2213", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:10:02Z", "item": "S2213", "action": "note", "from": "", "to": "", "note": "TestMain in internal/daemon/daemon_test.go isolates XDG_CONF", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:10:02Z", "item": "S2213", "action": "status", "from": "started", "to": "done", "note": "TestMain in internal/daemon/daemon_test.go isolates XDG_CONFIG_HOME to a fresh temp directory (removed after the run), so TestOwnerVendorMarksSurviveADaemonRestart no longer reads the real user registry; no product code changed.", "by": "Jon Robbins"}
 {"when": "2026-12-29T19:09:30Z", "item": "S1483", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed by S1941 (adj 1466)"}
 {"when": "2026-12-29T19:09:30Z", "item": "S1485", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the refs dir, ref bundle and per-round copies: adj 959, 1014, 1079, 1402 (adj 1467)"}
 {"when": "2026-12-29T19:11:26Z", "item": "S2215", "action": "add", "from": "", "to": "open", "note": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed"}
@@ -20941,3 +20944,10 @@
 {"when": "2026-12-29T20:01:47Z", "item": "S2216", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:39:12Z", "item": "S2216", "action": "note", "from": "", "to": "", "note": "keepBothFile now parses joined .go text before staging; unpa", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:39:13Z", "item": "S2216", "action": "status", "from": "started", "to": "done", "note": "keepBothFile now parses joined .go text before staging; unparseable joins stay conflicted, and both rows of the new test pass.", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:01:46Z", "item": "S2217", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T20:13:03Z", "item": "S2218", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 19f19f6"}
+{"when": "2026-12-29T20:13:04Z", "item": "S2218", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52602", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:23:32Z", "item": "S2219", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on c00d44d"}
+{"when": "2026-12-29T20:23:33Z", "item": "S2219", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:24:03Z", "item": "S2220", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ffdef36"}
+{"when": "2026-12-29T20:24:04Z", "item": "S2220", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}

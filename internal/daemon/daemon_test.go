@@ -1073,9 +1073,21 @@ func TestUnknownMethodAndBadParams(t *testing.T) {
 // ---- the snapshot cache, subscriptions and notices (S15) ----
 
 func TestMain(m *testing.M) {
+	configDir, err := os.MkdirTemp("", "ork-config")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if err := os.Setenv("XDG_CONFIG_HOME", configDir); err != nil {
+		os.RemoveAll(configDir)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	blockedGitMain()
 	clitest.Main()
-	os.Exit(clitest.Run(m))
+	code := clitest.Run(m)
+	os.RemoveAll(configDir)
+	os.Exit(code)
 }
 
 var epoch = time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC)
