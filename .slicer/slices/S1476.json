@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nBug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files.\n\nEvidence: S23 and S64 local-model runs (qwen3.6-35b-a3b): Read denied on files created in .worktrees/S23 and .worktrees/S64, e.g. internal/ops/notes.go in S23."
+      "body": "claude-orchestrator reported, from a session outside a run in slicer-go, that the local model (qwen3.6-35b-a3b) was denied `Read` on files it had created itself in `.worktrees/S23` and `.worktrees/S64`, for example `internal/ops/notes.go`. The report does not quote the denial text. The likely cause is the Read cap (150 lines for the implementer, adj 382), which applies to new files like any other. The hook has no rule about new files.\n\nThe owner decided to keep the cap and make the denial say that the file may be read with offset and limit, with an example call (`roles.local-new-file-read`, option 1 clearer-denial, adj 1447). The current messages give a line count or a range and point to `ork api outline` or Grep. They do not say plainly that the file itself is still readable, or show a call that would pass."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go:239-258`\n- `internal/agent/claude/pretool_test.go:640-696`\n- `internal/daemon/local_approval_test.go:168-204`\n- `docs/design.md:5199-5207`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestEvaluateUnlimitedReadOfABigFile (`internal/agent/claude/pretool_test.go`): a Read with no limit of a 151-line file by the implementer is denied with the current text followed by `; this file may be read with offset and limit, for example Read {\"file_path\": \"PATH\", \"offset\": 1, \"limit\": 150}`, where PATH is the call's own file path. A 501-line file read by a reviewer is denied the same way with limit 500. The exact reason strings are asserted.\n- TestEvaluateLocalReadCap (`internal/agent/claude/pretool_test.go`): a limit of 151 for the implementer and a limit of 501 for a reviewer are each denied with the current text followed by the same sentence, with the call's path and the role's cap as the example limit. The exact reason strings are asserted.\n- TestApprovalImplementerReadCapIsSmaller (`internal/daemon/local_approval_test.go`): the two denied rows expect the new reason, with the path of the file the test writes, so the live hook path gives the same text. The allowed row is unchanged."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool.go`, add one small helper that returns the sentence `; this file may be read with offset and limit, for example Read {\"file_path\": \"PATH\", \"offset\": 1, \"limit\": N}`. PATH is the call's `file_path` as the model gave it, quoted with `%q`. N is the role's cap from `readCap`.\n2. Give `readLimitDenial` and `unboundedReadDenial` the file path, pass `in.FilePath` from the two call sites in `evaluate`, and append the helper's sentence to all four messages (implementer and other roles). Keep the existing text before it unchanged.\n\nEdited symbols: `readLimitDenial`, `unboundedReadDenial`\n\n3. Do not change the caps (adj 382), which calls are allowed or denied, or the cloud `PathsOnly` policy, which applies no Read cap. Add no rule for files the run created (adj 1447).\n4. Update the tests named in Failing tests. TestPretoolReadLimits checks only substrings and needs no change.\n5. In `docs/design.md`, in the paragraph that quotes the two implementer denial messages, say that every Read cap denial now ends with the offset and limit sentence and its example call, citing adj 1447. Change existing lines or rewrap the paragraph; do not insert a bare line.\n6. Add the changelog entry with `slicer changelog add S1476 --text '...'`. Do not edit CHANGELOG.md."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a local role's Read is denied for the line cap, the reason says the file may be read with offset and limit and shows an example call with that file's path, and the caps are the same as before.\n\n- `go -C DIR test -run TestEvaluateUnlimitedReadOfABigFile ./internal/agent/claude` passes.\n- `go -C DIR test -run TestEvaluateLocalReadCap ./internal/agent/claude` passes.\n- `go -C DIR test -run TestPretoolReadLimits ./internal/agent/claude` passes.\n- `go -C DIR test -run TestApprovalImplementerReadCapIsSmaller ./internal/daemon` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer check` passes.\n- `adj lint` passes."
     },
     {
       "heading": "Git",
