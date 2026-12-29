@@ -15,6 +15,10 @@ func cliFixtureWant(name string) string {
 	return "- `" + name + "` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `internal/engine/clifixtures.go`, which Files does not list."
 }
 
+func cliFixtureDocsWant(name string, docs ...string) string {
+	return "- `" + name + "` looks like a new CLI render fixture; `TestRenderFixtureDocsListEveryFixture` needs it in the `-render-fixture` list of " + strings.Join(docs, " and ") + ", which Files does not list."
+}
+
 func TestCLIFixtureFindings(t *testing.T) {
 	const files = "- `internal/cli/render_test.go`"
 	const added = "8. internal/cli/render_test.go: add the `auto-status` fixture (renderAutoStatus)."
@@ -25,7 +29,10 @@ func TestCLIFixtureFindings(t *testing.T) {
 		// the file out. dir makes the path a directory instead.
 		table string
 		dir   bool
-		want  []string
+		// docs names the documentation files present in the checkout:
+		// "", "guide", "design" or "both".
+		docs string
+		want []string
 	}{
 		{name: "new fixture", files: files, implement: added, table: table,
 			want: []string{cliFixtureWant("auto-status")}},
@@ -43,6 +50,17 @@ func TestCLIFixtureFindings(t *testing.T) {
 		{name: "no clifixtures file"},
 		{name: "clifixtures is a directory", files: files, implement: added, dir: true},
 		{name: "table cannot be read", files: files, implement: added, table: "package engine\n\nvar other = 1\n"},
+		{name: "clifixtures listed, no documents", files: files + "\n- `internal/engine/clifixtures.go`", implement: added, table: table, docs: "both",
+			want: []string{cliFixtureDocsWant("auto-status", "`docs/guide.md`", "`docs/design.md`")}},
+		{name: "guide listed with anchor", files: files + "\n- `internal/engine/clifixtures.go`\n- `docs/guide.md:12`", implement: added, table: table, docs: "both",
+			want: []string{cliFixtureDocsWant("auto-status", "`docs/design.md`")}},
+		{name: "both documents listed", files: files + "\n- `internal/engine/clifixtures.go`\n- `docs/guide.md`\n- `docs/design.md`", implement: added, table: table, docs: "both"},
+		{name: "none of the three listed", files: files, implement: added, table: table, docs: "both",
+			want: []string{cliFixtureWant("auto-status"), cliFixtureDocsWant("auto-status", "`docs/guide.md`", "`docs/design.md`")}},
+		{name: "two fixtures, documents missing", files: files + "\n- `internal/engine/clifixtures.go`", implement: "8. internal/cli/render_test.go: add the `b-two` and `a-one` fixture.", table: table, docs: "both",
+			want: []string{cliFixtureDocsWant("b-two", "`docs/guide.md`", "`docs/design.md`"), cliFixtureDocsWant("a-one", "`docs/guide.md`", "`docs/design.md`")}},
+		{name: "only guide present and missing", files: files + "\n- `internal/engine/clifixtures.go`", implement: added, table: table, docs: "guide",
+			want: []string{cliFixtureDocsWant("auto-status", "`docs/guide.md`")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
@@ -51,6 +69,12 @@ func TestCLIFixtureFindings(t *testing.T) {
 				writeWireMethodFile(t, root, "internal/engine/clifixtures.go/x", "x")
 			case tc.table != "":
 				writeWireMethodFile(t, root, "internal/engine/clifixtures.go", tc.table)
+			}
+			if tc.docs == "guide" || tc.docs == "both" {
+				writeWireMethodFile(t, root, "docs/guide.md", "guide\n")
+			}
+			if tc.docs == "design" || tc.docs == "both" {
+				writeWireMethodFile(t, root, "docs/design.md", "design\n")
 			}
 			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", tc.files}, [2]string{"Implement", tc.implement})
 			if got := cliFixtureFindings(root, raw); !reflect.DeepEqual(got, tc.want) {
@@ -71,7 +95,7 @@ func TestCLIFixtureSection(t *testing.T) {
 	got := cliFixtureSection(map[string][]string{"S2": {"- z"}, "S1": {"- x", "- y"}, "S0": nil})
 	want := &BriefSection{
 		Title: "New CLI render fixtures",
-		Body:  "- S1: x\n- S1: y\n- S2: z\n\nFor each line above, write a Finding: line after the slice's Ready: add `internal/engine/clifixtures.go` to Files and an Implement step that adds the fixture and the files that print it. This list is advisory.",
+		Body:  "- S1: x\n- S1: y\n- S2: z\n\nFor each line above, write a Finding: line after the slice's Ready: add each file the line says Files does not list, and an Implement step that adds the fixture there and in the files that print it. This list is advisory.",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v; want %+v", got, want)
@@ -96,6 +120,8 @@ func cliFixtureBrief(t *testing.T, implement string) string {
 		}
 	})
 	writeWireMethodFile(t, h.P, "internal/engine/clifixtures.go", "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{{\"status\", []string{\"internal/cli/statusfmt.go\"}}}\n")
+	writeWireMethodFile(t, h.P, "docs/guide.md", "guide\n")
+	writeWireMethodFile(t, h.P, "docs/design.md", "design\n")
 	var brief string
 	h.runner.script = func(req Request, _ int) (Result, error) {
 		brief = req.Brief
@@ -115,8 +141,11 @@ func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
 	}
 	_, body, _ := strings.Cut(brief, heading)
 	body, _, _ = strings.Cut(body, "\n## ")
-	if !strings.Contains(body, "- S10: `auto-status` looks like a new CLI render fixture;") {
-		t.Fatalf("missing CLI fixture finding: %s", body)
+	if !strings.Contains(body, "- S10: `auto-status` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `internal/engine/clifixtures.go`, which Files does not list.") {
+		t.Fatalf("missing CLI fixture table finding: %s", body)
+	}
+	if !strings.Contains(body, "- S10: `auto-status` looks like a new CLI render fixture; `TestRenderFixtureDocsListEveryFixture` needs it in the `-render-fixture` list of `docs/guide.md` and `docs/design.md`, which Files does not list.") {
+		t.Fatalf("missing CLI fixture documents finding: %s", body)
 	}
 	if strings.Contains(body, "S11") {
 		t.Fatalf("S11 has a finding: %s", body)

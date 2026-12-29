@@ -303,6 +303,13 @@ Notes on the fields:
   while the project has unfinished runs. An older ork refuses a registry with
   `auto_answer` because `Load` uses strict keys.
 
+- `auto_answer_routine` (S2142; adj 1410) says ork answers a question a role marks
+  routine under the owner's standing delegation, as design.md's Structured questions
+  describes. Absent means off. `ork projects set NAME --auto-answer-routine on|off`
+  writes it (`on` stores `true`). A started run reads it when a role's report asks the
+  owner a question, so the call is refused while the project has unfinished runs. An
+  older ork refuses a registry with `auto_answer_routine` because `Load` uses strict keys.
+
 - `auto` (*proposed*, S1594; adj 1069, adj 1070) says the project is on the
   autopilot allowlist: the daemon runs its wake steps every 10 minutes and
   does not idle-exit. Absent means off. The owner sets it with `ork auto
@@ -782,7 +789,7 @@ slice is marked done and whether an implementer round ran after the role's last
 report. Neither fact is stored: the status comes from `slicer show`, and the
 fix round from the `roles[]` rows. A missing field leaves the
 original resumed instructions in place.
-This field does not replace `tree_sha256` or change its older comparisons. S1421 (adj 1015): implementer fix-round rows save `roles[].start_tree`, the git tree id of the worktree when the round started, omitted when empty.
+This field does not replace `tree_sha256` or change its older comparisons. S1421 (adj 1015): implementer fix-round rows and, *proposed* (S1436), reviewer and gate rows save `roles[].start_tree`, the git tree id of the worktree when the round started, omitted when empty.
 *Proposed (S317):* slice Check commands add rows to `checks[]` with `slice:
 true`, `command`, `exit`, `ok`, `seconds`, `log` and `log_sha256`. Unsupported
 commands have `not_run: "not run by ork: orchestrator"` and no execution.
@@ -1035,9 +1042,10 @@ Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
 
 `answered_by` (omitted when empty; S1899, adj 1270) is `ork` on an answer that
-ork gave under the project's `auto_answer` setting, on a finding or on a question
+ork gave under the project's `auto_answer` or `auto_answer_routine` (S2142) setting, on a finding or on a question
 in `questions`; an owner's answer leaves it empty. `routine` (omitted when false;
-S1899, adj 1270) is the role's `Routine: yes` mark, kept on the question's `ask`.
+S1899, adj 1270) is the role's `Routine: yes` mark, kept on the question's `ask`. A pause that ork leaves to the owner (S2142) drops `routine` from the pause's `ask`,
+so the pause no longer counts as routine; the question keeps its mark in `questions`.
 
 `filing_warning` (omitted when empty; *proposed*, S1644, adj 1110, decided) is
 the last warning of a pull before filing in this run: before ork files a slice

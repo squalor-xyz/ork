@@ -525,6 +525,33 @@ func TestAutoRunQuestionNoticeWaitsForStall(t *testing.T) {
 	}
 }
 
+// S2142 (adj 1410): a marked keyed question that ork leaves to the owner sends one
+// question notice in a project with auto off. The pause ork still answers sends
+// none; the clearing of its mark, when ork declines the question, sends it once.
+func TestRoutineDeclinedQuestionSendsNotice(t *testing.T) {
+	d, store, p, output := notifyFixture(t, notifyCapture)
+	autoEdit(t, d, func(f *registry.File) {
+		f.Projects[0].Adj = true
+		f.Projects[0].AutoAnswerRoutine = true
+		f.Projects[0].Auto = false
+	})
+	keyed := &runrec.Pending{Kind: runrec.PendingQuestion, Reason: "ready", Role: "reviewer", Round: 1, Key: "wire.old-field", Ask: &runrec.OwnerQuestion{
+		Title: "Keep?", Options: []runrec.Option{{Label: "drop", Summary: "remove"}, {Label: "keep", Summary: "keep it"}}, Recommend: 2, Reason: "safe", Routine: true,
+	}}
+	run := notifyRun(t, store, p, "run", runrec.StatePaused, "ready", keyed)
+	d.runs.notifications.wg.Wait()
+	if got := notifyRead(output); got != "" {
+		t.Fatalf("a question notice for a question ork answers: %q", got)
+	}
+	if err := run.Update(func(rec *runrec.Record) { rec.Pending.Ask.Routine = false }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.notifications.wg.Wait()
+	if got := notifyRead(output); strings.Count(got, "question|") != 1 {
+		t.Fatalf("question notices %q, want exactly one", got)
+	}
+}
+
 func TestNotifyDoesNotBlockRunManager(t *testing.T) {
 	d, store, p, output := notifyFixture(t, "printf started > \"$0.events\"\nsleep 11\n")
 	started := time.Now()

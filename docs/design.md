@@ -99,7 +99,7 @@ ork (TUI)  ork status --json (CLI)
   `internal/daemon/specahead.go`, `setAsked`), and the slice is skipped with
   "draft question unanswered" until an answer given with `ork spec draft` and
   `--answer` leaves a draft with no question, or until the spec changes. A
-  question that is open or closed skips the slice with no new draft (adj 1233). A decided question is redrafted from once, and each
+  question that is open or closed skips the slice with no new draft (adj 1233). With `auto_answer_routine` on and every question of the draft marked routine, ork decides the new record as `ork-autopilot` (`internal/daemon/specahead.go`, `specAheadOne`; adj 1451), once per slice (adj 1453); a later draft question waits for the owner. A decided question is redrafted from once, and each
   decided question goes into the brief as adj holds it (adj 1229, adj 1234). The
   record's number is stored in `auto-redrafted.json` before the redraft starts,
   and a redraft that the cap or a move of main stopped does not count. Once per pass, when `dashboard_artifact` or a
@@ -2569,6 +2569,20 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   answer command; an answer queued while a role runs is applied only while the
   question it was given for still pauses the run.
 
+  With the project's `auto_answer_routine` setting on (S2142; adj 1410), ork
+  answers a marked question with any recommended option, keyed or not, when its
+  decision key is not in a major area: stack, release, scope, boundary, vendor or
+  launch (`internal/engine/routine.go`, `routineMajorAreas`; adj 1460). A keyed answer is asked and decided in
+  adj as `ork-autopilot`, and its rationale cites the owner's standing delegation
+  (adj 1456). A keyless answer is kept in the run record only. When adj does not
+  take a keyed answer (`file_answers` off, or the key already decided, open or
+  closed, or the adj call fails), ork clears the mark on the pause, so the
+  question waits for the owner and `ork status` shows it as the owner's. A finding
+  answered with a change option gets a fix round, and a keyed finding that adj does
+  not take stays unanswered for the owner. While the setting is on, every role brief
+  and the spec-draft brief carry a Routine questions section, which tells the role to
+  mark each non-major question (`internal/engine/routine.go`, `routineSection`).
+
   The dash in `Recommend: N - reason` may be an ASCII hyphen, an en dash or an
   em dash (S132, *proposed*); a role that writes `Recommend: 2 – reason` is not
   a shape error. The prompts keep teaching the hyphen, and `Recommend: 1 -- r`
@@ -3390,7 +3404,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
     (`internal/engine/replyseq.go`, `replySequenceFindings`); the list is empty
-    when Files lists no non-test Go file (S1460, adj 1439). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
+    when Files lists no non-test Go file (S1460, adj 1439). An `Added calls:`
+    line in Implement limits the commands to those it lists, or none, and
+    without it every backticked command counts (S1471, adj 1445). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory. The brief's closing text tells the spec check to confirm each listed test can reach the new call before it writes a Finding (S1296, adj 1337).
 
     (S1158, adj 1282): the spec check brief lists under
     `## Command call counts` each call, in a test file that Files does not list
@@ -3462,6 +3478,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     that name the table are read, and the table's own file is skipped
     (`internal/engine/clifixturefiles.go`, `cliFixturePathFindings`). The list
     is advisory.
+
+    (S1621, S1462, *proposed*): when a slice's Implement names a new CLI
+    render fixture, the spec check brief lists it under
+    `## New CLI render fixtures` with a line for the table file
+    `internal/engine/clifixtures.go` when Files lacks it, and a line naming
+    each of `docs/guide.md` and `docs/design.md` that is present in the
+    checkout and that Files lacks, since `TestRenderFixtureDocsListEveryFixture`
+    needs the fixture in each document's `-render-fixture` list
+    (`internal/engine/clifixturefiles.go`, `cliFixtureFindings`). The list is
+    advisory.
 
     (S1318, *proposed*): when a slice's `Removed phrases:` line names a phrase,
     the slice's Files lists a path under `internal/cli/` but not
@@ -3833,6 +3859,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect. For each test the slice added whose body, or a same-file function it calls, runs `exec.Command`, `exec.CommandContext` or `os.StartProcess` or holds a `#!/` string, ork runs (S1270, adj 978) `go test -v -count=1 -run '^NAME$'` on the worktree, at most five per section with the two-minute timeout, and lists a test that passed in (0.00s) under a Fast tests that launch a fake process paragraph with its PASS line and the rerun command; a failed, skipped or slower run adds nothing.
 
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
+
+    *Proposed (S1436):* reviewer and gate rounds also save `roles[].start_tree`. A resumed gate gets a `## Changed since your last report` section that lists, with status letters, the files that differ between the tree of its session's last ok round and the current worktree, tracking files left out, at most 100. A failed read says the check is incomplete and does not block the run.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. A .NET diff (no Go file, and a
@@ -7038,7 +7066,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--wake-refile on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--auto-answer on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--wake-refile on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--auto-answer on|off] [--auto-answer-routine on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--reviewer-scripts A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
@@ -7181,8 +7209,12 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs, as `--push` is. `--auto-answer` (adj 1270) takes `on` or `off` and sets the
   registry field `auto_answer` (absent means off); the text line says `auto_answer=on`
   or `auto_answer=off`. A started run reads it when a role's report asks the owner
-  a question, so the call is refused with `project_busy` while runs are unfinished.
-  A question that ork answers sends no question notice, in an autopilot project too.
+  a question, so the call is refused with `project_busy` while runs are unfinished; the routine flag below is refused the same way.
+  `--auto-answer-routine` (S2142; adj 1410) takes `on` or `off` and sets
+  the registry field `auto_answer_routine`; the text line says `auto_answer_routine=on`
+  or `auto_answer_routine=off`.
+  A question that ork answers sends no question notice, in an autopilot project too;
+  a question that ork leaves to the owner after its mark was cleared sends one.
   At least one
   flag is required, and an unknown flag, a bad `--push`, `--bell` or `--auto-land` value or a non-number is a usage error
   (exit 2) before the daemon starts. The daemon (`projects.set`) validates the

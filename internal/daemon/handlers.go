@@ -1064,6 +1064,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	if p.AutoAnswer != nil {
 		proj.AutoAnswer = *p.AutoAnswer // S1899; adj 1270
 	}
+	if p.AutoAnswerRoutine != nil {
+		proj.AutoAnswerRoutine = *p.AutoAnswerRoutine // S2142; adj 1410
+	}
 	if p.UIPassSkills != nil {
 		proj.UIPassSkills = append([]string(nil), (*p.UIPassSkills)...)
 	}

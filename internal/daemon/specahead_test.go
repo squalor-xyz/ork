@@ -1540,3 +1540,137 @@ func TestSpecAheadSharesThePassAcrossProjects(t *testing.T) {
 		t.Errorf("second pass notes %v, want first b", got)
 	}
 }
+
+// S2142 (adj 1451, 1453): with the routine setting on, ork decides the draft's
+// question for the owner when every question of the draft is routine, and it
+// decides one draft record per slice.
+
+// routineAskedOwner is askedOwner with every question marked routine.
+const routineAskedOwner = "Question: Which store holds the index?\nOptions:\n1. file: one JSON file\n2. memory: rebuilt at each start\n" +
+	"Recommend: 2 - nothing reads it across restarts\nRoutine: yes\nDecision key: cache.index-store\n\n" +
+	"Question: What names the flag?\nOptions:\n1. short: -x\n2. long: --extra\nRecommend: 2 - flags are spelled out\nRoutine: yes\n"
+
+// routineAsking is askingReport with routineAskedOwner for its questions.
+var routineAsking = strings.Replace(askingReport, askedOwner, routineAskedOwner, 1)
+
+// routineMajorAsking is routineAsking with the second question's key in a major
+// area (adj 1460).
+var routineMajorAsking = strings.Replace(routineAsking, "Recommend: 2 - flags are spelled out\nRoutine: yes\n", "Recommend: 2 - flags are spelled out\nRoutine: yes\nDecision key: stack.flags\n", 1)
+
+// adjDecideRoute answers the adj decide calls of a spec-ahead pass.
+var adjDecideRoute = clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true}
+
+// adjAnswerKeyRoute finds the draft's own decision key, cache.index-store, free:
+// checkDraftKeys looks it up in the draft text, and a key that cannot be read makes
+// the draft's question not routine.
+var adjAnswerKeyRoute = clitest.Route{Tool: "adj", Args: []string{"check", answerKey, "--json"}, Prefix: true, Stdout: adjNoRecord}
+
+// adjFlagKeyRoute finds the flag question's key, stack.flags, free, for the same reason.
+var adjFlagKeyRoute = clitest.Route{Tool: "adj", Args: []string{"check", "stack.flags", "--json"}, Prefix: true, Stdout: adjNoRecord}
+
+// adjCallsWith lists the adj calls the fake saw whose verb is verb.
+func adjCallsWith(r *specRig, verb string) []string {
+	var out []string
+	for _, c := range r.adjCalls() {
+		if strings.HasPrefix(c, verb+" ") {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// The draft's question is decided as ork's own when the setting is on and every
+// question is routine, and the skip reason names the record.
+func TestSpecAheadDecidesRoutineDraftQuestion(t *testing.T) {
+	// The first pass checks the key before the draft and in AskRecord. The record
+	// is filed as 42 and then decided by ork in the same pass.
+	rig, proj := askRigRoutes(t, []clitest.Route{adjDecideRoute, adjAnswerKeyRoute}, adjNoRecord, adjNoRecord)
+	rig.draft = routineAsking
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].AutoAnswerRoutine = true })
+	proj.AutoAnswerRoutine = true
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drafted) != 0 || len(skipped) != 1 || !strings.Contains(skipped[0].Reason, "draft question decided by ork; adj 42") {
+		t.Fatalf("drafted %v, skipped %+v; want S1 skipped with adj 42 decided by ork", drafted, skipped)
+	}
+	decides := adjCallsWith(rig, "decide")
+	if len(decides) != 1 {
+		t.Fatalf("%d decide calls, want 1: %q", len(decides), decides)
+	}
+	for _, want := range []string{"decide 42 --text cache.index-store: 2 - memory", "--by ork-autopilot", "standing delegation"} {
+		if !strings.Contains(decides[0], want) {
+			t.Errorf("decide lacks %q: %q", want, decides[0])
+		}
+	}
+	if asks := draftAsks(rig); len(asks) != 1 {
+		t.Errorf("%d adj asks, want 1: %q", len(asks), asks)
+	}
+}
+
+// A draft that is not all routine, or a project whose setting is off, files its
+// question and decides nothing.
+// ork:passes-on-base (it asserts that no decision is made, which holds before the routine code exists).
+func TestSpecAheadLeavesDraftQuestionToOwner(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		on    bool
+		draft string
+	}{
+		{"setting off", false, routineAsking},
+		{"a major question among routine ones", true, routineMajorAsking},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig, proj := askRigRoutes(t, []clitest.Route{adjDecideRoute, adjAnswerKeyRoute, adjFlagKeyRoute}, adjNoRecord, adjNoRecord)
+			rig.draft = tc.draft
+			autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].AutoAnswerRoutine = tc.on })
+			proj.AutoAnswerRoutine = tc.on
+			_, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(skipped) != 1 || !strings.HasPrefix(skipped[0].Reason, "draft question; adj 42") {
+				t.Fatalf("skipped %+v, want the question filed as adj 42", skipped)
+			}
+			if decides := adjCallsWith(rig, "decide"); len(decides) != 0 {
+				t.Errorf("decide calls %q, want none", decides)
+			}
+			if n := rig.adjWrites(); n != 1 {
+				t.Errorf("%d adj writes, want the ask only: %q", n, rig.adjCalls())
+			}
+		})
+	}
+}
+
+// When an earlier draft record of the slice was decided by ork, the redraft's new
+// routine question is filed and left open.
+// ork:passes-on-base (it guards against a second decision, which only the routine code could make).
+func TestSpecAheadDecidesOneDraftRecordPerSlice(t *testing.T) {
+	byOrk, err := json.Marshal(adjcli.Record{ID: 42, Key: draftKey, Status: "decided", DecidedBy: "ork-autopilot", Context: draftContext42, Decision: draftDecision42})
+	if err != nil {
+		t.Fatal(err)
+	}
+	extra := []clitest.Route{
+		{Tool: "adj", Args: []string{"show", "42"}, Prefix: true, Stdout: string(byOrk)},
+		adjDecideRoute,
+		adjAnswerKeyRoute,
+	}
+	rig, proj := askRigRoutes(t, extra, adjRecordCheck("decided", 42, draftKey))
+	rig.draft = routineAsking
+	autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].AutoAnswerRoutine = true })
+	proj.AutoAnswerRoutine = true
+	_, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(skipped) != 1 || !strings.HasPrefix(skipped[0].Reason, "draft question; adj 42") {
+		t.Fatalf("skipped %+v, want the redraft's question filed as adj 42", skipped)
+	}
+	if asks := draftAsks(rig); len(asks) != 1 || !strings.Contains(asks[0], "--key "+draftKey2) {
+		t.Errorf("asks %q, want the redraft's question under %s", asks, draftKey2)
+	}
+	if decides := adjCallsWith(rig, "decide"); len(decides) != 0 {
+		t.Errorf("decide calls %q, want none for the redraft", decides)
+	}
+}

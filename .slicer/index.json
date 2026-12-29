@@ -70922,7 +70922,7 @@
       "id": "S1436",
       "title": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch",
       "short_title": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70953,6 +70953,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "fa41413c-a19b-4362-8ee1-b2cc9728684c",
+          "kind": "",
+          "text": "**2026-12-29** — Fixed reviewer finding: gate-2 brief assertion now checks the changed-since entry line, not just the path anywhere in the brief; mutation verified red, restored, engine suite green.",
+          "created_at": "2026-12-29T16:41:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -70972,7 +70986,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72002,7 +72016,7 @@
       "id": "S1462",
       "title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
       "short_title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72047,6 +72061,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "77b83462-b26c-4d34-8102-478ac7b9b754",
+          "kind": "",
+          "text": "**2026-12-29** — Spec check now flags missing docs/guide.md and docs/design.md for new CLI render fixtures, with updated section text, design doc, tests and changelog entry.",
+          "created_at": "2026-12-29T16:59:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -72066,7 +72094,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72415,7 +72443,7 @@
       "id": "S1471",
       "title": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it",
       "short_title": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72425,6 +72453,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T15:05:39Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "590ad5bb-ae70-4dc0-b06f-80236b5e0146",
+          "kind": "",
+          "text": "**2026-12-29** — Added calls: line in Implement now limits reply-sequence commands; declared spans skip go test/vet and -update skips, none yields no commands, unbackticked non-none lines fall back to all spans.",
+          "created_at": "2026-12-29T17:36:01Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -72451,7 +72493,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72701,7 +72743,7 @@
       "id": "S1478",
       "title": "render after adding a slice note during a run, so the implementer's slicer check does not start stale",
       "short_title": "render after adding a slice note during a run, so the implementer's slicer check does not start stale",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72718,7 +72760,7 @@
         "key": "tool-feedback-ork-5874bc14",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by the render flag on notes, S1812 and S2077 (adj 1462)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -72729,7 +72771,7 @@
       "id": "S1479",
       "title": "set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it",
       "short_title": "set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -72746,7 +72788,7 @@
         "key": "tool-feedback-ork-af303c3a",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -98529,7 +98571,7 @@
       "id": "S2142",
       "title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
       "short_title": "Autopilot answers routine owner questions with the recommendation under a standing delegation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -98574,6 +98616,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "28330483-c517-41eb-8ed8-2c0768ec8a0c",
+          "kind": "",
+          "text": "**2026-12-29** — S2142 fix round 1 applied: the key is read once in fileRoutineAnswer, RoutineDraft refuses a key or adj check note above the first Question block, and the docs and help text match the shipped behaviour; all 11 named Check tests and go vet pass, and the full suite passes except TestClaudeRoundEnvSetsTMPDIR, which is outside this diff.",
+          "created_at": "2026-12-29T17:46:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -98593,7 +98649,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -101222,7 +101278,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "64776cf2-33a1-4369-8cb8-a3b08f250581",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T18:01:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -101250,7 +101321,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3c84cce9-d17b-462e-ae78-e79e4f215b41",
+          "kind": "",
+          "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-29T18:03:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

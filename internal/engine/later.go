@@ -89,9 +89,10 @@ func (e *Engine) recordFindings(r round, t *Triaged) error {
 				}
 			}
 			f.Role, f.Round, f.At = r.role, r.n, e.d.now()
-			if routineEligible(e.proj, f.Ask, f.Key) {
-				// ork answers a routine question with its keep recommendation (S1899). The
-				// answer is written with the finding, so no fix round takes it.
+			if f.Key == "" && routineEligible(e.proj, f.Ask, f.Key) {
+				// ork answers a keyless routine question with its recommended option (S1899;
+				// S2142). The answer is written with the finding, so no fix round takes it
+				// unless it is a change answer.
 				f.Answer, f.AnsweredAt, f.AnsweredBy = routineAnswerText(f.Ask), f.At, runrec.AnsweredByOrk
 			}
 			rr.Findings = append(rr.Findings, f)
@@ -103,10 +104,51 @@ func (e *Engine) recordFindings(r round, t *Triaged) error {
 	}
 	for _, f := range kept {
 		if f.Kind == runrec.FindingOwner {
+			// A keyed routine answer is filed in adj before the ledger asks (S2142).
+			if f.Key != "" && routineEligible(e.proj, f.Ask, f.Key) {
+				e.answerRoutineFinding(context.Background(), f)
+			}
 			e.askFinding(context.Background(), f)
 		}
 	}
 	return nil
+}
+
+// answerRoutineFinding gives the kept keyed owner finding f its recommended option
+// as ork's own answer, once adj files it (S2142; adj 1456). It holds fileMu, and
+// writes the answer only while the finding is still unanswered. A finding that adj
+// does not take stays unanswered for the owner.
+func (e *Engine) answerRoutineFinding(ctx context.Context, f runrec.Finding) {
+	e.fileMu.Lock()
+	defer e.fileMu.Unlock()
+	k := findingKey(f.Kind, f.Title)
+	unanswered := func(r runrec.Record) bool {
+		for _, g := range r.Findings {
+			if findingKey(g.Kind, g.Title) == k {
+				return g.Answer == ""
+			}
+		}
+		return false
+	}
+	rec := e.run.Snapshot()
+	if !unanswered(rec) {
+		return
+	}
+	text := routineAnswerText(f.Ask)
+	if _, filed := e.fileRoutineAnswer(ctx, f.Key, f.Title, rec.Item, questionText(f.Ask), text); !filed {
+		return
+	}
+	e.run.Update(func(r *runrec.Record) {
+		if !unanswered(*r) {
+			return
+		}
+		for i := range r.Findings {
+			if findingKey(r.Findings[i].Kind, r.Findings[i].Title) == k {
+				r.Findings[i].Answer, r.Findings[i].AnsweredAt, r.Findings[i].AnsweredBy = text, e.d.now(), runrec.AnsweredByOrk
+				return
+			}
+		}
+	})
 }
 
 // askBlocker pauses the slice on an owner finding that its report marks as a

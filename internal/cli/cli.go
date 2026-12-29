@@ -376,6 +376,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--bell on|off] [--mute on|off]
                               [--auto-land on|off] [--notify CMD]
                               [--auto-answer on|off]
+                              [--auto-answer-routine on|off]
                               [--spec-check-rows rNN,rNN]
                               [--ui-pass-rows rNN,rNN]
                               [--worktree-pattern P] [--branch-pattern P]
@@ -437,6 +438,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               when it has no decision key and its recommended
                               option is keep, with that option; ork show marks
                               the answer as ork's;
+                              --auto-answer-routine is off unless set on: ork
+                              then answers a question a role marks routine,
+                              under the owner's standing delegation: a keyless
+                              one with any recommendation, or a keyed one whose
+                              key is not in a major area (stack, release,
+                              scope, boundary, vendor, launch), when adj files
+                              the answer as ork's own; ork also decides a spec
+                              draft whose questions are all routine, once per
+                              slice;
                               --auto-rebuild is off unless set on, and needs
                               --build and a self-host project: the daemon then
                               holds new role starts after a landing that leaves

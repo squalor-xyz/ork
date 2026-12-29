@@ -513,6 +513,12 @@ func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 			grokLocal:   grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok-local"), root: p.Path},
 		}
 	}
+	// S2142; adj 1456: a keyed routine answer is filed in adj only while file_answers
+	// is on. A registry that cannot be read files nothing.
+	deps.FileAnswers = func() bool {
+		f, err := d.loadRegistry()
+		return err == nil && f.FileAnswersOn()
+	}
 	return deps
 }
 
