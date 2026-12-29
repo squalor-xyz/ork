@@ -4341,7 +4341,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   item, found by its text, with its nested lines, and gives its current range
   the same way. *S1182, adj 1297:* a Python, JavaScript or C# bullet that names
   a symbol in backticks, bare or dotted, gets that symbol's current range the
-  same way.
+  same way. Since S1473 (adj 1446), a moved line whose bullet names none of
+  these also lists the symbols the checkout now has at the written range, at
+  most three (*proposed*) (`internal/codemap/codemap.go`, `RangeTargets`).
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost

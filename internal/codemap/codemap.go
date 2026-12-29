@@ -351,6 +351,35 @@ func NamedTargets(root, path, note string) []Target {
 	return out
 }
 
+// RangeTargets returns the innermost items overlapping start-end in path,
+// sorted by start line (S1473, adj 1446). Missing, outside and unsupported
+// paths give none; outlines says which files are supported.
+func RangeTargets(root, path string, start, end int) []Target {
+	abs, _, code, _ := locate(root, path)
+	if code != 0 || !outlines(path) {
+		return nil
+	}
+	info, err := os.Stat(abs)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		return nil
+	}
+	items, _ := itemsOf(abs, src)
+	if ext(abs) == ".go" {
+		items = append(items, goValues(abs, src)...)
+	}
+	overlapping := overlappingItems(items, start, end)
+	slices.SortFunc(overlapping, func(a, b item) int { return a.Start - b.Start })
+	out := make([]Target, 0, len(overlapping))
+	for _, it := range overlapping {
+		out = append(out, Target{it.Kind, it.Name, it.Start, it.End})
+	}
+	return out
+}
+
 type filesDoc struct {
 	ID    string    `json:"id"`
 	Files []fileDoc `json:"files"`
