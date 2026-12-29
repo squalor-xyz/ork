@@ -1851,7 +1851,9 @@ slice.
      file and records its path in the run record (`kept_insertions`). The
      merge commit message adds `ork kept both insertions (branch first) in
      FILES`. Any hunk that changes a base line leaves the whole file to the
-     owner as above. A retry after the owner worked on the tree does not
+     owner as above. For a `.go` file ork first parses the joined text,
+     and when it does not parse it leaves the whole file to the owner as
+     above. A retry after the owner worked on the tree does not
      run this resolver. The post-merge render and checks catch a result
      that does not build.
 

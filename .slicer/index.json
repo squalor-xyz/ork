@@ -101503,7 +101503,7 @@
       "id": "S2216",
       "title": "Keep-both merge must not stage a Go file that no longer parses",
       "short_title": "Keep-both merge must not stage a Go file that no longer parses",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -101513,6 +101513,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T19:33:13Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "44df49d5-964a-49fe-b48a-d72c0d4ea99a",
+          "kind": "",
+          "text": "**2026-12-29** — keepBothFile now parses joined .go text before staging; unparseable joins stay conflicted, and both rows of the new test pass.",
+          "created_at": "2026-12-29T20:39:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -101539,7 +101553,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

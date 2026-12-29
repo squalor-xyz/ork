@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2217 items · — 408 · done 1227 · retired 582
+2217 items · — 407 · done 1228 · retired 582
 
 ## v1.6
 
@@ -698,7 +698,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 644 | [S2213](slices/S2213.md) | ork daemon restart must not silently drop folders from the daemon's saved PATH | S | 1 |  |  | — |
 | 645 | [S2214](slices/S2214.md) | Check pause reason: name the tool the script could not find, not the script's shell | S | 1 |  |  | — |
 | 646 | [S2215](slices/S2215.md) | worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed | S | 1 |  | discovered from S1436 | done |
-| 647 | [S2216](slices/S2216.md) | Keep-both merge must not stage a Go file that no longer parses | S | 1 |  | discovered from S2211 | — |
+| 647 | [S2216](slices/S2216.md) | Keep-both merge must not stage a Go file that no longer parses | S | 1 |  | discovered from S2211 | done |
 | 648 | [S2217](slices/S2217.md) | Daemon tests must not depend on the host git version or on the real user registry | S | 1 |  | discovered from S2210 | — |
 
 ---

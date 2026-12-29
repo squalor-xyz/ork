@@ -20938,3 +20938,6 @@
 {"when": "2026-12-29T20:01:04Z", "item": "S2217", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-29T20:01:04Z", "item": "S2217", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T20:01:04Z", "item": "S1495", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1492 (adj 1469)"}
+{"when": "2026-12-29T20:01:47Z", "item": "S2216", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:39:12Z", "item": "S2216", "action": "note", "from": "", "to": "", "note": "keepBothFile now parses joined .go text before staging; unpa", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:39:13Z", "item": "S2216", "action": "status", "from": "started", "to": "done", "note": "keepBothFile now parses joined .go text before staging; unparseable joins stay conflicted, and both rows of the new test pass.", "by": "Jon Robbins"}
