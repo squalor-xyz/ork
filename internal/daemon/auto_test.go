@@ -594,7 +594,7 @@ func TestAutoPassNowClientLeavingDoesNotCancelThePass(t *testing.T) {
 	}
 
 	trackingWrite(t, release, "x")
-	waitFor(t, "b's pass finished", func() bool { return autoEntry(t, d, "b").LastPass != "" })
+	waitFor(t, "b's pass finished", func() bool { e := autoEntry(t, d, "b"); return e.LastPass != "" && e.PassStarted == "" })
 	want := AutoProject{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok", Free: &AutoFree{Cloud: defaultGlobalCap, Local: engine.DefaultLocalSlotCap}}
 	if got := autoEntry(t, d, "b"); !reflect.DeepEqual(got, want) {
 		t.Errorf("b after its client left = %+v\nwant %+v: the pass was cancelled", got, want)
@@ -657,7 +657,7 @@ func TestAutoPassNowClientLeavingWhileQueued(t *testing.T) {
 	}
 
 	trackingWrite(t, release, "x")
-	waitFor(t, "a's pass finished", func() bool { return autoEntry(t, d, "a").LastPass != "" })
+	waitFor(t, "a's pass finished", func() bool { e := autoEntry(t, d, "a"); return e.LastPass != "" && e.PassStarted == "" })
 	settle()
 	if exists(inB) {
 		t.Error("b's push ran for an auto.pass whose client had left")
