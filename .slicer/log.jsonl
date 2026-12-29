@@ -20851,3 +20851,9 @@
 {"when": "2026-12-29T16:08:12Z", "item": "S1477", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T16:08:13Z", "item": "S1477", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-29T16:08:14Z", "item": "S1477", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "add", "from": "", "to": "open", "note": "ork daemon restart must not silently drop folders from the daemon's saved PATH"}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:20:30Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "add", "from": "", "to": "open", "note": "Check pause reason: name the tool the script could not find, not the script's shell"}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:20:31Z", "item": "S2214", "action": "edit", "from": "", "to": "", "note": "Why"}
