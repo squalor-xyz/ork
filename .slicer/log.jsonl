@@ -20841,3 +20841,6 @@
 {"when": "2026-12-29T15:55:03Z", "item": "S1476", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T15:55:03Z", "item": "S1476", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-29T15:55:04Z", "item": "S1476", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "add", "from": "", "to": "open", "note": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass"}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T16:05:39Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Why"}

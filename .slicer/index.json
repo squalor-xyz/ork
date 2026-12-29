@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2212,
+  "next_id": 2213,
   "preamble": "",
   "passes": [
     {
@@ -101169,6 +101169,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2212",
+      "title": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass",
+      "short_title": "Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "auto-pass-restart-2026-12-29",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
         "attempts": 0
       }
     }
