@@ -20878,3 +20878,14 @@
 {"when": "2026-12-29T17:36:01Z", "item": "S1471", "action": "status", "from": "started", "to": "done", "note": "Added calls: line in Implement now limits reply-sequence commands; declared spans skip go test/vet and -update skips, none yields no commands, unbackticked non-none lines fall back to all spans.", "by": "Jon Robbins"}
 {"when": "2026-12-29T17:26:24Z", "item": "S1478", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the render flag on notes, S1812 and S2077 (adj 1462)"}
 {"when": "2026-12-29T17:26:25Z", "item": "S1479", "action": "retire", "from": "open", "to": "retired", "note": "Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464)"}
+{"when": "2026-12-29T18:01:05Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T18:01:05Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T18:01:06Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T18:01:06Z", "item": "S2212", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T18:01:07Z", "item": "S2212", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T18:03:14Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T18:03:15Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T18:03:15Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T18:03:16Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T18:03:16Z", "item": "S2213", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T18:03:17Z", "item": "S2213", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
