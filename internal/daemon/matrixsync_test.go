@@ -598,7 +598,10 @@ func TestMatrixSyncSkipsABusyOrUnfitCheckout(t *testing.T) {
 			return func() {}
 		}},
 		{"a merge in progress", func(t *testing.T, rig *msyncRig) func() {
-			trackingGit(t, rig.p, "update-ref", "MERGE_HEAD", "HEAD")
+			head := trackingGit(t, rig.p, "rev-parse", "HEAD")
+			if err := os.WriteFile(filepath.Join(rig.p, ".git", "MERGE_HEAD"), []byte(head+"\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
 			return func() {}
 		}},
 	} {
