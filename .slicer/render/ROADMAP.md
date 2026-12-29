@@ -197,7 +197,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 143 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  | adj 1423: the key diff is specific to the Python-to-Go port, not ork; the port is finished (slicer-go S123), so it is not refiled there | retired |
 | 144 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 145 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
-| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch |  | - |  | discovered from S1421 | — |
+| 146 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch | S | 2 |  | discovered from S1421 | — |
 | 147 | S1437 | When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022) |  | - |  | The parity harness it concerns was removed by slicer-go S123 (adj 1432) | retired |
 | 148 | [S1438](slices/S1438.md) | flag a comment block that appears twice in a row around one added line in the diff |  | - |  | discovered from S1417 | done |
 | 149 | [S1439](slices/S1439.md) | Restate the design.md S1417 sentence as decided rather than *Proposed* |  | 1 |  | discovered from S1417 | — |
@@ -654,7 +654,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 600 | [S2167](slices/S2167.md) | for .NET slices, give a ready command that runs a named test class with -c Release --no-build, since the default Debug configuration has no build output in the worktree |  | - |  | discovered from S2091 | — |
 | 601 | S2168 | CI failed: CI on bb481e9 |  | - |  |  | — |
 | 602 | [S2170](slices/S2170.md) | Read-only codex reviewer: do not let it try go test, or give it a writable Go build cache | S | - |  |  | done |
-| 603 | S2172 | Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory |  | 2 |  |  | — |
+| 603 | [S2172](slices/S2172.md) | Show a spec check's findings when the autopilot skips an item for a finding (ork auto status or ork api), so a spec writer can fix the spec without reading the state directory |  | 2 |  |  | — |
 | 604 | [S2173](slices/S2173.md) | Run grok-local-run as an ork agent: launch the sandboxed unattended Grok wrapper (bubblewrap, local-run profile) so the matrix can give it implementer rows | S | - |  |  | — |
 | 605 | [S2174](slices/S2174.md) | Accept a finished, valid carve, spec-check or spec-draft report when a command was denied | S | 2 |  |  | done |
 | 606 | [S2175](slices/S2175.md) | File decided tool feedback in the background, so ork status does not wait for it | S | 2 |  |  | done |

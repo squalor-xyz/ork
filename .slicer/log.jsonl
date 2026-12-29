@@ -20773,3 +20773,13 @@
 {"when": "2026-12-29T14:02:00Z", "item": "S2209", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-29T14:02:00Z", "item": "S2209", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-29T14:25:42Z", "item": "S2141", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-29T14:33:26Z", "item": "S2140", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-29T14:33:27Z", "item": "S2140", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T14:33:27Z", "item": "S2140", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-29T14:33:28Z", "item": "S2140", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-29T14:33:28Z", "item": "S2140", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-29T14:33:29Z", "item": "S2140", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-29T14:39:25Z", "item": "S2172", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-29T14:41:37Z", "item": "S1436", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-29T14:41:38Z", "item": "S1436", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-29T14:41:39Z", "item": "S1436", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
