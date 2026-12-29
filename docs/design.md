@@ -41,7 +41,11 @@ ork (TUI)  ork status --json (CLI)
 
 - **Autopilot pass.** The autopilot lives in the daemon, behind an allowlist
   that `ork auto on|off` edits (adj 1069, adj 1070). *Proposed (S1594):* the
-  daemon's background work includes one autopilot pass every 10 minutes. For
+  daemon's background work includes one autopilot pass every 10 minutes, and a
+  daemon restart does not reset the wait: the first pass after a start comes
+  when what is left of the interval since the last completed pass has run
+  out, or at once when that is already past, and `ork auto status` keeps only
+  the time of the last pass of each project across a restart (adj 1461). For
   each project with `auto` set it runs the wake steps in process, as
   `project.wake` does, and then it saves the session handoff once
   (`internal/daemon/auto.go`, `autoPass`). *Proposed (S1617):* after the wake

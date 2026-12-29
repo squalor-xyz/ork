@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2214 items · — 413 · done 1222 · retired 579
+2214 items · — 412 · done 1223 · retired 579
 
 ## v1.6
 
@@ -694,7 +694,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 640 | [S2209](slices/S2209.md) | Local roles: allow go test piped to tail | S | 1 |  |  | — |
 | 641 | [S2210](slices/S2210.md) | Pin role matrices to ork's | M | 2 |  | discovered from S261 | — |
 | 642 | [S2211](slices/S2211.md) | Counted local size trial | S | 2 |  | discovered from S2100 | — |
-| 643 | [S2212](slices/S2212.md) | Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass | S | 1 |  |  | — |
+| 643 | [S2212](slices/S2212.md) | Autopilot: a daemon restart after a landing must not reset the 10-minute wait for the next pass | S | 1 |  |  | done |
 | 644 | [S2213](slices/S2213.md) | ork daemon restart must not silently drop folders from the daemon's saved PATH | S | 1 |  |  | — |
 | 645 | [S2214](slices/S2214.md) | Check pause reason: name the tool the script could not find, not the script's shell | S | 1 |  |  | — |
 
