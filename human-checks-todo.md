@@ -622,3 +622,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1443 (run ork-20261228-200444-caa4f485, 2026-12-28)
 
 - [ ] Read the anchor sentence in the Done when list of a read-only brief. It should name the unquoted and double-quoted cases, and still recommend the plain test name.
+
+## S2140 (run ork-20261229-145256-6a10d923, 2026-12-29)
+
+- [ ] After landing and a daemon rebuild, run one claude-local round and read the project's usage report. The local-models table should show the row model and, under served, the id of the model the Studio actually ran, not "-". If the server only echoes the requested name, or codex-local's stream turns out to carry a model id, file a follow-up.
