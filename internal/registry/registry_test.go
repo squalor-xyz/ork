@@ -1147,3 +1147,22 @@ func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
 		t.Errorf("duplicate: %v", err)
 	}
 }
+
+func TestParseLocalTrial(t *testing.T) {
+	for _, tc := range []struct {
+		in, size string
+		runs     int
+	}{
+		{"M:3", "M", 3}, {"S:1", "S", 1}, {"L:2", "L", 2},
+	} {
+		got, err := ParseLocalTrial(tc.in)
+		if err != nil || got.Size != tc.size || got.Runs != tc.runs || !got.SetAt.IsZero() {
+			t.Errorf("%q: got %+v, err %v; want %s %d", tc.in, got, err, tc.size, tc.runs)
+		}
+	}
+	for _, bad := range []string{"", "M", "M:0", "M:-1", "M:x", "X:2", "m:3"} {
+		if _, err := ParseLocalTrial(bad); err == nil || !strings.Contains(err.Error(), "local_trial") {
+			t.Errorf("%q: err %v; want error naming local_trial", bad, err)
+		}
+	}
+}

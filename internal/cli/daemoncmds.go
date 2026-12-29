@@ -502,6 +502,12 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"feedback_for", list(p.FeedbackFor)}, // S1763, *proposed*
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
 		{"reviewer_scripts", list(p.ReviewerScripts)},
+		{"local_trial", func() string {
+			if p.LocalTrial == nil {
+				return "unset"
+			}
+			return fmt.Sprintf("%s:%d", p.LocalTrial.Size, p.LocalTrial.Runs)
+		}()},
 	}
 	if len(p.EnvironmentLines) == 0 {
 		rows = append(rows, [2]string{"environment_line", "unset"})
@@ -658,6 +664,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	budgetMinutes := fs.Int("budget-minutes", 0, "the run time budget in minutes")
 	budgetTokens := fs.Int("budget-tokens", 0, "the run token budget")
 	specAheadBuffer := fs.Int("spec-ahead-buffer", 0, "draft specs ahead while fewer than N slices are ready (default 8); 0 clears it")
+	localTrial := fs.String("local-trial", "", "SIZE:N gives the next N slices of size S, M or L to the local implementer whole; empty clears it (S2211)")
 	preset := fs.String("preset", "", "go or python: set the implementer's allowlist to the language's list")
 	replaceAllow := fs.Bool("replace-allow", false, "make the --allow patterns replace the role's list instead of adding to it")
 	var envLines, permissions, allows, vendorEnvs, unsetVendorEnvs stringList
@@ -869,6 +876,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if given["spec-ahead-buffer"] {
 		p.SpecAheadBuffer = specAheadBuffer
 	}
+	if given["local-trial"] {
+		p.LocalTrial = localTrial
+	}
 	if given["env-line"] {
 		lines := []string(slices.Clone(envLines))
 		if len(lines) == 1 && lines[0] == "" {
@@ -900,7 +910,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-answer, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --local-trial, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -1016,6 +1026,13 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.SpecAheadBuffer != nil {
 		changed = append(changed, number("spec_ahead_buffer", proj.SpecAheadBuffer))
+	}
+	if p.LocalTrial != nil {
+		if proj.LocalTrial == nil {
+			changed = append(changed, "local_trial=unset")
+		} else {
+			changed = append(changed, fmt.Sprintf("local_trial=%s:%d", proj.LocalTrial.Size, proj.LocalTrial.Runs))
+		}
 	}
 	if p.EnvironmentLines != nil {
 		if len(proj.EnvironmentLines) == 0 {

@@ -125,6 +125,7 @@ func renderViews() []renderView {
 		{name: "feedback", text: renderFeedback},
 		{name: "stats-usage", text: renderStatsUsage},
 		{name: "stats-score", text: renderStatsScore},
+		{name: "stats-trial", text: renderStatsTrial},
 		{name: "report-html", text: renderReportHTML},
 		{name: "report-live", text: renderReportLive},
 		{name: "report-text-400", text: func(t *testing.T) string { return pageTextAt(renderReportHTML(t), 400) }},
@@ -701,6 +702,21 @@ func renderStatsScore(t *testing.T) string {
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
+func renderStatsTrial(t *testing.T) string {
+	args := []string{"stats", "p", "--trial"}
+	ctx := 4500.0
+	report := trialApp(t, daemon.TrialResult{Project: "p", Size: "M", Runs: 3, Left: 1, Active: true, Attempts: []daemon.TrialRun{
+		{Run: "r1", Item: "S1", Size: "M", State: "committed", Vendor: "claude-local", Model: "qwen", Landed: "yes", FirstPass: true, Minutes: 10, Tokens: 100, Context: 5000, Restarts: 1},
+		{Run: "r2", Item: "S2", Size: "M", State: "committed", Vendor: "claude-local", Model: "qwen", Landed: "yes", FirstPass: false, FixRounds: 2, FixFindings: 2, EscalatedTo: "haiku", Minutes: 20, Tokens: 200, Context: 4000},
+		{Run: "r3", Item: "S3", Size: "M", State: "paused", Vendor: "claude-local", Model: "qwen", Landed: "open", Minutes: 5, Tokens: 50, Context: 3000},
+	}, Groups: []daemon.TrialGroup{
+		{Kind: "trial", Size: "M", Tries: 2, Landed: 2, First: 1, FixRounds: 1.0, FixFindings: 1.0, Escalated: 1, Minutes: 15, Tokens: 150, Context: &ctx},
+		{Kind: "haiku", Size: "M", Tries: 1, Landed: 1, First: 1, Minutes: 15, Tokens: 300},
+	}}, &daemon.TrialParams{})
+	empty := trialApp(t, daemon.TrialResult{Project: "p"}, &daemon.TrialParams{})
+	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
+}
+
 // renderReportHTML renders the written report page (S1033, adj 913) through
 // ork dashboard --project p --html (S1103).
 func renderReportHTML(t *testing.T) string {
@@ -940,6 +956,19 @@ func TestRenderStatsScoreFixture(t *testing.T) {
 	}
 	requireRender(t, "report", steps[0], false, "implementer score: 3 attempts", "claude-local")
 	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no implementer attempts recorded\n" {
+		t.Fatalf("empty step %q", body)
+	}
+}
+
+func TestRenderStatsTrialFixture(t *testing.T) {
+	steps := renderStepTexts(t, "stats-trial", 2)
+	for _, step := range steps {
+		if header, _, _ := strings.Cut(step, "\n"); header != "stats p --trial" {
+			t.Fatalf("step header %q", header)
+		}
+	}
+	requireRender(t, "trial", steps[0], false, "local trial: size M, 3 runs, 1 left", "haiku")
+	if _, body, _ := strings.Cut(steps[1], "\n"); body != "local trial: off\nno trial runs recorded\n" {
 		t.Fatalf("empty step %q", body)
 	}
 }
@@ -1864,7 +1893,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

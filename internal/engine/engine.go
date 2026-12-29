@@ -172,6 +172,9 @@ type Config struct {
 	// ReviewEachSliver gives each sliver of a chain its own review and gate
 	// (adj 1066). False is the batched default (adj 1064).
 	ReviewEachSliver bool
+	// LocalTrial is the trial size this run was planned under (S2211); empty
+	// for a normal run.
+	LocalTrial string
 }
 
 // Engine runs one slice. The methods that move it (Run, Approve, Reject,
@@ -511,7 +514,7 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 			ID: "ork-" + stamp + "-" + d.randHex(), StopAfter: cfg.StopAfter, Wave: cfg.Wave, WaveName: cfg.WaveName, After: slices.Clone(cfg.After), Project: cfg.Project.Name, Item: cfg.Item,
 			Parent: cfg.Parent, Chain: cfg.Chain, SliverIndex: cfg.SliverIndex, SliverCount: cfg.SliverCount, ReviewEachSliver: cfg.ReviewEachSliver,
 			Worktree: worktree, Branch: branch,
-			Split: cfg.Split, Contract: version, GateCriteria: contract.Gate.Criteria, LedgerRoles: ledgerRoles, State: state, Round: 1, Lineup: copied, Budgets: budgets, Decisions: cfg.Decisions,
+			Split: cfg.Split, Contract: version, GateCriteria: contract.Gate.Criteria, LedgerRoles: ledgerRoles, State: state, Round: 1, Lineup: copied, Budgets: budgets, Decisions: cfg.Decisions, LocalTrial: cfg.LocalTrial,
 		})
 		if !errors.Is(err, os.ErrExist) {
 			break

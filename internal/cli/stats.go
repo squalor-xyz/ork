@@ -24,6 +24,7 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
 	exitReasons := fs.Bool("exit-reasons", false, "show exit reasons with --usage")
 	score := fs.Bool("score", false, "show the 0-100 implementer score per model and slice size")
+	trial := fs.Bool("trial", false, "show the counted local size trial runs beside haiku figures")
 	// ork stats --report and --serve were removed (S1103, adj 927); ork
 	// dashboard --project NAME writes and serves the relay report page. For
 	// one release their flags still parse, out of the usage text, only to
@@ -48,13 +49,13 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
 	}
 	reads := 0
-	for _, set := range []bool{*friction, *usage, *score} {
+	for _, set := range []bool{*friction, *usage, *score, *trial} {
 		if set {
 			reads++
 		}
 	}
 	if reads > 1 {
-		return o.usage("stats: --friction, --usage and --score are separate reads")
+		return o.usage("stats: --friction, --usage, --score and --trial are separate reads")
 	}
 	if *exitReasons && !*usage {
 		return o.usage("stats: --exit-reasons requires --usage")
@@ -85,6 +86,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	if *score {
 		return a.statsScore(ctx, o, project, root, *since)
+	}
+	if *trial {
+		return a.statsTrial(ctx, o, project, root, *since)
 	}
 	stats, err := (slicercli.Client{Bin: a.Tools.Slicer}).RelayStats(ctx, root, *since)
 	if err != nil {
@@ -197,6 +201,102 @@ func (a *App) statsScore(ctx context.Context, o *output, project registry.Projec
 	}
 	printScore(o, res)
 	return ExitOK
+}
+
+// statsTrial prints the counted local size trial (S2211; adj 1459): the marked
+// runs beside the trial and haiku summaries. The project is resolved as
+// statsScore resolves it.
+func (a *App) statsTrial(ctx context.Context, o *output, project registry.Project, root, since string) int {
+	if project.Name == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				project = p
+				break
+			}
+		}
+		if project.Name == "" {
+			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --trial", root))
+		}
+	}
+	var res daemon.TrialResult
+	if code := a.call(ctx, o, daemon.MethodStatsTrial, daemon.TrialParams{Project: project.Name, Since: since}, &res); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(res)
+	}
+	printTrial(o, res)
+	return ExitOK
+}
+
+func trialYesNo(v bool) string {
+	if v {
+		return "yes"
+	}
+	return "no"
+}
+
+func printTrial(o *output, res daemon.TrialResult) {
+	if res.Size != "" {
+		fmt.Fprintf(o.stdout, "local trial: size %s, %d runs, %d left\n", res.Size, res.Runs, res.Left)
+	} else {
+		fmt.Fprintln(o.stdout, "local trial: off")
+	}
+	if len(res.Attempts) == 0 {
+		fmt.Fprintln(o.stdout, "no trial runs recorded")
+		return
+	}
+	fmt.Fprintln(o.stdout)
+	rows := [][]string{{"item", "size", "vendor", "model", "landed", "first", "rounds", "finds", "esc"}}
+	for _, r := range res.Attempts {
+		esc := r.EscalatedTo
+		if esc == "" {
+			esc = "-"
+		}
+		first := "-"
+		if r.Landed != "open" {
+			first = trialYesNo(r.FirstPass)
+		}
+		rows = append(rows, []string{r.Item, r.Size, r.Vendor, r.Model, r.Landed, first, fmt.Sprint(r.FixRounds), fmt.Sprint(r.FixFindings), esc})
+	}
+	frictionTable(o, fitUsage(rows, 3, 2, 8), 6, 7)
+	fmt.Fprintln(o.stdout)
+	rows = [][]string{{"item", "minutes", "tokens", "context", "restarts"}}
+	for _, r := range res.Attempts {
+		ctx := "-"
+		if r.Context != 0 {
+			ctx = fmt.Sprint(r.Context)
+		}
+		rows = append(rows, []string{r.Item, fmt.Sprintf("%.1f", r.Minutes), fmt.Sprint(r.Tokens), ctx, fmt.Sprint(r.Restarts)})
+	}
+	frictionTable(o, rows, 1, 2, 3, 4)
+	if len(res.Groups) == 0 {
+		return
+	}
+	fmt.Fprintln(o.stdout)
+	rows = [][]string{{"kind", "size", "tries", "landed", "first", "rounds", "finds", "esc"}}
+	for _, g := range res.Groups {
+		rows = append(rows, []string{g.Kind, g.Size, fmt.Sprint(g.Tries), fmt.Sprint(g.Landed), fmt.Sprint(g.First), fmt.Sprintf("%.1f", g.FixRounds), fmt.Sprintf("%.1f", g.FixFindings), fmt.Sprint(g.Escalated)})
+	}
+	frictionTable(o, rows, 2, 3, 4, 5, 6, 7)
+	fmt.Fprintln(o.stdout)
+	rows = [][]string{{"kind", "size", "minutes", "tokens", "context"}}
+	for _, g := range res.Groups {
+		ctx := "-"
+		if g.Context != nil {
+			ctx = fmt.Sprintf("%.0f", *g.Context)
+		}
+		rows = append(rows, []string{g.Kind, g.Size, fmt.Sprintf("%.1f", g.Minutes), fmt.Sprintf("%.0f", g.Tokens), ctx})
+	}
+	frictionTable(o, rows, 2, 3, 4)
 }
 
 func usageCostText(v *float64) string {

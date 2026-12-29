@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2211 items · — 416 · done 1218 · retired 577
+2211 items · — 415 · done 1219 · retired 577
 
 ## v1.6
 
@@ -693,7 +693,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 639 | S2208 | CI failed: CI on 16e06d8 |  | - |  |  | — |
 | 640 | [S2209](slices/S2209.md) | Local roles: allow go test piped to tail | S | 1 |  |  | — |
 | 641 | [S2210](slices/S2210.md) | Pin role matrices to ork's | M | 2 |  | discovered from S261 | — |
-| 642 | [S2211](slices/S2211.md) | Counted local size trial | S | 2 |  | discovered from S2100 | — |
+| 642 | [S2211](slices/S2211.md) | Counted local size trial | S | 2 |  | discovered from S2100 | done |
 
 ---
 

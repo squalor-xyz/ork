@@ -1097,6 +1097,80 @@ func TestStatsUsageHelpNamesTheFlag(t *testing.T) {
 	}
 }
 
+func trialApp(t *testing.T, res daemon.TrialResult, got *daemon.TrialParams) *App {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, &registry.File{Version: registry.Version, Projects: []registry.Project{{Name: "p", Path: "/projects/stats"}}}); err != nil {
+		t.Fatal(err)
+	}
+	return &App{Getwd: func() (string, error) { return "/projects/stats", nil }, Call: func(_ context.Context, method string, params, result any) error {
+		if method != daemon.MethodStatsTrial {
+			t.Fatalf("method %s", method)
+		}
+		*got = params.(daemon.TrialParams)
+		b, _ := json.Marshal(res)
+		return json.Unmarshal(b, result)
+	}}
+}
+
+func TestStatsTrialText(t *testing.T) {
+	ctx := 61000.0
+	res := daemon.TrialResult{Project: "p", Size: "M", Runs: 3, Left: 1, Active: true, Attempts: []daemon.TrialRun{
+		{Run: "r1", Item: "S1", Size: "M", State: "committed", Vendor: "claude-local", Model: "glimmer15", Landed: "yes", FirstPass: true, Minutes: 10, Tokens: 1234567, Context: 61000, Restarts: 1},
+		{Run: "r2", Item: "S2100", Size: "M", State: "running", Vendor: "claude-local", Model: "glimmer15", Landed: "open", FixRounds: 2, FixFindings: 2, EscalatedTo: "claude-haiku-5-5", Minutes: 40, Tokens: 400},
+	}, Groups: []daemon.TrialGroup{
+		{Kind: "trial", Size: "M", Tries: 2, Landed: 2, First: 1, FixRounds: 1, FixFindings: 1, Escalated: 1, Minutes: 25, Tokens: 1234567, Context: &ctx},
+		{Kind: "haiku", Size: "M", Tries: 1, Landed: 1, First: 1, Minutes: 15, Tokens: 300},
+	}}
+	var got daemon.TrialParams
+	code, out, stderr := run(t, trialApp(t, res, &got), "stats", "p", "--trial")
+	want := "local trial: size M, 3 runs, 1 left\n\n" + usageAligned([][]string{
+		{"item", "size", "vendor", "model", "landed", "first", "rounds", "finds", "esc"},
+		{"S1", "M", "claude-local", "glimmer15", "yes", "yes", "0", "0", "-"},
+		{"S2100", "M", "claude-local", "glimmer15", "open", "-", "2", "2", "~e-haiku-5-5"},
+	}, 6, 7) + "\n" + usageAligned([][]string{
+		{"item", "minutes", "tokens", "context", "restarts"},
+		{"S1", "10.0", "1234567", "61000", "1"},
+		{"S2100", "40.0", "400", "-", "0"},
+	}, 1, 2, 3, 4) + "\n" + usageAligned([][]string{
+		{"kind", "size", "tries", "landed", "first", "rounds", "finds", "esc"},
+		{"trial", "M", "2", "2", "1", "1.0", "1.0", "1"},
+		{"haiku", "M", "1", "1", "1", "0.0", "0.0", "0"},
+	}, 2, 3, 4, 5, 6, 7) + "\n" + usageAligned([][]string{
+		{"kind", "size", "minutes", "tokens", "context"},
+		{"trial", "M", "25.0", "1234567", "61000"},
+		{"haiku", "M", "15.0", "300", "-"},
+	}, 2, 3, 4)
+	if code != 0 || stderr != "" || out != want {
+		t.Fatalf("trial text exit %d stderr %q\ngot:\n%swant:\n%s", code, stderr, out, want)
+	}
+	if got.Project != "p" {
+		t.Fatalf("params %+v", got)
+	}
+	assertUsageWidth(t, out)
+
+	var spent daemon.TrialParams
+	code, out, stderr = run(t, trialApp(t, daemon.TrialResult{Project: "p", Size: "M", Runs: 3, Left: 0}, &spent), "stats", "p", "--trial")
+	if code != 0 || stderr != "" || out != "local trial: size M, 3 runs, 0 left\nno trial runs recorded\n" {
+		t.Fatalf("spent trial exit %d stderr %q out %q", code, stderr, out)
+	}
+
+	var empty daemon.TrialParams
+	code, out, stderr = run(t, trialApp(t, daemon.TrialResult{Project: "p"}, &empty), "stats", "p", "--trial")
+	if code != 0 || stderr != "" || out != "local trial: off\nno trial runs recorded\n" {
+		t.Fatalf("empty trial exit %d stderr %q out %q", code, stderr, out)
+	}
+
+	code, out, stderr = run(t, &App{}, "stats", "--trial", "--score")
+	if code != 2 || !strings.Contains(stderr, "separate reads") || out != "" {
+		t.Fatalf("trial+score exit %d %q %q", code, out, stderr)
+	}
+}
+
 func TestStatsUsageLongFindingRoleKeepsCounts(t *testing.T) {
 	res := daemon.UsageResult{Runs: 1, Findings: []daemon.UsageFinding{{Role: strings.Repeat("r", 100), Fix: 123, Owner: 456, Later: 789}}}
 	var got daemon.UsageParams

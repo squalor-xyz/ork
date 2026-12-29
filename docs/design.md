@@ -879,7 +879,12 @@ slice.
     and goes to the next cloud row. An owner's `--implementer` override is
     kept, so carving applies to an
     owner-chosen local implementer (`internal/daemon/localfit.go`,
-    `localFitProblems`). The owner approves once, on the chain plan that
+    `localFitProblems`). The exception is a counted local size trial
+    (S2211; adj 1458, adj 1459): while a project's `local_trial` setting
+    has runs left, a well-specified slice of the trial size with effort 1
+    or 2 and a Files path takes the matrix's whole-slice local implementer
+    rows first, is not carved, and is marked as a trial run; once the
+    count is spent, this fit and carving rule stands again. The owner approves once, on the chain plan that
     lists the filed slivers (adj 388):
     - A slice of size M or L, with no slivers, is carved. Before the spec check
       the plan shows `carve` and says so in its note, and files nothing: a plan
@@ -1243,7 +1248,9 @@ slice.
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
     S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report.
+    tables and the empty report. The `stats-trial` fixture (`ork stats
+    --trial`) shows the local size trial runs beside the haiku figures for the
+    trial size, and the empty report.
 
     *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
     of the page `ork dashboard --project NAME --html` writes, with a target
@@ -5791,7 +5798,8 @@ ork status [--project P] [--summary]
                             (S240, proposed: each run row starts with the
                             RUN id and shows when its state began);
                             --summary shows one project
-ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
+ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
+                            [--trial] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
@@ -5803,7 +5811,9 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             finding kinds, from the run records (S386,
                             proposed);
                             --score: the 0-100 implementer score per model
-                            and slice size (S858; adj 846)
+                            and slice size (S858; adj 846);
+                            --trial: the counted local size trial runs beside
+                            the haiku figures (S2211; adj 1459)
 ork handoff save [--prompt FILE] [--scratch DIR] [--json]
                             write the session handoff snapshot under the state
                             directory; the daemon also writes it on each run
@@ -5951,8 +5961,8 @@ landed and first pass are counts, with landing fixes, exits and shape retries
 summed. Group scores round the mean of integer attempt scores. Groups sort
 by vendor, model, then S, M, L, other sizes alphabetically, -, all. The CLI
 prints two tables at 80 columns, shortening model and vendor names as needed;
-JSON retains every attempt, group and full name. Score, usage and friction
-are separate reads; score also excludes report output.
+JSON retains every attempt, group and full name. Score, usage, friction and
+trial are separate reads; score also excludes report output.
 
 S03 ships `status`, `projects`, `roles print` and `doctor`
 (`cli.s03-commands`) in `internal/cli`; the binary wires them in S13

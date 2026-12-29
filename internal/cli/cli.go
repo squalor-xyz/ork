@@ -263,7 +263,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               row a plain retry is refused: --accept-shape
                               keeps owner findings that have no options,
                               --again runs the role once more
-  ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
+  ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--trial]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
                               --friction shows ork's own count and cost of
@@ -276,7 +276,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               fix rounds that followed no fix finding, and
                               finding kinds per role (proposed);
                               --score shows the 0-100 implementer score per
-                              model and slice size, with its scorecard
+                              model and slice size, with its scorecard;
+                              --trial shows the counted local size trial runs
+                              beside the haiku figures for the trial size
   ork handoff save [--prompt FILE] [--scratch DIR]
                               write the session handoff snapshot (runs, caps,
                               vendor outs, open asks, ready queue); --prompt
@@ -384,6 +386,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
+                              [--local-trial SIZE:N]
                               [--spec-ahead-buffer N]
                               [--env-line LINE]... [--ref-bundle PATH]...
                               [--preset go|python]
@@ -446,9 +449,14 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --spec-ahead-buffer N drafts specs ahead while
                               fewer than N slices are ready (default 8; S1898,
                               adj 1175), and 0 clears it;
+                              --local-trial SIZE:N gives the next N
+                              well-specified slices of size S, M or L,
+                              effort 1 or 2, to the local implementer whole
+                              (S2211, adj 1458), and an empty value clears it;
                               while runs are unfinished only --cap, --bell,
                               --mute, --notify, --file-later, --wake-refile,
-                              --ref-bundle, --feedback-for, --spec-ahead-buffer,
+                              --ref-bundle, --feedback-for, --local-trial,
+                              --spec-ahead-buffer,
                               --report-artifact, the budgets and the worktree
                               and branch patterns may change;
                               --dry-run runs every check and shows the change

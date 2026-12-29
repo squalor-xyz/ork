@@ -306,6 +306,7 @@ var wireMethods = map[string]bool{
 	"spec.permission":      true,
 	"stats.friction":       true,
 	"stats.score":          true,
+	"stats.trial":          true,
 	"stats.usage":          true,
 	"status":               true,
 	"subscribe":            true,

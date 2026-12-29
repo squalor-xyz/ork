@@ -675,6 +675,7 @@ type Record struct {
 	Commit           *Commit                  `json:"commit"`
 	DismissedAt      time.Time                `json:"dismissed_at,omitzero"`
 	StoppedFrom      string                   `json:"stopped_from,omitempty"` // the state a stop left, for a paused run its pending state (S296, proposed)
+	LocalTrial       string                   `json:"local_trial,omitempty"`  // S2211: trial size this run was planned under (adj 1458)
 	CreatedAt        time.Time                `json:"created_at"`
 	WaitStartedAt    time.Time                `json:"wait_started_at,omitzero"` // entry into awaiting-approval or paused (S138)
 	UpdatedAt        time.Time                `json:"updated_at"`

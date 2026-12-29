@@ -390,6 +390,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.statsScore(ctx, p)
+	case MethodStatsTrial:
+		var p TrialParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.statsTrial(ctx, p)
 	case MethodHandoffSave:
 		var p HandoffSaveParams
 		if err := decode(params, &p); err != nil {
@@ -860,6 +866,11 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 			return registry.Project{}, bad("%v", err)
 		}
 	}
+	if p.LocalTrial != nil && *p.LocalTrial != "" {
+		if _, err := registry.ParseLocalTrial(*p.LocalTrial); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
 	if p.HelpCommand != nil {
 		if err := registry.ValidateHelpCommand(*p.HelpCommand); err != nil {
 			return registry.Project{}, bad("%v", err)
@@ -1116,6 +1127,14 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.SpecAheadBuffer != nil {
 		proj.SpecAheadBuffer = *p.SpecAheadBuffer
+	}
+	if p.LocalTrial != nil {
+		if *p.LocalTrial == "" {
+			proj.LocalTrial = nil
+		} else if trial, err := registry.ParseLocalTrial(*p.LocalTrial); err == nil {
+			trial.SetAt = d.cfg.Clock.Now()
+			proj.LocalTrial = &trial
+		}
 	}
 	if !p.DryRun {
 		if err := registry.Save(d.registryPath(), f); err != nil {

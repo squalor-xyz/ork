@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -54,6 +55,8 @@ const (
 
 // defaultGlobalCap is the global cap when the registry sets none (adj 172).
 const defaultGlobalCap = 2
+
+var trialCountRE = regexp.MustCompile(`trial run: size ([A-Z]), \d+ of (\d+) runs left`)
 
 // RunParams are the owner's launch inputs (run.lineup-inputs, run.launch-wire).
 type RunParams struct {
@@ -143,8 +146,9 @@ type RunPlan struct {
 	Lineup            map[string][]runrec.LineupEntry `json:"lineup"`
 	Budgets           registry.Budgets                `json:"budgets"`
 	Permissions       map[string]engine.Permission    `json:"permissions"`
-	Note              string                          `json:"note,omitempty"`     // why rule-based roles could not be identified
-	Warnings          []string                        `json:"warnings,omitempty"` // proposed (S265): setup problems, see engine.SetupWarnings
+	LocalTrial        string                          `json:"local_trial,omitempty"` // S2211: trial size this plan runs under, when a local trial applies
+	Note              string                          `json:"note,omitempty"`        // why rule-based roles could not be identified
+	Warnings          []string                        `json:"warnings,omitempty"`    // proposed (S265): setup problems, see engine.SetupWarnings
 }
 
 // SliverPlan is one sliver of a chain the owner confirms as one plan (S62).
@@ -861,7 +865,15 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, err
 		}
 	}
-	rules, rulesErr := d.runs.deps.Slicer.RelayRules(ctx, proj.Path)
+	var matrix *slicercli.Matrix
+	rules, rulesErr := func() ([]slicercli.Rule, error) {
+		m, err := d.runs.deps.Slicer.RelayMatrix(ctx, proj.Path)
+		if err != nil {
+			return nil, err
+		}
+		matrix = m
+		return m.Rules, nil
+	}()
 	if rulesErr != nil {
 		rules = nil
 	}
@@ -1024,30 +1036,44 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			}
 		}
 	}
+	// S2211 (adj 1458, 1459): a counted local size trial puts the matrix's
+	// whole-slice local implementer rows first and skips the fit filter.
+	trialRows, trialLeft, trialApplies := d.planLocalTrial(ctx, p, proj, matrix, rec.Sliver)
+	if trialApplies {
+		var nonLocal []chainEntry
+		for _, e := range chains[engine.RoleImplementer] {
+			if !e.local {
+				nonLocal = append(nonLocal, e)
+			}
+		}
+		chains[engine.RoleImplementer] = append(slices.Clone(trialRows), nonLocal...)
+	}
 	// S1933 (Jon, 2026-12-15): the matrix's local implementer rows stay only
 	// for a slice that fits a local run. An owner's --implementer override is
 	// not filtered (adj 134, adj 963): the override loop below replaces the chain.
-	if _, overridden := p.Lineup[engine.RoleImplementer]; !p.Split && !overridden && slices.ContainsFunc(chains[engine.RoleImplementer], func(e chainEntry) bool { return e.local }) {
-		detail, err := d.runs.deps.Slicer.Show(ctx, proj.Path, p.Item)
-		if err != nil {
-			return nil, err
-		}
-		if problems := localFitProblems(detail); len(problems) > 0 {
-			var cloud []chainEntry
-			for _, e := range chains[engine.RoleImplementer] {
-				if !e.local {
-					cloud = append(cloud, e)
+	if !trialApplies {
+		if _, overridden := p.Lineup[engine.RoleImplementer]; !p.Split && !overridden && slices.ContainsFunc(chains[engine.RoleImplementer], func(e chainEntry) bool { return e.local }) {
+			detail, err := d.runs.deps.Slicer.Show(ctx, proj.Path, p.Item)
+			if err != nil {
+				return nil, err
+			}
+			if problems := localFitProblems(detail); len(problems) > 0 {
+				var cloud []chainEntry
+				for _, e := range chains[engine.RoleImplementer] {
+					if !e.local {
+						cloud = append(cloud, e)
+					}
 				}
+				why := strings.Join(problems, "; ")
+				if len(cloud) == 0 {
+					return nil, fmt.Errorf("%s does not fit a local run (%s) and the matrix gives its implementer no cloud row", p.Item, why)
+				}
+				chains[engine.RoleImplementer] = cloud
+				if plan.Note != "" {
+					plan.Note += "; "
+				}
+				plan.Note += fmt.Sprintf("local rows dropped: %s does not fit a local run (%s)", p.Item, why)
 			}
-			why := strings.Join(problems, "; ")
-			if len(cloud) == 0 {
-				return nil, fmt.Errorf("%s does not fit a local run (%s) and the matrix gives its implementer no cloud row", p.Item, why)
-			}
-			chains[engine.RoleImplementer] = cloud
-			if plan.Note != "" {
-				plan.Note += "; "
-			}
-			plan.Note += fmt.Sprintf("local rows dropped: %s does not fit a local run (%s)", p.Item, why)
 		}
 	}
 	for role, entries := range p.Lineup {
@@ -1113,6 +1139,15 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, fmt.Errorf("lineup for %s has no available launcher: %s", role, plan.Note)
 		}
 		chains[role] = available
+	}
+	if trialApplies && len(chains[engine.RoleImplementer]) > 0 && engine.IsLocalVendor(chains[engine.RoleImplementer][0].Vendor) {
+		plan.LocalTrial = proj.LocalTrial.Size
+		if plan.Note != "" {
+			plan.Note += "; "
+		}
+		plan.Note += fmt.Sprintf("trial run: size %s, %d of %d runs left; %s goes to the local implementer whole", plan.LocalTrial, trialLeft, proj.LocalTrial.Runs, p.Item)
+	} else {
+		trialApplies = false
 	}
 	// Models are resolved last, after the overrides replaced their roles' rows
 	// and the missing launchers dropped theirs, so a family that cannot be
@@ -1202,7 +1237,7 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		}
 	}
 	// A local implementer takes a slice above size S as slivers (S359, *proposed*).
-	if !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {
+	if !trialApplies && !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {
 		chain, err := d.localSliverGate(ctx, p, proj, plan)
 		if err != nil {
 			return nil, err
@@ -1495,7 +1530,12 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 	if p.Expected != nil {
 		shown, _ := json.Marshal(p.Expected)
 		current, _ := json.Marshal(plan)
-		if string(shown) != string(current) {
+		// The trial note's count changes as runs start; a count change alone
+		// must not refuse a confirmed start (adj 1459). admitRun recounts.
+		normalize := func(b []byte) string {
+			return trialCountRE.ReplaceAllString(string(b), "trial run: size $1, # of $2 runs left")
+		}
+		if normalize(shown) != normalize(current) {
 			return RunReply{}, errors.New("plan changed; run the command again to confirm it")
 		}
 	}
@@ -1630,6 +1670,13 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 			return resumed.m.engine.Snapshot(), message, resumed, nil
 		}
 	}
+	if plan.LocalTrial != "" {
+		if left, err := d.trialRunsLeftLocked(plan.project.Name, current.LocalTrial); err != nil {
+			return runrec.Record{}, "", nil, err
+		} else if left <= 0 {
+			return runrec.Record{}, "", nil, errors.New("plan changed; run the command again to confirm it")
+		}
+	}
 	local := engine.IsLocalRun(plan.Lineup)
 	if local {
 		d.watchLocalSlots()
@@ -1645,7 +1692,7 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	queued := local || !d.hasRoomLocked(f, plan.project.Name) || behind || held || restart
 	// A spec check that the owner answered gave the item decisions that its
 	// worktree's spec lacks; the run carries them into every brief (S116).
-	cfg := engine.Config{StopAfter: plan.StopAfter, Project: plan.effective, Item: p.Item, Lineup: plan.Lineup, Split: plan.Split, Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, After: p.after, Queued: queued, Decisions: d.runs.specs[specKey(plan.project.Name, p.Item)].decisions, Worktree: plan.Worktree, Branch: plan.Branch, Parent: plan.Parent}
+	cfg := engine.Config{StopAfter: plan.StopAfter, Project: plan.effective, Item: p.Item, Lineup: plan.Lineup, Split: plan.Split, Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, After: p.after, Queued: queued, Decisions: d.runs.specs[specKey(plan.project.Name, p.Item)].decisions, Worktree: plan.Worktree, Branch: plan.Branch, Parent: plan.Parent, LocalTrial: plan.LocalTrial}
 	var orientation []byte
 	if local {
 		orientation, err = os.ReadFile(filepath.Join(d.specDir(plan.project.Name, p.Item), "orientation.md"))
