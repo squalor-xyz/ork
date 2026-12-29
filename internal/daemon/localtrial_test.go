@@ -390,7 +390,7 @@ func TestTwoConfirmedTrialPlansBothStart(t *testing.T) {
 		plans = append(plans, plan)
 	}
 	for i, plan := range plans {
-		if _, err := d.startRunReply(ctx, RunParams{Project: "p", Item: plan.Item, WellSpecified: true, AllowNoCheck: true, Expected: plan}); err != nil {
+		if _, err := d.startRunReply(ctx, RunParams{Project: "p", Item: plan.Item, WellSpecified: true, AllowNoCheck: true, Expected: plan}, ""); err != nil {
 			t.Fatalf("start %d: %v", i, err)
 		}
 	}

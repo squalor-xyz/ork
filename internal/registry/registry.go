@@ -462,6 +462,16 @@ type Project struct {
 
 	// LocalTrial is the counted local size trial (S2211; adj 1458, 1459).
 	LocalTrial *LocalTrial `json:"local_trial,omitempty"`
+
+	// MatrixUnpinned says the project's role matrix is not pinned to ork's: a
+	// sync leaves it alone (S2210; adj 1455, adj 1457). Absent means pinned.
+	MatrixUnpinned bool `json:"matrix_unpinned,omitempty"`
+	// MatrixMark is the digest of the rows and rules that came from ork at the
+	// last sync (S2210; adj 1457). Empty means never synced.
+	MatrixMark string `json:"matrix_mark,omitempty"`
+	// MatrixDrifted says the matrix was edited in the pinned project, so the sync
+	// stopped until the owner unpins or re-syncs it (S2210; adj 1455, adj 1457).
+	MatrixDrifted bool `json:"matrix_drifted,omitempty"`
 }
 
 // LocalTrial is a counted project setting giving the next Runs slices of Size
@@ -484,16 +494,6 @@ func ParseLocalTrial(s string) (LocalTrial, error) {
 		return LocalTrial{}, fmt.Errorf("local_trial: N must be a positive integer, got %q", s)
 	}
 	return LocalTrial{Size: size, Runs: runs}, nil
-
-	// MatrixUnpinned says the project's role matrix is not pinned to ork's: a
-	// sync leaves it alone (S2210; adj 1455, adj 1457). Absent means pinned.
-	MatrixUnpinned bool `json:"matrix_unpinned,omitempty"`
-	// MatrixMark is the digest of the rows and rules that came from ork at the
-	// last sync (S2210; adj 1457). Empty means never synced.
-	MatrixMark string `json:"matrix_mark,omitempty"`
-	// MatrixDrifted says the matrix was edited in the pinned project, so the sync
-	// stopped until the owner unpins or re-syncs it (S2210; adj 1455, adj 1457).
-	MatrixDrifted bool `json:"matrix_drifted,omitempty"`
 }
 
 // SpecAheadBufferOr is the spec-ahead buffer of the project: SpecAheadBuffer,
