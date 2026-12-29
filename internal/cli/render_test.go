@@ -2490,7 +2490,8 @@ func TestRenderStatsUsageFixture(t *testing.T) {
 	}
 	requireRender(t, "report step", steps[0], false,
 		"usage: 3 runs", "role", "$1.25", "exits", "out_of_credits",
-		"rounds per run", "fix rounds with no fix finding: 1", "findings")
+		"rounds per run", "fix rounds with no fix finding: 1", "findings",
+		"local models", "served-x")
 	requireRender(t, "report step", steps[0], true, "(exit", "no usage recorded")
 	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no usage recorded\n" {
 		t.Errorf("empty step prints %q, want exactly no usage recorded", body)

@@ -20,6 +20,7 @@ type envelope struct {
 	Event *struct {
 		Type    string `json:"type"`
 		Message *struct {
+			Model string    `json:"model"`
 			Usage wireUsage `json:"usage"`
 		} `json:"message"`
 		Usage wireUsage `json:"usage"`
@@ -83,6 +84,7 @@ func ParseLine(line []byte) (Event, error) {
 	case env.Type == "stream_event" && env.Event != nil && env.Event.Type == "message_start" && env.Event.Message != nil:
 		ev.Kind = EventUsage
 		ev.UsageStart = true
+		ev.Model = env.Event.Message.Model
 		ev.Usage = env.Event.Message.Usage.usage()
 		ev.ContextTokens = int(ev.Usage.InputTokens + ev.Usage.CacheCreationTokens + ev.Usage.CacheReadTokens)
 	case env.Type == "stream_event" && env.Event != nil && env.Event.Type == "message_delta":

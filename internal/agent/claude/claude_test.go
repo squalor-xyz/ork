@@ -40,6 +40,23 @@ func TestStreamStartReportsContext(t *testing.T) {
 	}
 }
 
+func TestStreamStartReportsServedModel(t *testing.T) {
+	ev, err := ParseLine([]byte(`{"type":"stream_event","event":{"type":"message_start","message":{"model":"served-one","usage":{"input_tokens":1}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ev.Model != "served-one" {
+		t.Fatalf("message-start model = %q, want %q", ev.Model, "served-one")
+	}
+	init, err := ParseLine([]byte(`{"type":"system","subtype":"init","model":"init-model"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if init.Model != "" {
+		t.Fatalf("init model = %q, want empty", init.Model)
+	}
+}
+
 func TestContextStreamCancelsTheProcess(t *testing.T) {
 	dir := t.TempDir()
 	stream := filepath.Join(dir, "stream")

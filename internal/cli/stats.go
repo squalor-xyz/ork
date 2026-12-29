@@ -213,13 +213,20 @@ func fitUsage(rows [][]string, shrink ...int) [][]string {
 	for i, row := range rows {
 		out[i] = append([]string(nil), row...)
 	}
-	for _, col := range shrink {
-		for usageLineWidth(out) > 80 && usageColWidth(out, col) > 1 {
-			limit := usageColWidth(out, col) - 1
-			for i := range out {
-				if len(out[i][col]) > limit {
-					out[i][col] = "~" + out[i][col][len(out[i][col])-limit+1:]
-				}
+	for usageLineWidth(out) > 80 {
+		col, widest := -1, 1
+		for _, c := range shrink {
+			if w := usageColWidth(out, c); w > widest {
+				col, widest = c, w
+			}
+		}
+		if col < 0 {
+			break
+		}
+		limit := widest - 1
+		for i := range out {
+			if len(out[i][col]) > limit {
+				out[i][col] = "~" + out[i][col][len(out[i][col])-limit+1:]
 			}
 		}
 	}
@@ -276,6 +283,19 @@ func printUsage(o *output, res daemon.UsageResult) {
 			rows = append(rows, []string{r.Role, r.Vendor, r.Model, fmt.Sprint(r.Steps), fmt.Sprint(r.Tokens), usageCostText(r.CostUSD), statsSeconds(&sec)})
 		}
 		frictionTable(o, fitUsage(rows, 2, 1, 0), 3, 4, 5, 6)
+	}
+	if len(res.LocalModels) > 0 {
+		fmt.Fprintln(o.stdout)
+		fmt.Fprintln(o.stdout, "local models")
+		rows := [][]string{{"role", "vendor", "model", "served", "rounds"}}
+		for _, m := range res.LocalModels {
+			served := m.Served
+			if served == "" {
+				served = "-"
+			}
+			rows = append(rows, []string{m.Role, m.Vendor, m.Model, served, fmt.Sprint(m.Rounds)})
+		}
+		frictionTable(o, fitUsage(rows, 3, 2, 1, 0), 4)
 	}
 	fmt.Fprintln(o.stdout)
 	if len(res.Exits) == 0 {
