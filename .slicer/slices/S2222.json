@@ -1,0 +1,39 @@
+{
+  "id": "S2222",
+  "title": "Answers given on the command line must be able to name the delegate who gave them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Finding (2026-12-29): the orchestrator, acting as the owner's delegate, answered two routine questions with `ork spec draft ork S2100 --apply --check --answer KEY=LABEL`. adj 1473 and adj 1474 were then recorded as \"Decided by: Jon\", \"Answered in ork\", with no sign of the delegate. adj amend cannot change who decided, so only the rationale could be corrected by hand.\n\n`adj decide` already takes `--by`, `--recorded-by` and `--via` for this case.\n\nWanted: a way to say that an answer was given by a delegate, passed on to adj as `--recorded-by` and `--via`. Check whether `ork answer` and `ork run --answer` need the same, since they file keyed answers too. The flag names are open."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
