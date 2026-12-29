@@ -1,0 +1,39 @@
+{
+  "id": "S2207",
+  "title": "Red CI: autoPassFor clears a project's pending mark and sets it again, and TestAutoPassNowClientLeavingDoesNotCancelThePass reads it in between",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI on main has failed on every push since S2171 landed (runs 52406103376, 52406225623, 52406587368, 52406910654 on 2026-12-28), always in `TestAutoPassNowClientLeavingDoesNotCancelThePass`: b has its LastPass but PassStarted is still set. On 2026-12-29 it failed 3 of 10 runs locally under `-race -count=10`.\n\nThe cause is S2185 and S2186 (`internal/daemon/auto.go`, `autoPassFor`). The per-project loop stores the result and clears the pending mark. After the loop, S2186 marks every project that ran as pending again for the shared spec-ahead step, and clears the mark after that step. So:\n\n- LastPass is no longer the last thing a pass sets, and the test, which waits only for LastPass, reads b during the spec-ahead step.\n- Between the last project's store and the new mark, `auto.status` briefly reports a pass that still runs as finished."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/auto.go`\n- `internal/daemon/auto_test.go`\n- `landed-changed/`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "No new test. `TestAutoPassNowClientLeavingDoesNotCancelThePass` in `internal/daemon/auto_test.go` already fails on the base, about 3 runs in 10 under `-race`, and must pass every time."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `autoPassFor` (`internal/daemon/auto.go`), close the gap: when the loop stores the result of the last project that the pass runs, mark every project that ran as pending again under that same lock, instead of in a separate lock after the loop. Between two projects nothing changes: a project whose result is stored has no mark while a later project runs (the S1929 test in `internal/daemon/auto_test.go` that holds the pushes of a and b pins this).\n2. In `TestAutoPassNowClientLeavingDoesNotCancelThePass`, wait until b has a LastPass and no PassStarted, then compare as today. Do the same for a in `TestAutoPassNowClientLeavingWhileQueued`, whose wait is also named \"pass finished\".\n3. Do not loosen the comparison of the whole `AutoProject`, and add no sleep.\n4. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a project of a running pass is never reported as finished and then as pending again; the two client-leaving tests pass 30 times in a row under `-race`.\n- `go test -race -count=30 -run 'TestAutoPassNowClientLeaving|TestAutoStatusMarks|TestAutoPassKeepsPendingWhileSpecAheadDrafts' ./internal/daemon`\n- `go test ./internal/daemon`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
