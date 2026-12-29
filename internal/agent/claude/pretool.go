@@ -239,7 +239,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	if call.ToolName == "Read" && !p.PathsOnly {
 		capLines := p.readCap()
 		if in.Limit != nil && (*in.Limit < 1 || *in.Limit > capLines) {
-			return deny(p.readLimitDenial())
+			return deny(p.readLimitDenial(in.FilePath))
 		}
 		if in.Offset != nil && *in.Offset < 1 {
 			return deny("Read offset must be positive")
@@ -254,7 +254,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				return deny("cannot count Read lines: " + err.Error())
 			}
 			if n > capLines {
-				return deny(p.unboundedReadDenial(n))
+				return deny(p.unboundedReadDenial(in.FilePath, n))
 			}
 		}
 	}
@@ -398,18 +398,24 @@ func (p ApprovalPolicy) readCap() int {
 	return readOnlyReadCap
 }
 
-func (p ApprovalPolicy) readLimitDenial() string {
-	if p.Role == "implementer" {
-		return fmt.Sprintf("Read limit must be 1 to %d; run ork api outline PATH for the line ranges, then Read at most %d lines", implementerReadCap, implementerReadCap)
-	}
-	return fmt.Sprintf("Read limit must be 1 to %d; Grep first, then Read with offset and limit (at most %d lines)", readOnlyReadCap, readOnlyReadCap)
+// readCapExample is the offset-and-limit example appended to every Read
+// cap denial (adj 1447), showing the call's own path and the role's cap.
+func (p ApprovalPolicy) readCapExample(path string) string {
+	return fmt.Sprintf("; this file may be read with offset and limit, for example Read {\"file_path\": %q, \"offset\": 1, \"limit\": %d}", path, p.readCap())
 }
 
-func (p ApprovalPolicy) unboundedReadDenial(n int) string {
+func (p ApprovalPolicy) readLimitDenial(path string) string {
 	if p.Role == "implementer" {
-		return fmt.Sprintf("this file has %d lines; run ork api outline PATH for the line ranges, then Read at most %d lines", n, implementerReadCap)
+		return fmt.Sprintf("Read limit must be 1 to %d; run ork api outline PATH for the line ranges, then Read at most %d lines", implementerReadCap, implementerReadCap) + p.readCapExample(path)
 	}
-	return fmt.Sprintf("this file has %d lines; Grep first, then Read with offset and limit (at most %d lines)", n, readOnlyReadCap)
+	return fmt.Sprintf("Read limit must be 1 to %d; Grep first, then Read with offset and limit (at most %d lines)", readOnlyReadCap, readOnlyReadCap) + p.readCapExample(path)
+}
+
+func (p ApprovalPolicy) unboundedReadDenial(path string, n int) string {
+	if p.Role == "implementer" {
+		return fmt.Sprintf("this file has %d lines; run ork api outline PATH for the line ranges, then Read at most %d lines", n, implementerReadCap) + p.readCapExample(path)
+	}
+	return fmt.Sprintf("this file has %d lines; Grep first, then Read with offset and limit (at most %d lines)", n, readOnlyReadCap) + p.readCapExample(path)
 }
 
 // ReadLogEntry is one line for a local role's read log (S371, *proposed*), built

@@ -72671,7 +72671,7 @@
       "id": "S1476",
       "title": "Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files.",
       "short_title": "Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72681,6 +72681,20 @@
           "text": "**2026-12-29** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-29T15:55:04Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "774bc1db-d243-49ed-85b2-8d770bb18919",
+          "kind": "",
+          "text": "**2026-12-29** — Read cap denials now append the offset-and-limit example call with the call's file path and role cap; caps and allow/deny behavior unchanged.",
+          "created_at": "2026-12-29T20:54:19Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -72707,7 +72721,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

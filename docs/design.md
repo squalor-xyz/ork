@@ -5250,7 +5250,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Read limit must be 1 to 150; run ork api outline PATH for the line ranges, then Read at most 150 lines`,
   and an unbounded read of a longer file is denied with
   `this file has N lines; run ork api outline PATH for the line ranges, then Read at most 150 lines`.
-  Bounded reads may start beyond line 150.
+  Every Read cap denial now ends with an offset and limit sentence and its example call, giving the call's own path and the role's cap (adj 1447). Bounded reads may start beyond line 150.
   A missing file passes the line-count check so Claude's Read can report
   its absence; path boundaries and the role allowlist still apply. On claude-local (S1371, adj 999), an Edit whose old_string is not in the file but is, exactly once, with one leading tab removed from every non-empty line is denied at once with a reason that says the tab after the Read line number is not part of the file.
   An allowlisted call proceeds. Bash wildcards cannot introduce shell

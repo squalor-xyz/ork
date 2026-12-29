@@ -20954,3 +20954,6 @@
 {"when": "2026-12-29T20:23:33Z", "item": "S2219", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}
 {"when": "2026-12-29T20:24:03Z", "item": "S2220", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ffdef36"}
 {"when": "2026-12-29T20:24:04Z", "item": "S2220", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/52604", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:47:18Z", "item": "S1476", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:54:19Z", "item": "S1476", "action": "note", "from": "", "to": "", "note": "Read cap denials now append the offset-and-limit example cal", "by": "Jon Robbins"}
+{"when": "2026-12-29T20:54:20Z", "item": "S1476", "action": "status", "from": "started", "to": "done", "note": "Read cap denials now append the offset-and-limit example call with the call's file path and role cap; caps and allow/deny behavior unchanged.", "by": "Jon Robbins"}

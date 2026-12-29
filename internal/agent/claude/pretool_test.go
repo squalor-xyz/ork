@@ -649,7 +649,7 @@ func TestEvaluateLocalReadCap(t *testing.T) {
 		return (ApprovalPolicy{Worktree: root, Role: role, Allowlist: []string{"Read"}}).Evaluate(ToolCall{ToolName: "Read", ToolInput: input})
 	}
 	implOver := eval("implementer", `,"limit":151`)
-	if implOver.Decision != "deny" || implOver.Reason != "Read limit must be 1 to 150; run ork api outline PATH for the line ranges, then Read at most 150 lines" {
+	if implOver.Decision != "deny" || implOver.Reason != "Read limit must be 1 to 150; run ork api outline PATH for the line ranges, then Read at most 150 lines; this file may be read with offset and limit, for example Read {\"file_path\": "+strconvQuote(path)+", \"offset\": 1, \"limit\": 150}" {
 		t.Fatalf("implementer over cap = %+v", implOver)
 	}
 	if got := eval("implementer", `,"limit":150`); got.Decision != "allow" {
@@ -659,7 +659,7 @@ func TestEvaluateLocalReadCap(t *testing.T) {
 		t.Fatalf("read-only at cap = %+v, want allow", got)
 	}
 	roOver := eval("reviewer", `,"limit":501`)
-	if roOver.Decision != "deny" || roOver.Reason != "Read limit must be 1 to 500; Grep first, then Read with offset and limit (at most 500 lines)" {
+	if roOver.Decision != "deny" || roOver.Reason != "Read limit must be 1 to 500; Grep first, then Read with offset and limit (at most 500 lines); this file may be read with offset and limit, for example Read {\"file_path\": "+strconvQuote(path)+", \"offset\": 1, \"limit\": 500}" {
 		t.Fatalf("read-only over cap = %+v", roOver)
 	}
 }
@@ -679,8 +679,9 @@ func TestEvaluateUnlimitedReadOfABigFile(t *testing.T) {
 		input := json.RawMessage(`{"file_path":` + strconvQuote(path) + `}`)
 		return (ApprovalPolicy{Worktree: root, Role: role, Allowlist: []string{"Read"}}).Evaluate(ToolCall{ToolName: "Read", ToolInput: input})
 	}
-	over := eval("implementer", write("over.go", 151))
-	if over.Decision != "deny" || over.Reason != "this file has 151 lines; run ork api outline PATH for the line ranges, then Read at most 150 lines" {
+	overPath := write("over.go", 151)
+	over := eval("implementer", overPath)
+	if over.Decision != "deny" || over.Reason != "this file has 151 lines; run ork api outline PATH for the line ranges, then Read at most 150 lines; this file may be read with offset and limit, for example Read {\"file_path\": "+strconvQuote(overPath)+", \"offset\": 1, \"limit\": 150}" {
 		t.Fatalf("implementer unbounded = %+v", over)
 	}
 	if got := eval("implementer", write("at.go", 150)); got.Decision != "allow" {
@@ -689,8 +690,9 @@ func TestEvaluateUnlimitedReadOfABigFile(t *testing.T) {
 	if got := eval("reviewer", write("mid.go", 151)); got.Decision != "allow" {
 		t.Fatalf("read-only 151-line file = %+v, want allow", got)
 	}
-	ro := eval("reviewer", write("big.go", 501))
-	if ro.Decision != "deny" || ro.Reason != "this file has 501 lines; Grep first, then Read with offset and limit (at most 500 lines)" {
+	bigPath := write("big.go", 501)
+	ro := eval("reviewer", bigPath)
+	if ro.Decision != "deny" || ro.Reason != "this file has 501 lines; Grep first, then Read with offset and limit (at most 500 lines); this file may be read with offset and limit, for example Read {\"file_path\": "+strconvQuote(bigPath)+", \"offset\": 1, \"limit\": 500}" {
 		t.Fatalf("read-only unbounded = %+v", ro)
 	}
 }

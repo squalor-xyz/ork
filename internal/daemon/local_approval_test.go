@@ -196,8 +196,16 @@ func TestApprovalImplementerReadCapIsSmaller(t *testing.T) {
 			if _, err := runner.Run(context.Background(), req); err != nil {
 				t.Fatal(err)
 			}
-			if got.Decision != tc.want || got.Reason != tc.reason {
-				t.Fatalf("hook read = %+v, want %s %q", got, tc.want, tc.reason)
+			wantReason := tc.reason
+			if tc.want == "deny" {
+				cap := 500
+				if tc.role == "implementer" {
+					cap = 150
+				}
+				wantReason += fmt.Sprintf("; this file may be read with offset and limit, for example Read {\"file_path\": %s, \"offset\": 1, \"limit\": %d}", quoteJSON(path), cap)
+			}
+			if got.Decision != tc.want || got.Reason != wantReason {
+				t.Fatalf("hook read = %+v, want %s %q", got, tc.want, wantReason)
 			}
 		})
 	}
