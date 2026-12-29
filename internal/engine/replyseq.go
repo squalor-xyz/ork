@@ -89,13 +89,25 @@ type replySequenceUse struct {
 // commands named by Implement (S1075, S1077). Files, directories and literals
 // retain sorted path order and source order. Unparsable tests are skipped.
 // After those, it lists each unlisted test file in a helper's directory that
-// calls the helper by name (S1272).
+// calls the helper by name (S1272). It returns nil when Files lists no
+// non-test Go file, so a test-only slice lists no reply sequences (S1460,
+// adj 1439).
 func replySequenceFindings(root, raw string) []string {
 	commands := replySequenceCommands(raw)
 	if len(commands) == 0 {
 		return nil
 	}
 	listed, directories := goFilesScope(raw)
+	hasProduct := false
+	for path := range listed {
+		if !strings.HasSuffix(path, "_test.go") {
+			hasProduct = true
+			break
+		}
+	}
+	if !hasProduct {
+		return nil
+	}
 	var findings []string
 	var helpers []replySequenceHelper
 	var unlisted []replySequenceFile

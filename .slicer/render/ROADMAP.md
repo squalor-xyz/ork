@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2208 items · — 418 · done 1213 · retired 577
+2208 items · — 417 · done 1214 · retired 577
 
 ## v1.6
 
@@ -215,7 +215,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 161 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | done |
 | 162 | [S1455](slices/S1455.md) | when the brief points to Earlier reports and there is no implementer report, say so in the brief |  | - |  | discovered from S1061 | done |
 | 163 | [S1459](slices/S1459.md) | when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go |  | - |  | duplicate of S1462 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1431 | retired |
-| 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | — |
+| 164 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand | S | 1 |  | discovered from S1431 | done |
 | 165 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence | S | 2 |  | discovered from S1456 | — |
 | 166 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture | S | 1 |  | discovered from S1431 | — |
 | 167 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths | S | 2 |  | discovered from S1457 | — |
@@ -626,7 +626,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 572 | [S2139](slices/S2139.md) | Give a local run's slot back during approval waits and pauses; fix rounds keep it | M | - |  |  | done |
 | 573 | [S2140](slices/S2140.md) | Record the served model on each local round (row model plus the id the server reports) in the per-round metrics and ork stats | S | 2 |  |  | — |
 | 574 | [S2141](slices/S2141.md) | Replay a fixed local eval set against a chosen local row and print a comparison table | M | - |  |  | — |
-| 575 | S2142 | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
+| 575 | [S2142](slices/S2142.md) | Autopilot answers routine owner questions with the recommendation under a standing delegation | M | - |  |  | — |
 | 576 | [S2143](slices/S2143.md) | For a delete-and-move slice, skip the per-file Base overlays for files whose Go changes are only comments |  | - |  |  | — |
 | 577 | [S2144](slices/S2144.md) | the show render fixture could include one tool feedback entry so a staged or filed line shows on the approval card |  | - |  | discovered from S2098 | — |
 | 578 | [S2145](slices/S2145.md) | Align the `ork feedback inbox` columns, or cut the proposal to fit the width |  | 1 |  | discovered from S2098 | — |

@@ -59,6 +59,8 @@ func TestReplySequenceFindings(t *testing.T) {
 		{"duplicate commands", "- `p/a.go:1`", "4. Call `git -C W status --porcelain` and `git status --porcelain` once more.", want},
 		{"invalid commands", "- `p/a.go`", "`Git status` `git` `git PATH` `git -C W`", nil},
 		{"nonlocal or non-Go", "- `../p/a.go`\n- `/p/a.go`\n- `p/a.txt`", "Call `git status --porcelain`.", nil},
+		{"test-only Files", "- `p/b_test.go`", "Call `git -C W status --porcelain`.", nil},
+		{"product file in another directory", "- `p/b_test.go`\n- `q/b.go`", "Call `git -C W status --porcelain`.", want},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
