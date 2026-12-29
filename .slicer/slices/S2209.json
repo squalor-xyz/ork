@@ -1,0 +1,39 @@
+{
+  "id": "S2209",
+  "title": "Allow a claude-local role to pipe `go test` and `go vet` into a bounded filter without an owner question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A claude-local role may run `go test` without asking, but the same command piped to `tail` waits for the owner. On 2026-12-29 the S2207 implementer (ork-20261229-133707-721b5552, Glimmer) paused on `go -C WORKTREE test ./internal/daemon 2>&1 | tail -20`. The local system prompt says to use no pipes; the model does it anyway.\n\nadj 993 (S1354) allows a pipe only when its first stage is a read tool, a read-only git command or `ork api`. Jon decided on 2026-12-29 to allow `go test` and `go vet` as the first stage too (`launch.local-test-pipe`). A pipe hides the exit code of the test, but ork runs the round check itself, so a red test cannot land that way."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/pretool.go`\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md` (the approval paragraph that describes S1354)\n- `landed-changed/`: written by `slicer changelog add`."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEvaluateGoTestPipe` in `internal/agent/claude/pretool_test.go` (new), one table over a policy whose allowlist holds `Bash(go test*)`, `Bash(go vet*)` and `Bash(go -C ROOT test*)`:\n  - allow, reason \"go test pipe\": `go -C ROOT test ./internal/daemon 2>&1 | tail -20`; `go test ./... | tail -5`; `go vet ./... 2>&1 | head -n 20`; `go test -run 'TestA|TestB' ./x 2>&1 | grep FAIL | head -20`.\n  - ask: `go test -run TestA|TestB ./x` (unquoted); `go test ./x | Foo` (a bare word is not a filter here); `go test ./x | sh`; `go test ./x; ls | tail -5`; `go build ./... | tail -5`; `go -C ROOT vet ./... | tail -5` (that form is not on this allowlist).\n  - deny: `go test ./x > out.txt | tail -5` (shell write); `go -C /outside test ./x | tail -5` (outside path); `go test ./x | grep FAIL`, with the reason that says to bound it with `head -n N`.\n- `TestEvaluateUnquotedPipeStillAsks` and the `go test ./internal/engine | tail -5` case of `TestEvaluatePipeNotReadOnlyStillAsks` pin the old rule. Drop the first test and that one case; the new table covers them."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/agent/claude/pretool.go`, add a rule beside `readOnlyPipe`, for claude-local only (not `PathsOnly`), with the reason \"go test pipe\". It allows a command when all of these hold:\n   - It is only stages joined by an unquoted `|`. One ` 2>&1` at the end of the first stage is dropped first, with the rules of `dropStderrToStdout`. A `$`, a backtick or any other operator still refuses the rule.\n   - The first stage is `go test`, `go vet`, `go -C DIR test` or `go -C DIR vet`, and its text matches a Bash entry of the role's allowlist, as it would without the pipe. So the rule grants no go command the role does not already have.\n   - Every later stage is a `pipeFilter` stage. A bare capitalized word (`pipeBare`, adj 995) does not count: after `go test` it is an unquoted `-run` pattern.\n   - The words of the later stages pass the path checks of `readOnlyPipe`. In the first stage, `./...` is a package pattern, not a parent path.\n   - The last stage bounds the output as in `readOnlyPipe`. Share that code; do not copy it.\n2. Make `unboundedPipeReason` cover the new rule, so a pipe that only lacks the bound is denied with the hint and does not wait for the owner.\n3. Leave the outside-path denials, the cloud (`PathsOnly`) policy, `readOnlyPipe`'s results and the text of `local-system.md` as they are.\n4. Extend the S1354 sentence in `docs/design.md` with the new first stages and the decision key. Rewrap or extend a line; do not insert a bare one.\n5. Run `slicer changelog add` for this slice with one line on the change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a claude-local role's `go test ... 2>&1 | tail -20` in its worktree runs without a question, and every go command its allowlist does not hold still asks or is denied.\n- `go test ./internal/agent/claude`\n- `go test ./internal/docscheck`\n- `go vet ./...`\n- `gofmt -l .`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
