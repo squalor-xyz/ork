@@ -20870,3 +20870,5 @@
 {"when": "2026-12-29T16:48:39Z", "item": "S1462", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:59:37Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "Spec check now flags missing docs/guide.md and docs/design.m", "by": "Jon Robbins"}
 {"when": "2026-12-29T16:59:38Z", "item": "S1462", "action": "status", "from": "started", "to": "done", "note": "Spec check now flags missing docs/guide.md and docs/design.md for new CLI render fixtures, with updated section text, design doc, tests and changelog entry.", "by": "Jon Robbins"}
+{"when": "2026-12-29T17:26:24Z", "item": "S1478", "action": "retire", "from": "open", "to": "retired", "note": "Covered by the render flag on notes, S1812 and S2077 (adj 1462)"}
+{"when": "2026-12-29T17:26:25Z", "item": "S1479", "action": "retire", "from": "open", "to": "retired", "note": "Env-prefixed Check lines already admitted for Claude roles by S1487 (adj 1464)"}
