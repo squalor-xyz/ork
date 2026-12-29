@@ -101390,7 +101390,7 @@
       "title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
       "short_title": "worktreeTree must keep the index mtime on its copy, so a same-size edit made just after a commit is not missed",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
