@@ -16,7 +16,8 @@
   "narrows": [
     1434,
     1172,
-    1087
+    1087,
+    1458
   ],
   "refs": [
     "S1925",
@@ -45,6 +46,11 @@
       "date": "2026-12-30",
       "event": "narrow",
       "note": "narrows 1087"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "narrows 1458"
     }
   ]
 }

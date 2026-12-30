@@ -1,0 +1,39 @@
+{
+  "id": "S2228",
+  "title": "File tool feedback as a slice only when it repeats",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision, 2026-12-30 (adj 1486, feedback.file-repeats). Agents filed 124 tool-feedback items in December, and each can become a slice with its own draft, check and relay.\n\nGoal: a tool-feedback entry becomes a slice only when the same feedback was reported by at least two different runs. A single report stays in the feedback inbox, with its count, where the owner can still file it by hand. Later findings from reviews are not part of this."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

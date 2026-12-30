@@ -1,0 +1,39 @@
+{
+  "id": "S2229",
+  "title": "Give spec drafting and carving their own matrix row, apart from the spec check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Decided direction, 2026-12-30 (adj 1484). Spec check, spec draft and carve all run on one matrix row today (r16), so a cheaper model cannot be tried for the check alone. The haiku spec check trial needs this, and it waits until 1485 is built.\n\nGoal: the matrix can name one row for the spec check and another for spec drafting and carving, with the present row used when only one is named."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

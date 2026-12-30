@@ -30,6 +30,12 @@
   },
   "decision": "full",
   "rationale": "Owner picked 'Full (Recommended)'; recorded by the agent as the owner's delegate (adj 316).",
+  "narrowed_by": [
+    {
+      "id": 1486,
+      "scope": "recorded feedback becomes a slice only when it repeats"
+    }
+  ],
   "refs": [
     "S348"
   ],
@@ -57,6 +63,11 @@
       "was": {
         "context": "Relay v12 (slicer 1.21.0, s453): every role may end its report with up to 3 tool feedback lines (friction, feature, deterministic-check). The slice is S354 (Accept relay v12); the S348 ref was entered before the slice was filed and is wrong."
       }
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1486: recorded feedback becomes a slice only when it repeats"
     }
   ]
 }

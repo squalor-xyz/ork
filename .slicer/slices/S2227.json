@@ -1,0 +1,39 @@
+{
+  "id": "S2227",
+  "title": "Apply an answer that takes the recommended option in code, with no new spec draft",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision, 2026-12-30 (adj 1485, draft.answer-apply). Spec checks and drafts are the largest Claude cost: about $93 of $268 at list price on 2026-12-27 to 12-29. Each decided question starts a new model draft and check, and most answers take the recommended option. S2223 needed five drafts on 2026-12-30.\n\nGoal: the spec-draft role writes its sections as if each question's recommended option were chosen, and marks which question each depends on. When the recorded answer is that option, ork files the decision, puts its adj id in the sections in code and goes straight to the spec check, with no new draft. Any other answer, or a free-text one, redrafts as today. This covers the command line, the TUI and the autopilot redraft (adj 759, adj 1233, both narrowed)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

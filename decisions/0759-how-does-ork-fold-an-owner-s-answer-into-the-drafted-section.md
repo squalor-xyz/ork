@@ -30,6 +30,12 @@
   },
   "decision": "redraft",
   "rationale": "Taken under Jon's standing delegation of 2026-11-29 (session 8d711f67): \"just go with your best suggestions ... Don't prompt me except for anything major\"; chose the recommendation.",
+  "narrowed_by": [
+    {
+      "id": 1485,
+      "scope": "an answer that takes the recommended option is applied by code, with no redraft"
+    }
+  ],
   "refs": [
     "S730"
   ],
@@ -41,6 +47,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1485: an answer that takes the recommended option is applied by code, with no redraft"
     }
   ]
 }

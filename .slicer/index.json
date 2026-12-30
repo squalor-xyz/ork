@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2226,
+  "next_id": 2230,
   "preamble": "",
   "passes": [
     {
@@ -101972,8 +101972,8 @@
     },
     {
       "id": "S2224",
-      "title": "Counted experiment: sliver size L slices for the local model and report the results",
-      "short_title": "Counted experiment: sliver size L slices for the local model and report the results",
+      "title": "Counted trial: sliver size L and effort 3 slices for the local model and report the results",
+      "short_title": "Counted trial: sliver size L and effort 3 slices for the local model and report the results",
       "status": "open",
       "has_slice": true,
       "depends_on": [
@@ -102041,6 +102041,120 @@
         "urgency": 3,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S2226",
+      "title": "Keep haiku roles under 100,000 prompt tokens, where the token price rises five times",
+      "short_title": "Keep haiku roles under 100,000 prompt tokens, where the token price rises five times",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2227",
+      "title": "Apply an answer that takes the recommended option in code, with no new spec draft",
+      "short_title": "Apply an answer that takes the recommended option in code, with no new spec draft",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2228",
+      "title": "File tool feedback as a slice only when it repeats",
+      "short_title": "File tool feedback as a slice only when it repeats",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2229",
+      "title": "Give spec drafting and carving their own matrix row, apart from the spec check",
+      "short_title": "Give spec drafting and carving their own matrix row, apart from the spec check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S2227"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],

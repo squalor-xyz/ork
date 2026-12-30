@@ -21061,3 +21061,43 @@
 {"when": "2026-12-30T14:16:18Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-30T14:16:19Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-30T14:16:19Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T14:20:22Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:22Z", "item": "relay-roles.r54", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:23Z", "item": "relay-roles.r4", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:23Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:23Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:24Z", "item": "relay-roles.r26", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:24Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:24Z", "item": "relay-roles.r12", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:24Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:25Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:25Z", "item": "relay-roles.r15", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-30T14:20:25Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "", "to": "note,split,sliver", "note": "set"}
+{"when": "2026-12-30T14:20:26Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "11", "to": "12", "note": "move"}
+{"when": "2026-12-30T14:20:26Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "note,effort", "note": "set"}
+{"when": "2026-12-30T14:20:26Z", "item": "relay-roles.r3", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T14:20:26Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T14:20:27Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-30T14:20:27Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-30T14:20:27Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-30T14:20:28Z", "item": "relay-roles.r58", "action": "relay-roles", "from": "", "to": "reviewer", "note": "add"}
+{"when": "2026-12-30T14:20:28Z", "item": "relay-roles.r58", "action": "relay-roles", "from": "21", "to": "14", "note": "move"}
+{"when": "2026-12-30T14:20:28Z", "item": "relay-roles.r14", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T14:20:29Z", "item": "relay-roles.u6", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-30T14:20:29Z", "item": "relay-roles.u8", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-30T14:20:29Z", "item": "relay-roles.u10", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-30T14:20:29Z", "item": "S2226", "action": "add", "from": "", "to": "open", "note": "Keep haiku roles under 100,000 prompt tokens, where the token price rises five times"}
+{"when": "2026-12-30T14:20:29Z", "item": "S2226", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T14:20:30Z", "item": "S2226", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:20:30Z", "item": "S2227", "action": "add", "from": "", "to": "open", "note": "Apply an answer that takes the recommended option in code, with no new spec draft"}
+{"when": "2026-12-30T14:20:30Z", "item": "S2227", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T14:20:31Z", "item": "S2227", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:20:31Z", "item": "S2228", "action": "add", "from": "", "to": "open", "note": "File tool feedback as a slice only when it repeats"}
+{"when": "2026-12-30T14:20:32Z", "item": "S2228", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T14:20:32Z", "item": "S2228", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:20:32Z", "item": "S2229", "action": "add", "from": "", "to": "open", "note": "Give spec drafting and carving their own matrix row, apart from the spec check"}
+{"when": "2026-12-30T14:20:33Z", "item": "S2229", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T14:20:33Z", "item": "S2229", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:20:33Z", "item": "S2229", "action": "set", "from": "", "to": "", "note": "depends_on -→S2227"}
+{"when": "2026-12-30T14:20:33Z", "item": "S2224", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:20:34Z", "item": "S2224", "action": "set", "from": "", "to": "", "note": "title Counted experiment: sliver size L slices for the local model and report the results→Counted trial: sliver size L and effort 3 slices for the local model and report the results; short_title Counted experiment: sliver size L slices for the local model and report the results→Counted trial: sliver size L and effort 3 slices for the local model and report the results"}

@@ -1,6 +1,6 @@
 {
   "id": "S2224",
-  "title": "Counted experiment: sliver size L slices for the local model and report the results",
+  "title": "Counted trial: sliver size L and effort 3 slices for the local model and report the results",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Owner decision, 2026-12-30 (`roles.size-routing`): a size L slice normally goes to sonnet with opus as backup, and ork also experiments with splitting L slices into several small slivers for the local model.\n\nWanted: a counted project setting, like the local size trial of S2211, that gives the next N eligible size L slices to the carve pass and then to the local sliver rows, stops by itself, and reports the results beside whole L slices: landed, rounds, findings, minutes, cost and how many slivers moved up to a cloud model.\n\nLimits: rule u6 never slivers an effort 3 slice, so only an L slice at effort 1 or 2 qualifies. On 2026-12-30 the one open size L slice (S1631) is effort 3, so the experiment has no candidate yet.\n\nDepends on the size M carving slice, which makes a slice above size S reach the carve pass again."
+      "body": "Owner decision, 2026-12-30 (adj 1475, adj 1487): ork experiments with splitting large slices into several small slivers for the local model. Outside the trial, size L goes to sonnet with opus as backup, and effort 3 is never slivered.\n\nWanted: a counted project setting, like the local size trial of S2211, that gives the next N well-specified slices of size L, or of any size at effort 3, to the carve pass and then to the local sliver rows. Every sliver must be size S, effort 1. The trial stops by itself and reports beside whole slices of the same size: landed, rounds, findings, minutes, cost and how many slivers moved up to a cloud model.\n\nSlicer's relay contract says effort 3 is never slivered, so the trial records that it differs from the contract. S1631 is the first candidate.\n\nDepends on the size M carving slice (S2223)."
     },
     {
       "heading": "Files",

@@ -29,6 +29,12 @@
   },
   "decision": "refuse-local",
   "rationale": "Owner chose 'Refuse local (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-16.",
+  "narrowed_by": [
+    {
+      "id": 1487,
+      "scope": "a counted trial may sliver L and effort 3 slices for the local model"
+    }
+  ],
   "refs": [
     "S359"
   ],
@@ -40,6 +46,11 @@
     {
       "date": "2026-11-16",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1487: a counted trial may sliver L and effort 3 slices for the local model"
     }
   ]
 }

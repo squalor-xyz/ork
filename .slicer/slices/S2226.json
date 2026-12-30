@@ -1,0 +1,39 @@
+{
+  "id": "S2226",
+  "title": "Keep haiku roles under 100,000 prompt tokens, where the token price rises five times",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Haiku 5.5 costs five times as much per token once a request's prompt is over 100,000 tokens (Claude pricing page, read 2026-12-30). On 2026-12-27 to 12-29, 2,455 of 3,042 haiku implementer requests were over that line: $39.70 of $40.90 at list price. The same requests priced under it come to about $9.\n\nGoal: a cloud haiku role keeps every request's prompt under 100,000 tokens. The local wrapper already does this for local models with the CLAUDE_CODE_AUTO_COMPACT_WINDOW variable; the value must leave room so that compaction happens before the line, not at it. Other models keep their settings (adj 1484).\n\nDone when a finished haiku run's own usage records show no request over 100,000 prompt tokens, and ork's usage statistics count requests over that line so a regression is visible."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

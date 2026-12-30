@@ -31,6 +31,12 @@
   },
   "decision": "counted-setting",
   "rationale": "Jon, 2026-12-29: 'yes, set up the size M trial', then 'Counted trial setting (Recommended)' and 'S2100 only, then new ones (Recommended)'. Three runs; carving (adj 338) stands outside the trial.",
+  "narrowed_by": [
+    {
+      "id": 1475,
+      "scope": "the trial ends after S2100; whole size M slices no longer go to the local model"
+    }
+  ],
   "refs": [
     "S2211",
     "S2100"
@@ -43,6 +49,11 @@
     {
       "date": "2026-12-29",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1475: the trial ends after S2100; whole size M slices no longer go to the local model"
     }
   ]
 }
