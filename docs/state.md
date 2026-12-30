@@ -234,7 +234,7 @@ Notes on the fields:
   For claude-local, and for a cloud Claude write role (S345, owner answer
   `launch.cloud-remove-paths`), ork checks this resolved list at every tool call through
   the daemon's `tool.approve` request. A cloud role's check denies outside
-  paths, a recursive rm and a removal it cannot check, never asks the owner,
+  paths, a recursive rm, a removal it cannot check, and, for both kinds of role, a Grep with no path or with the worktree root as its path unless its glob is `!**/{.slicer,decisions}/**` (adj 1470), never asks the owner,
   and defers every other call to the CLI's own allowlist: the hook prints no
   decision and no denial is counted (`launch.cloud-hook-scope`,
   `launch.cloud-hook-passthrough`).

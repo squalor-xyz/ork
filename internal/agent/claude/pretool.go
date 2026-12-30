@@ -39,10 +39,11 @@ type ApprovalPolicy struct {
 	Role string
 	// PathsOnly is the cloud write role's policy (owner answers
 	// launch.cloud-hook-scope and launch.cloud-hook-passthrough). The hook
-	// denies a path outside the worktree, a recursive rm and a removal or move
-	// whose paths it cannot check. It never asks the owner, applies no Read cap
-	// and adds no read-only grant. Every other call gets DecisionDefer, so the
-	// CLI's own allowlist and deny rules decide it, as before the hook.
+	// denies a path outside the worktree, a recursive rm, a removal or move
+	// whose paths it cannot check, and an unscoped Grep (adj 1470). It never
+	// asks the owner, applies no Read cap and adds no read-only grant. Every
+	// other call gets DecisionDefer, so the CLI's own allowlist and deny rules
+	// decide it, as before the hook.
 	PathsOnly bool
 	// RefsDir is the run's read-only reference copies dir (S1223, adj 959).
 	// Read, Grep and Glob may name a path under it; every other use of such a
@@ -126,6 +127,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	var in struct {
 		FilePath string `json:"file_path"`
 		Path     string `json:"path"`
+		Glob     string `json:"glob"`
 		Pattern  string `json:"pattern"`
 		Command  string `json:"command"`
 		Limit    *int   `json:"limit"`
@@ -163,6 +165,17 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	}
 	if call.CWD != "" && !p.contains(call.CWD) {
 		return deny("tool cwd is outside worktree " + p.Worktree)
+	}
+	// adj 1470: a Grep over the whole worktree, with no exclusion glob, is
+	// denied on every hooked role, whether or not PathsOnly is set.
+	if call.ToolName == "Grep" && in.Glob != "!**/{.slicer,decisions}/**" {
+		resolved := in.Path
+		if !filepath.IsAbs(resolved) {
+			resolved = filepath.Join(p.Worktree, resolved)
+		}
+		if in.Path == "" || resolveAncestor(resolved) == resolveAncestor(p.Worktree) {
+			return deny("this Grep searches the whole worktree, including .slicer/ and decisions/; give it a path inside the code you are searching, or set glob to !**/{.slicer,decisions}/** (Grep takes one glob)")
+		}
 	}
 	// This parser validates every path itself before the general Bash scan.
 	if call.ToolName == "Bash" && !p.PathsOnly && p.readOnlyOwnFiles(in.Command) {

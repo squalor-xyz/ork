@@ -328,7 +328,7 @@ with the current preset, or add an entry with
 `--allow implementer=PATTERN` (adj 190). The approval hook checks paths and
 recursive rm flags for claude-local roles and for cloud Claude write roles
 (`launch.cloud-remove-paths`). For cloud it denies paths outside the
-worktree, a recursive rm and a removal it cannot check, and leaves every
+worktree, a recursive rm and a removal it cannot check, and, for both kinds of role, a Grep with no path or with the worktree root as its path unless its glob is `!**/{.slicer,decisions}/**` (adj 1470), and leaves every
 other call to the CLI's own allowlist: it asks no owner questions and applies
 no Read cap (`launch.cloud-hook-scope`, `launch.cloud-hook-passthrough`).
 Cloud Claude also receives conservative

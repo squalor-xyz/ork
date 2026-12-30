@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2229 items · — 406 · done 1240 · retired 583
+2229 items · — 405 · done 1241 · retired 583
 
 ## v1.6
 
@@ -241,7 +241,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 187 | [S1493](slices/S1493.md) | Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 188 | [S1494](slices/S1494.md) | in the "Proposed text cites decided" check, ignore a record cited only inside a double-quoted example introduced by "such as" |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1219 | retired |
 | 189 | [S1495](slices/S1495.md) | Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first. |  | - |  | Duplicate of S1492 (adj 1469) | retired |
-| 190 | [S1507](slices/S1507.md) | grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions | S | 2 |  |  | — |
+| 190 | [S1507](slices/S1507.md) | grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions | S | 2 |  |  | done |
 | 191 | [S1508](slices/S1508.md) | list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers |  | - |  | Covered by S1110, S1593 and S1487 (adj 1471) | retired |
 | 192 | [S1509](slices/S1509.md) | at launch, grant read access to reference paths a slice names outside the worktree, or refuse to start the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 193 | [S1510](slices/S1510.md) | in the "New files that already exist" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses |  | - |  | duplicate of S1512 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1496 | retired |
@@ -252,9 +252,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 198 | [S1515](slices/S1515.md) | let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt | S | 1 |  | discovered from S1497 | — |
 | 199 | [S1516](slices/S1516.md) | in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings | S | 2 |  | discovered from S1498 | — |
 | 200 | [S1517](slices/S1517.md) | ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index` |  | - |  | discovered from S1497 | — |
-| 201 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log |  | - |  |  | — |
+| 201 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log | S | 2 |  |  | — |
 | 202 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
-| 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines |  | - |  |  | — |
+| 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines | S | 1 |  |  | — |
 | 204 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte |  | - |  |  | — |
 | 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
 | 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note |  | - |  | discovered from S1503 | — |

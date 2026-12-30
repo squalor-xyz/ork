@@ -5372,7 +5372,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `launch.cloud-hook-scope` and `launch.cloud-hook-passthrough`): it denies
   outside paths, a recursive rm, and a removal or move (`rm`, or `git` with
   `mv`) whose paths it cannot check, such as one with a variable, a
-  substitution, a tilde or brace form, bad quoting or a second command. It
+  substitution, a tilde or brace form, bad quoting or a second command. The hook, for `claude-local` roles and cloud `claude` write roles, also denies a Grep with no path or with the worktree root as its path, unless its glob is `!**/{.slicer,decisions}/**` (adj 1470, which narrows adj 497) (`internal/agent/claude/pretool.go`, `evaluate`). It
   has no Read cap and no read-only grant for own files and never asks the
   owner. Every other call is deferred: the hook prints no permission
   decision, ork counts no denial, and the CLI's own allowlist and deny rules

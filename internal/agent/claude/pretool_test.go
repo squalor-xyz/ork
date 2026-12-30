@@ -1695,3 +1695,52 @@ func TestEvaluateShellWriteGuards(t *testing.T) {
 		}
 	}
 }
+
+// TestApprovalDeniesUnscopedGrep (S1507, adj 1470): a Grep over the whole
+// worktree without the exclusion glob is denied under both policies; a
+// scoped Grep behaves as before.
+func TestApprovalDeniesUnscopedGrep(t *testing.T) {
+	root := t.TempDir()
+	excl := `!**/{.slicer,decisions}/**`
+	denyReason := "this Grep searches the whole worktree, including .slicer/ and decisions/; give it a path inside the code you are searching, or set glob to !**/{.slicer,decisions}/** (Grep takes one glob)"
+	type tc struct {
+		name, input string
+		denied      bool
+	}
+	cases := []tc{
+		{"no path and no glob", `{"pattern":"x"}`, true},
+		{"no path and *.md glob", `{"pattern":"x","glob":"*.md"}`, true},
+		{"path dot", `{"pattern":"x","path":"."}`, true},
+		{"absolute worktree path", `{"pattern":"x","path":` + strconvQuote(root) + `}`, true},
+		{"no path and type only", `{"pattern":"x","type":"go"}`, true},
+		{"path internal", `{"pattern":"x","path":"internal"}`, false},
+		{"no path with exclusion glob", `{"pattern":"x","glob":` + strconvQuote(excl) + `}`, false},
+		{"path dot with exclusion glob", `{"pattern":"x","path":".","glob":` + strconvQuote(excl) + `}`, false},
+	}
+	for _, c := range cases {
+		for _, paths := range []bool{false, true} {
+			mode := "local"
+			if paths {
+				mode = "cloud"
+			}
+			t.Run(mode+" "+c.name, func(t *testing.T) {
+				p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Grep"}, PathsOnly: paths}
+				got := p.Evaluate(ToolCall{ToolName: "Grep", ToolInput: json.RawMessage(c.input)})
+				if c.denied {
+					if got.Decision != "deny" || got.Reason != denyReason {
+						t.Fatalf("%+v, want deny with %q", got, denyReason)
+					}
+					if !strings.Contains(got.Reason, "path") || !strings.Contains(got.Reason, excl) {
+						t.Fatalf("%q, want reason naming a path and %q", got.Reason, excl)
+					}
+				} else if paths {
+					if got.Decision != DecisionDefer {
+						t.Fatalf("%+v, want %s", got, DecisionDefer)
+					}
+				} else if got.Decision != "allow" {
+					t.Fatalf("%+v, want allow", got)
+				}
+			})
+		}
+	}
+}
