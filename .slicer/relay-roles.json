@@ -338,7 +338,27 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "low",
-      "note": "size S gate during the Codex review trial, so the review and the gate are not both Codex; r38 is the Claude backup (adj 1476, adj 1484)"
+      "note": "size S gate during the Codex review trial, so the review and the gate are not both Codex; r59 is the backup (adj 1476, adj 1484)"
+    },
+    {
+      "id": "r59",
+      "role": "gate",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "low",
+      "note": "size S backup during the Codex review trial, ahead of the Codex gate (adj 1484)"
     },
     {
       "id": "r50",
@@ -469,6 +489,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 59,
+  "next_row": 60,
   "next_rule": 17
 }
