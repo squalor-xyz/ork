@@ -536,6 +536,46 @@ func TestReportStaticPage(t *testing.T) {
 	}
 }
 
+func TestReportPageHasNoBlankLines(t *testing.T) {
+	reports := map[string]Report{
+		"open target": runReport([]slicercli.Item{
+			reportItem("S1", "open", "v1.2"), reportItem("S2", "done", "v1.2"),
+			reportItem("S3", "done", "v1.3"), reportItem("S4", "open", "v1.3"),
+			reportItem("S5", "done", "v1.1"),
+		}, nil),
+		"done target": runReport([]slicercli.Item{
+			reportItem("S1", "done", "v1.2"), reportItem("S2", "done", "v1.2"),
+			reportItem("S3", "done", "v1.3"), reportItem("S4", "open", "v1.3"),
+			reportItem("S5", "done", "v1.1"),
+		}, nil),
+	}
+	pages := map[string]func(Report) ([]byte, error){
+		"static":     StaticPage,
+		"refreshing": renderReportHTML,
+		"live":       LivePage,
+	}
+	for mode, render := range pages {
+		for name, r := range reports {
+			b, err := render(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			page := strings.TrimSuffix(string(b), "\n")
+			for i, line := range strings.Split(page, "\n") {
+				if strings.TrimSpace(line) == "" {
+					t.Errorf("%s page for %s report: blank line %d", mode, name, i+1)
+					break
+				}
+			}
+			for _, want := range []string{"<h2>Progress</h2>", "Target v1.2:"} {
+				if !strings.Contains(page, want) {
+					t.Errorf("%s page for %s report missing %q", mode, name, want)
+				}
+			}
+		}
+	}
+}
+
 func TestWriteStatic(t *testing.T) {
 	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
 	plain, dir := t.TempDir(), filepath.Join(t.TempDir(), "new")
