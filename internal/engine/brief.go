@@ -317,6 +317,9 @@ const trackingRule = "Do not open, search, parse, or edit tracking files; use th
 
 const originalReportSentence = "write your final report to {{report_path}} and exit. If you cannot\nwrite that file, put the whole report in your final message instead."
 
+const specScratchWriteSentence = "The only files you may write are scratch files in {{temp_dir}}. ork saves your report from your final message."
+const specNoWriteSentence = "You may write no file: ork saves your report from your final message."
+
 func readOnlyReportPrompt(role, prompt string) (string, error) {
 	if !strings.Contains(prompt, originalReportSentence) {
 		return "", fmt.Errorf("brief for %s: prompt is missing the report sentence", role)
@@ -432,6 +435,19 @@ func BuildBrief(in BriefInput) (string, error) {
 	if processTemp == "" {
 		processTemp = in.TempDir
 	}
+	// A reviewer, architect, gate, spec check or spec draft may write its own
+	// process temp dir (S510, S931, S966, adj 541, 895, 982, 1390 and 1391); the
+	// daemon's claude runner grants it under the same condition. A Codex reviewer
+	// or gate writes only under its temp directory (S2170, codexTempStartBrief),
+	// which Your files says in its own sentence. Other Codex and Grok roles get
+	// no write grant, so their brief must not say they may write.
+	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
+	if (in.Role == RoleSpecCheck || in.Role == RoleSpecDraft) && !in.Carve && !writesTMP {
+		if !strings.Contains(prompt, specScratchWriteSentence) {
+			return "", fmt.Errorf("brief for %s: prompt is missing the scratch-write sentence", in.Role)
+		}
+		prompt = strings.Replace(prompt, specScratchWriteSentence, specNoWriteSentence, 1)
+	}
 	prompt = strings.NewReplacer(
 		"{{slice_id}}", in.SliceID,
 		"{{worktree}}", in.Worktree,
@@ -445,14 +461,6 @@ func BuildBrief(in BriefInput) (string, error) {
 	if i := strings.Index(prompt, "{{"); i >= 0 {
 		return "", fmt.Errorf("brief for %s: prompt keeps a placeholder near %q", in.Role, prompt[i:min(len(prompt), i+24)])
 	}
-
-	// A reviewer, architect, gate, spec check or spec draft may write its own
-	// process temp dir (S510, S931, S966, adj 541, 895, 982, 1390 and 1391); the
-	// daemon's claude runner grants it under the same condition. A Codex reviewer
-	// or gate writes only under its temp directory (S2170, codexTempStartBrief),
-	// which Your files says in its own sentence. Other Codex and Grok roles get
-	// no write grant, so their brief must not say they may write.
-	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 
 	var b strings.Builder
 	b.WriteString(strings.TrimRight(prompt, "\n"))

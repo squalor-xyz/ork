@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2232 items · — 402 · done 1247 · retired 583</p>
+<p class="summary">2232 items · — 401 · done 1248 · retired 583</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -249,7 +249,7 @@
 <tr class="done"><td>195</td><td>S1512</td><td>count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses</td><td>S</td><td>2</td><td></td><td>discovered from S1498</td><td class="status">done</td></tr>
 <tr class="done"><td>196</td><td>S1513</td><td>allow the read-only git worktree list command for the spec-check role</td><td>S</td><td>1</td><td></td><td>discovered from S1498</td><td class="status">done</td></tr>
 <tr class="open"><td>197</td><td>S1514</td><td>before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed</td><td>S</td><td>2</td><td></td><td>discovered from S1498</td><td class="status">—</td></tr>
-<tr class="open"><td>198</td><td>S1515</td><td>let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt</td><td>S</td><td>1</td><td></td><td>discovered from S1497</td><td class="status">—</td></tr>
+<tr class="done"><td>198</td><td>S1515</td><td>let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt</td><td>S</td><td>1</td><td></td><td>discovered from S1497</td><td class="status">done</td></tr>
 <tr class="done"><td>199</td><td>S1516</td><td>in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings</td><td>S</td><td>2</td><td></td><td>discovered from S1498</td><td class="status">done</td></tr>
 <tr class="open"><td>200</td><td>S1517</td><td>ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`</td><td>S</td><td>2</td><td></td><td>discovered from S1497</td><td class="status">—</td></tr>
 <tr class="open"><td>201</td><td>S1518</td><td>do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
@@ -258,8 +258,8 @@
 <tr class="open"><td>204</td><td>S1521</td><td>add a mutation helper that applies one replacement, runs one test and restores the file byte for byte</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>205</td><td>S1522</td><td>slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them</td><td></td><td>-</td><td></td><td>discovered from S1499</td><td class="status">—</td></tr>
 <tr class="open"><td>206</td><td>S1523</td><td>do not report a file as marked (new) when the mark follows a backticked symbol in its note</td><td>S</td><td>1</td><td></td><td>discovered from S1503</td><td class="status">—</td></tr>
-<tr class="open"><td>207</td><td>S1524</td><td>make the Held text check match a held marker rather than the ordinary verb</td><td></td><td>-</td><td></td><td>discovered from S1503</td><td class="status">—</td></tr>
-<tr class="open"><td>208</td><td>S1526</td><td>When a spec question has no key, the held line should say the exact form to pass (--answer &#x27;#1=N&#x27;), not &#x27;answer with --answer KEY=LABEL&#x27;; a wrong key should list the accepted keys instead of only &#x27;no open question matches 1&#x27;.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="open"><td>207</td><td>S1524</td><td>make the Held text check match a held marker rather than the ordinary verb</td><td>S</td><td>2</td><td></td><td>discovered from S1503</td><td class="status">—</td></tr>
+<tr class="open"><td>208</td><td>S1526</td><td>When a spec question has no key, the held line should say the exact form to pass (--answer &#x27;#1=N&#x27;), not &#x27;answer with --answer KEY=LABEL&#x27;; a wrong key should list the accepted keys instead of only &#x27;no open question matches 1&#x27;.</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>209</td><td>S1527</td><td>allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief</td><td></td><td>-</td><td></td><td>Covered by S1564, adj 1096 (adj 1444) · discovered from S1500</td><td class="status">retired</td></tr>
 <tr class="open"><td>210</td><td>S1529</td><td>allow `-count=1` on the parity command form, or have the harness defeat the Go test cache</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>211</td><td>S1531</td><td>Pick sliver rows by the parent (adj 1041)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

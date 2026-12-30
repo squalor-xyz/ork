@@ -5294,7 +5294,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The copy grant goes to the reviewer, the gate (S966, adj 982) and the
   architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
-  The spec check and spec draft get the temp-dir write grant and the Python grant on claude and claude-local, but not the copy, temp slicer or CLI-run grants (adj 1390, adj 1391), and their prompts say their only writes are scratch files in the temp directory. The carve round gets none of these grants, and its prompt tells it to write no file (adj 1239). The reviewer prompt
+  The spec check and spec draft get the temp-dir write grant and the Python grant on claude and claude-local, but not the copy, temp slicer or CLI-run grants (adj 1390, adj 1391). *Proposed (S1515):* their brief says their only writes are scratch files in the temp directory only when the grant is given; for Codex, Grok or a role with no process temp directory it says they may write no file. The carve round gets none of these grants, and its prompt tells it to write no file (adj 1239). The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;
