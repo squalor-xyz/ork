@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1498, project ork, item S1498:\n\nallow the read-only git worktree list command for the spec-check role\n\nEvidence: `git -C /home/jon/code/squalor-xyz/ork worktree list` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; S1496's state came from slicer list instead"
+      "body": "The spec check is a read-only role, and its allowlist has no form of `git worktree list`. On a claude or claude-local spec check, `git -C ROOT worktree list` is denied because nobody can answer the permission prompt. The spec check reported this on S1498 in ork, and on S19, S23 and S20 in ainal. It needs the command to see which related slices have a worktree in work.\n\nThis slice gives the spec check that one read-only subcommand, plain and with `git -C` pinned to the folder it runs in (`launch.read-only-git-c-form`, adj 577). The spec check runs in the project checkout, so the pinned form is the command that was denied. No other role gets it, and no other `git worktree` subcommand is admitted.\n\nThe slice notes also ask for `adj context`. The spec check already has it through `SpecTrackerReads` (`launch.spec-role-tracker-reads`, adj 1427), so nothing changes for it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go:23-32`\n- `internal/engine/perm_test.go`\n- `internal/daemon/runner.go:71-88`\n- `internal/daemon/runner_test.go:457-492`\n- `internal/daemon/helpcommand_test.go:48-72`\n- `docs/design.md:4532-4544`\n- `landed-changed/S1513.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSpecCheckWorktreeListAllowlist (`internal/engine/perm_test.go`), for the worktree /w:\n  - The new list admits git worktree list, git worktree list --porcelain, git -C /w worktree list and git -C /w worktree list --porcelain.\n  - It refuses the add, remove, prune, move and unlock subcommands of git worktree, both plain and with git -C /w.\n  - It refuses git -C /other worktree list.\n  - It refuses a git -C /w commit whose message is worktree list.\n  - For a worktree path that holds a space, it keeps the plain entry and has no git -C entry.\n- TestClaudeRunnerGivesTheSpecCheckWorktreeList (`internal/daemon/helpcommand_test.go`): for claude and claude-local, the spec check gets the plain entry and the entry pinned to its worktree. The reviewer and the spec draft get neither. On claude-local, both the command line list and the approval hook list are checked.\n- TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList (`internal/daemon/runner_test.go`, existing): the expected spec check list gains the plain entry and the entry pinned to /work/tree, directly after the git --version entry.\n- TestClaudeReadOnlyRoleArguments (`internal/daemon/runner_test.go`, existing): the expected spec check list gains only the plain entry, directly after the git --version entry, because this request has no worktree."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/perm.go`, add `SpecCheckWorktreeList(worktree string) []string` next to `SpecCheckHelpAllowlist`. It returns `PinGitC` of two entries, `Bash(git worktree list*)` and `Bash(git -C * worktree list*)`, in that order. Its comment says that the entries admit only the list subcommand, that the trailing `*` admits the list flags, none of which writes, and that `PinGitC` drops the `git -C` entry for a worktree it cannot pin.\n2. In `internal/daemon/runner.go`, in `claudeRunner.Run`, inside the existing `req.Role == engine.RoleSpecCheck` block, append `engine.SpecCheckWorktreeList(req.Worktree)` directly after the `git --version` entry and before the `slicer refs` loop. Do not add the entries to `LocalReadOnlyAllowlist`, `SpecTrackerReads` or `ResolvePermission`.\n3. Add the two new tests and update the expected lists in the two existing tests, as in Failing tests.\n4. In `docs/design.md`, in the Spec check bullet, extend the sentence about `git --version` to say that *proposed (S1513)* a claude or claude-local spec check may also run `git worktree list`, plain or with `git -C` on the folder it runs in, and no other `git worktree` subcommand. Change or rewrap the existing lines; do not insert a bare line into the paragraph.\n5. Write the changelog entry with `slicer changelog add S1513 --text 'A spec check may run git worktree list.'`.\n\nEdited symbols: `claudeRunner.Run`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a claude or claude-local spec check can list the project's worktrees, plain or with git -C on its own checkout, while every other git worktree subcommand stays denied and no other role gains the command.\n\n- `go -C DIR test -run TestSpecCheckWorktreeListAllowlist ./internal/engine`\n- `go -C DIR test -run TestClaudeRunnerGivesTheSpecCheckWorktreeList ./internal/daemon`\n- `go -C DIR test -run TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList ./internal/daemon`\n- `go -C DIR test -run TestClaudeReadOnlyRoleArguments ./internal/daemon`\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
