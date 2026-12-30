@@ -626,3 +626,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S2140 (run ork-20261229-145256-6a10d923, 2026-12-29)
 
 - [ ] After landing and a daemon rebuild, run one claude-local round and read the project's usage report. The local-models table should show the row model and, under served, the id of the model the Studio actually ran, not "-". If the server only echoes the requested name, or codex-local's stream turns out to carry a model id, file a follow-up.
+
+## S2100 (run ork-20261229-212116-33d4ec98, 2026-12-30)
+
+- [ ] In a real registered project with a clean checkout, file one later finding with proposed scores. One new commit with the slice and its scores is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This shows that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.
