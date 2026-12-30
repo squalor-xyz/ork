@@ -191,6 +191,11 @@ func TestCleanFirstRoundNeedsEveryConditionInCode(t *testing.T) {
 		{"owner fix request", func(rec *runrec.Record) { rec.Fixes = []runrec.OwnerFix{{Round: 1, Note: "n"}} }},
 		{"no reviewer report", func(rec *runrec.Record) { rec.Roles = nil }},
 		{"unreadable reviewer report", func(rec *runrec.Record) { rec.Roles[reviewer].Report = "missing.md" }},
+		{"local reviewer", func(rec *runrec.Record) { rec.Roles[reviewer].Vendor = "claude-local" }},
+		{"codex review after a failed claude one", func(rec *runrec.Record) {
+			rec.Roles = slices.Insert(rec.Roles, reviewer, runrec.RoleRecord{Role: RoleReviewer, Round: 1, Vendor: "claude", Exit: string(ExitRateLimited)})
+			rec.Roles[reviewer+1].Vendor = "codex"
+		}},
 		{"reviewer fix finding", func(rec *runrec.Record) { rec.Roles[reviewer].Report = fix }},
 		{"reviewer owner finding", func(rec *runrec.Record) { rec.Roles[reviewer].Report = owner }},
 		{"report that does not triage", func(rec *runrec.Record) { rec.Roles[reviewer].Report = broken }},

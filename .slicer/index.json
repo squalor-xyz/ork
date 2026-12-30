@@ -101976,10 +101976,25 @@
       "id": "S2225",
       "title": "Run the model gate after a clean first round when the reviewer was not Claude",
       "short_title": "Run the model gate after a clean first round when the reviewer was not Claude",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1600ad62-47e5-4627-ab1e-7a02d134182e",
+          "kind": "",
+          "text": "**2026-12-30** — Fixed the reviewer finding in docs/design.md: the gate-recording sentence now names the in-code pass as its subject. Code, tests, and changelog from round 1 unchanged and green.",
+          "created_at": "2026-12-30T14:17:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -101997,7 +102012,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

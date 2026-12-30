@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2225 items · — 408 · done 1234 · retired 583
+2225 items · — 407 · done 1235 · retired 583
 
 ## v1.6
 
@@ -707,7 +707,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 653 | [S2222](slices/S2222.md) | Answers given on the command line must be able to name the delegate who gave them | S | 1 |  | discovered from S2100 | — |
 | 654 | [S2223](slices/S2223.md) | Carve size M slices for the local model again: the size S fit rule must not drop the local rows before the carve | S | 2 |  |  | — |
 | 655 | [S2224](slices/S2224.md) | Counted experiment: sliver size L slices for the local model and report the results | S | 2 |  |  | — |
-| 656 | [S2225](slices/S2225.md) | Run the model gate after a clean first round when the reviewer was not Claude | S | 1 |  |  | — |
+| 656 | [S2225](slices/S2225.md) | Run the model gate after a clean first round when the reviewer was not Claude | S | 1 |  |  | done |
 
 ---
 

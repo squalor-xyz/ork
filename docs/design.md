@@ -1563,7 +1563,9 @@ slice.
   2026-12-07): a clean first round passes the gate in code with no model call
   (`internal/engine/gateincode.go`, `cleanFirstRound`;
   `internal/engine/gateincode.go`, `passGateInCode`), under the
-  conditions of S1552, recorded as a gate round of vendor `ork` and model
+  conditions of S1552, and only when the vendor `claude` reviewed it (adj
+  1476); any other vendor, `claude-local` included, gets the model gate. The
+  in-code pass is recorded as a gate round of vendor `ork` and model
   `in-code` with `gate_in_code` on the card. A fix-round gate stays a model
   call. It runs first on the rows that `Fix-round gate row (rNN)` rules name,
   then on the Gate rows (adj 1052, adj 1062)

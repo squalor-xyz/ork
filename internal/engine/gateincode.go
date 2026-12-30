@@ -31,7 +31,8 @@ const sliverInCodeReport = "VERDICT: PASS\n\n" +
 	"## Owner needed\n\nnone\n"
 
 // cleanFirstRound reports whether ork may pass this gate with no model call
-// (S1552, *proposed*): round 1 with no owner fix request; a reviewer report,
+// (S1552, *proposed*): round 1 with no owner fix request; the reviewer report
+// of the round came from the vendor `claude` (adj 1476); a reviewer report,
 // and a UI pass report when one ran, with no finding; at least one slice Check
 // row, all run and passed; no deferred tracking problem on the round check; no
 // human check; and no file out of scope. A report or a slice that cannot be
@@ -40,6 +41,14 @@ const sliverInCodeReport = "VERDICT: PASS\n\n" +
 func (e *Engine) cleanFirstRound(ctx context.Context, rec runrec.Record) bool {
 	if rec.Round != 1 || len(rec.Fixes) > 0 {
 		return false
+	}
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if r := rec.Roles[i]; r.Role == RoleReviewer && r.Round == rec.Round {
+			if r.Vendor != "claude" {
+				return false
+			}
+			break
+		}
 	}
 	for _, role := range []string{RoleReviewer, RoleUI} {
 		ran := slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Role == role && r.Round == rec.Round })
