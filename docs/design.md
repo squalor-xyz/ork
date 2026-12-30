@@ -1470,7 +1470,9 @@ slice.
   pass and the gate tag each finding `[fix]`, `[owner]`, `[owner blocker]` or
   `[later]`. A finding is a list item or paragraph that opens with the tag;
   lines indented under it belong to it. A finding without a tag is a fix, so a
-  report without tags behaves as before. `Triage` and `TriageGate`
+  report without tags behaves as before. In a section whose only tags are
+  `[owner]` or `[later]`, an untagged paragraph is evidence (adj 1496) and
+  only untagged list items are fix findings. `Triage` and `TriageGate`
   (`internal/engine/report.go`, `Triage`; `internal/engine/report.go`, `TriageGate`) sort a report:
   - *fix*: the only findings the fix round reads. A tagged report goes to the
     fix round as its fix findings, without the others; an untagged one goes
@@ -2089,11 +2091,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   the slice. *Proposed:* review findings are the text of sections (A), (B)
   and (D) of the reviewer's report when they are not "nothing". A section is
   "nothing" when its heading line ends in the word or its first non-blank line
-  is the word on its own (`nothing`, `Nothing.`, `**none**`); prose after it is
-  evidence, and only a tagged finding after it counts (adj 406,
-  `review.nothing-section`). A sentence that only starts with the word is a
-  finding, and an untagged section that does not open with it is a fix
-  finding. (C) holds
+  is the word on its own (`nothing`, `Nothing.`, `**none**`) or opens with the
+  sentence "nothing." or "none."; prose after it is evidence, and only a
+  tagged finding after it counts (adj 406, `review.nothing-section`). A
+  sentence that only starts with the word is a finding, and an untagged
+  section that does not open with it is a fix finding. In a section whose
+  only tags are `[owner]` or `[later]`, an untagged paragraph is evidence
+  (adj 1496) and only untagged list items are fix findings. (C) holds
   notes for later, and starts a fix round only through a finding tagged
   `[fix]`. Only fix findings count (finding kinds above). A report without
   sections (A) and (B) is a shape error.

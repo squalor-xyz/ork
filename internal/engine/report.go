@@ -724,7 +724,9 @@ func Findings(text string) (string, error) {
 // review.finding-kinds). A finding is a list item or paragraph that starts
 // with a tag in square brackets: [fix], [owner], [owner blocker] or [later].
 // Lines indented under the tag line belong to the finding. A finding without
-// a tag is a fix finding, so a report without tags is all fix. In section (C)
+// a tag is a fix finding, so a report without tags is all fix. In a section
+// whose only tags are [owner] or [later], an untagged paragraph is evidence
+// (adj 1496) and only untagged list items are fix findings. In section (C)
 // only tagged findings count. A malformed owner or later finding is a shape
 // error, with every other problem of the report.
 func Triage(text string) (*Triaged, error) { return triage(text, false) }
@@ -773,15 +775,30 @@ func triage(text string, lenient bool) (*Triaged, error) {
 		}
 		t.Tagged = true
 		nothing := s.opensNothing()
+		onlyDeferred := !slices.ContainsFunc(segs, func(g segment) bool { return g.kind == KindFix })
 		var keep []string
 		for _, g := range segs {
 			text := strings.TrimSpace(strings.Join(g.lines, "\n"))
 			switch g.kind {
 			case "":
 				if letter != "C" && !nothing && text != "" && !saysNothing(text) {
-					keep = append(keep, text)
-					t.FixCount += countUntaggedFixes(g.lines)
-					t.addFixItems(splitUntaggedFixes(g.lines), false)
+					if onlyDeferred {
+						var items []string
+						for _, item := range splitUntaggedFixes(g.lines) {
+							if first, _, _ := strings.Cut(item, "\n"); fixListItem.MatchString(first) {
+								items = append(items, item)
+							}
+						}
+						if len(items) > 0 {
+							keep = append(keep, strings.Join(items, "\n"))
+							t.FixCount += len(items)
+							t.addFixItems(items, false)
+						}
+					} else {
+						keep = append(keep, text)
+						t.FixCount += countUntaggedFixes(g.lines)
+						t.addFixItems(splitUntaggedFixes(g.lines), false)
+					}
 				}
 			case KindFix:
 				keep = append(keep, text)
@@ -899,12 +916,29 @@ func (s *reviewSection) content() (text string, blank bool) {
 	return "", true
 }
 
+// nothingSentence matches a line opening with the sentence "nothing." or
+// "none." (any case), with optional * _ ` closing marks around the word,
+// followed by a space or the end of the line.
+var nothingSentence = regexp.MustCompile("(?i)^(nothing|none)[*_`]*\\.[*_`]*(?:[ \\t]|$)")
+
+// opensWithNothingSentence reports whether text opens with the sentence
+// "nothing." or "none.", after trimming leading spaces and the marks
+// *, _, backtick, -, # and :.
+func opensWithNothingSentence(text string) bool {
+	return nothingSentence.MatchString(strings.TrimLeft(text, " \t*_`#- :"))
+}
+
 // opensNothing reports whether the section opens by saying nothing or none
-// (adj 406, review.nothing-section): its heading line ends in the word, or the
-// first non-blank line of its body is the word on its own. Prose after it is
-// evidence, not a finding; only a tagged finding after it counts.
+// (adj 406, review.nothing-section): its heading line ends in the word, the
+// heading remainder or the text after its first colon opens with the sentence
+// "nothing." or "none.", or the first non-blank line of its body is the word
+// on its own or opens with that sentence. Prose after it is evidence, not a
+// finding; only a tagged finding after it counts.
 func (s *reviewSection) opensNothing() bool {
-	if _, after, ok := strings.Cut(s.remainder, ":"); ok && saysNothing(after) {
+	if _, after, ok := strings.Cut(s.remainder, ":"); ok && (saysNothing(after) || opensWithNothingSentence(after)) {
+		return true
+	}
+	if opensWithNothingSentence(s.remainder) {
 		return true
 	}
 	words := strings.Fields(strings.ToLower(strings.Trim(s.remainder, "*_`:.- ")))
@@ -915,7 +949,7 @@ func (s *reviewSection) opensNothing() bool {
 	}
 	for _, line := range s.body {
 		if strings.TrimSpace(line) != "" {
-			return saysNothing(line)
+			return saysNothing(line) || opensWithNothingSentence(line)
 		}
 	}
 	return false

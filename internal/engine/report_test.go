@@ -759,6 +759,42 @@ func TestTriageNothingThenProseIsEmpty(t *testing.T) {
 	}
 }
 
+func TestTriageNothingSentenceThenSameLineProseIsEmpty(t *testing.T) {
+	cases := map[string]struct{ head, body string }{
+		"nothing sentence": {" Section", "nothing. I traced the caller."},
+		"none sentence":    {" Section", "None. Checked both paths."},
+		"bold Nothing":     {" Section", "**Nothing.** I traced it."},
+		"bold none":        {" Section", "**none**. I traced it."},
+		"heading sentence": {" Section: nothing. I traced it.", evidence},
+	}
+	for _, letter := range []string{"A", "B", "D"} {
+		for name, c := range cases {
+			got, err := Triage(oneSection(letter, c.head, c.body))
+			if err != nil || got.Fix != "" || got.FixCount != 0 {
+				t.Errorf("(%s) %s: fix %q count %d, err %v", letter, name, got.Fix, got.FixCount, err)
+			}
+		}
+	}
+}
+
+func TestTriageProseBesideOnlyDeferredFindingsIsNotFix(t *testing.T) {
+	const owner = "- [owner] Which one?\n  Options:\n  1. a: one\n  2. b: two\n  Recommend: 1 - a"
+	for _, letter := range []string{"A", "B", "D"} {
+		got, err := Triage(oneSection(letter, " Section", evidence+"\n\n"+laterFinding))
+		if err != nil || got.Fix != "" || got.FixCount != 0 || len(got.Later) != 1 {
+			t.Errorf("(%s) later: fix %q count %d later %v, err %v", letter, got.Fix, got.FixCount, got.Later, err)
+		}
+		got, err = Triage(oneSection(letter, " Section", evidence+"\n\n"+owner))
+		if err != nil || got.Fix != "" || got.FixCount != 0 || len(got.Owner) != 1 {
+			t.Errorf("(%s) owner: fix %q count %d owner %v, err %v", letter, got.Fix, got.FixCount, got.Owner, err)
+		}
+		got, err = Triage(oneSection(letter, " Section", "- [later] Add a flag\n\n"+evidence))
+		if err != nil || got.Fix != "" || got.FixCount != 0 || len(got.Later) != 1 {
+			t.Errorf("(%s) paragraph after later: fix %q count %d later %v, err %v", letter, got.Fix, got.FixCount, got.Later, err)
+		}
+	}
+}
+
 func TestTriageNothingThenTaggedFindingKeepsTheFinding(t *testing.T) {
 	for _, letter := range []string{"A", "B", "D"} {
 		got, err := Triage(oneSection(letter, " Section", "nothing\n\n"+evidence+"\n\n"+fixFinding))
@@ -788,9 +824,9 @@ func TestTriageUntaggedFindingIsStillFix(t *testing.T) {
 
 func TestTriageNothingAsFirstWordOfASentenceIsAFinding(t *testing.T) {
 	for _, letter := range []string{"A", "B", "D"} {
-		for _, body := range []string{"Nothing checks the error path.", "Nothing checks the error path.\n\n" + evidence} {
+		for _, body := range []string{"Nothing checks the error path.", "Nothing checks the error path.\n\n" + evidence, "nothing blocks a wrong size here", "nothing.go:12 drops the error."} {
 			got, err := Triage(oneSection(letter, " Section", body))
-			if err != nil || !strings.Contains(got.Fix, "Nothing checks the error path.") {
+			if err != nil || !strings.Contains(got.Fix, body) {
 				t.Errorf("(%s) %q: fix %q, err %v", letter, body, got.Fix, err)
 			}
 		}
