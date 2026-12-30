@@ -5374,7 +5374,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `launch.cloud-hook-scope` and `launch.cloud-hook-passthrough`): it denies
   outside paths, a recursive rm, and a removal or move (`rm`, or `git` with
   `mv`) whose paths it cannot check, such as one with a variable, a
-  substitution, a tilde or brace form, bad quoting or a second command. It
+  substitution, a tilde or brace form, bad quoting or a second command. The hook, for `claude-local` roles and cloud `claude` write roles, also denies a Grep with no path or with the worktree root as its path, unless its glob is `!**/{.slicer,decisions}/**` (adj 1470, which narrows adj 497) (`internal/agent/claude/pretool.go`, `evaluate`). It
   has no Read cap and no read-only grant for own files and never asks the
   owner. Every other call is deferred: the hook prints no permission
   decision, ork counts no denial, and the CLI's own allowlist and deny rules
@@ -5406,7 +5406,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.
   The registry keeps the `Bash(go -C * ...)` templates until launch.
-  Broader Python forms such as `Bash(python3 *)` are left to `--allow`. An implementer or part also gets the exact `python3` command of each Check line whose script the run's base commit holds, for that run only; a script the slice creates gets none, and the implementer may edit a granted script before it runs it (S1119, adj 1246). (S1417, adj 1010, decided
+  Broader Python forms such as `Bash(python3 *)` are left to `--allow`. An implementer or part also gets the exact `python3` command of each Check line whose script the run's base commit holds, for that run only; a script the slice creates gets none, and the implementer may edit a granted script before it runs it (S1119, adj 1246). An implementer or part of a slice whose Files section lists a `go.mod` path also gets the four exact entries `Bash(go mod download)`, `Bash(go mod tidy)`, `Bash(go -C W mod download)` and `Bash(go -C W mod tidy)`, with W the worktree, for that run (`internal/engine/gomodgrant.go`, `withGoMod`; adj 1468). (S1417, adj 1010, decided
   `temp-home`:) An implementer or part round of a go-preset project also gets
   `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
   the worktree and T the role's process TMPDIR, so it can run the project CLI

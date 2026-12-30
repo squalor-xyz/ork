@@ -322,13 +322,13 @@ Three more fields take repeatable flags (*proposed*, S174):
 
 The presets include git ls-files, git mv, git rm (plain and `git -C` forms)
 and non-recursive rm (adj 478), and `git -C` grep, pinned to the worktree
-(S779, adj 793). Existing stored lists keep their patterns. An implementer or part also runs the exact `python3` command of each Check line whose script the run's base commit holds, for that run only (S1119, adj 1246).
+(S779, adj 793). Existing stored lists keep their patterns. An implementer or part also runs the exact `python3` command of each Check line whose script the run's base commit holds, for that run only (S1119, adj 1246). An implementer or part of a slice whose Files section lists a `go.mod` path also gets the four exact `go mod download` and `go mod tidy` entries, plain and pinned to the worktree with `go -C`, for that run (adj 1468).
 Run `ork projects set NAME --preset go|python` again to replace the list
 with the current preset, or add an entry with
 `--allow implementer=PATTERN` (adj 190). The approval hook checks paths and
 recursive rm flags for claude-local roles and for cloud Claude write roles
 (`launch.cloud-remove-paths`). For cloud it denies paths outside the
-worktree, a recursive rm and a removal it cannot check, and leaves every
+worktree, a recursive rm and a removal it cannot check, and, for both kinds of role, a Grep with no path or with the worktree root as its path unless its glob is `!**/{.slicer,decisions}/**` (adj 1470), and leaves every
 other call to the CLI's own allowlist: it asks no owner questions and applies
 no Read cap (`launch.cloud-hook-scope`, `launch.cloud-hook-passthrough`).
 Cloud Claude also receives conservative

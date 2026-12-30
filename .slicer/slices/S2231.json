@@ -1,0 +1,39 @@
+{
+  "id": "S2231",
+  "title": "Do not refuse a launch over an example path such as ../x in a test table",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Autopilot skips S1511 on every pass with \"cites paths that do not exist: /home/jon/code/squalor-xyz/x\". The slice only lists `../x` in a test table, as an example of a path the command must refuse. `citedPaths` in `internal/engine/citedpaths.go` resolves any backticked word that starts with `../` against the project root and reports it missing. Adj 1148 skips such a path only when it is inside double quotes, and S1904 skips only rooted words. Wanted: an example path like this does not stop a launch, while a real missing sibling-repo citation still does."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

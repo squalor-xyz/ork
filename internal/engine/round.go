@@ -911,6 +911,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("python3 grants", err)
 	}
+	perm = withGoMod(perm, r.role, rec.Worktree, string(rootJSON))
 	if r.role == RoleUI {
 		// A rerun starts with no renders: an earlier attempt's files are not
 		// this attempt's views (S121, *proposed*).
@@ -1177,7 +1178,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if err != nil {
 			return fail("implementer python3 grants", err)
 		}
-		in.Allow = implementerGrants.Allow
+		in.Allow = withGoMod(implementerGrants, RoleImplementer, rec.Worktree, string(rootJSON)).Allow
 	}
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)

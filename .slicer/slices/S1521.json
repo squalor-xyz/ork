@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-182753-753617bb, project slicer-go, item S65:\n\nadd a mutation helper that applies one replacement, runs one test and restores the file byte for byte\n\nEvidence: 47 hand mutations in S65; two revert edits failed on ambiguous matches and one revert left a file gofmt-dirty"
+      "body": "The implementer on slicer-go S65 (run ork-20261207-182753-753617bb) reported this as tool feedback: add a mutation helper that applies one replacement, runs one test and restores the file byte for byte. In S65 there were 47 hand mutations. Two revert edits failed on ambiguous matches, and one revert left a file gofmt-dirty.\n\nS1511 is specced to meet this need, and its Why names S1521. It adds `ork mutate PATH:N-M [--new TEXT] -run NAME PKG`, a separate command (adj 1077) that takes the edit as a line range (adj 1472). A line range removes the ambiguous match, and restoring the original bytes removes the gofmt-dirty revert. So S1521 builds nothing of its own and is retired as a duplicate of S1511 adj 1497.\n\nOne limit carries over from S1511: the go preset and built-in default allow the command, but saved implementer lists are not rewritten (adj 1472)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None. This slice changes no code, test or document file adj 1497. The helper's files are listed in S1511."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no file in the tree adj 1497.\n2. Retire S1521 through slicer with the reason \"duplicate of S1511\" adj 1497. This is a tracking step for whoever owns the slice's tracking, not a code change.\n3. Leave S1511 as it is."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1521 is retired as a duplicate of S1511, S1511 stays open or landed with its spec, and no code, test or document file changes because of S1521.\n\n- `slicer show S1521 --root DIR` shows the slice as retired, with the reason duplicate of S1511 adj 1497\n- `slicer show S1511 --root DIR` shows the slice is not retired\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

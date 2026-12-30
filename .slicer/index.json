@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2230,
+  "next_id": 2233,
   "preamble": "",
   "passes": [
     {
@@ -73267,7 +73267,7 @@
       "id": "S1490",
       "title": "allow go mod download and go mod tidy in the profile for slices that add dependencies",
       "short_title": "allow go mod download and go mod tidy in the profile for slices that add dependencies",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -73277,6 +73277,20 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T13:23:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7b01ea48-b724-4d33-b1a8-f97f4607f2c6",
+          "kind": "",
+          "text": "**2026-12-30** — reviewer/gate briefs now derive go.mod grants from implementerGrants, preserving the implementer's read-only flag, so a read-only implementer no longer shows `go mod tidy` as implementer-runnable.",
+          "created_at": "2026-12-30T19:08:39Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -73303,7 +73317,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74004,7 +74018,7 @@
       "id": "S1507",
       "title": "grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions",
       "short_title": "grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74014,6 +74028,20 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T13:29:45Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f8c8493d-1193-4a5b-8d59-ded1b14d0c34",
+          "kind": "",
+          "text": "**2026-12-30** — The approval hook now denies unscoped Grep calls (no path, `.`, or worktree root) without the `!**/{.slicer,decisions}/**` glob, under both local and PathsOnly policies.",
+          "created_at": "2026-12-30T19:44:33Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74040,7 +74068,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74504,10 +74532,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b4ef1394-a498-44c7-8076-09cd82fb2635",
+          "kind": "",
+          "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-30T19:16:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74521,7 +74564,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -74572,13 +74615,42 @@
       "id": "S1520",
       "title": "Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines",
       "short_title": "Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "07223a86-1782-4f4d-8865-8d1154d2996e",
+          "kind": "",
+          "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-30T19:18:18Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b6caa101-a761-452d-83c5-bf636a28ac69",
+          "kind": "",
+          "text": "**2026-12-30** — Added left trim markers to the five named template actions; static, refreshing, and live relay report pages now have no blank lines and retain Progress/target sections.",
+          "created_at": "2026-12-30T20:25:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74592,8 +74664,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -74603,10 +74675,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "78296e0b-20f5-4309-a244-d211e3465b49",
+          "kind": "",
+          "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-30T20:19:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74620,7 +74707,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -102330,6 +102417,107 @@
         "urgency": 1,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S2230",
+      "title": "Do not count evidence after \"nothing.\" or beside a [later] finding as a fix finding",
+      "short_title": "Do not count evidence after \"nothing.\" or beside a [later] finding as a fix finding",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d471b69a-de22-4570-8b91-642459fb89a2",
+          "kind": "",
+          "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-30T20:18:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2223",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2231",
+      "title": "Do not refuse a launch over an example path such as ../x in a test table",
+      "short_title": "Do not refuse a launch over an example path such as ../x in a test table",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1511",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2232",
+      "title": "Ask spec drafts for concrete input and output examples in Failing tests",
+      "short_title": "Ask spec drafts for concrete input and output examples in Failing tests",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S2231"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],

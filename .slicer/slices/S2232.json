@@ -1,0 +1,39 @@
+{
+  "id": "S2232",
+  "title": "Ask spec drafts for concrete input and output examples in Failing tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Local implementers get more right first time when the spec shows concrete cases. On 2026-12-30 a test in the ainal repo ran Glimmer 1.5 on ten realistic Python tasks (reference programs of 150 to 248 lines), five samples each. Adding each task's three visible cases, input and expected output, to the prompt raised first-try success from 34 to 41 of 50, against a pass mark of 40 set beforehand. Mean output tokens per run fell from 4644 to 3433. The count on generated inputs that were never in a prompt was also 41.\n\nThe spec draft prompt (`internal/roles/prompts/spec-draft.md`) asks that each failing test has a name and says what it asserts. It does not ask for a concrete input and its expected output. Wanted: when a slice changes behaviour that has an input and an output, Failing tests gives a few concrete cases with both, including the edge case most likely to be misread. A slice with no such behaviour needs none. The examples must agree with the slice's rules and must not trip the Check lint or the cited-path check (S2231).\n\nLimits of the evidence: one run per arm, 50 samples each; 5 of the 7 gained came from two tasks; one task stayed at 0 of 5; the tasks were small stand-alone programs, not repository slices. After landing, compare local fix rounds per slice before and after, from ork's own records. Source: the learnings document in the ainal repo."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
