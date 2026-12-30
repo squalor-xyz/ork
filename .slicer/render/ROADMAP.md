@@ -259,7 +259,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
 | 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note | S | 1 |  | discovered from S1503 | — |
 | 207 | [S1524](slices/S1524.md) | make the Held text check match a held marker rather than the ordinary verb | S | 2 |  | discovered from S1503 | — |
-| 208 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. |  | - |  |  | — |
+| 208 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. | S | 1 |  |  | — |
 | 209 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1500 | retired |
 | 210 | [S1529](slices/S1529.md) | allow `-count=1` on the parity command form, or have the harness defeat the Go test cache |  | - |  |  | — |
 | 211 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
