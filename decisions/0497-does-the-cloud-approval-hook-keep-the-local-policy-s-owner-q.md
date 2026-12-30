@@ -29,6 +29,12 @@
   },
   "decision": "paths",
   "rationale": "Owner chose 'Paths only on cloud (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-19.",
+  "narrowed_by": [
+    {
+      "id": 1470,
+      "scope": "the cloud hook also denies an unscoped Grep in cloud claude write roles; everything else on cloud stays paths only"
+    }
+  ],
   "refs": [
     "S345"
   ],
@@ -40,6 +46,11 @@
     {
       "date": "2026-11-19",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1470: the cloud hook also denies an unscoped Grep in cloud claude write roles; everything else on cloud stays paths only"
     }
   ]
 }

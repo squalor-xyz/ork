@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-080757-0ce30c76, project slicer-go, item S37:\n\nallow go mod download and go mod tidy in the profile for slices that add dependencies\n\nEvidence: the owner answer asked for go mod download, which was denied"
+      "body": "A slice that adds a Go dependency needs `go mod download` and `go mod tidy`, and the implementer's allowlist holds neither. In ork run ork-20261207-080757-0ce30c76 (project slicer-go, item S37), the owner's answer asked for `go mod download` and the call was denied.\n\nThe owner decided (`launch.implementer-go-mod`, adj 1468, files-go-mod) that only a slice whose Files section lists a `go.mod` path gets the commands. ork adds four exact entries at launch for the implementer and parts. Other slices get nothing more."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/gomodgrant.go` (new)\n- `internal/engine/gomodgrant_test.go` (new)\n- `internal/engine/round.go`\n- `docs/design.md`\n- `docs/guide.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both tests are in `internal/engine/gomodgrant_test.go`.\n\n- TestGoModGrantNeedsGoModInFiles: a table over the new `withGoMod`, with worktree W.\n  - A Files section that lists `go.mod` adds exactly these four entries for the implementer and for a part: `Bash(go mod download)`, `Bash(go mod tidy)`, `Bash(go -C W mod download)` and `Bash(go -C W mod tidy)`.\n  - A Files line for `sub/go.mod` marked (new), and one with a line anchor on `go.mod`, add the same four.\n  - No entry is added for a Files section that lists only `go.sum` and Go files, for a slice with no Files section, or for a slice that names `go.mod` only in Implement.\n  - The reviewer, the gate and a read-only implementer come back unchanged.\n  - A worktree path that holds a space gets the two plain entries and no `-C` entry.\n  - An entry already in the list is not added twice.\n  - The list passed in is not changed.\n- TestGoModRoundGrantsImplementerFromMainSlice: a round test with `pathsHarness`, run for two cases.\n  - The main checkout's slice lists `go.mod` in Files and its Check holds `go mod tidy`. The implementer request's allowlist holds the four entries, the reviewer brief lists `go mod tidy` under \"Implementer-runnable Check commands\", and the run's grants stay empty.\n  - Only the worktree's slice lists `go.mod`. The implementer request's allowlist holds none of the four."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/gomodgrant.go` (new, with the SPDX line), add `withGoMod(perm Permission, role, worktree, rootJSON string) Permission`.\n   - Return `perm` unchanged when it is read-only, or when the role is neither `RoleImplementer` nor `RolePart`.\n   - Read the Files body with `sliceChecklistSections(rootJSON)[\"Files\"]` and its paths with `checkFilesPaths`. Return `perm` unchanged unless some path has the base name `go.mod`.\n   - Build the entries with `PinGitC` from `Bash(go mod download)`, `Bash(go mod tidy)`, `Bash(go -C * mod download)` and `Bash(go -C * mod tidy)`, so the `-C` forms name the worktree (adj 1468).\n   - Append the missing ones to a clone of `perm.Allow`.\n   - The only condition is the Files path (adj 1468), so do not test for a preset.\n   - `rootJSON` is the main checkout's slice, as for `checkPythonGrants`, so an edit to the worktree's slice cannot widen the grant. Nothing is stored in the registry or in the run's grants.\n2. In `internal/engine/round.go`, in `runRound`, call `withGoMod` for `r.role` next to the `checkPythonGrants` call, after `rootJSON` is read and before `BriefInput.Allow` is set from `perm.Allow`.\n3. In the same function, in the block for the reviewer and the gate, apply `withGoMod` with `RoleImplementer` to `in.Allow`, so their briefs list what the implementer has. Their own allowlists do not change.\n4. In `docs/design.md`, extend the paragraph that describes the implementer presets and the `python3` Check grant. Say that an implementer or part of a slice whose Files section lists a `go.mod` path also gets the four exact entries for that run (adj 1468), and cite (`internal/engine/gomodgrant.go`, `withGoMod`).\n5. In `docs/guide.md`, extend the paragraph that begins \"The presets include git ls-files\" with the same fact.\n6. Run `slicer changelog add S1490 --text 'An implementer or part may run go mod download and go mod tidy when the slice lists a go.mod path in Files (adj 1468).'`\n\nEdited symbols: `runRound`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: an implementer of a slice that lists a go.mod path in Files can download and tidy modules without a denial, and an implementer of any other slice has the same allowlist as before.\n\n- `go -C DIR test -run TestGoModGrantNeedsGoModInFiles ./internal/engine`\n- `go -C DIR test -run TestGoModRoundGrantsImplementerFromMainSlice ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on Grep in ork run ork-20261207-122142-ab243104, project slicer-go, item S36:\n\ndeny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions\n\nEvidence: a glob-only search printed generated renders"
+      "body": "A role's Grep that names no path searches the whole worktree, including the tracking files under `.slicer/` and the records under `decisions/`. The implementer of slicer-go S36 (ork run ork-20261207-122142-ab243104) reported that a glob-only search printed generated renders. The brief already tells read-only Claude roles how to leave those folders out (`grepScopeLine` in `internal/engine/brief.go`), but nothing enforces it.\n\nThe owner decided in adj 1470 (`autopilot.s1507-draft`) that the approval hook denies an unscoped Grep and that the reason tells the role how to scope it. The guard covers every hooked role: `claude-local` roles and cloud `claude` write roles. This widens the paths-only cloud hook of adj 497 by this one rule."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go`\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md`\n- `docs/guide.md`\n- `docs/state.md`\n- `landed-changed/S1507.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All are in `internal/agent/claude/pretool_test.go`.\n\n- TestApprovalDeniesUnscopedGrep: a table of Grep calls, each evaluated by a policy whose allowlist holds Grep, once with `ApprovalPolicy.PathsOnly` false and once true.\n  - These are denied under both policies, and the reason names a path and the glob `!**/{.slicer,decisions}/**`:\n    - no path and no glob;\n    - no path and the glob `*.md`;\n    - the path `.`;\n    - the absolute worktree path;\n    - no path and a `type` filter only.\n  - These are allowed by the local policy and deferred by the paths-only policy:\n    - the path `internal`;\n    - no path with the glob `!**/{.slicer,decisions}/**`;\n    - the path `.` with that same glob."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool.go`, add a `Glob` field (JSON name `glob`) to the input struct in `ApprovalPolicy.evaluate`.\n2. In the same function, after the outside-path and cwd checks and before the allowlist match, deny a call when all of these hold (adj 1470):\n   - the tool is `Grep`;\n   - `path` is empty, or resolves to the worktree root (join a relative path to `ApprovalPolicy.Worktree` and compare both sides with `resolveAncestor`);\n   - `glob` is not exactly `!**/{.slicer,decisions}/**`.\n3. Apply the rule whether or not `ApprovalPolicy.PathsOnly` is set. `ApprovalPolicy.Evaluate` already passes a deny through for the paths-only policy, so cloud write roles get it with no change to the daemon or the command line.\n4. Use this denial reason: \"this Grep searches the whole worktree, including .slicer/ and decisions/; give it a path inside the code you are searching, or set glob to !**/{.slicer,decisions}/** (Grep takes one glob)\".\n5. Update the comment on `ApprovalPolicy.PathsOnly` to list the unscoped Grep among the calls the cloud hook denies, citing adj 1470.\n6. Update the three documents that describe the hook. In each, change existing lines and do not insert a bare line into a paragraph.\n   - In `docs/design.md`, extend the paragraph that says \"For cloud the policy is paths only\". Say that the hook, for `claude-local` roles and cloud `claude` write roles, also denies a Grep with no path or with the worktree root as its path, unless its glob is the exclusion above (adj 1470, which narrows adj 497). Cite the code as (`internal/agent/claude/pretool.go`, `ApprovalPolicy.evaluate`).\n   - In `docs/guide.md`, in the paragraph that says \"For cloud it denies paths outside the worktree\", add the same denial for both kinds of role (adj 1470).\n   - In `docs/state.md`, in the passage that says \"A cloud role's check denies outside paths\", add the same denial (adj 1470).\n7. Run `slicer changelog add S1507 --text 'The approval hook denies a Grep over the whole worktree that does not leave out the tracking and decision folders, for claude-local roles and cloud claude write roles.'`\n\nLeave `grepScopeLine` and the brief as they are. No existing test row should change: the Grep calls that the current tests send to `ApprovalPolicy.Evaluate` name a path other than the worktree root.\n\nEdited symbols: `evaluate`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a hooked role's Grep over the whole worktree that does not leave out the tracking and decision folders is denied with a reason that says how to scope it, and a scoped Grep behaves as before.\n\n- `go -C DIR test -run TestApprovalDeniesUnscopedGrep ./internal/agent/claude` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

@@ -361,7 +361,7 @@ func refsBriefRole(role string) bool {
 
 const goTestRunForms = "Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
 
-const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
+const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied." + " " + goTestRunForms
 
 // tempCLIRunException is the one env prefix a brief excepts from deniedCommandForms,
 // for the go run smoke-test form the brief names under Your files (S1325, adj 1357).

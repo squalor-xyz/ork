@@ -5073,7 +5073,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   roles to use literal absolute paths with `git -C` and `go -C`. The line also
   says that an unquoted trailing `$` in a `go test -run` pattern is denied
   before the command runs, that claude-local also holds a double-quoted one for
-  approval, and that a single-quoted one is not refused. It gives `-run NAME`
+  approval, and that a single-quoted one is not refused. It also tells the role
+  to put search text that holds a backtick in single quotes, because inside
+  double quotes a backtick is command substitution and the command is denied.
+  It gives `-run NAME`
   with the full test name and no anchor, noting that this also runs tests whose
   names start with NAME (S610, from tool feedback). The line also says a
   `-run` pattern must not join test names with an unquoted `|`, because that

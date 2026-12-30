@@ -28,6 +28,12 @@
   "supersedes": [
     1084
   ],
+  "narrowed_by": [
+    {
+      "id": 1475,
+      "scope": "for size S the carve is optional, to reduce complexity; size M is always carved; size L only in the experiment"
+    }
+  ],
   "refs": [
     "S1532",
     "S1544"
@@ -45,6 +51,11 @@
       "date": "2026-12-13",
       "event": "supersede",
       "note": "supersedes 1084"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1475: for size S the carve is optional, to reduce complexity; size M is always carved; size L only in the experiment"
     }
   ]
 }
