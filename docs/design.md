@@ -6677,7 +6677,12 @@ owner dropped; `ID in PROJECT is already filed` for a key already published; or
 `already asked as adj #N in PROJECT` when adj holds the key. The last two stage
 nothing. PROJECT is where the entry went: the tool's registered project, ork for
 a role harness tool (adj 1016), else the one named. The owner then works the
-inbox: `ork feedback inbox` lists the entries; `ork feedback accept KEY` publishes
+inbox: `ork feedback inbox` lists the entries, each showing how many different
+runs reported it; a run is a different ork run id, or a spec check of a
+different set of items in a project, while a feedback log entry, or a
+hand-filed report without `--run`, adds none. Accept an entry once two runs
+have reported it, though an entry with fewer runs may still be accepted;
+`ork feedback accept KEY` publishes
 one and prints `filed ID in PROJECT`, `noted on ID in PROJECT` for a repeat of an
 open slice, or `ID in PROJECT is already filed`, then any `possible duplicate of
 ID, ...` and `possibly covered by done ID, ID` line (S765); `ork feedback merge

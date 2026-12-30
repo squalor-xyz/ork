@@ -85,7 +85,7 @@ One entry format is shared by ork, slicer and adj.
 
 - ork ai feedback: print it (fields, kinds, key rule, report line).
 - ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME [--item ID] [--run RUN]: stage an entry from outside a run in the feedback inbox, with a role's key and routing; nothing is published until accepted.
-- ork feedback inbox: list the staged entries. ork feedback accept KEY: publish one after the owner answers y. ork feedback merge KEY INTO; ork feedback drop KEY.
+- ork feedback inbox: list the staged entries, each showing its run count. Accept an entry that shows 2 or more runs; an entry with fewer stays in the inbox, though the owner may still accept it. ork feedback accept KEY: publish one after the owner answers y. ork feedback merge KEY INTO; ork feedback drop KEY.
 - ork feedback consolidate P [--apply KEEPER]: group likely duplicates; --apply retires one group into its keeper.
 
 ## Watch without polling

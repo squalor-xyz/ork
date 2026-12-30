@@ -166,13 +166,13 @@ func TestFeedbackInboxListsStagedEntries(t *testing.T) {
 		if method != "feedback.inbox" {
 			t.Fatalf("method %s", method)
 		}
-		return json.Unmarshal([]byte(`{"entries":[{"key":"tool-feedback-slicer-26996c1a","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","title":"Print the id","sources":2,"error":"boom"}]}`), result)
+		return json.Unmarshal([]byte(`{"entries":[{"key":"tool-feedback-slicer-26996c1a","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","title":"Print the id","sources":2,"runs":1,"error":"boom"}]}`), result)
 	}}
 	var out, errout bytes.Buffer
 	if code := a.Run(context.Background(), []string{"feedback", "inbox"}, &out, &errout); code != 0 {
 		t.Fatalf("code=%d err=%s", code, &errout)
 	}
-	if want := "tool-feedback-slicer-26996c1a  slicer  friction  slicer  reports 2  Print the id\n  not published: boom\n"; out.String() != want {
+	if want := "tool-feedback-slicer-26996c1a  slicer  friction  slicer  reports 2  runs 1  Print the id\n  not published: boom\n"; out.String() != want {
 		t.Fatalf("output %q, want %q", out.String(), want)
 	}
 	empty := App{Call: func(_ context.Context, _ string, _ any, result any) error {
@@ -188,9 +188,9 @@ func TestFeedbackInboxListsStagedEntries(t *testing.T) {
 // unless the owner answers yes.
 func TestFeedbackAcceptNeedsATerminalAndAYes(t *testing.T) {
 	const key = "tool-feedback-slicer-26996c1a"
-	inbox := `{"entries":[{"key":"` + key + `","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1}]}`
+	inbox := `{"entries":[{"key":"` + key + `","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1,"runs":1}]}`
 	// The entry and the question go to stderr, so the owner sees what is published.
-	const entry = key + "  slicer  friction  slicer  reports 1  Print the id\n"
+	const entry = key + "  slicer  friction  slicer  reports 1  runs 1  Print the id\n"
 	for _, tc := range []struct {
 		name     string
 		terminal bool

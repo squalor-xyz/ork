@@ -160,6 +160,34 @@ func TestInboxMergeKeepsSourcesAndAliases(t *testing.T) {
 	}
 }
 
+func TestInboxEntryRunsCountsDistinctRuns(t *testing.T) {
+	spec := func(project string, items ...string) Source {
+		return Source{Project: project, SpecItems: items}
+	}
+	for _, tc := range []struct {
+		name    string
+		sources []Source
+		want    int
+	}{
+		{"no sources", nil, 0},
+		{"same run different role", []Source{{Run: "r1", Role: "a"}, {Run: "r1", Role: "b", Evidence: "x"}}, 1},
+		{"two runs", []Source{{Run: "r1"}, {Run: "r2"}}, 2},
+		{"comma joined plus overlap", []Source{{Run: "r1, r2"}, {Run: "r2"}}, 2},
+		{"spec check same items reordered", []Source{spec("ork", "S1", "S2"), spec("ork", "S2", "S1")}, 1},
+		{"spec checks different sets", []Source{spec("ork", "S1"), spec("ork", "S2")}, 2},
+		{"same set two projects", []Source{spec("ork", "S1"), spec("slicer", "S1")}, 2},
+		{"run plus spec check", []Source{{Run: "r1"}, spec("ork", "S1")}, 2},
+		{"log and hand filed no run", []Source{{Log: "x"}, {By: "Jon"}}, 0},
+		{"hand filed with run", []Source{{By: "Jon", Run: "r1"}}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := (Entry{Sources: tc.sources}).Runs(); got != tc.want {
+				t.Errorf("Runs() = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestInboxRefusesAnUnreadableFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, fileName)

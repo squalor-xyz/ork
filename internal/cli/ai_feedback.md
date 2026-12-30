@@ -53,7 +53,10 @@ value but evidence. Put no secret in evidence. The line is advisory.
   nothing. ork feedback needs --by NAME, the source, and takes no default.
 - The owner triages the inbox: ork feedback accept KEY publishes an entry to its
   registered project as one commit and one push, after a y answer; ork feedback
-  merge KEY INTO and ork feedback drop KEY change only the inbox.
+  merge KEY INTO and ork feedback drop KEY change only the inbox. Accept an
+  entry that shows 2 or more runs; an entry with fewer stays in the inbox, though
+  the owner may still accept it. A run is a different ork run id, or a spec
+  check of a different set of items in a project.
 - An entry whose key adj already holds is not staged; its result names the adj
   record.
 - slicer (slicer s493) and adj (adjudicate S57): not built yet; each will take

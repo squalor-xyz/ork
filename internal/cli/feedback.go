@@ -131,9 +131,10 @@ func (a *App) feedbackInbox(ctx context.Context, o *output, args []string) int {
 }
 
 // writeInboxEntry prints one staged entry to w: its key, project, kind, tool,
-// report count and proposal, then its publish error when it has one (S2098).
+// report count, run count and proposal, then its publish error when it has one
+// (S2098).
 func writeInboxEntry(w io.Writer, e daemon.FeedbackInboxEntry) {
-	fmt.Fprintf(w, "%s  %s  %s  %s  reports %d  %s\n", e.Key, e.Project, e.Kind, e.Tool, e.Sources, e.Proposal)
+	fmt.Fprintf(w, "%s  %s  %s  %s  reports %d  runs %d  %s\n", e.Key, e.Project, e.Kind, e.Tool, e.Sources, e.Runs, e.Proposal)
 	if e.Error != "" {
 		fmt.Fprintf(w, "  not published: %s\n", e.Error)
 	}

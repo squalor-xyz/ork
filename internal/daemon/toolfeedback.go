@@ -114,7 +114,8 @@ func (d *Daemon) fileDecidedToolFeedback(ctx context.Context, p registry.Project
 // feedbackFile stages one tool feedback entry from outside a run (S723, S2098,
 // *proposed*; adj 768, 771). It writes no repository and asks adj nothing: the
 // owner accepts the entry from the inbox with feedback.accept. Item is the
-// entry's item, and Run only names an ork run in the entry's evidence.
+// entry's item, and Run names an ork run in the entry's evidence and also
+// counts toward the entry's runs.
 func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*FeedbackFileResult, error) {
 	f := runrec.ToolFeedback{Role: p.By, Tool: p.Tool, Kind: p.Kind, Proposal: p.Proposal, Evidence: p.Evidence}
 	if strings.TrimSpace(p.By) == "" {
@@ -161,7 +162,7 @@ func (d *Daemon) feedbackInbox() (*FeedbackInboxResult, error) {
 	}
 	out := &FeedbackInboxResult{Entries: make([]FeedbackInboxEntry, 0, len(list))}
 	for _, e := range list {
-		out.Entries = append(out.Entries, FeedbackInboxEntry{Key: e.Key, Tool: e.Tool, Kind: e.Kind, Proposal: e.Proposal, Project: e.Project, Title: e.Title, Sources: len(e.Sources), Error: e.Error})
+		out.Entries = append(out.Entries, FeedbackInboxEntry{Key: e.Key, Tool: e.Tool, Kind: e.Kind, Proposal: e.Proposal, Project: e.Project, Title: e.Title, Sources: len(e.Sources), Runs: e.Runs(), Error: e.Error})
 	}
 	return out, nil
 }

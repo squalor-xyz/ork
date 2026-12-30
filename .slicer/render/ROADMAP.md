@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2229 items · — 409 · done 1237 · retired 583
+2229 items · — 408 · done 1238 · retired 583
 
 ## v1.6
 
@@ -710,7 +710,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 656 | [S2225](slices/S2225.md) | Run the model gate after a clean first round when the reviewer was not Claude | S | 1 |  |  | done |
 | 657 | [S2226](slices/S2226.md) | Keep haiku roles under 100,000 prompt tokens, where the token price rises five times | S | 1 |  |  | done |
 | 658 | [S2227](slices/S2227.md) | Apply an answer that takes the recommended option in code, with no new spec draft | M | 2 |  |  | done |
-| 659 | [S2228](slices/S2228.md) | File tool feedback as a slice only when it repeats | S | 1 |  |  | — |
+| 659 | [S2228](slices/S2228.md) | File tool feedback as a slice only when it repeats | S | 1 |  |  | done |
 | 660 | [S2229](slices/S2229.md) | Give spec drafting and carving their own matrix row, apart from the spec check | S | 1 |  |  | — |
 
 ---

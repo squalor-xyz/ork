@@ -2209,7 +2209,12 @@ who reports it and has no default. `--item ID` is the item it came up on and
 `already asked as adj #N in PROJECT`; nothing is staged for those.
 
 *Proposed (S2098):* the owner works the inbox from the command line:
-`ork feedback inbox` lists the staged entries; `ork feedback accept KEY` asks
+`ork feedback inbox` lists the staged entries, each showing how many different
+runs reported it; a run is a different ork run id, or a spec check of a
+different set of items in a project, while a feedback log entry, or a
+hand-filed report without `--run`, adds none. Accept an entry once two runs
+have reported it, though an entry with fewer runs may still be accepted;
+`ork feedback accept KEY` asks
 `publish to PROJECT? [y/N]`, needs a terminal, and on y adds the item to the
 project's main checkout as one commit pushed to its upstream, with the commit
 `Tool feedback: ID TITLE` and no trailer. It prints `filed ID in PROJECT`,

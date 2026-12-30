@@ -931,7 +931,8 @@ type ItemNewResult struct {
 
 // FeedbackFileParams is one tool feedback entry from outside a run: an owner or
 // an orchestrator. By names who reports it (adj 771). Item is the entry's item
-// and Run names an ork run in the filed text only. Proposed wire fields (S723).
+// and Run names an ork run in the filed text and also counts toward the
+// entry's runs. Proposed wire fields (S723).
 type FeedbackFileParams struct {
 	Project  string `json:"project"`
 	Tool     string `json:"tool"`
@@ -969,6 +970,7 @@ type FeedbackInboxEntry struct {
 	Project  string `json:"project"`
 	Title    string `json:"title"`
 	Sources  int    `json:"sources"`
+	Runs     int    `json:"runs"` // number of different runs that reported the entry
 	Error    string `json:"error,omitempty"`
 }
 

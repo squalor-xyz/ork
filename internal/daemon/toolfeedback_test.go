@@ -300,6 +300,25 @@ func TestFeedbackFileRefusals(t *testing.T) {
 	}
 }
 
+func TestFeedbackInboxCountsRuns(t *testing.T) {
+	r := newFeedbackRig(t)
+	for _, run := range []string{"r1", "r2", ""} {
+		p := fbParams("some-cli", "friction")
+		p.Run = run
+		if _, err := r.file(t, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v, err := r.call(t, MethodFeedbackInbox, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := v.(*FeedbackInboxResult).Entries
+	if len(got) != 1 || got[0].Sources != 3 || got[0].Runs != 2 {
+		t.Fatalf("inbox %+v, want one entry with 3 sources and 2 runs", got)
+	}
+}
+
 // Merge, drop and inbox are the owner's triage of staged entries (S2098, *proposed*).
 // A merged entry keeps its sources under the one it moved into, and a dropped entry
 // stays dropped when it is staged again.

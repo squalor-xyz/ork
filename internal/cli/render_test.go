@@ -624,7 +624,7 @@ func renderFeedback(t *testing.T) string {
 	}
 	// S2098: the inbox lists the staged entry; the owner accepts it at a terminal
 	// with y (the answer is echoed, as a terminal does); a delegate merges and drops.
-	inbox := `{"entries":[{"key":"k","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1}]}`
+	inbox := `{"entries":[{"key":"k","tool":"slicer","kind":"friction","proposal":"Print the id","project":"slicer","sources":1,"runs":1}]}`
 	accepted := fakeReplyApp(map[string]string{
 		daemon.MethodFeedbackInbox:  inbox,
 		daemon.MethodFeedbackAccept: `{"key":"k","project":"slicer","outcome":"filed","id":"S190"}`,
@@ -2466,9 +2466,9 @@ func TestRenderFeedbackFixture(t *testing.T) {
 		"staged k for slicer\n",
 		"S190 in slicer is already filed\n",
 		"already asked as adj #12 in slicer\n",
-		"k  slicer  friction  slicer  reports 1  Print the id\n",
+		"k  slicer  friction  slicer  reports 1  runs 1  Print the id\n",
 		// stdout (the reply) comes before stderr (the entry, the question and the echo) in a render.
-		"filed S190 in slicer\nk  slicer  friction  slicer  reports 1  Print the id\npublish to slicer? [y/N] y\n",
+		"filed S190 in slicer\nk  slicer  friction  slicer  reports 1  runs 1  Print the id\npublish to slicer? [y/N] y\n",
 		"merged k into j\n",
 		"dropped k\n",
 		"keep S41: Print the id\n  retire S42: Print the id twice\n  retire S43: Print it once more\nconfirm with: ork feedback consolidate ork --apply S41\n",

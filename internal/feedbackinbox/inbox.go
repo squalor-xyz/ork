@@ -14,6 +14,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -70,6 +72,30 @@ type Entry struct {
 	PublishedID    string    `json:"published_id,omitempty"`
 	StagedAt       time.Time `json:"staged_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+// Runs returns the number of different runs among e.Sources. A source with a
+// Run counts each comma-separated id; a source with no Run but SpecItems is a
+// spec check identified by Project and the sorted set of items; any other
+// source adds nothing.
+func (e Entry) Runs() int {
+	seen := map[string]bool{}
+	for _, s := range e.Sources {
+		if s.Run != "" {
+			for _, id := range strings.Split(s.Run, ",") {
+				if id = strings.TrimSpace(id); id != "" {
+					seen["run\x00"+id] = true
+				}
+			}
+			continue
+		}
+		if len(s.SpecItems) > 0 {
+			items := append([]string(nil), s.SpecItems...)
+			sort.Strings(items)
+			seen["spec\x00"+s.Project+"\x00"+strings.Join(items, ",")] = true
+		}
+	}
+	return len(seen)
 }
 
 // file is the JSON shape of the inbox file.
