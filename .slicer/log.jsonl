@@ -20975,3 +20975,34 @@
 {"when": "2026-12-29T21:20:16Z", "item": "S2222", "action": "add", "from": "", "to": "open", "note": "Answers given on the command line must be able to name the delegate who gave them"}
 {"when": "2026-12-29T21:20:16Z", "item": "S2222", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-29T21:20:17Z", "item": "S2222", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T13:22:26Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T13:22:26Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T13:22:27Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:22:27Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:22:28Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T13:22:28Z", "item": "S1507", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-30T13:23:56Z", "item": "S1490", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T13:23:56Z", "item": "S1490", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T13:23:57Z", "item": "S1490", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:23:57Z", "item": "S1490", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:23:58Z", "item": "S1490", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T13:23:59Z", "item": "S1490", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-30T13:24:00Z", "item": "S1490", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T13:27:13Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T13:27:14Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T13:27:14Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:27:15Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:27:15Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T13:27:16Z", "item": "S1511", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-30T13:29:42Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T13:29:42Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T13:29:43Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:29:43Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:29:44Z", "item": "S1507", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T13:29:45Z", "item": "S1507", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T13:31:34Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T13:31:34Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:31:35Z", "item": "S1465", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:34:07Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T13:34:07Z", "item": "S1511", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T13:34:08Z", "item": "S1511", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
