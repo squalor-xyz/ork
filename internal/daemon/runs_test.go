@@ -14,6 +14,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -32,23 +33,47 @@ import (
 type roundRunner func(context.Context, engine.Request) (engine.Result, error)
 
 func TestPlanWhoseSpecCheckRowsTakeEveryReviewerRowIsRefused(t *testing.T) {
-	d, _, p := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet"}},{"role":"reviewer","row":{"id":"r16","agent":"Claude Code","model":"opus"}}]}`})
-	p.SpecCheckRows = []string{"r16"}
-	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
-		t.Fatal(err)
-	}
-	_, err := d.planRun(context.Background(), RunParams{Project: "p", Item: "S1"})
-	var wire *ipc.Error
-	if !errors.As(err, &wire) {
-		t.Fatalf("plan error %T: %v, want ipc refusal", err, err)
-	}
-	if wire.Code != CodeRefused {
-		t.Errorf("code %q, want refused", wire.Code)
-	}
-	for _, want := range []string{"spec_check_rows", "r16", "ork projects set p --spec-check-rows"} {
-		if !strings.Contains(wire.Message, want) {
-			t.Errorf("refusal lacks %q: %s", want, wire.Message)
-		}
+	for _, tc := range []struct {
+		name    string
+		setting bool
+		rule    string
+		want    []string
+		notWant []string
+	}{
+		{name: "setting only", setting: true, want: []string{"spec_check_rows", "r16", "ork projects set p --spec-check-rows"}},
+		{name: "draft rule only", rule: "Spec draft row (r16)", want: []string{"Spec draft row", "r16", "slicer relay-roles rule-edit"}, notWant: []string{"spec_check_rows"}},
+		{name: "both", setting: true, rule: "Spec draft row (r16)", want: []string{"spec_check_rows", "Spec draft row", "r16", "ork projects set p --spec-check-rows", "slicer relay-roles rule-edit"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			show := `{"rows":[],"rules":[]}`
+			if tc.rule != "" {
+				show = `{"rows":[],"rules":[{"id":"u1","text":` + strconv.Quote(tc.rule) + `}]}`
+			}
+			d, _, _ := runDaemon(t, nil,
+				clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "show"}, Prefix: true, Stdout: show},
+				clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet"}},{"role":"reviewer","row":{"id":"r16","agent":"Claude Code","model":"opus"}}]}`})
+			if tc.setting {
+				setSpecCheckRows(t, d, "r16")
+			}
+			_, err := d.planRun(context.Background(), RunParams{Project: "p", Item: "S1"})
+			var wire *ipc.Error
+			if !errors.As(err, &wire) {
+				t.Fatalf("plan error %T: %v, want ipc refusal", err, err)
+			}
+			if wire.Code != CodeRefused {
+				t.Errorf("code %q, want refused", wire.Code)
+			}
+			for _, want := range tc.want {
+				if !strings.Contains(wire.Message, want) {
+					t.Errorf("refusal lacks %q: %s", want, wire.Message)
+				}
+			}
+			for _, not := range tc.notWant {
+				if strings.Contains(wire.Message, not) {
+					t.Errorf("refusal unexpectedly contains %q: %s", not, wire.Message)
+				}
+			}
+		})
 	}
 }
 

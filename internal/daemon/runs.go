@@ -893,7 +893,8 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	uiSet := uiPassRowSet(proj, rules)
 	// The spec check row is a reviewer row too (rule u11). It runs only the
 	// spec check, so a run's chains never hold it. The project's
-	// spec_check_rows are spec check rows too (S258).
+	// spec_check_rows are spec check rows too (S258). A Spec draft row
+	// (S2229) is held out the same way, and only its rule can release it.
 	specRows := specCheckRowSet(proj, rules)
 	// A fix-round gate row runs only a gate after a fix round, from its own
 	// chain, so the reviewer and gate chains never hold it (adj 1052, adj 1062).
@@ -968,7 +969,28 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		}
 		if len(chains[role]) == 0 {
 			if len(specSkipped) > 0 {
-				return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("spec_check_rows excludes reviewer rows %s and leaves no reviewer chain; fix: ork projects set %s --spec-check-rows ... (keep a reviewer row for review)", strings.Join(specSkipped, ", "), engine.ShellWord(proj.Name))}
+				var draftSkipped, checkSkipped, bothSkipped []string
+				draftIDs := slicercli.SpecDraftRowIDs(rules)
+				checkIDs := append(append(slices.Clone(specCheckRows(proj, rules)), slicercli.SpecCheckRowIDs(rules)...), slicercli.LocalSpecCheckRowIDs(rules)...)
+				for _, id := range specSkipped {
+					inDraft := slices.Contains(draftIDs, id)
+					inCheck := slices.Contains(checkIDs, id)
+					switch {
+					case inDraft && inCheck:
+						bothSkipped = append(bothSkipped, id)
+					case inDraft:
+						draftSkipped = append(draftSkipped, id)
+					default:
+						checkSkipped = append(checkSkipped, id)
+					}
+				}
+				if len(bothSkipped) > 0 {
+					return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("spec_check_rows and the Spec draft row rule exclude reviewer rows %s and leave no reviewer chain; fix: ork projects set %s --spec-check-rows ... and change the Spec draft row (rNN) rule with slicer relay-roles rule-edit (keep a reviewer row for review)", strings.Join(bothSkipped, ", "), engine.ShellWord(proj.Name))}
+				}
+				if len(draftSkipped) > 0 {
+					return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("the Spec draft row rule excludes reviewer rows %s and leaves no reviewer chain; fix: change the Spec draft row (rNN) rule with slicer relay-roles rule-edit (keep a reviewer row for review)", strings.Join(draftSkipped, ", "))}
+				}
+				return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("spec_check_rows excludes reviewer rows %s and leaves no reviewer chain; fix: ork projects set %s --spec-check-rows ... (keep a reviewer row for review)", strings.Join(checkSkipped, ", "), engine.ShellWord(proj.Name))}
 			}
 			if len(skipped) > 0 {
 				return nil, fmt.Errorf("lineup has no row that can run as %s: %s", sourceRole, strings.Join(skipped, "; "))
@@ -1392,7 +1414,7 @@ func (d *Daemon) localSliverGate(ctx context.Context, p RunParams, proj registry
 	if plan.Note != "" {
 		plan.Note += "; "
 	}
-	plan.Note += fmt.Sprintf("%s is size %s and the implementer is local: the spec check row carves slivers (size S, effort 1) and ork files them under %s with no confirmation, and the plan then lists them as one chain for your approval", p.Item, size, p.Item)
+	plan.Note += fmt.Sprintf("%s is size %s and the implementer is local: the spec check carves slivers (size S, effort 1) and ork files them under %s with no confirmation, and the plan then lists them as one chain for your approval", p.Item, size, p.Item)
 	return nil, nil
 }
 

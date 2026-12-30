@@ -19,10 +19,10 @@ import (
 )
 
 // The carve (S359, *proposed*; adj 337, 338): when a slice above size S is
-// run on a local implementer, the spec check row reads the slice once, read
+// run on a local implementer, the spec draft row reads the slice once, read
 // only, and proposes slivers. ork files each one under the slice with
 // `slicer add --parent` and the run is the chain of those slivers (S62). The
-// role is the spec check's (its row, its read-only permission, its fingerprint)
+// role is the spec check's (its read-only permission, its fingerprint)
 // with the carve prompt (roles.CarvePrompt) as its task; it writes no file but
 // its report.
 
@@ -36,12 +36,12 @@ type CarvedSliver struct {
 	Checks []string
 }
 
-// CarveConfig describes one carve: the slice, the spec check row's chain and a
+// CarveConfig describes one carve: the slice, the spec draft row's chain and a
 // directory that holds the role's temp directory and its report.
 type CarveConfig struct {
 	Project registry.Project
 	Item    string
-	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
+	Lineup  []runrec.LineupEntry // the spec draft row, then its fallbacks
 	Dir     string               // the caller owns it
 	// Findings are the spec check's findings on the item, which the carve brief
 	// names so that the slivers cover them (S2187).
@@ -345,7 +345,7 @@ func FileSlivers(ctx context.Context, d Deps, proj registry.Project, parent stri
 		identity, _ := json.Marshal([]any{proj.Path, parent, i + 1, title, sl.Files})
 		sum := sha256.Sum256(identity)
 		var b strings.Builder
-		fmt.Fprintf(&b, "## %s\n\n### Why\n\nA sliver of %s, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in %s's worktree: `ork run %s --slivers`.\n\n", title, parent, parent, parent)
+		fmt.Fprintf(&b, "## %s\n\n### Why\n\nA sliver of %s, carved by ork so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in %s's worktree: `ork run %s --slivers`.\n\n", title, parent, parent, parent)
 		b.WriteString("### Files\n\n")
 		for _, f := range sl.Files {
 			fmt.Fprintf(&b, "- `%s`\n", f)

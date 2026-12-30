@@ -401,8 +401,14 @@ Notes on the fields:
   With neither, or when none of the rows is a reviewer row with an adapter,
   the spec check is refused with the `no_spec_check_row` code and a message
   that gives the fix command with a real candidate row, the reviewer rows with
-  an adapter, and the warning that a spec check row leaves every run's
-  reviewer and gate chains. The list replaces the previous list; set
+  an adapter, and the chain warning. Spec drafting and carving have no such
+  setting: a `Spec draft row (rNN)` rule names their row (*proposed*, S2229,
+  adj 1484), and with no rule they use the rows above; a named draft row that
+  cannot run is refused with `no_spec_check_row` or `refused` and a message
+  that says "spec draft row"; the `no_spec_check_row` message names the rule
+  to change, with no fallback to a spec check row. The draft and carve rows
+  also stay out of a run's reviewer and gate chains. The `spec_check_rows`
+  list replaces the previous list; set
   it with `ork projects set NAME --spec-check-rows r16,r24`;
   `--spec-check-rows ""` clears it. Each item must be `r` and digits, and a
   row is not listed twice (wire calls and registry load and save refuse

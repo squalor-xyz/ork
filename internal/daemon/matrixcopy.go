@@ -159,20 +159,22 @@ type copyPlan struct {
 
 var rowToken = regexp.MustCompile(`\br\d+\b`)
 
-// ruleNamesCheckRow says whether a rule names a row of the spec check or the UI
-// pass: a "Spec check row (rNN)" or "UI pass row (rNN)", or a Local trial row
-// of either (S304). Such a rule belongs to the project that has it and is never
-// copied.
+// ruleNamesCheckRow says whether a rule names a row ork keeps per project:
+// a "Spec check row (rNN)", "Spec draft row (rNN)" (S2229, adj 1493) or
+// "UI pass row (rNN)", or a Local trial row of either (S304). Such a rule
+// belongs to the project that has it and is never copied.
 func ruleNamesCheckRow(r slicercli.Rule) bool {
 	one := []slicercli.Rule{r}
 	return len(slicercli.SpecCheckRowIDs(one)) > 0 || len(slicercli.UIPassRowIDs(one)) > 0 ||
-		len(slicercli.LocalSpecCheckRowIDs(one)) > 0 || len(slicercli.LocalUIPassRowIDs(one)) > 0
+		len(slicercli.LocalSpecCheckRowIDs(one)) > 0 || len(slicercli.LocalUIPassRowIDs(one)) > 0 ||
+		len(slicercli.SpecDraftRowIDs(one)) > 0
 }
 
 // checkRowSets are the rows of a project's spec check and UI pass, in the order
 // ork reads them: the rows the project's own settings list (spec_check_rows and
-// ui_pass_rows), then the rows its rules name, then its Local trial rows. The UI
-// set leaves out a row that is also a spec check row.
+// ui_pass_rows), then the rows its rules name, then its Local trial rows. The
+// spec set also holds the Spec draft row ids (S2229), so a copy keeps them.
+// The UI set leaves out a row that is also a spec check row.
 func checkRowSets(proj registry.Project, rules []slicercli.Rule) (spec, ui []string) {
 	spec = specCheckRowSet(proj, rules)
 	ui = slices.DeleteFunc(slices.Clone(uiPassRowSet(proj, rules)), func(id string) bool { return slices.Contains(spec, id) })

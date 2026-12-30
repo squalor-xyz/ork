@@ -210,7 +210,7 @@ func TestLocalMatrixUsePrintsTheLauncherName(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
 		t.Run(vendor, func(t *testing.T) {
 			localLaunchers(t)
-			use := matrixUse(slicercli.Row{Role: engine.RoleReviewer, Agent: vendor}, nil, nil, nil)
+			use := matrixUse(slicercli.Row{Role: engine.RoleReviewer, Agent: vendor}, nil, nil, nil, nil)
 			lines := FormatMatrix(&RolesMatrixResult{Rows: []MatrixRow{{ID: "r33", Role: engine.RoleReviewer, Use: use}}})
 			if !strings.Contains(strings.Join(lines, "\n"), "used as "+vendor) {
 				t.Fatalf("matrix text: %v", lines)
@@ -254,7 +254,7 @@ const matrixText = "# Relay roles\n\n| ID | Role | Agent |\n| --- | --- | --- |\
 func TestMatrixLabelsOnlyReviewerRowsAsSpecCheckRows(t *testing.T) {
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer} {
 		t.Run(role, func(t *testing.T) {
-			got := matrixUse(slicercli.Row{ID: "r16", Role: role, Agent: "Claude Code"}, nil, []string{"r16"}, nil)
+			got := matrixUse(slicercli.Row{ID: "r16", Role: role, Agent: "Claude Code"}, nil, []string{"r16"}, nil, nil)
 			want := "used as claude"
 			if role == engine.RoleReviewer {
 				want = "Spec check row, " + want
@@ -267,9 +267,29 @@ func TestMatrixLabelsOnlyReviewerRowsAsSpecCheckRows(t *testing.T) {
 }
 
 func TestMatrixLabelsARowInBothListsAsTheSpecCheckRow(t *testing.T) {
-	got := matrixUse(slicercli.Row{ID: "r16", Role: engine.RoleReviewer, Agent: "Claude Code"}, []string{"r16"}, []string{"r16"}, nil)
+	got := matrixUse(slicercli.Row{ID: "r16", Role: engine.RoleReviewer, Agent: "Claude Code"}, []string{"r16"}, []string{"r16"}, nil, nil)
 	if got != "Spec check row, used as claude" {
 		t.Fatalf("matrix use %q", got)
+	}
+}
+
+func TestMatrixLabelsTheSpecDraftRow(t *testing.T) {
+	m := &slicercli.Matrix{
+		Rows: []slicercli.Row{
+			{ID: "r16", Role: engine.RoleReviewer, Agent: "Claude Code"},
+			{ID: "r24", Role: engine.RoleReviewer, Agent: "Claude Code"},
+			{ID: "r38", Role: engine.RoleReviewer, Agent: "Claude Code"},
+		},
+		Rules: []slicercli.Rule{
+			{ID: "u11", Text: "The spec check before a wave runs the Spec check row (r16) and the Spec check row (r38): one read-only pass."},
+			{ID: "u12", Text: "Spec drafting runs the Spec draft row (r24) and the Spec draft row (r38)."},
+		},
+	}
+	rows, _ := matrixRows(registry.Project{}, m)
+	for i, want := range []string{"Spec check row, used as claude", "Spec draft row, used as claude", "Spec check row, used as claude"} {
+		if rows[i].Use != want {
+			t.Errorf("%s use %q, want %q", rows[i].ID, rows[i].Use, want)
+		}
 	}
 }
 
@@ -322,10 +342,10 @@ func matrixRoute(stdout string) clitest.Route {
 }
 
 func TestMatrixUseLabelsAGateRow(t *testing.T) {
-	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Claude Code"}, nil, nil, nil); got != "used as claude" {
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Claude Code"}, nil, nil, nil, nil); got != "used as claude" {
 		t.Fatalf("claude gate: %q, want %q", got, "used as claude")
 	}
-	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Acme Agent"}, nil, nil, nil); got != "skipped: no adapter for Acme Agent" {
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Acme Agent"}, nil, nil, nil, nil); got != "skipped: no adapter for Acme Agent" {
 		t.Fatalf("acme gate: %q, want %q", got, "skipped: no adapter for Acme Agent")
 	}
 }
@@ -345,14 +365,14 @@ func TestMatrixUseLabelsTheFixRoundGateRow(t *testing.T) {
 			t.Errorf("%s %s use %q, want %q", rows[i].ID, rows[i].Role, rows[i].Use, want)
 		}
 	}
-	if got := matrixUse(m.Rows[1], nil, nil, []string{"r51"}); got != "Fix-round gate row, used as claude" {
+	if got := matrixUse(m.Rows[1], nil, nil, nil, []string{"r51"}); got != "Fix-round gate row, used as claude" {
 		t.Errorf("matrixUse of r51 = %q", got)
 	}
 }
 
 func TestMatrixUseNamesAMissingGateLauncher(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
-	got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "claude-local"}, nil, nil, nil)
+	got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "claude-local"}, nil, nil, nil, nil)
 	if got != "skipped: launcher claude-local is not on PATH" {
 		t.Fatalf("got %q, want the missing launcher reason", got)
 	}

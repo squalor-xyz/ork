@@ -144,6 +144,56 @@ func TestMatrixCopyPlanKeepsTheTargetsUIPassRowAndRule(t *testing.T) {
 	}
 }
 
+func TestMatrixCopyPlanKeepsTheTargetsSpecDraftRow(t *testing.T) {
+	source := &slicercli.Matrix{
+		Rows: []slicercli.Row{
+			cRow("r1", "implementer", "Codex", "gpt-x"),
+			cRow("r3", "reviewer", "Claude Code", "source-draft"),
+			cRow("r9", "reviewer", "Claude Code", "source-spec"),
+		},
+		Rules: []slicercli.Rule{
+			{ID: "u3", Text: "Spec drafting runs the Spec draft row (r3)."},
+			{ID: "u2", Text: "The spec check runs the Spec check row (r9)."},
+			{ID: "u1", Text: copySourceRule},
+		},
+	}
+	target := &slicercli.Matrix{
+		Rows: []slicercli.Row{
+			cRow("r1", "implementer", "Claude Code", "old"),
+			cRow("r11", "reviewer", "Codex", "target-draft"),
+			cRow("r9", "reviewer", "Codex", "target-spec"),
+		},
+		Rules: []slicercli.Rule{
+			{ID: "u8", Text: "Spec drafting runs the Spec draft row (r11) here."},
+			{ID: "u6", Text: "The spec check runs the Spec check row (r9) here."},
+		},
+	}
+	plan, err := planCopy("p", source, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set := plan.set().Replace
+	var ids, models []string
+	for _, r := range set.Rows {
+		ids = append(ids, r.ID)
+		models = append(models, r.Model)
+	}
+	if want := []string{"", "r9", "r11"}; !reflect.DeepEqual(ids, want) {
+		t.Fatalf("row ids %v, want %v", ids, want)
+	}
+	if want := []string{"gpt-x", "target-spec", "target-draft"}; !reflect.DeepEqual(models, want) {
+		t.Fatalf("row models %v, want %v", models, want)
+	}
+	wantRules := []copyRuleJSON{
+		{ID: "u8", Text: "Spec drafting runs the Spec draft row (r11) here."},
+		{ID: "u6", Text: "The spec check runs the Spec check row (r9) here."},
+		{Text: copySourceRule},
+	}
+	if !reflect.DeepEqual(set.Rules, wantRules) {
+		t.Fatalf("rules\n got %+v\nwant %+v", set.Rules, wantRules)
+	}
+}
+
 func TestMatrixCopyPlanTargetWithoutASpecCheckRowIsRefused(t *testing.T) {
 	source := &slicercli.Matrix{
 		Rows:  []slicercli.Row{cRow("r3", "reviewer", "Claude Code", "x")},

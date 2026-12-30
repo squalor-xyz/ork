@@ -41,7 +41,7 @@ func carveRig(t *testing.T, size string, effort int, before, after []string) *sp
 
 // carveRigAdds is carveRig with its own answers to the `slicer add` calls, in
 // order, the last repeating.
-func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, before, after []string) *specRig {
+func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, before, after []string, extraRules ...string) *specRig {
 	t.Helper()
 	localLaunchers(t)
 	children := filepath.Join(t.TempDir(), "children.json")
@@ -79,7 +79,7 @@ func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, b
 			clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend", id}, Prefix: true, Stdout: sliverRoles},
 			clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true, Stdout: `{"id":"` + id + `","parent":"S1","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`})
 	}
-	rig := newSpecRig(t, rulesJSON(u11), routes...)
+	rig := newSpecRig(t, rulesJSON(append([]string{u11}, extraRules...)...), routes...)
 	P := rig.projectPath()
 	t.Setenv("PATH", os.Getenv("PATH")+":/usr/bin")
 	aheadGitRepo(t, rig, P)
@@ -140,6 +140,24 @@ func (r *specRig) checkS1(t *testing.T, lineup map[string][]runrec.LineupEntry) 
 		t.Fatal(err)
 	}
 	return r.item(out, "S1")
+}
+
+func TestCarveRunsOnTheSpecDraftRow(t *testing.T) {
+	rig := carveRigAdds(t, "M", 1, []clitest.Reply{{Stdout: `{"id":"S1a"}`}, {Stdout: `{"id":"S1b"}`}}, nil, []string{"S1a", "S1b"}, draftRule)
+	item := rig.checkS1(t, localImplementer)
+	if !item.Ready || strings.Join(item.Carved, ",") != "S1a,S1b" {
+		t.Fatalf("carve: %+v", item)
+	}
+	reqs := rig.requests()
+	if len(reqs) != 2 {
+		t.Fatalf("rounds: %+v", reqs)
+	}
+	if reqs[0].Model != "sonnet-spec" || reqs[0].Effort != "low" {
+		t.Errorf("spec check round on r16: %+v", reqs[0])
+	}
+	if reqs[1].Model != "grok-spec" || reqs[1].Effort != "medium" {
+		t.Errorf("carve round on r24: %+v", reqs[1])
+	}
 }
 
 // A local implementer on a size M slice has the spec check row carve it into

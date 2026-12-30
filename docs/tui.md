@@ -2271,7 +2271,9 @@ what ork does with the row:
 `used as claude` or `used as codex` (a row maps to an adapter by its agent,
 adj 155), `UI pass row, ...` and `Spec check row, ...` for the reviewer
 rows that a rule names (u10, u11, u12) or that the project's
-`spec_check_rows` or `ui_pass_rows` lists (S258, S344),
+`spec_check_rows` or `ui_pass_rows` lists (S258, S344), and `Spec draft row,
+...` (S2229, adj 1484) for reviewer rows that only a `Spec draft row (rNN)`
+rule names,
 `skipped: no adapter for AGENT`,
 `used as claude`, `used as codex` or `used as grok` for a Gate row, or
 `skipped: no adapter for AGENT` when that row's agent has none, `not run by
@@ -2449,7 +2451,7 @@ above note (15) and matrix (14); matrix stays visible at 80 and 100 columns.
 **Spec draft** (S179, *proposed*; `scope.spec-drafting`, `roles.spec-draft-row`,
 `roles.spec-draft-empty`, `ui.spec-draft-key`, decided 2026-11-16).
 `D` (shift-d) in the item pane of a Roadmap item opens the draft view and calls
-`spec.draft`: a read-only role, the spec-check row's lineup, proposes new text
+`spec.draft`: a read-only role, the spec draft row's lineup (*proposed*, S2229, adj 1484; the spec check row's when no rule names one), proposes new text
 for the Why, Files, Failing tests, Implement and Check sections. It may draft
 every section from the title alone. The view shows `pending: spec.draft` while
 the role reads the checkout, which can take minutes, and then, for each section,

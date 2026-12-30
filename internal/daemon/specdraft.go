@@ -28,7 +28,8 @@ import (
 // nothing. An approval names the sections the owner approved, and the daemon
 // replaces each with `slicer edit ID --section NAME --text ... --render`, after
 // it checks that the spec still has that fingerprint. The job is modelled on the
-// spec check: it runs on the spec check row (roles.spec-draft-row), outside any
+// spec check: it runs on the spec draft row (S2229, adj 1484; narrows
+// roles.spec-draft-row), outside any
 // run, with the read-only fingerprint of the tree (role.readonly-fingerprint).
 const (
 	MethodSpecDraft      = "spec.draft"       // proposed wire; params SpecDraftParams, result SpecDraftResult
@@ -508,7 +509,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 		d.putDraft(key, earlier)
 	}()
 	deps := d.runDeps(proj)
-	chain, err := d.specChain(ctx, deps, proj, p.Item)
+	chain, err := d.draftChain(ctx, deps, proj, p.Item)
 	if err != nil {
 		return nil, err
 	}

@@ -131,14 +131,23 @@ func (d *Daemon) rolesMatrix(ctx context.Context, p RolesMatrixParams) (*RolesMa
 // matrixRows is ork's reading of the matrix m of project: each row with what
 // ork does with it, and the rules. Neither is nil.
 func matrixRows(project registry.Project, m *slicercli.Matrix) ([]MatrixRow, []slicercli.Rule) {
-	uiRows, specRows := uiPassRowSet(project, m.Rules), specCheckRowSet(project, m.Rules)
+	uiRows := uiPassRowSet(project, m.Rules)
+	// specRows here is the check rows only: a row a draft rule also names
+	// keeps the Spec check row label, so the draft ids are held apart.
+	specRows := slices.Clone(specCheckRows(project, m.Rules))
+	for _, id := range append(slicercli.SpecCheckRowIDs(m.Rules), slicercli.LocalSpecCheckRowIDs(m.Rules)...) {
+		if !slices.Contains(specRows, id) {
+			specRows = append(specRows, id)
+		}
+	}
+	draftRows := slicercli.SpecDraftRowIDs(m.Rules)
 	fixRows := slicercli.GateFixRowIDs(m.Rules)
 	rows := []MatrixRow{}
 	for _, row := range m.Rows {
 		rows = append(rows, MatrixRow{
 			ID: row.ID, Role: row.Role, Agent: row.Agent,
 			Vendor: row.Vendor, Model: row.Model, Reasoning: row.Reasoning, Note: row.Note,
-			Use: matrixUse(row, uiRows, specRows, fixRows),
+			Use: matrixUse(row, uiRows, specRows, draftRows, fixRows),
 		})
 	}
 	rules := m.Rules
@@ -257,7 +266,7 @@ func quoteWord(s string) string {
 // reviewer rows named by project settings or rules; they use the same adapters. A grok row of
 // the implementer is used as grok: it runs a write role (S305, adj 373). The
 // Fix-round gate row is a Gate row named by a rule (adj 1052, adj 1062).
-func matrixUse(row slicercli.Row, uiRows, specRows, fixRows []string) string {
+func matrixUse(row slicercli.Row, uiRows, specRows, draftRows, fixRows []string) string {
 	switch row.Role {
 	case "orchestrator":
 		return "not run by ork"
@@ -275,6 +284,8 @@ func matrixUse(row slicercli.Row, uiRows, specRows, fixRows []string) string {
 	switch {
 	case row.Role == engine.RoleReviewer && slices.Contains(specRows, row.ID):
 		return "Spec check row, " + use
+	case row.Role == engine.RoleReviewer && slices.Contains(draftRows, row.ID):
+		return "Spec draft row, " + use
 	case row.ID != "" && slices.Contains(uiRows, row.ID):
 		return "UI pass row, " + use
 	case row.Role == engine.RoleGate && slices.Contains(fixRows, row.ID):

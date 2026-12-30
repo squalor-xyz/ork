@@ -127,6 +127,41 @@ func TestSpecDraftWritesNothingBeforeApproval(t *testing.T) {
 	}
 }
 
+const draftRule = "Spec drafting and carving run the Spec draft row (r24)."
+
+func TestSpecDraftRunsOnTheSpecDraftRow(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11, draftRule))
+	rig.draft = draftReportS1
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(reg.Projects[0].Path, "internal")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.go"), []byte("package internal\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	if len(rig.drafts) != 1 {
+		t.Fatalf("draft rounds: %+v", rig.drafts)
+	}
+	// r24 is grok-spec/medium on Claude Code.
+	if got := rig.drafts[0]; got.Vendor != "claude" || got.Model != "grok-spec" || got.Effort != "medium" {
+		t.Errorf("draft row: %+v", got)
+	}
+	rig.readyReport = true
+	if res := rig.check(t, "S1"); rig.item(res, "S1").Item == "" {
+		t.Fatalf("spec check result %+v", res)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || reqs[0].Model != "sonnet-spec" || reqs[0].Effort != "low" {
+		t.Errorf("spec check stays on r16: %+v", reqs)
+	}
+}
+
 func TestSpecDraftApprovalRunsSlicerEditPerSection(t *testing.T) {
 	rig := draftRig(t)
 	if _, err := rig.specDraft(t, "S1"); err != nil {

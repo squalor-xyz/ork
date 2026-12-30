@@ -390,9 +390,8 @@ row, what ork does with it (the pane puts the `ork` section first, the command
 puts slicer's text first): `used as claude`, `used as codex` or `used as grok`
 (a Grok Implementer row too, *proposed*, S305), `skipped: no
 adapter for AGENT`, `UI pass row` for every reviewer row that a rule or the
-project's `ui_pass_rows` names and `Spec check row` for every row that a rule
-or the project's `spec_check_rows`
-names, `used as claude`, `used as codex` or `used as grok` for a Gate row,
+project's `ui_pass_rows` names, `Spec check row` for every row that a rule
+or the project's `spec_check_rows` names, and `Spec draft row` (*proposed*, S2229, adj 1484) for every reviewer row that only a `Spec draft row (rNN)` rule names (the spec draft and carve run on it, apart from the spec check), `used as claude`, `used as codex` or `used as grok` for a Gate row,
 or `skipped: no adapter for AGENT` when that row's agent has none, `not run by ork` for the Orchestrator
 row (ork is the orchestrator), and `not used: ork has no role ROLE` for any other
 role. The view is read-only. Change the matrix with
@@ -413,7 +412,7 @@ then asks `Copy ork's matrix to adjudicate? [y/N]` (Enter is no); `--yes`
 skips the question for a script. `--all` copies to every other registered
 project, checks all of them before it writes any, and asks per project.
 Each project keeps its own spec check and UI pass rows: the rows its
-`Spec check row (rNN)` and `UI pass row (rNN)` rules name, the rows in its
+`Spec check row (rNN)`, `Spec draft row (rNN)` and `UI pass row (rNN)` rules name, the rows in its
 `spec_check_rows` and `ui_pass_rows` settings and its Local trial rows, and
 the rules that name them. A project with no `Spec check row (rNN)` rule is
 refused: add one with `slicer relay-roles rule-add` first. The source's own
@@ -524,7 +523,8 @@ A failed check also blocks launch; there is no skip key. A refusal shows its
 message without `refused:`; other errors keep their code. A project with no
 spec check row fails with `no_spec_check_row`; the message gives the fix:
 `ork projects set NAME --spec-check-rows rNN` or a `Spec check row (rNN)` rule
-in the matrix.
+in the matrix. When the message says "spec draft row", the fix is to change
+the `Spec draft row (rNN)` rule with `slicer relay-roles rule-edit`.
 Press `e` at the
 confirmation to edit the lineup and budgets, `enter` to save and replan, or
 `esc` to discard. Replanning an edited lineup does not repeat the spec check.
@@ -558,7 +558,9 @@ names the slices and says that checking
 again is safe: the check changes nothing. A project with no spec check row
 fails with `no_spec_check_row`; the message gives the fix:
 `ork projects set NAME --spec-check-rows rNN` or a
-`Spec check row (rNN)` rule in the matrix.
+`Spec check row (rNN)` rule in the matrix. When the message says "spec draft
+row", the fix is to change the `Spec draft row (rNN)` rule with
+`slicer relay-roles rule-edit`.
 For a script, give `--yes`; it needs no other flag and still runs the spec
 check by default. `--well-specified y/n` and `--split y/n` override the defaults (yes and
 no). With `--json`, the sitting goes to stderr and

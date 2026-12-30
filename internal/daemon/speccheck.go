@@ -126,12 +126,13 @@ func specCheckRows(proj registry.Project, rules []slicercli.Rule) []string {
 	return slicercli.SpecCheckRowIDs(rules)
 }
 
-// specCheckRowSet is every matrix row that is a spec check row: the rows of
-// specCheckRows and every row a rule names. None of them belongs to a run's
+// specCheckRowSet is every matrix row kept out of a run's reviewer or gate
+// chain: the spec check rows (specCheckRows and every row a rule names) and
+// the rows a Spec draft row rule names. None of them belongs to a run's
 // reviewer or gate chain, and roles.matrix labels each one.
 func specCheckRowSet(proj registry.Project, rules []slicercli.Rule) []string {
 	set := slices.Clone(specCheckRows(proj, rules))
-	for _, id := range append(slicercli.SpecCheckRowIDs(rules), slicercli.LocalSpecCheckRowIDs(rules)...) {
+	for _, id := range append(append(slicercli.SpecCheckRowIDs(rules), slicercli.LocalSpecCheckRowIDs(rules)...), slicercli.SpecDraftRowIDs(rules)...) {
 		if !slices.Contains(set, id) {
 			set = append(set, id)
 		}
@@ -195,6 +196,21 @@ func noSpecCheckRow(proj registry.Project, problem string, ruleNamesRow bool, ca
 	return &ipc.Error{Code: CodeNoSpecCheckRow, Message: strings.Join(lines, "\n")}
 }
 
+// noDraftRow is the owner-facing error of a spec draft with no row to run
+// on (S2229, adj 1484, adj 1493). The draft row is a rule only, so the fix
+// names the rule to change with slicer relay-roles rule-edit, never the
+// --spec-check-rows flag; a named draft row has no fallback to the spec
+// check row.
+func noDraftRow(problem string, candidates []string) error {
+	lines := []string{problem}
+	lines = append(lines, `fix: change the Spec draft row (rNN) rule with slicer relay-roles rule-edit`)
+	if len(candidates) > 0 {
+		lines = append(lines, "reviewer rows with an adapter: "+strings.Join(candidates, ", "))
+	}
+	lines = append(lines, "a spec draft row leaves every run's reviewer and gate chains.")
+	return &ipc.Error{Code: CodeNoSpecCheckRow, Message: strings.Join(lines, "\n")}
+}
+
 const noRowProblem = "no Spec check row is set: spec_check_rows is empty and no rule names one."
 
 // specChain finds the lineup of the spec check: one entry for each of the
@@ -212,7 +228,25 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 	if err != nil {
 		return nil, err
 	}
-	wanted := specCheckRows(proj, rules)
+	return d.chainFor(ctx, deps, proj, item, rules, specCheckRows(proj, rules), false)
+}
+
+// draftChain is the lineup of the spec draft and the carve (S2229, adj 1484,
+// adj 1493). When a rule names a Spec draft row, those rows run, in rule
+// order, and a named draft row has no fallback to the spec check row. When
+// no rule names one, it falls back to the spec check rows as specChain does.
+func (d *Daemon) draftChain(ctx context.Context, deps engine.Deps, proj registry.Project, item string) ([]runrec.LineupEntry, error) {
+	rules, err := deps.Slicer.RelayRules(ctx, proj.Path)
+	if err != nil {
+		return nil, err
+	}
+	if draftIDs := slicercli.SpecDraftRowIDs(rules); len(draftIDs) > 0 {
+		return d.chainFor(ctx, deps, proj, item, rules, draftIDs, true)
+	}
+	return d.chainFor(ctx, deps, proj, item, rules, specCheckRows(proj, rules), false)
+}
+
+func (d *Daemon) chainFor(ctx context.Context, deps engine.Deps, proj registry.Project, item string, rules []slicercli.Rule, wanted []string, draft bool) ([]runrec.LineupEntry, error) {
 	rec, err := deps.Slicer.RecommendRoles(ctx, proj.Path, item, false, false)
 	if err != nil {
 		if len(wanted) == 0 {
@@ -270,9 +304,15 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 		}
 	}
 	if len(marked) == 0 && len(outVendors) > 0 {
-		first := "every spec check row is on a vendor that is out, so the check cannot run:"
+		kind := "spec check"
+		runKind := "check"
+		if draft {
+			kind = "spec draft"
+			runKind = "spec draft"
+		}
+		first := "every " + kind + " row is on a vendor that is out, so the " + runKind + " cannot run:"
 		if len(missing) > 0 {
-			first = "every spec check row is on a vendor that is out or has no launcher on PATH, so the check cannot run:"
+			first = "every " + kind + " row is on a vendor that is out or has no launcher on PATH, so the " + runKind + " cannot run:"
 		}
 		lines := []string{first}
 		for _, v := range outVendors {
@@ -283,7 +323,11 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 		return nil, &ipc.Error{Code: CodeRefused, Message: strings.Join(lines, "\n")}
 	}
 	if len(marked) == 0 && len(missing) > 0 {
-		return nil, fmt.Errorf("spec check lineup has no available launcher: %s", strings.Join(missing, "; "))
+		kind := "spec check"
+		if draft {
+			kind = "spec draft"
+		}
+		return nil, fmt.Errorf("%s lineup has no available launcher: %s", kind, strings.Join(missing, "; "))
 	}
 	if len(marked) == 0 {
 		noun, verb := "row (%s) is", "rows (%s) are"
@@ -291,11 +335,19 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 			noun = verb
 		}
 		problem := fmt.Sprintf("the spec check "+noun+" not among the reviewer rows with an adapter that slicer recommends for %s.", strings.Join(wanted, ", "), item)
+		if draft {
+			problem = fmt.Sprintf("the spec draft "+noun+" not among the reviewer rows with an adapter that slicer recommends for %s.", strings.Join(wanted, ", "), item)
+			return nil, noDraftRow(problem, usableIDs)
+		}
 		return nil, noSpecCheckRow(proj, problem, len(slicercli.SpecCheckRowIDs(rules)) > 0, usableIDs)
 	}
 	chain, err := d.resolveEntries(ctx, marked)
 	if err != nil {
-		return nil, fmt.Errorf("spec check lineup: %w", err)
+		kind := "spec check"
+		if draft {
+			kind = "spec draft"
+		}
+		return nil, fmt.Errorf("%s lineup: %w", kind, err)
 	}
 	return chain, nil
 }
@@ -668,7 +720,7 @@ func (d *Daemon) beginSpecJob(ctx context.Context) (context.Context, func(), err
 	}, nil
 }
 
-// carveSlivers has the spec check row carve item into slivers and files each
+// carveSlivers has the spec draft row carve item into slivers and files each
 // under it, with no owner confirmation (S359, *proposed*; adj 337, adj 396). It
 // runs inside the spec check, once the item is Ready, and returns the filed
 // ids, in the order the slivers run. findings are the check's findings on item,
@@ -682,7 +734,7 @@ func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj regist
 	var chain []runrec.LineupEntry
 	var err error
 	if len(saved) == 0 {
-		if chain, err = d.specChain(ctx, deps, proj, item); err != nil {
+		if chain, err = d.draftChain(ctx, deps, proj, item); err != nil {
 			return nil, err
 		}
 	}

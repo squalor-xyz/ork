@@ -25,6 +25,53 @@ import (
 
 const u11 = "The spec check before a wave runs the Spec check row (r16): one read-only pass."
 
+func TestSpecDraftRowThatCannotRunDoesNotFallBack(t *testing.T) {
+	// Draft row r30 has no adapter.
+	rig := newSpecRig(t, rulesJSON(u11, "Spec drafting runs the Spec draft row (r30)."))
+	rig.draft = draftReportS1
+	_, err := rig.specDraft(t, "S1")
+	e := ipc.ErrorOf(err)
+	if e == nil || e.Code != CodeNoSpecCheckRow {
+		t.Fatalf("error %v, want no_spec_check_row", err)
+	}
+	if !strings.Contains(e.Message, "spec draft row") || strings.Contains(e.Message, "--spec-check-rows") {
+		t.Errorf("message: %s", e.Message)
+	}
+	if len(rig.drafts) != 0 || len(rig.requests()) != 0 {
+		t.Errorf("a role ran: drafts %v requests %v", rig.drafts, rig.requests())
+	}
+	// Draft row r24 on a vendor that is out.
+	recommend := `{"roles":[{"role":"reviewer","row":{"id":"r16","agent":"Claude Code","vendor":"Claude","model":"sonnet-spec","reasoning":"low"},"alternatives":[{"id":"r24","agent":"Codex","vendor":"OpenAI","model":"draft-spec","reasoning":"medium"}]}]}`
+	rig = newSpecRig(t, rulesJSON(u11, draftRule), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	rig.draft = draftReportS1
+	if err := rig.d.runs.deps.Vendors.MarkOutOwnerUntil("codex", "marked out by the owner", time.Now(), time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	_, err = rig.specDraft(t, "S1")
+	e = ipc.ErrorOf(err)
+	if e == nil || e.Code != CodeRefused {
+		t.Fatalf("error %v, want refused", err)
+	}
+	if !strings.Contains(e.Message, "spec draft row") {
+		t.Errorf("message: %s", e.Message)
+	}
+	if len(rig.drafts) != 0 || len(rig.requests()) != 0 {
+		t.Errorf("a role ran: drafts %v requests %v", rig.drafts, rig.requests())
+	}
+}
+
+func TestPlanKeepsTheSpecDraftRowOutOfEveryChain(t *testing.T) {
+	plan := uiPlan(t, []string{matrixRow("r3", "sonnet", "high")},
+		[]string{matrixRow("r5", "review", "medium"), matrixRow("r24", "draft-spec", "medium")}, draftRule)
+	for role, chain := range plan.Lineup {
+		for _, entry := range chain {
+			if entry.Model == "draft-spec" {
+				t.Errorf("%s chain holds the draft row: %+v", role, chain)
+			}
+		}
+	}
+}
+
 func TestNoSpecCheckRowQuotesTheProjectName(t *testing.T) {
 	for _, rows := range [][]string{nil, {"r16"}} {
 		t.Run(fmt.Sprint(rows), func(t *testing.T) {

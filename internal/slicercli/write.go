@@ -579,6 +579,16 @@ func SpecCheckRowIDs(rules []Rule) []string {
 	return namedRowIDs(rules, specCheckRow, localSpecCheckRow)
 }
 
+var specDraftRow = regexp.MustCompile(`Spec draft row \((r\d+)\)`)
+
+// SpecDraftRowIDs lists every row that a rule names as "Spec draft row (rNN)",
+// in rule order, each once (S2229, adj 1484, adj 1493). Spec drafting and
+// carving run on these rows when a rule names any; the phrase is a matrix
+// rule only, with no project setting and no CLI flag.
+func SpecDraftRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, specDraftRow, nil)
+}
+
 // EditAppend runs `slicer edit ID --section SECTION --append --text=TEXT
 // --render --json --lean --root ROOT`: it adds TEXT to the section as a new
 // paragraph. The text is attached to its flag, so a leading dash stays text.

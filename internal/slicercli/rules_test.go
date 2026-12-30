@@ -125,6 +125,24 @@ func TestSpecCheckRowIDsListsEveryNamedRow(t *testing.T) {
 	}
 }
 
+func TestSpecDraftRowIDs(t *testing.T) {
+	rules := []Rule{
+		{ID: "u1", Text: "A reviewer never wrote code."},
+		{ID: "u11", Text: "The spec check before a wave runs the Spec check row (r16): one read-only pass."},
+		{ID: "u15", Text: "Spec drafting and carving run the Spec draft row (r24)."},
+		{ID: "u16", Text: "A fallback is the Spec draft row (r31), then Spec draft row (r24) again."},
+	}
+	if got, want := SpecDraftRowIDs(rules), []string{"r24", "r31"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("SpecDraftRowIDs = %q, want %q", got, want)
+	}
+	if got := SpecCheckRowIDs(rules); !reflect.DeepEqual(got, []string{"r16"}) {
+		t.Fatalf("SpecCheckRowIDs = %q, want only the check row", got)
+	}
+	if got := SpecDraftRowIDs([]Rule{{ID: "u11", Text: "The Spec check row (r16) runs."}}); len(got) != 0 {
+		t.Fatalf("SpecDraftRowIDs of a check rule = %q", got)
+	}
+}
+
 func TestGateFixRowIDs(t *testing.T) {
 	rules := []Rule{
 		{ID: "u1", Text: "Fix-round gate row (r51): gates after a fix round (adj 1052)."},

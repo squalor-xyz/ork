@@ -612,12 +612,12 @@ func currentDraftProblems(root string, raw []byte) []SpecDraftProblem {
 }
 
 // SpecDraftConfig describes one spec draft: one slice, drafted in one
-// read-only pass of the spec-check row's chain (owner decision 2026-11-16,
-// roles.spec-draft-row).
+// read-only pass of the spec draft row's chain (S2229, adj 1484, adj 1493;
+// the spec check row's chain when no rule names a draft row).
 type SpecDraftConfig struct {
 	Project registry.Project
 	Item    string
-	Lineup  []runrec.LineupEntry   // the spec check row, then its fallbacks
+	Lineup  []runrec.LineupEntry   // the spec draft row, then its fallbacks
 	Dir     string                 // holds the role's temp directory and its report; the caller owns it
 	Answers []FiledAnswer          // the owner's answers to the questions of an earlier draft (S730)
 	Decided []DecidedDraftQuestion // the decided draft questions of an earlier draft, for a spec-ahead redraft (S1954)
