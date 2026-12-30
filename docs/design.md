@@ -1959,7 +1959,8 @@ slice.
   by import: say so in the report and leave it alone when it passes alone
   (S778). The line is advice; ork does not judge package reach there, and an
   unreadable diff leaves the brief as it was. A red slice check gets no such
-  line. The reruns of S239, S701 and S746 are unchanged. The role does not
+  line, and *proposed* (S1516) its brief puts the failing test lines first.
+  The reruns of S239, S701 and S746 are unchanged. The role does not
   commit: ork commits its change at the next approval. Then the checks, the
   gate and a new approval follow. `land_fixes` counts that round only, and
   `ork status` says the approval is a repeat (`again: the landing was blocked
@@ -3044,7 +3045,9 @@ separately.
 
 The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
-including failing lines. It uses the same report reader and 64 KiB truncation.
+including failing lines. *Proposed (S1516):* the section leaves out the
+`slicer check --json` warnings array and gives its count, and cuts what is
+left to 64 KiB at a line end.
 The reviewer is not told to run the suite. *Proposed (S921):* when the check
 passed, the section also says that ork ran it outside every role's sandbox,
 and that this result replaces an earlier report's count of sandbox-limited
@@ -3056,7 +3059,7 @@ A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
 (`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
-*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. It does not decide whether a shared line matters; the reviewer judges that.
+*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. *Proposed (S1516):* it leaves out the slicer check warnings array from both logs before comparing, so shared warning lines are not listed. It does not decide whether a shared line matters; the reviewer judges that.
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
@@ -6545,8 +6548,8 @@ may be a regular `.log` file; every other guard above holds (plain name in the
 run directory, no link, the same file as listed, plain text, at most 64 KiB).
 Nothing else is served: no live tail, no `run.json`, no vendor output and no
 fixture directory (owner decision 2026-11-05, Q3 and Q4). The check log is a
-raw tail of each command's output (30000 bytes per command) and
-`slicer check --json`, so it can hold what a command printed.
+raw tail of each command's output (30000 bytes per command), and
+`slicer check --json` is kept whole (*proposed*, S1516), so it can hold what a command printed.
 
 *Proposed (S297):* `run.show` takes `{run}` and returns what the stored record
 says of a run, as file names and text fields, never file text: `id`, `item`,

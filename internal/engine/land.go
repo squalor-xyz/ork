@@ -477,7 +477,14 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 	}
 	if !run.ok {
 		b, _ := os.ReadFile(filepath.Join(e.run.Dir(), run.log))
-		return false, e.landBlocked(ctx, "slice checks red after merging "+base, string(b))
+		// S1516 (*proposed*): put the failing test lines first, as a red
+		// project check brief does, instead of quoting the raw log.
+		first := string(b)
+		if i := strings.Index(first, "\n"); i >= 0 {
+			first = first[:i]
+		}
+		detail := first + "\n\n" + checkFailureBody(string(b), "", 0)
+		return false, e.landBlocked(ctx, "slice checks red after merging "+base, detail)
 	}
 	if err := e.run.Update(func(r *runrec.Record) { r.LandRecheck = false }); err != nil {
 		return false, err

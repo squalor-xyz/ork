@@ -2248,6 +2248,77 @@ func TestRoundCheckSectionCarriesFailingLines(t *testing.T) {
 	})
 }
 
+func TestRoundCheckSectionLeavesOutSlicerWarnings(t *testing.T) {
+	dir := t.TempDir()
+	var warnings []string
+	for i := 0; i < 2000; i++ {
+		warnings = append(warnings, fmt.Sprintf("S9999: warning text number %d", i))
+	}
+	obj := map[string]any{"ok": false, "problems": []string{"S04: bad"}, "warnings": warnings}
+	raw, err := json.MarshalIndent(obj, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + string(raw) + "\nFailing tests names TestX\n"
+	if err := os.WriteFile(filepath.Join(dir, "checks-1.log"), []byte(log), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := runrec.CheckRecord{Round: 1, Command: "go test ./...", Log: "checks-1.log"}
+	section, err := roundCheckSection(dir, []runrec.CheckRecord{check})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(section.Body, "(2000 slicer check warnings left out; the check log has them)") {
+		t.Errorf("the section holds the warning count:\n%.2000s", section.Body)
+	}
+	if !strings.Contains(section.Body, "Failing tests names TestX") {
+		t.Errorf("the section holds the trailing line:\n%.2000s", section.Body)
+	}
+	if strings.Contains(section.Body, "warning text number") {
+		t.Errorf("the section holds no warning text:\n%.2000s", section.Body)
+	}
+	if strings.Contains(section.Body, "(cut: over 64 KiB)") {
+		t.Errorf("the section is not cut after filtering:\n%.2000s", section.Body)
+	}
+}
+
+func TestRoundCheckSectionLeavesOutSlicerWarningsOver8MiB(t *testing.T) {
+	dir := t.TempDir()
+	var warnings []string
+	for i := 0; i < 250000; i++ {
+		warnings = append(warnings, fmt.Sprintf("S9999: warning text number %d", i))
+	}
+	obj := map[string]any{"ok": false, "problems": []string{"S04: bad"}, "warnings": warnings}
+	raw, err := json.MarshalIndent(obj, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(raw) <= 8<<20 {
+		t.Fatalf("fixture JSON is %d bytes, want over 8 MiB", len(raw))
+	}
+	log := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + string(raw) + "\nFailing tests names TestX\n"
+	if err := os.WriteFile(filepath.Join(dir, "checks-1.log"), []byte(log), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := runrec.CheckRecord{Round: 1, Command: "go test ./...", Log: "checks-1.log"}
+	section, err := roundCheckSection(dir, []runrec.CheckRecord{check})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(section.Body, "(250000 slicer check warnings left out; the check log has them)") {
+		t.Errorf("the section holds the warning count:\n%.2000s", section.Body)
+	}
+	if !strings.Contains(section.Body, "Failing tests names TestX") {
+		t.Errorf("the section holds the trailing line:\n%.2000s", section.Body)
+	}
+	if strings.Contains(section.Body, "warning text number") {
+		t.Errorf("the section holds no warning text")
+	}
+	if strings.Contains(section.Body, "(cut: over") {
+		t.Errorf("the section is not cut after filtering:\n%.2000s", section.Body)
+	}
+}
+
 func TestBuildBriefFillsThePromptPlaceholders(t *testing.T) {
 	in := baseBrief()
 	got, err := BuildBrief(in)

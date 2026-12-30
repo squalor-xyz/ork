@@ -21251,3 +21251,7 @@
 {"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-30T21:48:37Z", "item": "S1523", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T22:46:57Z", "item": "S1516", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-30T23:24:57Z", "item": "S1516", "action": "note", "from": "", "to": "", "note": "Review FAIL: - Earlier blockers: resolved. reviewer-1's 8 Mi", "by": "Jon Robbins"}
+{"when": "2026-12-30T23:40:00Z", "item": "S1516", "action": "note", "from": "", "to": "", "note": "Fixed the gate [fix] finding: `checkLogCompareSection` now r", "by": "Jon Robbins"}
+{"when": "2026-12-30T23:40:00Z", "item": "S1516", "action": "status", "from": "started", "to": "done", "note": "Fixed the gate [fix] finding: `checkLogCompareSection` now reads both check logs whole and filters slicer check warnings out before comparing, with a covering test and a docs sentence.", "by": "Jon Robbins"}

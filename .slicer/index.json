@@ -74486,7 +74486,7 @@
       "id": "S1516",
       "title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
       "short_title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74496,6 +74496,34 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T15:22:10Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b475131d-cccb-4606-aa1a-527506517101",
+          "kind": "",
+          "text": "**2026-12-30** — Review FAIL: - Earlier blockers: resolved. reviewer-1's 8 MiB finding is fixed at `internal/engine/round.go:681` (`readCheckLogFull`, then filter, then cut). `TestRoundCheckSectionLeavesOutSlicerWarningsOver8MiB` (`internal/engine/brief_test.go:2285`) covers it, and the implementer reported it red with the change reverted. - No `[fix]` finding: not met, see below. - No `blocker` owner finding: met, none. - Tests green: met. ork's round 2 check (`checks-2.log`, `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"`) exited 0. All ten slice Check rows exited 0; rows 6 and 7 (`go test ./...`, `go vet ./.....",
+          "created_at": "2026-12-30T23:24:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "140815ca-60d0-4e46-8fad-827570c14104",
+          "kind": "",
+          "text": "**2026-12-30** — Fixed the gate [fix] finding: `checkLogCompareSection` now reads both check logs whole and filters slicer check warnings out before comparing, with a covering test and a docs sentence.",
+          "created_at": "2026-12-30T23:39:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74522,7 +74550,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1471,6 +1471,37 @@ func TestLandBlockedSlicesChecksBriefHasNoFilesNote(t *testing.T) {
 	}
 }
 
+func TestLandBlockedSlicesChecksBriefLeadsWithFailingTests(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("fail.txt", "--- FAIL: TestRow (0.01s)\n    row_test.go:9: boom\n")
+	env.moveBase("base.txt", "from main\n")
+	writeFile(t, filepath.Join(env.fakes, "show.json"), `{"id":"S04","title":"Engine","status":"started","slice":{"id":"S04","title":"Engine","size":"M","sections":[`+
+		`{"heading":"Why","body":"Because."},{"heading":"Check","body":"- `+"`cat fail.txt absent.txt`"+`"},`+
+		`{"heading":"Git","body":"One commit: \"`+gitTitle+`\"."}]}}`)
+	env.setCheckOutputs(CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	rec := env.e.Snapshot()
+	if !strings.Contains(brief, "slice checks red after merging main") {
+		t.Fatalf("state %q: no slice-checks landing brief:\n%.2000s", rec.State, brief)
+	}
+	if !strings.Contains(brief, "cat fail.txt absent.txt") {
+		t.Errorf("the brief names the row command:\n%.2000s", brief)
+	}
+	head := strings.Index(brief, "The failing tests and assertion lines, cut to fit:")
+	fail := strings.Index(brief, "--- FAIL: TestRow")
+	end := strings.Index(brief, "The end of the output:")
+	if head < 0 || fail < head || fail > end || end < 0 {
+		t.Errorf("failing lines before the end of the output (head=%d fail=%d end=%d):\n%.2000s", head, fail, end, brief)
+	}
+}
+
 func TestChangedFilesNote(t *testing.T) {
 	if got := changedFilesNote(nil); got != "" {
 		t.Errorf("no paths: %q, want an empty string", got)
