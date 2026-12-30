@@ -15,7 +15,8 @@
   "rationale": "Jon, 2026-12-30, in chat: 'M slices should be split/slivered and given to the local glimmer. S slices, route through Glimmer, and optionally get slivered, esp to reduce complexity. haiku is the backup cloud model for that exact same situation', and 'for L slices, I'd like you to experiment with slivering those down to several small slices, and see how the local model handles those. but generally sonnet with opus backup would be good there.'",
   "narrows": [
     1434,
-    1172
+    1172,
+    1087
   ],
   "refs": [
     "S1925",
@@ -39,6 +40,11 @@
       "date": "2026-12-30",
       "event": "narrow",
       "note": "narrows 1172"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "narrows 1087"
     }
   ]
 }
