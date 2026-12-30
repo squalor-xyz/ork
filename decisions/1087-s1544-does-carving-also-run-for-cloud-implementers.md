@@ -25,6 +25,12 @@
   },
   "decision": "local-only",
   "rationale": "ork session 2026-12-08: Jon chose 'Local only (Recommended)'",
+  "narrowed_by": [
+    {
+      "id": 1475,
+      "scope": "a size M slice is also carved when haiku is the implementer because the local rows are out: haiku gets the same small pieces"
+    }
+  ],
   "refs": [
     "S1544"
   ],
@@ -36,6 +42,11 @@
     {
       "date": "2026-12-08",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1475: a size M slice is also carved when haiku is the implementer because the local rows are out: haiku gets the same small pieces"
     }
   ]
 }
