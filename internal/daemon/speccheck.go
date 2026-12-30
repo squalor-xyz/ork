@@ -673,11 +673,9 @@ func (d *Daemon) beginSpecJob(ctx context.Context) (context.Context, func(), err
 // runs inside the spec check, once the item is Ready, and returns the filed
 // ids, in the order the slivers run. findings are the check's findings on item,
 // which the carve brief names (S2187). The role is read-only and a carve that
-// fails files nothing. A filing that fails part way leaves the slivers filed
-// so far under item and the report saved in the item's spec directory: the
-// next spec check sees that the report has more slivers than are filed
-// (localSliverGate) and passes it here as saved, so the rest is filed from it
-// with no new carve (slicer's add key returns the slivers already filed). The
+// fails files nothing. A failed filing files none of the slivers, so the next
+// spec check carves again. The saved-report path (localSliverGate) is only
+// for a chain that is already partly listed under item. The
 // caller holds specMu through the filing: slicer's writes change the project
 // checkout, which a spec check's read-only fingerprint watches.
 func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj registry.Project, item string, saved []engine.CarvedSliver, findings []string) ([]string, error) {
@@ -709,17 +707,12 @@ func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj regist
 	if err := os.MkdirAll(filepath.Join(dir, "tmp"), 0o700); err != nil {
 		return nil, fmt.Errorf("carve %s: temp directory: %w", item, err)
 	}
-	var ids []string
-	for i, sl := range slivers {
-		id, err := engine.FileSliver(ctx, deps, proj, item, i+1, sl, filepath.Join(dir, "tmp"))
-		if err != nil {
-			filed := "none"
-			if len(ids) > 0 {
-				filed = strings.Join(ids, ", ")
-			}
-			return nil, fmt.Errorf("carve %s: sliver %d of %d (%s) was not filed: %w. Filed so far: %s; they stay under %s. Run %s again to file the rest from the saved carve report", item, i+1, len(slivers), sl.Title, err, filed, item, item)
-		}
-		ids = append(ids, id)
+	ids, warning, err := engine.FileSlivers(ctx, deps, proj, item, slivers, filepath.Join(dir, "tmp"))
+	if err != nil {
+		return nil, fmt.Errorf("carve %s: the slivers were not filed: %w. Run the spec check again", item, err)
+	}
+	if warning != "" {
+		return ids, fmt.Errorf("carve %s: %s. Fast-forward the main checkout (git pull --ff-only), then run the spec check again", item, warning)
 	}
 	return ids, nil
 }

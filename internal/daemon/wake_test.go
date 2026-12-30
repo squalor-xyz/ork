@@ -17,6 +17,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 func wakeCall(d *Daemon, raw string) (map[string]any, error) {
@@ -492,6 +493,37 @@ func TestProjectWakeRefusesADetachedCheckout(t *testing.T) {
 	}
 }
 
+// installConflictSlicer replaces the fake slicer with a wrapper that, on the
+// first add, writes a file into the worktree root so the publish commits and
+// pushes, and commits a diverge file in the main checkout. The main checkout
+// is then ahead of the upstream, so its fast-forward fails and the filing
+// publishes with a fast-forward warning.
+func installConflictSlicer(t *testing.T, d *Daemon, project string) {
+	t.Helper()
+	dir := t.TempDir()
+	marker := filepath.Join(dir, "first-add")
+	script := fmt.Sprintf(`#!/bin/sh
+if [ "$1" = add ] && [ ! -f %q ]; then
+  touch %q
+  root=""
+  for a in "$@"; do
+    if [ "$prev" = --root ]; then root=$a; fi
+    prev=$a
+  done
+  printf 'published\n' > "$root/published.txt"
+  printf 'diverge\n' > %q/diverge.txt
+  git -C %q add diverge.txt
+  git -C %q commit -q -m diverge
+fi
+exec %q "$@"
+`, marker, marker, project, project, project, lastFake.Bin("slicer"))
+	bin := filepath.Join(dir, "slicer")
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Slicer = slicercli.Client{Bin: bin}
+}
+
 func wakeLaterFinding(title string) runrec.Finding {
 	return runrec.Finding{Kind: runrec.FindingLater, Role: "reviewer", Round: 1, Title: title, Text: title}
 }
@@ -586,7 +618,7 @@ func TestProjectWakeFileLaterOffDoesNotFile(t *testing.T) {
 }
 
 func TestProjectWakeFilesEachOpenLaterFinding(t *testing.T) {
-	d, _ := trackingDaemonWith(t,
+	d, _ := trackingDaemonWithOrigin(t,
 		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
 			{Stdout: `{"id":"S901","existing":false}`},
 			{Stdout: `{"id":"S902","existing":false}`},
@@ -672,63 +704,6 @@ func wakePullRepos(t *testing.T, P string, diverge bool) (second string) {
 	return second
 }
 
-func wakeFileLaterDaemon(t *testing.T) (*Daemon, string) {
-	t.Helper()
-	d, P := trackingDaemonWith(t,
-		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
-			{Stdout: `{"id":"S901","existing":false}`},
-			{Stdout: `{"id":"S902","existing":false}`},
-		}},
-		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
-	)
-	wakeSettings(t, d, `{"name":"p","file_later":true}`)
-	wakePutRun(t, d, runrec.Record{ID: "r-pull", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
-		wakeLaterFinding("Alpha"), wakeLaterFinding("Beta"),
-	}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
-	return d, P
-}
-
-// S1644, adj 1110: a pull that cannot fast-forward does not stop the filing;
-// its warning is on the File step.
-func TestWakeFileLaterCarriesThePullWarning(t *testing.T) {
-	d, P := wakeFileLaterDaemon(t)
-	wakePullRepos(t, P, true)
-	head := trackingGit(t, P, "rev-parse", "HEAD")
-	out, err := wakeCall(d, `{"project":"p"}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	file := wakeStep(t, out, "file")
-	if file["state"] != "filed" || strings.Join(wakeIDs(file), ",") != "S901,S902" {
-		t.Fatalf("file %v", file)
-	}
-	warning, _ := file["warning"].(string)
-	if !strings.HasPrefix(warning, "pull before filing: ") || strings.Contains(warning, "\n") {
-		t.Errorf("file warning = %q", warning)
-	}
-	if got := trackingGit(t, P, "rev-parse", "HEAD"); got != head {
-		t.Errorf("HEAD moved to %s", got)
-	}
-}
-
-// S1644: a checkout that can fast-forward is pulled before the filing and the
-// File step has no warning.
-func TestWakeFileLaterPullsBeforeFiling(t *testing.T) {
-	d, P := wakeFileLaterDaemon(t)
-	second := wakePullRepos(t, P, false)
-	out, err := wakeCall(d, `{"project":"p"}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	file := wakeStep(t, out, "file")
-	if file["state"] != "filed" || file["warning"] != nil {
-		t.Fatalf("file %v", file)
-	}
-	if got, want := trackingGit(t, P, "rev-parse", "HEAD"), trackingGit(t, second, "rev-parse", "HEAD"); got != want {
-		t.Errorf("HEAD = %s, want the other PC's %s", got, want)
-	}
-}
-
 func TestProjectWakeFileLaterWithNothingOpen(t *testing.T) {
 	d, _ := trackingDaemon(t)
 	wakeSettings(t, d, `{"name":"p","file_later":true}`)
@@ -755,7 +730,7 @@ func TestProjectWakeFileLaterWithNothingOpen(t *testing.T) {
 }
 
 func TestProjectWakeFileLaterKeepsGoingAfterOneFailure(t *testing.T) {
-	d, P := trackingDaemonWith(t,
+	d, _ := trackingDaemonWithOrigin(t,
 		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
 			{Exit: 1, Stderr: "add broke"},
 			{Stdout: `{"id":"S910","existing":false}`},
@@ -763,40 +738,29 @@ func TestProjectWakeFileLaterKeepsGoingAfterOneFailure(t *testing.T) {
 		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
 	)
 	wakeSettings(t, d, `{"name":"p","file_later":true,"wake_commit":true,"push":true}`)
-	bare := filepath.Join(t.TempDir(), "origin.git")
-	if err := os.MkdirAll(bare, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	trackingGit(t, bare, "init", "-q", "--bare", "-b", "main")
-	trackingGit(t, P, "remote", "add", "origin", bare)
-	trackingGit(t, P, "push", "-u", "origin", "HEAD")
 	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
 		wakeLaterFinding("First"),
 		wakeLaterFinding("Second"),
 	}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
-	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S1.json"), "{}\n")
 	out, err := wakeCall(d, `{"project":"p"}`)
 	if err != nil {
 		t.Fatalf("error %v, want a result", err)
 	}
 	file := wakeStep(t, out, "file")
 	msg, _ := file["error"].(string)
-	if file["state"] != "error" || strings.Join(wakeIDs(file), ",") != "S910" || !strings.Contains(msg, "run r1 finding 1: ") || !strings.Contains(msg, "add broke") {
+	if file["state"] != "error" || !strings.Contains(msg, "add broke") || strings.Join(wakeIDs(file), ",") != "S910" {
 		t.Fatalf("file %v", file)
 	}
-	if wakeStep(t, out, "tracking")["state"] != "committed" || wakeStep(t, out, "push")["state"] != "ok" {
+	if wakeStep(t, out, "tracking")["state"] != "nothing_to_commit" || wakeStep(t, out, "push")["state"] != "ok" {
 		t.Fatalf("result %v", out)
 	}
 	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != ",S910" {
 		t.Fatalf("filed %q", got)
 	}
-	if trackingGit(t, bare, "rev-parse", "main") != trackingGit(t, P, "rev-parse", "HEAD") {
-		t.Fatal("the bare repository main does not equal the project's HEAD")
-	}
 }
 
 func TestProjectWakeFileLaterJoinsFailures(t *testing.T) {
-	d, _ := trackingDaemonWith(t,
+	d, _ := trackingDaemonWithOrigin(t,
 		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stderr: "add broke", Exit: 1},
 	)
 	wakeSettings(t, d, `{"name":"p","file_later":true}`)
@@ -847,31 +811,62 @@ func TestProjectWakeFileLaterRefusesACheckoutOffTheBaseBranch(t *testing.T) {
 	}
 }
 
-func TestProjectWakeFilesBeforeTheTrackingCommit(t *testing.T) {
-	d, P := trackingDaemonWith(t,
-		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S920","existing":false}`},
+// A dirty checkout blocks the file step of a wake, but the tracking commit
+// and the push of the same wake still run (adj 1473).
+func TestProjectWakeFileLaterBlockedByADirtyCheckout(t *testing.T) {
+	d, P := trackingDaemonWithOrigin(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S940","existing":false}`},
 		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
 	)
-	wakeSettings(t, d, `{"name":"p","file_later":true,"wake_commit":true}`)
+	wakeSettings(t, d, `{"name":"p","file_later":true,"wake_commit":true,"push":true}`)
 	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Alpha")}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
 	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S1.json"), "{}\n")
 	out, err := wakeCall(d, `{"project":"p"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if wakeStep(t, out, "tracking")["state"] != "committed" || strings.Join(wakeIDs(wakeStep(t, out, "file")), ",") != "S920" {
+	file := wakeStep(t, out, "file")
+	msg, _ := file["error"].(string)
+	if file["state"] != "error" || wakeIDs(file) != nil || !strings.Contains(msg, "uncommitted changes") {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "tracking")["state"] != "committed" || wakeStep(t, out, "push")["state"] != "ok" {
 		t.Fatalf("result %v", out)
 	}
-	if verbs := strings.Join(wakeSlicerVerbs("add", "promote", "render"), ","); verbs != "add,promote,render" {
+	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != "" {
+		t.Fatalf("filed %q", got)
+	}
+	if verbs := strings.Join(wakeSlicerVerbs("add", "promote"), ","); verbs != "" {
 		t.Fatalf("slicer calls %s", verbs)
 	}
-	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != "S920" {
+}
+
+// A publish that pushes but cannot fast-forward the main checkout still
+// files the finding, and the file step carries the publish warning.
+func TestProjectWakeFileLaterCarriesThePublishWarning(t *testing.T) {
+	d, P := trackingDaemonWithOrigin(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S940","existing":false}`},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	installConflictSlicer(t, d, P)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Alpha")}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	warning, _ := file["warning"].(string)
+	if file["state"] != "filed" || strings.Join(wakeIDs(file), ",") != "S940" || !strings.Contains(warning, "published S940") || !strings.Contains(warning, "not fast-forwarded") {
+		t.Fatalf("file %v", file)
+	}
+	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != "S940" {
 		t.Fatalf("filed %q", got)
 	}
 }
 
 func TestProjectWakeFileLaterKeepsTheListingError(t *testing.T) {
-	d, _ := trackingDaemonWith(t,
+	d, _ := trackingDaemonWithOrigin(t,
 		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S930","existing":false}`},
 		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
 	)

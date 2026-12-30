@@ -273,6 +273,7 @@ func (d *Daemon) initRunManager() {
 	if deps.Store == nil {
 		deps.Store = &runrec.Store{Dir: filepath.Join(d.cfg.Paths.Dir, "runs")}
 	}
+	deps.StateDir = d.cfg.Paths.Dir
 	if deps.Vendors == nil {
 		// One value for every run of the daemon, so the cap holds across runs (S169).
 		deps.Vendors = engine.NewVendors(defaultVendorCaps)

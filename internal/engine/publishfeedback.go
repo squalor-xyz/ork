@@ -22,7 +22,7 @@ import (
 // step writes to a project only when the owner accepts an item. It adds the item
 // in a temporary worktree of the project's upstream main, commits it and pushes
 // from there, then fast-forwards the main checkout. It holds the project's
-// landing slot throughout, so no landing or pre-filing pull runs meanwhile.
+// landing slot throughout, so no landing or other publish runs meanwhile.
 
 const (
 	// publishAttempts is how many times a push may be rejected before the
@@ -32,6 +32,8 @@ const (
 	publishGitTimeout = 2 * time.Minute
 	// publishLocalTimeout bounds a local git call.
 	publishLocalTimeout = 30 * time.Second
+	// filingBaseBranch is the branch a filing publishes to.
+	filingBaseBranch = "main"
 )
 
 // The outcomes of a publish: a new slice was filed, an open slice of the same
@@ -103,13 +105,13 @@ func publishReady(ctx context.Context, d Deps, p registry.Project) error {
 	if out, err := publishGit(ctx, d, p.Path, false, "status", "--porcelain"); err != nil {
 		return notReady{err}
 	} else if out != "" {
-		return notReady{fmt.Errorf("the main checkout of %s has uncommitted changes; commit or settle them, then accept again", p.Name)}
+		return notReady{fmt.Errorf("the main checkout of %s has uncommitted changes; commit or settle them, then try again", p.Name)}
 	}
 	if branch, err := publishGit(ctx, d, p.Path, false, "symbolic-ref", "--short", "HEAD"); err != nil || branch != filingBaseBranch {
-		return notReady{fmt.Errorf("the main checkout of %s is not on %s; check it out, then accept again", p.Name, filingBaseBranch)}
+		return notReady{fmt.Errorf("the main checkout of %s is not on %s; check it out, then try again", p.Name, filingBaseBranch)}
 	}
 	if _, err := publishGit(ctx, d, p.Path, false, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"); err != nil {
-		return notReady{fmt.Errorf("%s has no upstream; set one, then accept again", filingBaseBranch)}
+		return notReady{fmt.Errorf("%s has no upstream; set one, then try again", filingBaseBranch)}
 	}
 	if _, err := publishGit(ctx, d, p.Path, true, "fetch"); err != nil {
 		return notReady{fmt.Errorf("fetch in %s: %w", p.Name, err)}
@@ -119,7 +121,7 @@ func publishReady(ctx context.Context, d Deps, p registry.Project) error {
 		return notReady{err}
 	}
 	if ahead != "0" {
-		return notReady{fmt.Errorf("the local %s of %s has %s commits its upstream lacks; push or reset them, then accept again", filingBaseBranch, p.Name, ahead)}
+		return notReady{fmt.Errorf("the local %s of %s has %s commits its upstream lacks; push or reset them, then try again", filingBaseBranch, p.Name, ahead)}
 	}
 	return nil
 }
@@ -131,6 +133,20 @@ func publishDir(stateDir, path string) string {
 	return filepath.Join(stateDir, "publish", hex.EncodeToString(sum[:])[:12])
 }
 
+// publishOutcome is what a publish write callback reports: the publish result,
+// the ids it filed, in order, and whether an existing slice was returned.
+type publishOutcome struct {
+	PublishResult
+	IDs      []string
+	Existing bool
+}
+
+// publishWriteFunc runs in the temporary worktree wt of the project's upstream
+// main, with the publish directory dir. It returns the outcome and the commit
+// subject. It must be safe to run again after a rejected push: each attempt
+// gets a fresh worktree of the upstream, so the first attempt's writes are gone.
+type publishWriteFunc func(ctx context.Context, w runrec.Writer, wt, dir string) (publishOutcome, string, error)
+
 // PublishFeedback adds one item to project p and pushes it (S2098, *proposed*).
 // It returns the reason as an error when the checkout is not ready, or when a
 // push fails after publishAttempts tries; nothing is written in either case. The
@@ -141,87 +157,115 @@ func PublishFeedback(ctx context.Context, d Deps, p registry.Project, stateDir s
 		return PublishResult{}, err
 	}
 	defer release()
+	res, err := publishWrite(ctx, d, p, stateDir, func(ctx context.Context, w runrec.Writer, wt, dir string) (publishOutcome, string, error) {
+		r, err := addOrNote(ctx, d, w, wt, dir, req)
+		return publishOutcome{PublishResult: r}, "Tool feedback: " + r.ID + " " + req.Title, err
+	})
+	return res.PublishResult, err
+}
+
+// publishFiling publishes through publishWrite after taking the landing slot
+// without waiting: a landing or another publish holding it blocks the filing.
+// An empty StateDir files nothing.
+func publishFiling(ctx context.Context, d Deps, p registry.Project, write publishWriteFunc) (publishOutcome, error) {
+	if d.StateDir == "" {
+		return publishOutcome{}, fmt.Errorf("no state directory is configured; the filing cannot publish")
+	}
+	release, ok := d.landings().TryAcquire(p.Path)
+	if !ok {
+		return publishOutcome{}, fmt.Errorf("a landing or another publish holds %s; try again", p.Name)
+	}
+	defer release()
+	return publishWrite(ctx, d, p, d.StateDir, write)
+}
+
+// publishWrite runs the publish step for the caller, which holds the landing
+// slot: publishReady, the upstream lookups, the attempt loop with its
+// publishAttempts retries, and the fast-forward of the main checkout.
+func publishWrite(ctx context.Context, d Deps, p registry.Project, stateDir string, write publishWriteFunc) (publishOutcome, error) {
 	if err := publishReady(ctx, d, p); err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
 	remote, err := publishGit(ctx, d, p.Path, false, "config", "--get", "branch."+filingBaseBranch+".remote")
 	if err != nil || remote == "" {
-		return PublishResult{}, fmt.Errorf("%s has no upstream remote", filingBaseBranch)
+		return publishOutcome{}, fmt.Errorf("%s has no upstream remote", filingBaseBranch)
 	}
 	ref, err := publishGit(ctx, d, p.Path, false, "config", "--get", "branch."+filingBaseBranch+".merge")
 	if err != nil || ref == "" {
-		return PublishResult{}, fmt.Errorf("%s has no upstream branch", filingBaseBranch)
+		return publishOutcome{}, fmt.Errorf("%s has no upstream branch", filingBaseBranch)
 	}
 	upstream, err := publishGit(ctx, d, p.Path, false, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
 	if err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
-	var res PublishResult
+	var res publishOutcome
 	for attempt := 1; ; attempt++ {
-		res, err = publishAttempt(ctx, d, p, stateDir, upstream, remote, ref, req)
+		res, err = publishAttempt(ctx, d, p, stateDir, upstream, remote, ref, write)
 		var rejected pushRejected
 		if errors.As(err, &rejected) && attempt < publishAttempts {
 			if _, ferr := publishGit(ctx, d, p.Path, true, "fetch"); ferr != nil {
-				return PublishResult{}, fmt.Errorf("fetch in %s after a rejected push: %w", p.Name, ferr)
+				return publishOutcome{}, fmt.Errorf("fetch in %s after a rejected push: %w", p.Name, ferr)
 			}
 			if upstream, err = publishGit(ctx, d, p.Path, false, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"); err != nil {
-				return PublishResult{}, err
+				return publishOutcome{}, err
 			}
 			continue
 		}
 		if err != nil {
-			return PublishResult{}, err
+			return publishOutcome{}, err
 		}
 		break
 	}
-	if res.Committed {
-		if _, ferr := publishGit(ctx, d, p.Path, false, "merge", "--ff-only", "@{u}"); ferr != nil {
-			res.Warning = fmt.Sprintf("published %s in %s, but its main checkout was not fast-forwarded: %v", res.ID, p.Name, ferr)
+	if _, ferr := publishGit(ctx, d, p.Path, false, "merge", "--ff-only", "@{u}"); ferr != nil {
+		id := res.ID
+		if len(res.IDs) > 0 {
+			id = strings.Join(res.IDs, ", ")
 		}
+		res.Warning = fmt.Sprintf("published %s in %s, but its main checkout was not fast-forwarded: %v", id, p.Name, ferr)
 	}
 	return res, nil
 }
 
-// publishAttempt makes one temporary worktree of upstream, adds or notes the
-// item in it, and commits and pushes when that changed it. A rejected push is a
-// pushRejected error. The worktree is removed on every path.
-func publishAttempt(ctx context.Context, d Deps, p registry.Project, stateDir, upstream, remote, ref string, req PublishRequest) (PublishResult, error) {
+// publishAttempt makes one temporary worktree of upstream, runs the write
+// callback in it, and commits and pushes when that changed it. A rejected
+// push is a pushRejected error. The worktree is removed on every path.
+func publishAttempt(ctx context.Context, d Deps, p registry.Project, stateDir, upstream, remote, ref string, write publishWriteFunc) (publishOutcome, error) {
 	dir := publishDir(stateDir, p.Path)
 	wt := filepath.Join(dir, "worktree")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
 	removeWorktree(ctx, d, p.Path, wt)
 	defer removeWorktree(ctx, d, p.Path, wt)
 	if _, err := publishGit(ctx, d, p.Path, false, "worktree", "add", "--detach", wt, upstream); err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
 	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
 	// The slicer runs in the project's folder of the worktree, which is the
 	// repository root for a project at the root.
 	prefix, err := projectPrefixWith(ctx, d.gitBin(), p.Path)
 	if err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
-	res, err := addOrNote(ctx, d, w, filepath.Join(wt, filepath.FromSlash(prefix)), dir, req)
+	res, subject, err := write(ctx, w, filepath.Join(wt, filepath.FromSlash(prefix)), dir)
 	if err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
 	changed, err := publishGit(ctx, d, wt, false, "status", "--porcelain")
 	if err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
 	if changed == "" {
 		return res, nil
 	}
 	if _, err := publishGit(ctx, d, wt, false, "add", "-A"); err != nil {
-		return PublishResult{}, err
+		return publishOutcome{}, err
 	}
-	if _, err := publishGit(ctx, d, wt, false, "commit", "-q", "-m", "Tool feedback: "+res.ID+" "+req.Title); err != nil {
-		return PublishResult{}, err
+	if _, err := publishGit(ctx, d, wt, false, "commit", "-q", "-m", subject); err != nil {
+		return publishOutcome{}, err
 	}
 	if _, err := publishGit(ctx, d, wt, true, "push", "-q", remote, "HEAD:"+ref); err != nil {
-		return PublishResult{}, pushRejected{err: err}
+		return publishOutcome{}, pushRejected{err: err}
 	}
 	res.Committed = true
 	return res, nil
@@ -257,7 +301,7 @@ func addOrNote(ctx context.Context, d Deps, w runrec.Writer, wt, dir string, req
 	}
 	defer os.Remove(outline)
 	if err := d.Slicer.Promote(ctx, w, wt, added.ID, outline); err != nil {
-		return PublishResult{}, fmt.Errorf("filed %s, but its Why section failed: slicer promote: %w", added.ID, err)
+		return PublishResult{}, fmt.Errorf("nothing was filed: the Why section failed: slicer promote: %w", err)
 	}
 	if added.Existing {
 		return res, nil

@@ -848,7 +848,7 @@ parts the summary does not read do not prevent it from printing.
 [--project P] [--stage] [--wake]` blocks until a run changes, so a script or an agent
 does not poll `ork status`. `--wake` prints a short status of one project and, when
 the project settings say so, files every open later finding as a slice (`file_later`,
-off by default, S809, adj 808, decided; *proposed (S1644):* before it files, ork pulls the main checkout fast-forward only when it is on `main` with an upstream, skips the pull without one or during a landing, and files anyway when the pull fails (adj 1110, decided), with a `warning` on the file step), then commits its tracking files
+off by default, S809, adj 808, decided; a filing needs a clean checkout on `main`, level with or behind its upstream, and commits and pushes one commit through the publish step, showing the reason and filing nothing when the checkout cannot take the write, with a `warning` on the file step when the fast-forward fails), then commits its tracking files
 (`wake_commit`, off by default, adj 806), then re-files a clash with origin
 (`wake_refile`, off by default, adj 1220; with it off, the step only reports the clash), then pushes the main checkout (`push`,
 the existing landing switch, adj 162, `landing.in-ork`), before the wait and again

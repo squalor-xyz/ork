@@ -1510,12 +1510,11 @@ gate report tags each finding `fix`, `owner` or `later`. In every pane that is
 not a question, the footer lists what the report left for the owner. Later
 findings read `N later findings; next to file: "TITLE"`. When one can be
 filed, the shared hint line offers `f file slice` when it fits, on a
-stopped run too, and after a daemon restart for a stopped or committed run.
-`f` shows the command first:
+stopped run too, and after a daemon restart for a stopped or committed run; `f` shows the command first:
 `slicer add 'TITLE' --discovered-from ITEM`, followed by the note that
 ork adds a Why section. When scores were proposed, the note also names
 `slicer set`. The final line asks `File this finding as a slice? [y/N]
-(Enter is No)`. `y` makes ork run it in the project and add the Why section.
+(Enter is No)`. `y` makes ork add the slice with its Why section, commit it and push it through the publish step, and the status line shows the error when the checkout cannot take the write.
 The status line then says `filed as ID`, and the next press offers the
 next finding. Filed findings read `Filed as slices: ID` and are not offered
 again. An *owner* finding that does not block reads `Owner question, not
@@ -1819,7 +1818,7 @@ a dim `K of N answered` line. `1`-`N` picks an option, `t` types a free answer
 (`enter` submits it, `esc` goes back to the options), and `s` or `esc` skips
 the rest of the sitting. When an item's last question is answered, ork
 appends the answers to its Implement section, keeps them for the item's run,
-and the item counts as ready. The saved answers survive a daemon restart
+and the item counts as ready, unless the carve after the answers is blocked, in which case the answers stay saved and the item is held with the carve error on its row and in the prompt. The saved answers survive a daemon restart
 until run start or a spec change. Spec checks and answer writes use separate
 connections so their waits do not block other sitting requests. Any shared
 `Owner needed` text from the report is kept in the sitting and the Waves
@@ -2163,7 +2162,7 @@ S190, *proposed*).
 
 *Proposed (S563):* a slice held by Check-command findings closes the launch
 with `ITEM: FINDINGS; edit Check, then l starts the launch again`; edit the
-slice's Check section before pressing `l` to check again. When the write of
+slice's Check section before pressing `l` to check again. When the answers were recorded but the carve was blocked, the error comes first, then `ITEM: answers saved; l starts the launch again`. When the write of
 the answers failed, the error comes first,
 then `ITEM: answers not saved; l starts the launch again`. If the launch was
 closed while the write ran and the write fails, the status reads `ITEM: ` and

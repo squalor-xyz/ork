@@ -300,6 +300,11 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		// catch-all below.
 		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: "internal/x/x.go\x00"},
+		// The publish readiness and upstream lookups of a filing (S2100).
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "rev-list", "--count", "@{u}..HEAD"}, Stdout: "0\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "config", "--get", "branch.main.remote"}, Stdout: "origin\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "config", "--get", "branch.main.merge"}, Stdout: "refs/heads/main\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake

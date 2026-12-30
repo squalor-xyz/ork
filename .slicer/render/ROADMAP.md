@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2222 items · — 407 · done 1232 · retired 583
+2222 items · — 406 · done 1233 · retired 583
 
 ## v1.6
 
@@ -584,7 +584,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 530 | [S2097](slices/S2097.md) | run a Check row that names bare `dotnet` with the SDK path of the Environment section on PATH, or skip a `Test run:` row when the failure is an SDK-resolution exit 155, so the runner does not report the environment as a code failure |  | - |  |  | — |
 | 531 | [S2098](slices/S2098.md) | Stage, triage and publish tool feedback | L | 3 |  |  | done |
 | 532 | [S2099](slices/S2099.md) | run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the "A compatible .NET SDK was not found" text as an environment failure and not as a code failure that sends the implementer back |  | - |  |  | — |
-| 533 | [S2100](slices/S2100.md) | Other filings use the publish step | M | 2 |  |  | — |
+| 533 | [S2100](slices/S2100.md) | Other filings use the publish step | M | 2 |  |  | done |
 | 534 | [S2101](slices/S2101.md) | Daemon startup temp cleanup fails on read-only Go module cache files | S | - |  |  | — |
 | 535 | [S2102](slices/S2102.md) | Daemon restart blocked by a phantom run that has no record | S | - |  |  | — |
 | 536 | [S2103](slices/S2103.md) | Put cargo on the PATH of the implementer's shell for Rust slices, or name where the toolchain is, so red runs and mutation checks can be done in the round |  | - |  |  | — |

@@ -109,3 +109,16 @@ func TestNewCommandUsageMessages(t *testing.T) {
 		t.Fatal("invalid input called daemon")
 	}
 }
+
+func TestNewPrintsThePublishWarning(t *testing.T) {
+	a := App{Call: func(_ context.Context, method string, params, result any) error {
+		return json.Unmarshal([]byte(`{"id":"S185","existing":false,"warning":"published S185 in p, but its main checkout was not fast-forwarded: boom"}`), result)
+	}}
+	var out, errout bytes.Buffer
+	if code := a.Run(context.Background(), []string{"new", "P", "Title"}, &out, &errout); code != 0 {
+		t.Fatalf("code=%d err=%s", code, &errout)
+	}
+	if got := out.String(); got != "filed S185\npublished S185 in p, but its main checkout was not fast-forwarded: boom\n" {
+		t.Fatalf("output %q", got)
+	}
+}

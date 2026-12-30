@@ -80,6 +80,13 @@ func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, b
 			clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true, Stdout: `{"id":"` + id + `","parent":"S1","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`})
 	}
 	rig := newSpecRig(t, rulesJSON(u11), routes...)
+	P := rig.projectPath()
+	t.Setenv("PATH", os.Getenv("PATH")+":/usr/bin")
+	aheadGitRepo(t, rig, P)
+	origin := filepath.Join(filepath.Dir(P), "origin.git")
+	trackingGit(t, filepath.Dir(P), "init", "-q", "--bare", origin)
+	trackingGit(t, P, "remote", "add", "origin", origin)
+	trackingGit(t, P, "push", "-q", "-u", "origin", "main")
 	rig.report = carveReadyReport
 	rig.carve = carveTwoSlivers
 	rig.onCarve = func() { setChildren(after) }
@@ -414,6 +421,54 @@ func TestSpecAnswerGivesItsFindingsToTheCarve(t *testing.T) {
 	}
 }
 
+// A dirty checkout blocks the carve a spec answer triggers, but the answers
+// stay recorded: the reply names them, the answers file is saved, and no
+// sliver is filed (adj 1474).
+func TestSpecAnswerKeepsTheAnswersWhenTheCarveIsBlocked(t *testing.T) {
+	rig := carveRig(t, "M", 1, nil, []string{"S1a", "S1b"})
+	questions, _, _ := strings.Cut(strings.Replace(specQuestionsReport, "## Slice S2", "## Slice S1", 1), "\n\nQuestion: What")
+	rig.report = questions + "\n\n## Owner needed\nnone\n"
+	if item := rig.checkS1(t, localImplementer); item.Ready {
+		t.Fatalf("an item with open questions is Ready: %+v", item)
+	}
+	trackingWrite(t, filepath.Join(rig.projectPath(), ".slicer", "slices", "S1.json"), "{}\n")
+	raw, _ := json.Marshal(SpecAnswerParams{Project: "p", Item: "S1", Answers: []string{"memory: rebuilt at each start"}, Lineup: localImplementer})
+	_, err := rig.d.handle(context.Background(), MethodSpecAnswer, json.RawMessage(raw))
+	if err == nil || !strings.HasPrefix(err.Error(), "answers recorded in S1") || !strings.Contains(err.Error(), "uncommitted changes") {
+		t.Fatalf("a blocked carve: %v", err)
+	}
+	if _, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "answers.json")); err != nil {
+		t.Fatalf("the answers were not saved: %v", err)
+	}
+	if n := len(rig.slicerCalls("add")); n != 0 {
+		t.Errorf("%d slicer add calls, want none", n)
+	}
+}
+
+// A carve whose publish pushes but cannot fast-forward the main checkout
+// still files the slivers, and the answer error names the published IDs
+// and the fast-forward to run (adj 1474).
+func TestSpecAnswerCarveWarningNamesThePublishedSlivers(t *testing.T) {
+	rig := carveRig(t, "M", 1, nil, []string{"S1a", "S1b"})
+	questions, _, _ := strings.Cut(strings.Replace(specQuestionsReport, "## Slice S2", "## Slice S1", 1), "\n\nQuestion: What")
+	rig.report = questions + "\n\n## Owner needed\nnone\n"
+	if item := rig.checkS1(t, localImplementer); item.Ready {
+		t.Fatalf("an item with open questions is Ready: %+v", item)
+	}
+	installConflictSlicer(t, rig.d, rig.projectPath())
+	raw, _ := json.Marshal(SpecAnswerParams{Project: "p", Item: "S1", Answers: []string{"memory: rebuilt at each start"}, Lineup: localImplementer})
+	_, err := rig.d.handle(context.Background(), MethodSpecAnswer, json.RawMessage(raw))
+	if err == nil || !strings.HasPrefix(err.Error(), "answers recorded in S1") || !strings.Contains(err.Error(), "published S1a, S1b") || !strings.Contains(err.Error(), "git pull --ff-only") {
+		t.Fatalf("a carve with a fast-forward warning: %v", err)
+	}
+	if _, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "answers.json")); err != nil {
+		t.Fatalf("the answers were not saved: %v", err)
+	}
+	if n := len(rig.slicerCalls("add")); n != 2 {
+		t.Errorf("%d slicer add calls, want 2", n)
+	}
+}
+
 // A decided adj record that settles the questions makes the item Ready in the check
 // without a role round. The answers file that check saves keeps the findings, so a
 // carve that runs later from it still has them (S2187).
@@ -445,36 +500,34 @@ func TestReusedAdjDecisionKeepsTheFindingsForTheCarve(t *testing.T) {
 	}
 }
 
-// A filing that fails part way must not leave a short chain that lands the
-// parent with half its work: the next spec check files the rest from the saved
-// carve report (slicer's add key returns the sliver that is already filed)
-// without asking the role again, and the plan then lists the whole chain.
-func TestCarveThatFailedPartWayIsFiledFromItsSavedReportByTheNextSpecCheck(t *testing.T) {
+// A failed filing files none of its slivers: the publish is one commit, so a
+// failed add publishes nothing. The next spec check carves again.
+func TestCarveThatFailedPartWayFilesNothingAndCarvesAgain(t *testing.T) {
 	adds := []clitest.Reply{
 		{Stdout: `{"id":"S1a"}`},
 		{Stderr: "slicer is busy", Exit: 1},
 		{Stdout: `{"id":"S1a","existing":true,"has_slice":true}`},
 		{Stdout: `{"id":"S1b"}`},
 	}
-	rig := carveRigAdds(t, "M", 1, adds, nil, []string{"S1a"})
+	rig := carveRigAdds(t, "M", 1, adds, nil, nil)
 	params := RunParams{Project: "p", Item: "S1", Lineup: localImplementer}
 	raw, _ := json.Marshal(SpecCheckParams{Project: "p", Items: []string{"S1"}, Lineups: map[string]map[string][]runrec.LineupEntry{"S1": localImplementer}})
 	_, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(raw))
-	if err == nil || !strings.Contains(err.Error(), "Filed so far: S1a") || !strings.Contains(err.Error(), "not filed") {
+	if err == nil || !strings.Contains(err.Error(), "the slivers were not filed") || !strings.Contains(err.Error(), "Run the spec check again") || strings.Contains(err.Error(), "Filed so far") {
 		t.Fatalf("a filing that fails part way: %v", err)
 	}
 	if len(rig.runsOf(t)) != 0 {
 		t.Fatalf("a failed filing started runs: %v", rig.runsOf(t))
 	}
-	if plan, err := rig.d.planRun(context.Background(), params); err != nil || !plan.Carve || !strings.Contains(plan.Note, "files the rest") {
-		t.Fatalf("a short chain is not planned: %+v, %v", plan, err)
+	if plan, err := rig.d.planRun(context.Background(), params); err != nil || !plan.Carve {
+		t.Fatalf("the next check is not planned as a carve: %+v, %v", plan, err)
 	}
 	item := rig.checkS1(t, localImplementer)
 	if strings.Join(item.Carved, ",") != "S1a,S1b" {
-		t.Fatalf("the next check files the rest: %+v", item)
+		t.Fatalf("the next check carves again: %+v", item)
 	}
-	if n := len(rig.requests()); n != 2 {
-		t.Errorf("%d rounds, want a spec check and one carve; the second check files from the saved report", n)
+	if n := len(rig.requests()); n != 3 {
+		t.Errorf("%d rounds, want a spec check and two carve rounds", n)
 	}
 	if n := len(rig.slicerCalls("add")); n != 4 {
 		t.Errorf("%d slicer add calls, want 4 (S1a, the failure, S1a again, S1b)", n)

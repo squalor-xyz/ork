@@ -375,6 +375,15 @@ func (m *Model) finishLaunchSpec() tea.Cmd {
 	}
 	// l starts the whole launch flow again. A failed write means the owner did
 	// answer: say the answers were not saved, not that questions remain (S190).
+	if strings.Contains(m.actionStatus, "answers recorded in "+l.params.Item) {
+		status := l.params.Item + ": answers saved; l starts the launch again"
+		m.dropLaunch()
+		if m.actionStatus != "" {
+			status = m.actionStatus + "; " + status
+		}
+		m.actionStatus = status
+		return nil
+	}
 	status := heldNote(l.params.Item, l.specs[l.params.Item]) + "; l starts the launch again"
 	if len(l.specs[l.params.Item].Findings) > 0 {
 		status = heldNote(l.params.Item, l.specs[l.params.Item]) + "; edit Check, then l starts the launch again"

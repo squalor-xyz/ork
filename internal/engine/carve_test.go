@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
-	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -298,24 +297,20 @@ func TestCarveNamesAnUnclassifiedCause(t *testing.T) {
 	}
 }
 
-// FileSliver files one carved sliver under its parent at size S and effort 1
-// (rule u6), then gives it the Files, Failing tests and Check sections.
+// FileSlivers files every carved sliver under its parent in one commit at size S and effort 1.
 func TestFileSliverAddsItUnderTheParentAtSizeSEffortOne(t *testing.T) {
-	d, c, p := newSliceCapture(t)
+	e := newPublishEnv(t)
+	e.deps.StateDir = e.state
+	e.deps.Landings = &Landings{}
 	sl := CarvedSliver{Title: "Add the Parent field", Files: []string{"internal/a.go"}, Tests: []string{"a test"}, Checks: []string{"`go test ./...`"}}
-	id, err := FileSliver(context.Background(), d, registry.Project{Name: "p", Path: c.Project.Path}, "S9", 1, sl, c.TempDir)
-	if err != nil || id != "S184" {
-		t.Fatalf("%q, %v", id, err)
+	ids, _, err := FileSlivers(context.Background(), e.deps, e.project(), "S9", []CarvedSliver{sl}, t.TempDir())
+	if err != nil || len(ids) != 1 || ids[0] != "S1" {
+		t.Fatalf("%v, %v", ids, err)
 	}
-	calls, _ := os.ReadFile(p + ".calls")
-	lines := strings.Split(strings.TrimSpace(string(calls)), "\n")
-	if len(lines) != 2 || !strings.HasPrefix(lines[0], "add Add the Parent field --parent S9 ") || !strings.Contains(lines[0], "--size S") || !strings.Contains(lines[0], "--effort 1") || !strings.HasPrefix(lines[1], "promote S184 --file ") {
-		t.Fatalf("calls: %q", lines)
-	}
-	b, _ := os.ReadFile(p)
-	for _, want := range []string{"## Add the Parent field\n", "### Why\n\nA sliver of S9", "### Files\n\n- `internal/a.go`\n", "### Failing tests\n\n- a test\n", "### Check\n\n- `go test ./...`\n"} {
-		if !strings.Contains(string(b), want) {
-			t.Errorf("outline lacks %q:\n%s", want, b)
+	got := originFile(t, e, "specs/S1.md")
+	for _, want := range []string{"## Add the Parent field", "### Why", "A sliver of S9", "### Files", "- `internal/a.go`", "### Failing tests", "- a test", "### Check", "- `go test ./...`"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("outline lacks %q:\n%s", want, got)
 		}
 	}
 }

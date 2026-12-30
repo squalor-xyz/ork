@@ -74,6 +74,17 @@ func trackingDaemonWith(t *testing.T, routes ...clitest.Route) (*Daemon, string)
 	return d, p.Path
 }
 
+// trackingDaemonWithOrigin is trackingDaemonWith with a bare origin on main,
+// so a filing publish can fetch and push.
+func trackingDaemonWithOrigin(t *testing.T, routes ...clitest.Route) (*Daemon, string) {
+	d, P := trackingDaemonWith(t, routes...)
+	origin := filepath.Join(filepath.Dir(P), "origin.git")
+	trackingGit(t, filepath.Dir(P), "init", "-q", "--bare", origin)
+	trackingGit(t, P, "remote", "add", "origin", origin)
+	trackingGit(t, P, "push", "-q", "-u", "origin", "main")
+	return d, P
+}
+
 func trackingCall(d *Daemon, raw string) (map[string]any, error) {
 	v, err := d.handle(context.Background(), MethodTrackingCommit, json.RawMessage(raw))
 	if err != nil {

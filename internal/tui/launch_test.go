@@ -1424,6 +1424,19 @@ func TestSpecStatusAfterAFailedAnswerWriteSaysTheAnswersWereNotSaved(t *testing.
 	}
 }
 
+func TestSpecStatusAfterBlockedCarveSaysAnswersSaved(t *testing.T) {
+	h, l := launchHarness(t)
+	launchQuestions(l)
+	l.answerErr = &ipc.Error{Code: "internal", Message: "answers recorded in S90: carve S90: the slivers were not filed: the main checkout of p has uncommitted changes; commit or settle them, then try again. Run the spec check again"}
+	h.deliver(launchPlanning(t, h)())
+	h.deliver(press("1"))
+	h.deliver(press("1"))
+	wantSuffix := "S90: answers saved; l starts the launch again"
+	if h.m.launch != nil || !strings.HasSuffix(h.m.actionStatus, wantSuffix) || strings.Contains(h.m.actionStatus, "answers not saved") {
+		t.Fatalf("launch %v status %q, want suffix %q", h.m.launch, h.m.actionStatus, wantSuffix)
+	}
+}
+
 // Replan with no plan and no error keeps the plan the owner was looking at
 // (S190, S187 note).
 func TestReplanWithNoPlanRestoresThePreviousPlan(t *testing.T) {

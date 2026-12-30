@@ -908,7 +908,7 @@ slice.
       ork refuses a report that breaks that shape, or that says under `## Owner
       needed` that it cannot carve, and files nothing. Otherwise ork files each
       sliver with `slicer add --parent PARENT --size S --effort 1` and gives it
-      its sections with `slicer promote`. The check reports the filed ids
+      its sections with `slicer promote`, all in one publish commit. The check reports the filed ids
       (`carved`). The carve role changes nothing in the checkout; ork's filing is
       slicer's own write. The carve is not a run record. ork saves the role's
       report in the slice's spec directory (`carve.md`) before it files. Each
@@ -929,13 +929,11 @@ slice.
       chain.
     - A slice that already has slivers is not carved again: the plan is the chain
       of those slivers, as `--slivers` plans it. The exception is a
-      filing that failed part way: the saved report then holds more slivers
-      than are filed, so the plan shows `carve` and says it will file the rest,
-      and the next spec check files the rest from the saved report, with no new
-      carve (slicer's add key returns the slivers already filed), before the
-      plan lists the whole chain. The chain never starts short, so it cannot land
-      the parent with part of its work. A filing error names the slivers filed
-      so far.
+      filing that failed: a publish is one commit, so a failed filing files
+      none of its slivers, and the next spec check carves again before the
+      plan lists the whole chain. The saved-report path is only for a chain
+      already partly filed. The chain never starts short, so it cannot land
+      the parent with part of its work. A filing error says the slivers were not filed and to run the spec check again.
     - A slice of size S, or with no size, runs whole. A cloud implementer is not
       slivered, whatever the size.
     - An effort 3 slice is refused on a local implementer, whatever its size: rule
@@ -1542,10 +1540,7 @@ slice.
     the owner confirms in the pane (`run.file`), or, when `file_later` is on
     (S809, adj 808, decided), a wake files every open later finding through
     `run.file`. With the setting off, the owner files them with `ork file RUN N`
-    or the run pane. *Proposed (S1644):* before it files, ork runs `git pull --ff-only` in the main checkout (`internal/engine/filingpull.go`, `PullBeforeFiling`), only when the checkout is on `main` with an upstream, at most once a minute, and not during a landing; a failed pull does not stop the filing (adj 1110, decided), and its one-line warning is kept as the run record's `filing_warning` (the wake's file step has `warning`). Then ork itself runs
-    `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
-    the project's main checkout, and `slicer promote ID --file later-N.md`
-    with a Why section made from the finding, both as `writes[]` entries. The
+    or the run pane. Decided (adj 1320, adj 1324): ork files through the publish step (`internal/engine/publishfeedback.go`, `publishWrite`): in a temporary worktree of the upstream main, ork runs `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` and `slicer promote ID --file later-N.md` with a Why section made from the finding, both as `writes[]` entries, then commits and pushes one commit and fast-forwards the main checkout. A checkout that is dirty, off `main`, without an upstream, or ahead of it files nothing and shows the reason; a fast-forward warning after a push is kept as the run record's `filing_warning` (the wake's file step has `warning`). The
     key makes a retry return the slice the first call filed; when that slice
     already has its spec, ork skips `promote`. slicer owns the
     record (`docs/boundaries.md`). Proposed (S137): a role supplies
@@ -2428,7 +2423,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     that item and promotes nothing, so the same proposal in a later run files
     nothing new. The entry gets `filed` (the item id) and `filed_at`. The
     writes are logged in `writes[]` like any other slicer write
-    (before S2098, `internal/engine/toolfeedback.go`, `fileToolFeedback`). *Proposed (S1644):* ork first pulls the target project's main checkout fast-forward only, once per target in a call, by the same rules as for a later finding (`PullBeforeFiling`), and files anyway when the pull fails (adj 1110, decided), keeping the warning as the run record's `filing_warning`.
+    (before S2098, `internal/engine/toolfeedback.go`, `fileToolFeedback`). *History (S1644, adj 1110, superseded by adj 1320):* ork first pulled the target project's main checkout fast-forward only and filed anyway when the pull failed; the publish step (S2098) replaced that pull, and a publish that cannot run files nothing.
   - **Possible duplicates** (adj 493 `feedback.near-duplicates`, alongside
     adj 414's exact-key rule). After a safe-kind entry files a new slice, ork
     lists the target project's items and adds one note on the new
@@ -6647,19 +6642,21 @@ there is no confirmation prompt.
 
 The proposed `item.new` wire method takes
 `{project,title,why,from,from_note,size,importance,urgency,effort}` and returns
-`{id,existing}`. The daemon resolves the registered project and calls
-`engine.FileNewSlice` without a run. It uses `slicer show` to read the source
-note if requested, `slicer add` with non-empty optional fields, then
+`{id,existing,warning}`. The daemon resolves the registered project and calls
+`engine.FileNewSlice` without a run, through the publish step: a checkout
+that cannot take the write files nothing and shows the reason. It uses `slicer show` to read the source
+note if requested, then `slicer add` with non-empty optional fields and
 `slicer promote` with a temporary, mode-0600 outline removed after the call.
 The outline has only Why: owner text, else the quoted note, else
 `Filed in ork on DATE. No description was given.` A source adds
 `Discovered from ITEM.` The key is `ork-new-` plus 16 hex digits of SHA-256
 over the project path, normalized title, owner Why, source and note number.
 This identity excludes the generated date so retries on another day keep
-their key. An existing slice skips promote. A failed promote names the filed
-ID and a retry promotes that same item. Success refreshes Items and Deps.
-Text output is `filed ID` or `ID is already filed`; JSON is
-`{"id":"ID","existing":false}` (true on an already filed request).
+their key. An existing slice skips promote. A failed promote publishes nothing.
+Success refreshes Items and Deps.
+Text output is `filed ID` or `ID is already filed`, then a publish `warning`
+when one is set; JSON is
+`{"id":"ID","existing":false}` (true on an already filed request), plus `warning` when one is set.
 Filing is in v1.0 (`scope.v1-ork-edits`, owner decision 2026-10-29).
 
 *Proposed (S723):* `ork feedback PROJECT --tool T --kind K --proposal TEXT

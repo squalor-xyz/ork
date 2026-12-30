@@ -916,6 +916,7 @@ type ItemNewParams struct {
 type ItemNewResult struct {
 	ID       string `json:"id"`
 	Existing bool   `json:"existing"`
+	Warning  string `json:"warning,omitempty"`
 }
 
 // FeedbackFileParams is one tool feedback entry from outside a run: an owner or

@@ -44,21 +44,23 @@ func ValidateNewSlice(cfg NewSliceConfig) error {
 	return nil
 }
 
-// FileNewSlice delegates add and promote to slicer. Retrying the same request
-// recovers an incomplete promote or returns the already filed slice.
-func FileNewSlice(ctx context.Context, d Deps, cfg NewSliceConfig) (id string, existing bool, err error) {
+// FileNewSlice delegates add and promote to slicer, published in one commit.
+// Retrying the same request returns the already filed slice; a failed
+// publish files nothing. It returns the publish warning when the main checkout
+// was not fast-forwarded after a push.
+func FileNewSlice(ctx context.Context, d Deps, cfg NewSliceConfig) (id string, existing bool, warning string, err error) {
 	if err := ValidateNewSlice(cfg); err != nil {
-		return "", false, err
+		return "", false, "", err
 	}
 	title := strings.Join(strings.Fields(cfg.Title), " ")
 	why := cfg.Why
 	if cfg.FromNote > 0 {
 		detail, err := d.Slicer.Show(ctx, cfg.Project.Path, cfg.From)
 		if err != nil {
-			return "", false, err
+			return "", false, "", err
 		}
 		if cfg.FromNote > len(detail.Notes) {
-			return "", false, fmt.Errorf("%s has no note %d", cfg.From, cfg.FromNote)
+			return "", false, "", fmt.Errorf("%s has no note %d", cfg.From, cfg.FromNote)
 		}
 		if strings.TrimSpace(why) == "" {
 			why = "> " + strings.ReplaceAll(detail.Notes[cfg.FromNote-1], "\n", "\n> ")
@@ -74,22 +76,9 @@ func FileNewSlice(ctx context.Context, d Deps, cfg NewSliceConfig) (id string, e
 	if cfg.From != "" {
 		why += "\n\nDiscovered from " + cfg.From + "."
 	}
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	PullBeforeFiling(ctx, d, cfg.Project.Path) // S1644, adj 1110: the filing goes on whatever it returns
-	added, err := d.Slicer.AddItem(ctx, w, cfg.Project.Path, slicercli.AddSpec{Title: title, DiscoveredFrom: cfg.From, Key: key, Size: cfg.Size, Importance: cfg.Importance, Urgency: cfg.Urgency, Effort: cfg.Effort})
-	if err != nil {
-		return "", false, fmt.Errorf("slicer add: %w", err)
-	}
-	if added.Existing && added.HasSlice {
-		return added.ID, true, nil
-	}
-	// Any failure after add names the item so the owner can retry it.
-	fail := func(err error) (string, bool, error) {
-		return "", false, fmt.Errorf("filed %s, but its Why section failed (filing again retries it): %w", added.ID, err)
-	}
 	f, err := os.CreateTemp(cfg.TempDir, "new-*.md")
 	if err != nil {
-		return fail(err)
+		return "", false, "", err
 	}
 	defer os.Remove(f.Name())
 	// slicer treats column-zero hashes as outline structure, even in Why.
@@ -100,16 +89,29 @@ func FileNewSlice(ctx context.Context, d Deps, cfg NewSliceConfig) (id string, e
 		}
 	}
 	why = strings.Join(lines, "\n")
-	_, err = fmt.Fprintf(f, "## %s\n\n### Why\n\n%s\n", title, why)
-	closeErr := f.Close()
+	if _, err = fmt.Fprintf(f, "## %s\n\n### Why\n\n%s\n", title, why); err != nil {
+		return "", false, "", err
+	}
+	if err = f.Close(); err != nil {
+		return "", false, "", err
+	}
+	res, err := publishFiling(ctx, d, cfg.Project, func(ctx context.Context, w runrec.Writer, wt, _ string) (publishOutcome, string, error) {
+		added, err := d.Slicer.AddItem(ctx, w, wt, slicercli.AddSpec{Title: title, DiscoveredFrom: cfg.From, Key: key, Size: cfg.Size, Importance: cfg.Importance, Urgency: cfg.Urgency, Effort: cfg.Effort})
+		if err != nil {
+			return publishOutcome{}, "", fmt.Errorf("slicer add: %w", err)
+		}
+		if !(added.Existing && added.HasSlice) {
+			if err := d.Slicer.Promote(ctx, w, wt, added.ID, f.Name()); err != nil {
+				return publishOutcome{}, "", fmt.Errorf("nothing was filed: the Why section failed: slicer promote: %w", err)
+			}
+		}
+		return publishOutcome{IDs: []string{added.ID}, Existing: added.Existing}, "New slice: " + added.ID + " " + title, nil
+	})
 	if err != nil {
-		return fail(err)
+		return "", false, "", err
 	}
-	if closeErr != nil {
-		return fail(closeErr)
+	if len(res.IDs) == 0 {
+		return "", false, "", fmt.Errorf("publish filed no slice")
 	}
-	if err := d.Slicer.Promote(ctx, w, cfg.Project.Path, added.ID, f.Name()); err != nil {
-		return fail(err)
-	}
-	return added.ID, false, nil
+	return res.IDs[0], res.Existing, res.Warning, nil
 }

@@ -28,9 +28,12 @@ for a in "$@"; do
 done
 cmd="$1"
 shift
-echo "$cmd" >> "@LOG@"
-mkdir -p "$root/items" "$root/keys" "$root/specs" "$root/notes"
+echo "$cmd $*" >> "@LOG@"
+mkdir -p "$root/items" "$root/keys" "$root/specs" "$root/notes" "$root/sets"
 case "$cmd" in
+show)
+	printf '%s' '{"id":"S12","notes":["first","second\nnext"]}'
+	;;
 list)
 	printf '['
 	first=1
@@ -65,12 +68,22 @@ add)
 promote)
 	id="$1"
 	shift
+	if [ -f "@PROMOTE_FAIL@" ] && [ "$(cat "@PROMOTE_FAIL@")" = "$id" ]; then
+		echo "promote failed for $id" >&2
+		exit 1
+	fi
 	file=""
 	while [ $# -gt 0 ]; do
 		if [ "$1" = "--file" ]; then file="$2"; fi
 		shift
 	done
 	cp "$file" "$root/specs/$id.md"
+	echo '{}'
+	;;
+set)
+	id="$1"
+	shift
+	printf '%s\n' "$@" > "$root/sets/$id"
 	echo '{}'
 	;;
 note)
@@ -111,7 +124,7 @@ func newPublishEnv(t *testing.T) *publishEnv {
 	e := &publishEnv{t: t, root: root, origin: filepath.Join(root, "origin.git"), A: filepath.Join(root, "a"),
 		state: filepath.Join(root, "state"), log: filepath.Join(root, "slicer.log"), hook: filepath.Join(root, "hook.sh"),
 		fake: filepath.Join(root, "bin", "slicer")}
-	script := strings.NewReplacer("@LOG@", e.log, "@HOOK@", e.hook).Replace(publishFakeScript)
+	script := strings.NewReplacer("@LOG@", e.log, "@HOOK@", e.hook, "@PROMOTE_FAIL@", filepath.Join(root, "promote-fail")).Replace(publishFakeScript)
 	writeFile(t, e.fake, script)
 	if err := os.Chmod(e.fake, 0o755); err != nil {
 		t.Fatal(err)
@@ -303,5 +316,23 @@ func TestPublishFeedbackExistingKeyMakesNoCommit(t *testing.T) {
 	}
 	if got := gitRun(t, e.origin, "rev-parse", "main"); got != origin {
 		t.Errorf("origin moved to %s", got)
+	}
+}
+
+func TestLandingsTryAcquireTakesAFreeSlotOnly(t *testing.T) {
+	var l Landings
+	release, ok := l.TryAcquire("P")
+	if !ok {
+		t.Fatal("a free slot was refused")
+	}
+	if _, ok := l.TryAcquire("P"); ok {
+		t.Fatal("a busy slot was taken")
+	}
+	if _, ok := l.TryAcquire("Q"); !ok {
+		t.Fatal("another project's slot was refused")
+	}
+	release()
+	if _, ok := l.TryAcquire("P"); !ok {
+		t.Fatal("a freed slot was refused")
 	}
 }

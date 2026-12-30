@@ -138,15 +138,8 @@ func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeS
 			}
 		}
 	}
-	// One pull before the loop (S1644, adj 1110): the FileLater calls in the loop
-	// skip it by the 60-second rule, after a failed pull too (S1686), and get
-	// the same warning. The filing goes on whatever it returns, and a warning
-	// goes on the step, whatever the step's state.
-	var warning string
-	if len(todo) > 0 {
-		warning = engine.PullBeforeFiling(ctx, d.runDeps(proj), proj.Path)
-	}
 	var ids, errs []string
+	var warning string
 	for _, item := range todo {
 		reply, err := d.fileFinding(ctx, RunAction{Run: item.run, Finding: item.n})
 		if err != nil {
@@ -160,6 +153,9 @@ func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeS
 			continue
 		}
 		ids = append(ids, reply.Message[at+len(mark):])
+		if reply.Record.FilingWarning != "" {
+			warning = reply.Record.FilingWarning
+		}
 	}
 	if listErr != nil {
 		errs = append(errs, listErr.Error())

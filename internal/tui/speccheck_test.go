@@ -599,6 +599,29 @@ func TestWavesAnswerFailureLeavesTheItemHeld(t *testing.T) {
 	}
 }
 
+func TestWavesBlockedCarveShowsErrorAndLaunchHint(t *testing.T) {
+	h, l := wavesHarness(t)
+	questionsForB(l)
+	l.answerErr = &ipc.Error{Code: "internal", Message: "answers recorded in B: carve B: the slivers were not filed: uncommitted changes"}
+	twoWaveItems(t, h)
+	h.deliver(press("l"))
+	h.deliver(press("1"))
+	h.deliver(press("1"))
+	v := h.view()
+	if !strings.Contains(v, "answers recorded in B") || !strings.Contains(v, "the slivers were not filed") {
+		t.Errorf("view hides blocked-carve error:\n%s", v)
+	}
+	if strings.Contains(v, "waits on 2 spec questions") {
+		t.Errorf("view still says answered questions wait:\n%s", v)
+	}
+	if h.m.confirm != nil {
+		h.deliver(press("n"))
+	}
+	if hint := hintLine(h.view()); !strings.Contains(hint, "l launch") || strings.Contains(hint, "l answer spec questions") {
+		t.Errorf("view hint is not l launch: %q\n%s", hint, h.view())
+	}
+}
+
 func TestWavesSittingFreeTextNeedsText(t *testing.T) {
 	h, l := wavesHarness(t)
 	questionsForB(l)

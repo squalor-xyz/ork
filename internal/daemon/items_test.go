@@ -20,6 +20,18 @@ import (
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
+func publishCheckoutRig(t *testing.T, d *Daemon, p *registry.Project) {
+	t.Helper()
+	if err := os.MkdirAll(d.cfg.Paths.Dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	setGitBin(d, "git")
+	p.Path = publishCheckout(t)
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{*p}}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestItemShow(t *testing.T) {
 	d, _, p := runDaemon(t, nil)
 	for _, tc := range []struct{ name, raw, code string }{
@@ -149,7 +161,10 @@ func TestItemWritesSucceedWhenTheRefreshFails(t *testing.T) {
 		{"item.move", `{"project":"p","item":"S12","other":"S13","position":"after"}`, `{"item":"S12","changed":false}`, "move", []clitest.Route{{Tool: "slicer", Args: []string{"move"}, Prefix: true, Stdout: `{}`}, {Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S12"},{"id":"S13"}]`}}},
 	} {
 		t.Run(tc.method, func(t *testing.T) {
-			d, _, _ := runDaemon(t, nil, tc.routes...)
+			d, _, p := runDaemon(t, nil, tc.routes...)
+			if tc.method == "item.new" {
+				publishCheckoutRig(t, d, &p)
+			}
 			if err := os.MkdirAll(d.cfg.Paths.Dir, 0700); err != nil {
 				t.Fatal(err)
 			}
@@ -204,6 +219,7 @@ func TestItemNoteKeepsTheSlicerErrorCode(t *testing.T) {
 func TestItemNewFilesASliceAndReadsItemsAgain(t *testing.T) {
 	t.Run("files", func(t *testing.T) {
 		d, _, p := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S184"}`}, clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`})
+		publishCheckoutRig(t, d, &p)
 		if err := os.MkdirAll(d.cfg.Paths.Dir, 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -229,11 +245,6 @@ func TestItemNewFilesASliceAndReadsItemsAgain(t *testing.T) {
 		if len(calls) != 2 || calls[0].Args[0] != "add" || calls[1].Args[0] != "promote" {
 			t.Fatalf("calls %v", calls)
 		}
-		for _, call := range calls {
-			if call.Args[len(call.Args)-1] != p.Path {
-				t.Fatalf("wrong root %v", call)
-			}
-		}
 		if src.count("items p") != itemsBefore+1 || src.count("deps p") != depsBefore+1 {
 			t.Fatalf("did not refresh Items and Deps")
 		}
@@ -250,7 +261,8 @@ func TestItemNewFilesASliceAndReadsItemsAgain(t *testing.T) {
 		{"slicer error", `{"project":"p","title":"Title"}`, "add_failed"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			d, _, _ := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"error":{"code":"add_failed","message":"failed"}}`, Exit: 2})
+			d, _, p := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"error":{"code":"add_failed","message":"failed"}}`, Exit: 2})
+			publishCheckoutRig(t, d, &p)
 			_, err := d.handle(context.Background(), "item.new", json.RawMessage(tc.raw))
 			if e := ipc.ErrorOf(err); e == nil || e.Code != tc.code {
 				t.Fatalf("error %v want %s", err, tc.code)

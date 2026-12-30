@@ -71,7 +71,7 @@ func TestRunFileFilesALaterFinding(t *testing.T) {
 			adds = append(adds, c.Args)
 		}
 	}
-	if len(adds) != 1 || adds[0][1] != "Add a --json flag to ork status" || adds[0][2] != "--discovered-from" || adds[0][3] != "S1" || adds[0][len(adds[0])-1] != p.Path {
+	if len(adds) != 1 || adds[0][1] != "Add a --json flag to ork status" || adds[0][2] != "--discovered-from" || adds[0][3] != "S1" || adds[0][len(adds[0])-2] != "--root" || !strings.HasSuffix(adds[0][len(adds[0])-1], "worktree") {
 		t.Errorf("slicer add calls %q", adds)
 	}
 	if rows := d.engineRuns(p.Name); rows[0].Findings[1].Filed != "S130" || rows[0].Findings[0].Filed != "" {

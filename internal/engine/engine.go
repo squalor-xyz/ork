@@ -64,6 +64,7 @@ type Deps struct {
 	GitBin         string // empty means "git"
 	GoBin          string // empty means "go"
 	Store          *runrec.Store
+	StateDir       string     // the ork state directory publish filings work in; empty makes a filing return an error and write nothing
 	Check          CheckFunc  // nil means RunCheck
 	Verify         VerifyFunc // nil means VerifyCheck (S295, *proposed*)
 	Proc           Proc       // nil means the operating system's

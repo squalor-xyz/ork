@@ -201,29 +201,45 @@ func (e *Engine) FileLater(ctx context.Context, n int) (string, error) {
 	if f.Filed != "" {
 		return "", fmt.Errorf("finding %d is already filed as %s", n, f.Filed)
 	}
-	// The pull comes first and never stops the filing (S1644, adj 1110): a
-	// failed pull is kept on the run record as a warning.
-	if warning := PullBeforeFiling(ctx, e.d, e.proj.Path); warning != "" {
-		e.run.Update(func(rr *runrec.Record) { rr.FilingWarning = warning })
-	}
-	added, err := e.d.Slicer.Add(ctx, e.wr, e.proj.Path, f.Title, rec.Item, rec.ID+"-later-"+strconv.Itoa(n))
-	if err != nil {
-		return "", fmt.Errorf("slicer add: %w", err)
-	}
-	if added.Existing && added.HasSlice {
-		// An earlier call already wrote the Why section; promote would refuse it.
-		return e.scoreAndMarkFiled(ctx, n, added.ID, f.Scores)
-	}
+	// The outline stays in the run directory; the publish writes the slice
+	// in a temporary worktree of the upstream main and pushes it. The finding
+	// is marked filed only after the publish succeeds.
 	outline := fmt.Sprintf("## %s\n\n### Why\n\nRaised by the %s in round %d of ork run %s for %s (discovered from %s):\n\n%s\n",
 		f.Title, f.Role, f.Round, rec.ID, rec.Item, rec.Item, f.Text)
 	path := filepath.Join(e.run.Dir(), fmt.Sprintf("later-%d.md", n))
 	if err := os.WriteFile(path, []byte(outline), 0o600); err != nil {
 		return "", fmt.Errorf("outline: %w", err)
 	}
-	if err := e.d.Slicer.Promote(ctx, e.wr, e.proj.Path, added.ID, path); err != nil {
-		return "", fmt.Errorf("filed %s, but its Why section failed (filing again retries it): slicer promote: %w", added.ID, err)
+	key := rec.ID + "-later-" + strconv.Itoa(n)
+	res, err := publishFiling(ctx, e.d, e.proj, func(ctx context.Context, _ runrec.Writer, wt, _ string) (publishOutcome, string, error) {
+		added, err := e.d.Slicer.Add(ctx, e.wr, wt, f.Title, rec.Item, key)
+		if err != nil {
+			return publishOutcome{}, "", fmt.Errorf("slicer add: %w", err)
+		}
+		if !(added.Existing && added.HasSlice) {
+			if err := e.d.Slicer.Promote(ctx, e.wr, wt, added.ID, path); err != nil {
+				return publishOutcome{}, "", fmt.Errorf("nothing was filed: the Why section failed: slicer promote: %w", err)
+			}
+		}
+		if f.Scores != nil {
+			if err := e.d.Slicer.SetScores(ctx, e.wr, wt, added.ID, *f.Scores); err != nil {
+				return publishOutcome{}, "", fmt.Errorf("nothing was filed: the proposed scores failed: %w", err)
+			}
+		}
+		return publishOutcome{IDs: []string{added.ID}}, "Later finding: " + added.ID + " " + f.Title, nil
+	})
+	if err != nil {
+		return "", err
 	}
-	return e.scoreAndMarkFiled(ctx, n, added.ID, f.Scores)
+	id := ""
+	if len(res.IDs) > 0 {
+		id = res.IDs[0]
+	}
+	// A failed fast-forward keeps the finding filed, with the warning kept
+	// on the run record as the last publish warning.
+	e.run.Update(func(rr *runrec.Record) { rr.FilingWarning = res.Warning })
+	_, err = e.markFiled(n, id)
+	return id, err
 }
 
 // markFiled keeps the new slice's id on finding n.
@@ -235,17 +251,6 @@ func (e *Engine) markFiled(n int, id string) (string, error) {
 		}
 	})
 	return id, err
-}
-
-// scoreAndMarkFiled applies a role's proposal only after the slice has its Why
-// section. Failed scoring keeps the offer retryable with the same filing key.
-func (e *Engine) scoreAndMarkFiled(ctx context.Context, n int, id string, scores *runrec.FindingScores) (string, error) {
-	if scores != nil {
-		if err := e.d.Slicer.SetScores(ctx, e.wr, e.proj.Path, id, *scores); err != nil {
-			return "", fmt.Errorf("filed %s, but proposed scores failed (filing again retries them): %w", id, err)
-		}
-	}
-	return e.markFiled(n, id)
 }
 
 // AnswerFinding records a non-blocking finding's answer without advancing or

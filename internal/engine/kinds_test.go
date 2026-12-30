@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -173,7 +172,7 @@ func TestSimilarLaterFindingsInOneReportAreMerged(t *testing.T) {
 }
 
 func TestMergedLaterFindingNamesTheRepeatingRole(t *testing.T) {
-	h := newHarness(t, fileRoutes("S130"))
+	h := newHarness(t)
 	reviewerThenGateRepeat(h)
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
@@ -183,12 +182,8 @@ func TestMergedLaterFindingNamesTheRepeatingRole(t *testing.T) {
 	if want := "Also reported by the gate in round 1."; strings.Count(rec.Findings[0].Text, want) != 1 {
 		t.Errorf("the kept finding lacks the line %q once:\n%s", want, rec.Findings[0].Text)
 	}
-	if _, err := e.FileLater(context.Background(), 1); err != nil {
-		t.Fatal(err)
-	}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 1 || adds[0][1] != "Add a --json flag to ork status" {
-		t.Errorf("filing uses the first finding's title: %q", adds)
+	if rec.Findings[0].Title != "Add a --json flag to ork status" {
+		t.Errorf("the first finding is kept: %+v", rec.Findings[0])
 	}
 }
 
@@ -418,190 +413,95 @@ func TestOwnerFindingWithAnEnDashKeepsItsAsk(t *testing.T) {
 	}
 }
 
-// fileRoutes answer the two calls that file a later finding.
-func fileRoutes(id string) func(*harnessOpts) {
-	return func(o *harnessOpts) {
-		o.routes = append(o.routes,
-			clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"` + id + `","title":"x","status":"open","existing":false}`},
-			clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"` + id + `"}`},
-		)
-	}
-}
-
 func TestLaterFindingFiledOnConfirm(t *testing.T) {
-	h := newHarness(t, fileRoutes("S130"))
-	reviewerSays(h, review(laterFinding+"\n  Status prints text only today.", "nothing", "nothing", "nothing"))
-	e := h.start()
-	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	if len(rec.Findings) != 1 {
-		t.Fatalf("findings %+v", rec.Findings)
-	}
-	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
-		t.Fatalf("nothing is filed before the owner confirms; %d filing calls", n)
-	}
-
-	id, err := e.FileLater(context.Background(), 1)
-	if err != nil || id != "S130" {
+	e := newPublishEnv(t)
+	eng := filingEngine(t, e, []runrec.Finding{publishLaterFinding("Add a --json flag to ork status", "Status prints text only today.", nil)})
+	id, err := eng.FileLater(context.Background(), 1)
+	if err != nil || id != "S1" {
 		t.Fatalf("FileLater: %q, %v", id, err)
 	}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 1 {
-		t.Fatalf("slicer add calls %q", adds)
-	}
-	key := rec.ID + "-later-1"
-	wantAdd := []string{"add", "Add a --json flag to ork status", "--discovered-from", item, "--key", key, "--render", "--json", "--lean", "--root", h.P}
-	if !reflect.DeepEqual(adds[0], wantAdd) {
-		t.Errorf("slicer add\n got %q\nwant %q", adds[0], wantAdd)
-	}
-	promotes := h.calls("slicer", "promote")
-	if len(promotes) != 1 || len(promotes[0]) != 9 || promotes[0][1] != "S130" || promotes[0][2] != "--file" {
-		t.Fatalf("slicer promote calls %q", promotes)
-	}
-	outline, err := os.ReadFile(promotes[0][3])
-	if err != nil {
-		t.Fatal(err)
-	}
-	if filepath.Dir(promotes[0][3]) != h.store.RunDir(rec.ID) {
-		t.Errorf("the outline is written in the run directory, not %s", promotes[0][3])
-	}
-	for _, want := range []string{"## Add a --json flag to ork status", "### Why", "Status prints text only today.", item, "reviewer"} {
-		if !strings.Contains(string(outline), want) {
-			t.Errorf("outline lacks %q:\n%s", want, outline)
+	got := originFile(t, e, "specs/S1.md")
+	for _, want := range []string{"## Add a --json flag to ork status", "### Why", "Status prints text only today.", "reviewer"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("outline lacks %q:\n%s", want, got)
 		}
 	}
-	if want := []string{"--render", "--json", "--lean", "--root", h.P}; !reflect.DeepEqual(promotes[0][4:], want) {
-		t.Errorf("promote flags %q, want %q", promotes[0][4:], want)
+	if f := eng.Snapshot().Findings[0]; f.Filed != "S1" || f.FiledAt.IsZero() {
+		t.Errorf("finding after filing %+v", f)
 	}
-
-	after := e.Snapshot()
-	if after.Findings[0].Filed != "S130" || after.Findings[0].FiledAt.IsZero() {
-		t.Errorf("finding after filing %+v", after.Findings[0])
-	}
-	var logged int
-	for _, w := range after.Writes {
-		if w.Tool == "slicer" && (w.Argv[0] == "add" || w.Argv[0] == "promote") && w.Root == h.P {
-			logged++
-		}
-	}
-	if logged != 2 {
-		t.Errorf("writes[] holds %d filing writes in the project root, want 2: %+v", logged, after.Writes)
-	}
-
-	// A second confirm files nothing more.
-	if _, err := e.FileLater(context.Background(), 1); err == nil || !strings.Contains(err.Error(), "S130") {
+	if _, err := eng.FileLater(context.Background(), 1); err == nil || !strings.Contains(err.Error(), "S1") {
 		t.Errorf("filing twice: %v", err)
 	}
-	if n := len(h.calls("slicer", "add")); n != 1 {
-		t.Errorf("slicer add ran %d times", n)
+	adds := 0
+	for _, line := range strings.Split(readFile(t, e.log), "\n") {
+		if strings.HasPrefix(line, "add ") {
+			adds++
+		}
+	}
+	if adds != 1 {
+		t.Errorf("slicer add ran %d times", adds)
+	}
+	writes := eng.Snapshot().Writes
+	if len(writes) == 0 {
+		t.Fatal("no writes recorded for the filing")
+	}
+	found := false
+	for _, w := range writes {
+		if w.Tool == "slicer" && len(w.Argv) > 0 && w.Argv[0] == "add" && strings.HasPrefix(w.Root, publishDir(e.state, e.A)) {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("no slicer add write names the publish worktree root: %+v", writes)
 	}
 }
 
 func TestFileLaterRefusesWhatIsNotALaterFinding(t *testing.T) {
-	h := newHarness(t, fileRoutes("S130"))
-	reviewerSays(h, review(ownerFinding+"\n"+laterFinding, "nothing", "nothing", "nothing"))
-	e := h.start()
-	requireState(t, e, runrec.StateAwaitingApproval)
+	e := newPublishEnv(t)
+	eng := filingEngine(t, e, []runrec.Finding{
+		{Kind: runrec.FindingOwner, Title: "Owner finding", Text: "text"},
+		publishLaterFinding("Add a --json flag to ork status", "text", nil),
+	})
 	for _, n := range []int{0, 3, -1, 1} {
-		if _, err := e.FileLater(context.Background(), n); err == nil {
+		if _, err := eng.FileLater(context.Background(), n); err == nil {
 			t.Errorf("FileLater(%d) accepted", n)
 		}
 	}
-	if len(h.calls("slicer", "add")) != 0 {
+	if b, rerr := os.ReadFile(e.log); rerr == nil && strings.Contains(string(b), "add") {
 		t.Error("slicer add ran")
 	}
-	if id, err := e.FileLater(context.Background(), 2); err != nil || id != "S130" {
+	if id, err := eng.FileLater(context.Background(), 2); err != nil || id != "S1" {
 		t.Errorf("FileLater of the later finding: %q, %v", id, err)
 	}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 1 || !strings.HasSuffix(adds[0][5], "-later-2") {
-		t.Errorf("the filing key names the finding: %q", adds)
-	}
-}
-
-func TestFileLaterKeepsTheFindingOpenWhenSlicerFails(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Exit: 2, Stderr: "slicer: no such item"})
-	})
-	reviewerSays(h, review(laterFinding, "nothing", "nothing", "nothing"))
-	e := h.start()
-	requireState(t, e, runrec.StateAwaitingApproval)
-	if _, err := e.FileLater(context.Background(), 1); err == nil {
-		t.Fatal("a failed slicer add is an error")
-	}
-	found := e.Snapshot().Findings
-	if len(found) != 1 || found[0].Filed != "" {
-		t.Errorf("finding marked filed after a failure: %+v", found)
+	if !strings.Contains(readFile(t, e.log), "-later-2") {
+		t.Errorf("the filing key names the finding: %s", readFile(t, e.log))
 	}
 }
 
 func TestFileLaterRetriesAfterAFailedWhySection(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routes = append(o.routes,
-			clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S130","existing":false}`},
-			clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Seq: []clitest.Reply{{Exit: 2, Stderr: "slicer: boom"}, {Stdout: `{"id":"S130"}`}}},
-		)
-	})
-	reviewerSays(h, review(laterFinding, "nothing", "nothing", "nothing"))
-	e := h.start()
-	requireState(t, e, runrec.StateAwaitingApproval)
-
-	_, err := e.FileLater(context.Background(), 1)
-	if err == nil || !strings.Contains(err.Error(), "S130") || !strings.Contains(err.Error(), "Why") {
-		t.Fatalf("a failed promote names the filed slice: %v", err)
+	e := newPublishEnv(t)
+	eng := filingEngine(t, e, []runrec.Finding{publishLaterFinding("Add a --json flag to ork status", "text", nil)})
+	writeFile(t, filepath.Join(e.root, "promote-fail"), "S1")
+	before := originCount(t, e)
+	_, err := eng.FileLater(context.Background(), 1)
+	if err == nil || strings.Contains(err.Error(), "filed S1") || !strings.Contains(err.Error(), "Why") {
+		t.Fatalf("a failed promote must not name a filed slice: %v", err)
 	}
-	if f := e.Snapshot().Findings[0]; f.Filed != "" {
+	if got := originCount(t, e); got != before {
+		t.Fatalf("origin commits = %d, want %d (unchanged)", got, before)
+	}
+	if f := eng.Snapshot().Findings[0]; f.Filed != "" {
 		t.Fatalf("a finding without its Why section is not filed: %+v", f)
 	}
-	id, err := e.FileLater(context.Background(), 1)
-	if err != nil || id != "S130" {
+	if err := os.Remove(filepath.Join(e.root, "promote-fail")); err != nil {
+		t.Fatal(err)
+	}
+	id, err := eng.FileLater(context.Background(), 1)
+	if err != nil || id != "S1" {
 		t.Fatalf("retry: %q, %v", id, err)
 	}
-	adds := h.calls("slicer", "add")
-	if len(adds) != 2 || !reflect.DeepEqual(adds[0], adds[1]) {
-		t.Errorf("the retry uses the same filing key: %q", adds)
-	}
-	if f := e.Snapshot().Findings[0]; f.Filed != "S130" {
+	if f := eng.Snapshot().Findings[0]; f.Filed != "S1" {
 		t.Errorf("finding after the retry %+v", f)
-	}
-}
-
-// The pull before a filing (S1644, adj 1110) runs first, and a pull that cannot
-// fast-forward does not stop the filing: the warning is kept on the run record.
-// The project's git is routed here (a diverged checkout); filingpull_test.go
-// runs the pull against real repositories.
-func TestFileLaterPullsFirstAndKeepsTheWarning(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{
-				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
-				{Tool: "git", Args: []string{"-C", P, "pull", "--ff-only"}, Exit: 128, Stderr: "fatal: Not possible to fast-forward, aborting.\n"},
-				{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S130","existing":false}`},
-				{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
-			}
-		}
-	})
-	reviewerSays(h, review(laterFinding, "nothing", "nothing", "nothing"))
-	e := h.start()
-	requireState(t, e, runrec.StateAwaitingApproval)
-	id, err := e.FileLater(context.Background(), 1)
-	if err != nil || id != "S130" {
-		t.Fatalf("FileLater = %q, %v; a failed pull must not stop the filing", id, err)
-	}
-	warning := e.Snapshot().FilingWarning
-	if !strings.HasPrefix(warning, "pull before filing: ") || !strings.Contains(warning, "fast-forward") || strings.Contains(warning, "\n") {
-		t.Errorf("FilingWarning = %q", warning)
-	}
-	var order []string
-	for _, c := range h.fake.Calls() {
-		switch {
-		case c.Tool == "git" && len(c.Args) > 2 && c.Args[2] == "pull":
-			order = append(order, "pull")
-		case c.Tool == "slicer" && len(c.Args) > 0 && c.Args[0] == "add":
-			order = append(order, "add")
-		}
-	}
-	if strings.Join(order, " ") != "pull add" {
-		t.Errorf("calls = %v, want the pull before the add", order)
 	}
 }
 
@@ -684,36 +584,31 @@ func TestUIPassFindingsAreSortedByKindToo(t *testing.T) {
 // key, already specified, and promote would refuse it. Only that combination
 // skips promote.
 func TestFileLaterSkipsPromoteWhenTheSliceAlreadyHasItsSpec(t *testing.T) {
-	for name, tc := range map[string]struct {
-		add      string
-		promotes int
-	}{
-		"existing with spec":    {`{"id":"S130","existing":true,"has_slice":true}`, 0},
-		"existing without spec": {`{"id":"S130","existing":true,"has_slice":false}`, 1},
-		"new":                   {`{"id":"S130","existing":false,"has_slice":false}`, 1},
-		"new with a spec":       {`{"id":"S130","existing":false,"has_slice":true}`, 1},
-	} {
-		t.Run(name, func(t *testing.T) {
-			h := newHarness(t, func(o *harnessOpts) {
-				o.routes = append(o.routes,
-					clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: tc.add},
-					clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
-				)
-			})
-			reviewerSays(h, review(laterFinding, "nothing", "nothing", "nothing"))
-			e := h.start()
-			requireState(t, e, runrec.StateAwaitingApproval)
-			id, err := e.FileLater(context.Background(), 1)
-			if err != nil || id != "S130" {
-				t.Fatalf("FileLater: %q, %v", id, err)
+	e := newPublishEnv(t)
+	eng := filingEngine(t, e, []runrec.Finding{publishLaterFinding("Add a --json flag to ork status", "text", nil)})
+	id, err := eng.FileLater(context.Background(), 1)
+	if err != nil || id != "S1" {
+		t.Fatalf("FileLater: %q, %v", id, err)
+	}
+	promotes := func() int {
+		n := 0
+		for _, line := range strings.Split(readFile(t, e.log), "\n") {
+			if strings.HasPrefix(line, "promote ") {
+				n++
 			}
-			if n := len(h.calls("slicer", "promote")); n != tc.promotes {
-				t.Errorf("promote ran %d times, want %d", n, tc.promotes)
-			}
-			if f := e.Snapshot().Findings[0]; f.Filed != "S130" {
-				t.Errorf("finding %+v", f)
-			}
-		})
+		}
+		return n
+	}
+	if promotes() != 1 {
+		t.Fatalf("promote ran %d times, want 1", promotes())
+	}
+	eng.run.Update(func(rr *runrec.Record) { rr.Findings[0].Filed = "" })
+	id, err = eng.FileLater(context.Background(), 1)
+	if err != nil || id != "S1" {
+		t.Fatalf("retry FileLater: %q, %v", id, err)
+	}
+	if promotes() != 1 {
+		t.Errorf("promote ran %d times after retry, want 1", promotes())
 	}
 }
 
@@ -771,18 +666,16 @@ func TestAnsweredBlockerDoesNotLoop(t *testing.T) {
 }
 
 func TestLaterFindingProposedScoresApplied(t *testing.T) {
-	h := newHarness(t, fileRoutes("S130"), func(o *harnessOpts) {
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"set"}, Prefix: true, Stdout: `{}`})
-	})
-	reviewerSays(h, review(laterFinding+"\n  Importance: 3\n  Urgency: 2\n  Effort: 1", "nothing", "nothing", "nothing"))
-	e := h.start()
-	if _, err := e.FileLater(context.Background(), 1); err != nil {
+	e := newPublishEnv(t)
+	eng := filingEngine(t, e, []runrec.Finding{publishLaterFinding("Add a --json flag to ork status", "text", &runrec.FindingScores{Importance: 3, Urgency: 2, Effort: 1})})
+	if _, err := eng.FileLater(context.Background(), 1); err != nil {
 		t.Fatal(err)
 	}
-	calls := h.calls("slicer", "set")
-	want := []string{"set", "S130", "--importance", "3", "--urgency", "2", "--effort", "1", "--render", "--json", "--lean", "--root", h.P}
-	if len(calls) != 1 || !reflect.DeepEqual(calls[0], want) {
-		t.Fatalf("score calls %q, want %q", calls, want)
+	got := originFile(t, e, "sets/S1")
+	for _, want := range []string{"--importance", "3", "--urgency", "2", "--effort", "1"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("sets/S1 %q lacks %q", got, want)
+		}
 	}
 }
 

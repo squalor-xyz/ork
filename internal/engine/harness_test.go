@@ -54,7 +54,7 @@ func TestMain(m *testing.M) {
 		}
 		os.Setenv(k, v)
 	}
-	for name, body := range map[string]string{"slicer": fakeSlicerScript, "gitw": fakeGitScript, "newslice": newSliceFakeScript} {
+	for name, body := range map[string]string{"slicer": fakeSlicerScript, "gitw": fakeGitScript} {
 		sharedFakes[name] = filepath.Join(dir, name)
 		if err := os.WriteFile(sharedFakes[name], []byte(body), 0o755); err != nil {
 			fmt.Fprintln(os.Stderr, err)

@@ -72,13 +72,13 @@ func (d *Daemon) itemNew(ctx context.Context, p ItemNewParams) (*ItemNewResult, 
 		return nil, err
 	}
 	cfg.Project = proj
-	id, existing, err := engine.FileNewSlice(ctx, d.runDeps(proj), cfg)
+	id, existing, warning, err := engine.FileNewSlice(ctx, d.runDeps(proj), cfg)
 	if err != nil {
 		return nil, err
 	}
 	// The write is done; the refresh is only freshness.
 	_ = d.cache.Refresh(ctx, proj, source.Items, source.Deps)
-	return &ItemNewResult{ID: id, Existing: existing}, nil
+	return &ItemNewResult{ID: id, Existing: existing, Warning: warning}, nil
 }
 
 // parkWriteHook runs after the unfinished-run check and before slicer park.

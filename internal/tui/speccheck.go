@@ -525,10 +525,20 @@ func (m *Model) applyAnswer(w *specState, done func() tea.Cmd, msg specAnswerMsg
 	}
 	if msg.err != nil {
 		m.actionStatus = msg.item + ": " + actionError(msg.err)
-		if w.unsaved == nil {
-			w.unsaved = map[string]bool{}
+		if !strings.Contains(actionError(msg.err), "answers recorded in "+msg.item) {
+			if w.unsaved == nil {
+				w.unsaved = map[string]bool{}
+			}
+			w.unsaved[msg.item] = true
+		} else {
+			delete(w.unsaved, msg.item)
+			// Answers are saved; the carve failed. Keep the daemon's message
+			// as the item's finding so heldNotes/rows show it, not stale questions.
+			if w.specs == nil {
+				w.specs = map[string]daemon.SpecItemResult{}
+			}
+			w.specs[msg.item] = daemon.SpecItemResult{Item: msg.item, Findings: []string{actionError(msg.err)}}
 		}
-		w.unsaved[msg.item] = true
 	} else {
 		if w.specs == nil {
 			w.specs = map[string]daemon.SpecItemResult{}

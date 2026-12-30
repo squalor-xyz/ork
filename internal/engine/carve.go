@@ -326,50 +326,75 @@ type carveEffortError struct{ msg string }
 func (e carveEffortError) Error() string        { return e.msg }
 func (e carveEffortError) Is(target error) bool { return target == ErrCarveEffort }
 
-// FileSliver files one carved sliver under its parent at size S and effort 1
-// (rule u6) and gives it the Files, Failing tests and Check sections: `slicer
-// add TITLE --parent PARENT --size S --effort 1`, then `slicer promote`. The
-// add key is the sliver's filing identity, so filing it again returns the item
-// the first call filed. A failure after the add names the item.
-func FileSliver(ctx context.Context, d Deps, proj registry.Project, parent string, index int, sl CarvedSliver, tempDir string) (string, error) {
-	title := strings.Join(strings.Fields(sl.Title), " ")
-	identity, _ := json.Marshal([]any{proj.Path, parent, index, title, sl.Files})
-	sum := sha256.Sum256(identity)
-	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
-	PullBeforeFiling(ctx, d, proj.Path) // S1644, adj 1110: the filing goes on whatever it returns
-	added, err := d.Slicer.AddItem(ctx, w, proj.Path, slicercli.AddSpec{Title: title, Parent: parent, Key: fmt.Sprintf("ork-sliver-%x", sum[:8]), Size: "S", Effort: 1})
+// FileSlivers files every carved sliver under its parent in one published
+// commit, at size S and effort 1 (rule u6): `slicer add TITLE --parent PARENT
+// --size S --effort 1`, then `slicer promote` with the Files, Failing tests
+// and Check sections. The add key is the sliver's filing identity, so filing
+// again returns the items the first call filed. A failure files none of them.
+// It returns the ids in sliver order and the publish warning, when the main
+// checkout was not fast-forwarded after a push.
+func FileSlivers(ctx context.Context, d Deps, proj registry.Project, parent string, slivers []CarvedSliver, tempDir string) ([]string, string, error) {
+	type pending struct {
+		title string
+		key   string
+		file  string
+	}
+	var todo []pending
+	for i, sl := range slivers {
+		title := strings.Join(strings.Fields(sl.Title), " ")
+		identity, _ := json.Marshal([]any{proj.Path, parent, i + 1, title, sl.Files})
+		sum := sha256.Sum256(identity)
+		var b strings.Builder
+		fmt.Fprintf(&b, "## %s\n\n### Why\n\nA sliver of %s, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in %s's worktree: `ork run %s --slivers`.\n\n", title, parent, parent, parent)
+		b.WriteString("### Files\n\n")
+		for _, f := range sl.Files {
+			fmt.Fprintf(&b, "- `%s`\n", f)
+		}
+		b.WriteString("\n### Failing tests\n\n")
+		for _, t := range sl.Tests {
+			fmt.Fprintf(&b, "- %s\n", t)
+		}
+		b.WriteString("\n### Check\n\n")
+		for _, c := range sl.Checks {
+			fmt.Fprintf(&b, "- %s\n", c)
+		}
+		f, err := os.CreateTemp(tempDir, "sliver-*.md")
+		if err != nil {
+			for _, p := range todo {
+				os.Remove(p.file)
+			}
+			return nil, "", err
+		}
+		_, werr := f.WriteString(b.String())
+		cerr := f.Close()
+		if err := errors.Join(werr, cerr); err != nil {
+			os.Remove(f.Name())
+			for _, p := range todo {
+				os.Remove(p.file)
+			}
+			return nil, "", err
+		}
+		defer os.Remove(f.Name())
+		todo = append(todo, pending{title: title, key: fmt.Sprintf("ork-sliver-%x", sum[:8]), file: f.Name()})
+	}
+	res, err := publishFiling(ctx, d, proj, func(ctx context.Context, w runrec.Writer, wt, _ string) (publishOutcome, string, error) {
+		var ids []string
+		for _, p := range todo {
+			added, err := d.Slicer.AddItem(ctx, w, wt, slicercli.AddSpec{Title: p.title, Parent: parent, Key: p.key, Size: "S", Effort: 1})
+			if err != nil {
+				return publishOutcome{}, "", fmt.Errorf("slicer add: %w", err)
+			}
+			if !(added.Existing && added.HasSlice) {
+				if err := d.Slicer.Promote(ctx, w, wt, added.ID, p.file); err != nil {
+					return publishOutcome{}, "", fmt.Errorf("sliver %q: its sections failed: slicer promote: %w", p.title, err)
+				}
+			}
+			ids = append(ids, added.ID)
+		}
+		return publishOutcome{IDs: ids}, "Slivers of " + parent + ": " + strings.Join(ids, ", "), nil
+	})
 	if err != nil {
-		return "", fmt.Errorf("slicer add: %w", err)
+		return nil, "", err
 	}
-	if added.Existing && added.HasSlice {
-		return added.ID, nil
-	}
-	var b strings.Builder
-	fmt.Fprintf(&b, "## %s\n\n### Why\n\nA sliver of %s, carved by ork's spec check row so that a local implementer can do it alone (rule u6: one or two files, effort 1). It runs with its siblings in %s's worktree: `ork run %s --slivers`.\n\n", title, parent, parent, parent)
-	b.WriteString("### Files\n\n")
-	for _, f := range sl.Files {
-		fmt.Fprintf(&b, "- `%s`\n", f)
-	}
-	b.WriteString("\n### Failing tests\n\n")
-	for _, t := range sl.Tests {
-		fmt.Fprintf(&b, "- %s\n", t)
-	}
-	b.WriteString("\n### Check\n\n")
-	for _, c := range sl.Checks {
-		fmt.Fprintf(&b, "- %s\n", c)
-	}
-	f, err := os.CreateTemp(tempDir, "sliver-*.md")
-	if err != nil {
-		return "", fmt.Errorf("filed %s, but its sections failed (filing again retries them): %w", added.ID, err)
-	}
-	defer os.Remove(f.Name())
-	_, werr := f.WriteString(b.String())
-	cerr := f.Close()
-	if err := errors.Join(werr, cerr); err != nil {
-		return "", fmt.Errorf("filed %s, but its sections failed (filing again retries them): %w", added.ID, err)
-	}
-	if err := d.Slicer.Promote(ctx, w, proj.Path, added.ID, f.Name()); err != nil {
-		return "", fmt.Errorf("filed %s, but its sections failed (filing again retries them): slicer promote: %w", added.ID, err)
-	}
-	return added.ID, nil
+	return res.IDs, res.Warning, nil
 }

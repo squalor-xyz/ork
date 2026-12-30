@@ -77,5 +77,8 @@ func (a *App) newSlice(ctx context.Context, o *output, args []string) int {
 	} else {
 		fmt.Fprintf(o.stdout, "filed %s\n", out.ID)
 	}
+	if out.Warning != "" {
+		fmt.Fprintln(o.stdout, out.Warning)
+	}
 	return ExitOK
 }

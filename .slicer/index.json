@@ -97172,13 +97172,42 @@
       "id": "S2100",
       "title": "Move later findings and ork's other slice filings onto the publish step of S2098 (pull, add, commit and push as one step)",
       "short_title": "Other filings use the publish step",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S2098",
         "S2211"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0e64b326-3e3a-4a7f-91e1-9569d0c2f8c3",
+          "kind": "",
+          "text": "**2026-12-30** — Human checks at approval (S2100):\n- later: In a real registered project with a clean checkout, file one later finding with proposed scores. One new commit with the slice and its scores is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This shows that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.",
+          "created_at": "2026-12-30T13:42:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e27a0114-e9f0-43ef-8c24-b9069133fe7a",
+          "kind": "",
+          "text": "**2026-12-30** — Both reviewer findings fixed; the added assertion is mutation-verified.",
+          "created_at": "2026-12-30T13:42:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -97196,7 +97225,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
