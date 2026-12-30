@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1503, project ork, item S1503:\n\ndo not report a file as marked (new) when the mark follows a backticked symbol in its note\n\nEvidence: internal/engine/newfilesexist.go matches (new) anywhere after the path, so S1503's slotUseLocked (new) and HeldLocal (new) flagged runs.go and vendors.go"
+      "body": "The spec check lists each Files line marked (new) whose path already exists in the checkout (S913). `newFilesThatExist` in `internal/engine/newfilesexist.go` counts a `(new)` anywhere after the path. So a mark that belongs to a symbol named in the line's note is read as a mark on the file. In the spec check of S1503, the marks on the symbols slotUseLocked and HeldLocal flagged `runs.go` and `vendors.go`, although neither line said the file was new.\n\nThe finding is false, and it asks the spec check to act on a file the slice never meant to create."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/newfilesexist.go`\n- `internal/engine/newfilesexist_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "New rows in the table of TestNewFilesThatExist, where internal/x.go exists in the temp checkout:\n\n- \"mark after a symbol\": the Files line has the path, then a note that names a backticked symbol followed by (new), as in \"`internal/x.go`: add `HeldLocal` (new)\". The result is nil.\n- \"mark beside a symbol in parentheses\": the Files line is \"`internal/x.go:10-20` (`slotUseLocked` (new))\". The result is nil.\n- \"mark before a symbol\": the Files line is \"`internal/x.go` (new): holds `HeldLocal`\". The result is the one finding for internal/x.go. This row passes today and guards against dropping a real file mark.\n\nThe first two rows fail today."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/newfilesexist.go`, change `newFilesThatExist` so that a Files line marks its path new only when `(new)` stands in the text after the path and before the first backtick of that text. Cut the note (`m[2]` of `filesLine`) at its first backtick and look for `(new)` in the part before it. A note with no backtick is searched whole, as today. Any backtick span ends the search; do not test whether it looks like a symbol.\n2. Update the doc comment of `newFilesThatExist` to say so.\n3. Change only this reader adj 1500. `parseFileBullets` in `internal/codemap/codemap.go`, `CheckDraftFiles`, `testdataLockNote` and `newFileWords` stay as they are.\n4. In `docs/design.md`, extend the S913 paragraph, which cites `newFilesThatExist`: a mark that follows a backticked span in the line's note does not mark the file. Change the paragraph's existing lines and insert no bare line.\n5. Record the changelog entry with `slicer changelog add S1523 --text 'The spec check no longer reports an existing file as marked (new) when the mark follows a backticked symbol in the note of its Files line.'`\n\nEdited symbols: `newFilesThatExist`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "The spec check no longer lists an existing file under New files that already exist when the (new) mark on its Files line follows a backticked symbol, and still lists it when the mark comes right after the path.\n\n- `go -C DIR test -run TestNewFilesThatExist ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsNewFilesThatExist ./internal/engine`\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

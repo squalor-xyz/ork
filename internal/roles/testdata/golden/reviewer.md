@@ -63,7 +63,7 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    criterion lines.
 
 Report these sections, and write "nothing" for an empty one. A section whose first
-line is "nothing" is empty: you may add evidence after it, such as what you traced
+line is "nothing" alone on its line or opens with the sentence "nothing." is empty: you may add evidence after it, such as what you traced
 or checked, and ork does not read that as a finding. Put no finding after it, unless
 it carries a `[fix]`, `[owner]` or `[later]` tag.
 
@@ -101,7 +101,7 @@ report by the tag.
   title after the tag, and indent the reason under it. ork offers it to the owner, who
   can file it as a slice.
 
-A finding without a tag counts as `[fix]`. Indent every line that belongs to a
+A finding without a tag counts as `[fix]`. Where the only tags in a section are `[owner]` or `[later]`, an untagged paragraph there is read as evidence, so write a defect there as a `[fix]` list item (adj 1496). Indent every line that belongs to a
 finding under its tag line, and put a blank line or the next tag between findings.
 When the brief gives a refuted claim, verify it against the code and write `Refuted: WHY` on its own line only if it holds.
 Tag the findings in every section, section (C) too: there, tag a change-now item

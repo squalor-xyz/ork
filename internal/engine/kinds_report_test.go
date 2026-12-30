@@ -111,7 +111,7 @@ func TestTriageAnUntaggedFindingBesideTagsIsFix(t *testing.T) {
 
 func TestTriageIndentedContinuationStaysInItsFinding(t *testing.T) {
 	later := "- [later] Split the cache\n\n  Two projects share one file today.\n"
-	got, err := Triage(review(later+"engine.go:9 real bug", "nothing", "nothing", "nothing"))
+	got, err := Triage(review(later+"- engine.go:9 real bug", "nothing", "nothing", "nothing"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2232 items · — 405 · done 1244 · retired 583
+2232 items · — 404 · done 1245 · retired 583
 
 ## v1.6
 
@@ -257,7 +257,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines | S | 1 |  |  | done |
 | 204 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte | S | 1 |  |  | — |
 | 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
-| 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note |  | - |  | discovered from S1503 | — |
+| 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note | S | 1 |  | discovered from S1503 | — |
 | 207 | [S1524](slices/S1524.md) | make the Held text check match a held marker rather than the ordinary verb |  | - |  | discovered from S1503 | — |
 | 208 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. |  | - |  |  | — |
 | 209 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1500 | retired |
@@ -712,7 +712,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 658 | [S2227](slices/S2227.md) | Apply an answer that takes the recommended option in code, with no new spec draft | M | 2 |  |  | done |
 | 659 | [S2228](slices/S2228.md) | File tool feedback as a slice only when it repeats | S | 1 |  |  | done |
 | 660 | [S2229](slices/S2229.md) | Give spec drafting and carving their own matrix row, apart from the spec check | S | 1 |  |  | done |
-| 661 | [S2230](slices/S2230.md) | Do not count evidence after "nothing." or beside a [later] finding as a fix finding | S | 1 |  | discovered from S2223 | — |
+| 661 | [S2230](slices/S2230.md) | Do not count evidence after "nothing." or beside a [later] finding as a fix finding | S | 1 |  | discovered from S2223 | done |
 | 662 | [S2231](slices/S2231.md) | Do not refuse a launch over an example path such as ../x in a test table | S | 1 |  | discovered from S1511 | — |
 | 663 | [S2232](slices/S2232.md) | Ask spec drafts for concrete input and output examples in Failing tests | S | 1 |  |  | — |
 
