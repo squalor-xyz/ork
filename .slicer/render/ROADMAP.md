@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2232 items · — 404 · done 1245 · retired 583
+2232 items · — 403 · done 1246 · retired 583
 
 ## v1.6
 
@@ -246,7 +246,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 192 | [S1509](slices/S1509.md) | at launch, grant read access to reference paths a slice names outside the worktree, or refuse to start the round |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 193 | [S1510](slices/S1510.md) | in the "New files that already exist" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses |  | - |  | duplicate of S1512 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1496 | retired |
 | 194 | [S1511](slices/S1511.md) | provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line | M | 2 |  |  | — |
-| 195 | [S1512](slices/S1512.md) | count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses | S | 2 |  | discovered from S1498 | — |
+| 195 | [S1512](slices/S1512.md) | count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses | S | 2 |  | discovered from S1498 | done |
 | 196 | [S1513](slices/S1513.md) | allow the read-only git worktree list command for the spec-check role | S | 1 |  | discovered from S1498 | done |
 | 197 | [S1514](slices/S1514.md) | before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed | S | 2 |  | discovered from S1498 | — |
 | 198 | [S1515](slices/S1515.md) | let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt | S | 1 |  | discovered from S1497 | — |
@@ -257,7 +257,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines | S | 1 |  |  | done |
 | 204 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte | S | 1 |  |  | — |
 | 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
-| 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note |  | - |  | discovered from S1503 | — |
+| 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note | S | 1 |  | discovered from S1503 | — |
 | 207 | [S1524](slices/S1524.md) | make the Held text check match a held marker rather than the ordinary verb |  | - |  | discovered from S1503 | — |
 | 208 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. |  | - |  |  | — |
 | 209 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1500 | retired |

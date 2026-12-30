@@ -21236,3 +21236,18 @@
 {"when": "2026-12-30T21:25:47Z", "item": "S1513", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-30T22:32:54Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "Fixed both reviewer findings in fix round 1; the spec-check ", "by": "Jon Robbins"}
 {"when": "2026-12-30T22:32:55Z", "item": "S1513", "action": "status", "from": "started", "to": "done", "note": "Fixed both reviewer findings in fix round 1; the spec-check `git worktree list` allowlist implementation from round 1 remains intact and its named tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-30T21:10:45Z", "item": "S1512", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-30T22:23:47Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "A Files line counts as a new file only when `(new)` follows ", "by": "Jon Robbins"}
+{"when": "2026-12-30T22:23:48Z", "item": "S1512", "action": "status", "from": "started", "to": "done", "note": "A Files line counts as a new file only when `(new)` follows the path itself; symbol/note marks are treated as existing-file citations in codemap, newfilesexist, CheckDraftFiles, testdataLockNote and newFileWords.", "by": "Jon Robbins"}
+{"when": "2026-12-30T21:25:36Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T21:25:36Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T21:25:37Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T21:25:38Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T21:25:39Z", "item": "S2231", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T21:48:34Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T21:48:34Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T21:48:35Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T21:48:35Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-30T21:48:37Z", "item": "S1523", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}

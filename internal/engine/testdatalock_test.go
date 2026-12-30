@@ -113,6 +113,7 @@ func (suite) TestGen(t *testing.T) {
 }
 ` + testdataGenerate)}},
 		{name: "Files line not marked new", body: "- `pkg/testdata/b.json`", files: map[string]string{"pkg/gen_test.go": gen}},
+		{name: "(new) only after a symbol", body: "- `pkg/testdata/b.json` (`gen` (new))", files: map[string]string{"pkg/gen_test.go": gen}},
 		{name: "new path has no testdata directory", body: "- `pkg/b.json` (new)", files: map[string]string{"pkg/gen_test.go": testdataSource(`func TestGen(t *testing.T) {
 	os.ReadDir(".")
 }

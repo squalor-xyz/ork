@@ -606,8 +606,9 @@ ork (TUI)  ork status --json (CLI)
    not be read`), never fails the draft. The saved `spec-draft.md` keeps the
    role's own text. ork
    checks that every path a proposed Files section names is in the checkout
-   (`(new)` marks a file the slice creates) and attaches each failure to the
-   section as a problem.
+   (a `(new)` mark right after the path marks a file the slice creates, not
+   one after a symbol or a note) and attaches each failure to the section as a
+   problem.
    *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft brief
    keeps the Slice JSON and adds a `## Cited decisions` section with the status
    of every adj key the slice cites, without the decision or the rationale.

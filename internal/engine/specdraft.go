@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/codemap"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -178,8 +179,9 @@ func ParseSpecDraft(text string) (*SpecDraft, error) {
 	return out, nil
 }
 
-// filesLine is a Files list item that starts with a backticked path; the rest
-// of the line may hold a `(new)` mark or a note.
+// filesLine is a Files list item that starts with a backticked path. A
+// `(new)` mark comes right after the path, with nothing but spaces or tabs
+// between them; the rest of the line may hold a note.
 var filesLine = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 
 // CheckDraftFiles reports each path a proposed Files section names that is not
@@ -198,7 +200,7 @@ func CheckDraftFiles(root string, secs []SpecDraftSection) []SpecDraftProblem {
 				continue
 			}
 			path := lineAnchor.ReplaceAllString(m[1], "")
-			if strings.Contains(m[2], "(new)") {
+			if codemap.MarkedNew(m[2]) {
 				continue
 			}
 			clean := filepath.Clean(path)

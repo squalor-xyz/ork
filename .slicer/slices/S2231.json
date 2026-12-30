@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citedpaths.go:157-256`\n- `internal/engine/citedpaths_test.go:128-168`\n- `docs/design.md:3092`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCitedPathsSkipsMissingSiblingExample (new, in the engine's cited-paths test file): the fixture's sibling directory sib exists and no directory x exists beside the project. The slice names `../x`, `../x:3` and `../x/y.go` in Failing tests, `ls ../x` as a Check row, and `../sib/nope.md` in Why. The granted list is empty, and the missing list holds only the path of sib/nope.md. It fails on the base, which also reports the two x paths.\n\nTwo existing tests change with the rule:\n\n- TestCitedPathsSkipsMissingGoLiteral: its quoted relative fixture becomes a missing file under sib (`../sib/fixture`), so the test still guards the adj 1148 skip for a `../` word. With the old `../gone/fixture` the new rule alone would skip it.\n- TestCitedPathsKeepsRelativeMissing: delete it. It expects a missing `../sib/nope.md` to be reported when no sib directory exists, which is now skipped adj 1498. TestCitedPathsMissing already asserts that a missing file in an existing sibling is reported."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add TestCitedPathsSkipsMissingSiblingExample to `internal/engine/citedpaths_test.go` and see it fail. In TestCitedPathsSkipsMissingGoLiteral, change `rel` to the path of a missing file under sib. Delete TestCitedPathsKeepsRelativeMissing and its comment.\n2. In `internal/engine/citedpaths.go`, add `absentSibling(path, projectRoot string) bool` beside `absentAtRoot` adj 1498. Take the path relative to the project root. Count its leading `..` elements. Return false when there is none, or when no element follows them. Otherwise return true when the directory or file made of those `..` elements and the next element does not exist under the project root. So `../x` and `../x/y.go` are skipped when x does not exist, and `../sib/nope.md` is still reported when sib exists.\n3. In `citedPaths`, add `!rooted && absentSibling(path, projectRoot)` to the condition that skips a missing path (the one with `absentAtRoot`, `newFiles` and `cited.prose`). Such a path is neither granted nor reported, and is not marked seen, so the same path written as an absolute path is still reported. An existing path is judged as before.\n4. Extend the doc comment of `citedPaths` with this skip, and name S2231.\n5. In `docs/design.md`, extend the sentence that starts \"A missing cited path is also skipped\" (S1904) by changing its line: a `../` word is also skipped when the first name it gives outside the project does not exist, as in an example such as `../x`; a missing file in an existing sibling repository still fails the launch (*Decided (S2231, adj adj 1498)*).\n6. Add the changelog entry with `slicer changelog add S2231 --text '...'`.\n\n`CheckCitedPaths`, `missingCitedPaths` and the spec check's missing-path section all read `citedPaths`, so they need no change of their own.\n\nEdited symbols: `citedPaths`\n\nDeleted symbols: `TestCitedPathsKeepsRelativeMissing`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a slice that names an example such as ../x, with nothing called x beside the project, launches, while a slice that cites a missing file in an existing sibling repository is still refused with that path named.\n\n- `go -C DIR test -run TestCitedPathsSkipsMissingSiblingExample ./internal/engine` passes\n- `go -C DIR test -run TestCitedPathsMissing ./internal/engine` passes\n- `go -C DIR test -run TestCitedPathsSkipsMissingGoLiteral ./internal/engine` passes\n- `go -C DIR test -run TestCitedPaths ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

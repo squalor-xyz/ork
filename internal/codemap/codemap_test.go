@@ -1370,6 +1370,26 @@ func TestResolveFilesNewMissingOutside(t *testing.T) {
 	}
 }
 
+// TestResolveFilesNewOnlyAfterPath: a (new) after a symbol, inside the
+// parentheses following the path, does not mark the file new; only a (new)
+// right after the path's closing backtick does.
+func TestResolveFilesNewOnlyAfterPath(t *testing.T) {
+	root := resolveGoRoot(t)
+	_, got, code := ResolveFiles(root, "S1", "- `p.go:4-5` (`F` (new))\n")
+	if code != 0 || got != "S1\np.go  8 lines\n  4-5  func  F  3-5\n" {
+		t.Fatalf("symbol (new): code %d\n--- got\n%s", code, got)
+	}
+	_, got, code = ResolveFiles(root, "S1", "- `gone.go:4-5` (`F` (new))\n")
+	if code != 0 || got != "S1\ngone.go  missing\n" {
+		t.Fatalf("missing with symbol (new): code %d\n--- got\n%s", code, got)
+	}
+	writeFile(t, filepath.Join(root, "fresh.go"), "package p\n")
+	_, got, code = ResolveFiles(root, "S1", "- `fresh.go`  (new)\n")
+	if code != 0 || got != "S1\nfresh.go  (new)\n" {
+		t.Fatalf("two spaces before (new): code %d\n--- got\n%s", code, got)
+	}
+}
+
 func TestResolveFilesNotGo(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "a.sh"), "echo\n")
