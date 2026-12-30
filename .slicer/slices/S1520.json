@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nTrim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines\n\nEvidence: ork dashboard --project ork --html --static on 2026-12-07 wrote about 1,040 blank lines inside the Progress section (relay-report.html lines 31-1075 of 1110)"
+      "body": "`ork dashboard --project NAME --html --static` writes blank lines into `relay-report.html`. On 2026-12-07 it wrote about 1,040 of them inside the Progress section (lines 31-1075 of 1110; tool feedback filed by the Claude orchestrator).\n\nThe cause is in `internal/relayreport/report.html`. The Progress section ranges over every row of the report, and the newline between the progress block and the target-release block sits inside that range, outside both `if` blocks. So each row writes one newline, whether or not it matches. A few top-level `if` blocks (live sections, What's left, Models, Vendors out) also leave one blank line each when they render nothing."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/relayreport/report.html`\n- `internal/relayreport/report_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestReportPageHasNoBlankLines, in `internal/relayreport/report_test.go`: no line of the rendered page is empty or only whitespace. The single final newline of the file is not counted.\n  - It renders through `StaticPage`, `renderReportHTML` and `LivePage`, because all three share one template.\n  - It uses two reports built with `runReport` and `reportItem`. Both have slices in at least three releases, so there are several release rows. One has open slices in the target release `v1.2`, so What's left renders. The other has every `v1.2` slice done, so What's left is empty. Neither has model rows or live rows.\n  - A failure names the page mode, the report and the line number of the first blank line.\n  - It also asserts that each page still holds `<h2>Progress</h2>` and the target ring text `Target v1.2:`, so an empty or cut-off page cannot pass."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add TestReportPageHasNoBlankLines to `internal/relayreport/report_test.go` and see it fail.\n2. In `internal/relayreport/report.html`, add a left trim marker (`{{- `) to these five actions, each of which starts a template line. Change nothing else.\n   - The `{{if .Live}}{{with .LiveRows}}` that opens the live sections, just after `<div class=\"grid\">`. This covers both the non-live pages and a live page with no stuck section.\n   - The `{{if and (eq .kind \"release\") .target}}` inside the Progress range. This is the per-row newline.\n   - The `{{if .LeftTotal}}` that opens What's left.\n   - The `{{if .Models}}` that opens Models.\n   - The `{{if .Live}}` that opens Vendors out.\n3. Do not add right trim markers, and do not reformat the CSS, the script or any other line. When one of these blocks does render, its opening tag now follows the previous closing tag on the same line. That is expected and does not change how the page displays.\n4. The fix is in the shared template, so it applies to the static, refreshing and live pages alike.\n5. Add the changelog entry with `slicer changelog add S1520 --text 'The relay report page no longer holds blank lines from empty template blocks.'`.\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the static, refreshing and live relay report pages hold no blank lines, and they show the same sections and text as before.\n\n- `go -C DIR test -run TestReportPageHasNoBlankLines ./internal/relayreport`\n- `go -C DIR test -run TestReportStaticPage ./internal/relayreport`\n- `go -C DIR test -run TestWriteStatic ./internal/relayreport`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
