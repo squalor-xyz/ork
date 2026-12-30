@@ -1808,7 +1808,10 @@ func TestFileSpecAnswersFilesPickedOptions(t *testing.T) {
 		h := decidedAnswerHarness(t)
 		filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, true, "jon"))
 		picked.ID = 77
-		if want := []FiledAnswer{picked, flag}; !reflect.DeepEqual(filed, want) {
+		// The key was already decided, so the answer is marked Already (S2227).
+		decided := picked
+		decided.Already = true
+		if want := []FiledAnswer{decided, flag}; !reflect.DeepEqual(filed, want) {
 			t.Errorf("filed %+v, want %+v", filed, want)
 		}
 		if want := []string{"already decided in adj: cache.index-store (adj 77); not changed"}; !reflect.DeepEqual(notices, want) {

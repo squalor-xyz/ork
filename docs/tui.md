@@ -2456,7 +2456,7 @@ the role reads the checkout, which can take minutes, and then, for each section,
 its name, the text the slice has now (`Current:`) and the proposal
 (`Proposed:`). A section the role leaves says `unchanged`. A Files path that is
 not in the checkout (and is not marked `(new)`) is shown as a `Problem:` and the
-section cannot be approved. A `Note:` line is an advisory and does not stop an approval (S1312, adj 1375). The role's `Owner needed` text follows the sections.
+section cannot be approved. *Proposed (S2227):* a section that cites a question the owner has not answered (`{adj #N}`) is shown the same way, and the problem goes when the question is answered with `ork spec draft PROJECT ID --answer`; the draft view has no answer key, and `D` drafts again, which replaces the saved draft. A `Note:` line is an advisory and does not stop an approval (S1312, adj 1375). The role's `Owner needed` text follows the sections.
 `left` and `right` move between sections, and the screen scrolls so that the
 section under the cursor is at its top; `j`, `k`, `pgup`, `pgdown`, `g` and
 `G` scroll by hand. `y` on a section the daemon can apply asks in the status
@@ -2519,11 +2519,12 @@ questions, `ork spec draft PROJECT ID --answer KEY=LABEL` answers them. Repeat
 the flag for each question; the value is an option's number or label (any case)
 or free text, and `#N=value` answers the Nth question when it has no key. The
 command sends the answers with `ADJ_DECIDED_BY` to `spec.draft`, which files
-each picked option in adj and drafts again with the answers in the role's brief.
+each picked option in adj. When every answer takes the recommended option, the spec has not changed since the draft, and each keyed decision adj already holds is that answer, no draft runs and the marks become `adj N` (`owner answer` with no record) (S2227, adj 1485, adj 1490). Otherwise it drafts again with the answers in the role's brief. The command keeps its flags.
 The command prints each notice (`filed in adj: KEY (adj N)`, `already decided in
-adj: KEY (adj N); not changed`) and then the new draft's sections, and asks
-`Apply NAME? [y/N]` as above, so the new sections cite the record and name the
-option. A value with no `=` is a usage error. An answer the daemon cannot match
+adj: KEY (adj N); not changed`, `already applied: NAME`) and then the draft's
+sections, and asks `Apply NAME? [y/N]` as above. After a redraft the new sections
+name the option; after a cited answer they cite the record. A value with no `=` is
+a usage error. An answer the daemon cannot match
 (no earlier draft in the daemon, an unknown or repeated key, an empty value) is
 refused and nothing is filed. `--json` prints the new draft, notices included,
 and applies nothing.

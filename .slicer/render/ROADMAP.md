@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2229 items · — 410 · done 1236 · retired 583
+2229 items · — 409 · done 1237 · retired 583
 
 ## v1.6
 
@@ -248,9 +248,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 194 | [S1511](slices/S1511.md) | provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line | M | 2 |  |  | — |
 | 195 | [S1512](slices/S1512.md) | count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses | S | 2 |  | discovered from S1498 | — |
 | 196 | [S1513](slices/S1513.md) | allow the read-only git worktree list command for the spec-check role | S | 1 |  | discovered from S1498 | — |
-| 197 | [S1514](slices/S1514.md) | before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed |  | - |  | discovered from S1498 | — |
-| 198 | [S1515](slices/S1515.md) | let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt |  | - |  | discovered from S1497 | — |
-| 199 | [S1516](slices/S1516.md) | in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings |  | - |  | discovered from S1498 | — |
+| 197 | [S1514](slices/S1514.md) | before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed | S | 2 |  | discovered from S1498 | — |
+| 198 | [S1515](slices/S1515.md) | let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt | S | 1 |  | discovered from S1497 | — |
+| 199 | [S1516](slices/S1516.md) | in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings | S | 2 |  | discovered from S1498 | — |
 | 200 | [S1517](slices/S1517.md) | ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index` |  | - |  | discovered from S1497 | — |
 | 201 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log |  | - |  |  | — |
 | 202 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
@@ -709,7 +709,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 655 | [S2224](slices/S2224.md) | Counted trial: sliver size L and effort 3 slices for the local model and report the results | S | 2 |  |  | — |
 | 656 | [S2225](slices/S2225.md) | Run the model gate after a clean first round when the reviewer was not Claude | S | 1 |  |  | done |
 | 657 | [S2226](slices/S2226.md) | Keep haiku roles under 100,000 prompt tokens, where the token price rises five times | S | 1 |  |  | done |
-| 658 | [S2227](slices/S2227.md) | Apply an answer that takes the recommended option in code, with no new spec draft | M | 2 |  |  | — |
+| 658 | [S2227](slices/S2227.md) | Apply an answer that takes the recommended option in code, with no new spec draft | M | 2 |  |  | done |
 | 659 | [S2228](slices/S2228.md) | File tool feedback as a slice only when it repeats | S | 1 |  |  | — |
 | 660 | [S2229](slices/S2229.md) | Give spec drafting and carving their own matrix row, apart from the spec check | S | 1 |  |  | — |
 

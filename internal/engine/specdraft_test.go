@@ -1659,3 +1659,70 @@ func TestRunSpecDraftNormalizesCheckBeforeProblems(t *testing.T) {
 		assertDraftCheckCase(t, got, tc)
 	})
 }
+
+// S2227 (adj 1490, draft.answer-mark, *proposed*): a mark `{adj #N}` in a section
+// is the draft's question N. An answered mark becomes "adj N", or "owner answer"
+// when adj holds no record; an unanswered one keeps its token, with the number
+// its question has now. Other text does not change.
+func TestCiteDraftMarks(t *testing.T) {
+	text := "Why {adj #1} and {adj #2}, then {adj #3}. Other {text} stays, and {adj #10} too."
+	got := CiteDraftMarks(text, map[int]int{1: 42, 2: 0}, map[int]int{3: 1})
+	want := "Why adj 42 and owner answer, then {adj #1}. Other {text} stays, and {adj #10} too."
+	if got != want {
+		t.Errorf("CiteDraftMarks = %q, want %q", got, want)
+	}
+}
+
+// S2227 (adj 1490, draft.answer-match, *proposed*): a decision takes every
+// recommended option when it has one line for each question, in order, in the
+// form "KEY: N - LABEL" (or "#N: N - LABEL" with no key). A single question also
+// takes the bare number, the label or "Label: summary". The label matches in any
+// case.
+func TestRecommendedDecision(t *testing.T) {
+	parse := func(body string) []SpecQuestion {
+		t.Helper()
+		qs, err := ParseOwnerQuestions(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return qs
+	}
+	two := parse("Question: Which store?\nOptions:\n1. file: one file\n2. memory: in RAM\nRecommend: 2 - nothing reads it\nDecision key: cache.store\n\n" +
+		"Question: Which flag?\nOptions:\n1. short: -x\n2. long: --extra\nRecommend: 2 - spelled out\n")
+	one := parse("Question: Which store?\nOptions:\n1. file: one file\n2. memory: in RAM\nRecommend: 2 - nothing reads it\n")
+	oneKeyed := parse("Question: Which store?\nOptions:\n1. file: one file\n2. memory: in RAM\nRecommend: 2 - nothing reads it\nDecision key: cache.store\n")
+	// The decision RoutineDraft writes for a routine draft: one keyed and one keyless question.
+	routineText := "Question: Which store?\nOptions:\n1. file: one file\n2. memory: in RAM\nRecommend: 2 - nothing reads it\nRoutine: yes\nDecision key: cache.store\n\n" +
+		"Question: Which flag?\nOptions:\n1. short: -x\n2. long: --extra\nRecommend: 2 - spelled out\nRoutine: yes\n"
+	routineDecision, ok := RoutineDraft(routineText)
+	if !ok {
+		t.Fatal("RoutineDraft refuses the routine text")
+	}
+	routine := parse(routineText)
+	for _, tc := range []struct {
+		name     string
+		question []SpecQuestion
+		decision string
+		want     bool
+	}{
+		{"a line per question, with the key or the number", two, "cache.store: 2 - memory\n#2: 2 - long", true},
+		{"the label in any case", two, "cache.store: 2 - MEMORY\n#2: 2 - Long", true},
+		{"another option", two, "cache.store: 1 - file\n#2: 2 - long", false},
+		{"a missing line", two, "cache.store: 2 - memory", false},
+		{"a doubled line", two, "cache.store: 2 - memory\n#2: 2 - long\n#2: 2 - long", false},
+		{"a question's line doubled for another", two, "cache.store: 2 - memory\ncache.store: 2 - memory", false},
+		{"free text", two, "use memory and long", false},
+		{"a bare number with two questions", two, "2\n2", false},
+		{"one bare number", one, "2", true},
+		{"one label", one, "memory", true},
+		{"one Label: summary", one, "memory: in RAM", true},
+		{"one key and label", oneKeyed, "cache.store: 2 - memory", true},
+		{"one option number", one, "1", false},
+		{"one free text", one, "file", false},
+		{"the text RoutineDraft writes", routine, routineDecision, true},
+	} {
+		if got := RecommendedDecision(tc.decision, tc.question); got != tc.want {
+			t.Errorf("%s: RecommendedDecision(%q) = %v, want %v", tc.name, tc.decision, got, tc.want)
+		}
+	}
+}

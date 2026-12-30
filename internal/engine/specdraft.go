@@ -483,6 +483,121 @@ func CheckDraftShape(secs []SpecDraftSection) []SpecDraftProblem {
 	return out
 }
 
+// draftMark is one `{adj #N}` mark in a draft's section text: the draft's question N
+// that the section's words depend on (S2227, adj 1490, *proposed*).
+var draftMark = regexp.MustCompile(`\{adj #(\d+)\}`)
+
+// DraftMarks returns the question numbers of the marks in text, in order (S2227).
+func DraftMarks(text string) []int {
+	var out []int
+	for _, m := range draftMark.FindAllStringSubmatch(text, -1) {
+		if n, err := strconv.Atoi(m[1]); err == nil {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// CiteDraftMarks replaces each mark whose question is a key of cited: "adj N" for
+// the record N, or "owner answer" when cited holds 0 (S2227, adj 1490, *proposed*).
+// A mark whose question is a key of renumber takes that new number, and any other
+// mark stays as it is. Text outside the marks does not change.
+func CiteDraftMarks(text string, cited map[int]int, renumber map[int]int) string {
+	return draftMark.ReplaceAllStringFunc(text, func(m string) string {
+		n, err := strconv.Atoi(draftMark.FindStringSubmatch(m)[1])
+		if err != nil {
+			return m
+		}
+		if id, ok := cited[n]; ok {
+			if id > 0 {
+				return fmt.Sprintf("adj %d", id)
+			}
+			return "owner answer"
+		}
+		if to, ok := renumber[n]; ok {
+			return fmt.Sprintf("{adj #%d}", to)
+		}
+		return m
+	})
+}
+
+// DropOwnerQuestions removes the question blocks numbered in drop (from 1) from an
+// Owner needed text and keeps the rest in order (S2227, *proposed*). Text before the
+// first block stays while a block does. It returns "" when no block is left.
+func DropOwnerQuestions(body string, drop map[int]bool) string {
+	var head []string
+	var blocks [][]string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "Question:") {
+			blocks = append(blocks, []string{line})
+			continue
+		}
+		if len(blocks) == 0 {
+			head = append(head, line)
+			continue
+		}
+		blocks[len(blocks)-1] = append(blocks[len(blocks)-1], line)
+	}
+	var parts []string
+	for i, b := range blocks {
+		if !drop[i+1] {
+			parts = append(parts, strings.Join(b, "\n"))
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	if len(head) > 0 {
+		parts = append([]string{strings.Join(head, "\n")}, parts...)
+	}
+	return strings.TrimSpace(strings.Join(parts, "\n"))
+}
+
+// collapseSpace joins the words of s with single spaces.
+func collapseSpace(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// IsRecommendedAnswer reports whether answer, as ResolveSpecAnswer records it, is
+// the recommended option of q, in the "Label: summary" form (S2227, adj 1490,
+// *proposed*).
+func IsRecommendedAnswer(q SpecQuestion, answer string) bool {
+	if q.Ask == nil || q.Ask.Recommend < 1 || q.Ask.Recommend > len(q.Ask.Options) {
+		return false
+	}
+	o := q.Ask.Options[q.Ask.Recommend-1]
+	return answer == collapseSpace(o.Label+": "+o.Summary)
+}
+
+// RecommendedDecision reports whether decision takes every question's recommended
+// option (S2227, adj 1490, *proposed*). It has one line for each question, in order,
+// and each line is "KEY: N - LABEL": the question's key, or "#N" when it has none,
+// then the recommended option's number and its label. A single question also takes
+// the number alone, the label, or "Label: summary". The label matches in any case.
+func RecommendedDecision(decision string, questions []SpecQuestion) bool {
+	lines := strings.Split(strings.TrimSpace(decision), "\n")
+	if len(questions) == 0 || len(lines) != len(questions) {
+		return false
+	}
+	for i, q := range questions {
+		if q.Ask == nil || q.Ask.Recommend < 1 || q.Ask.Recommend > len(q.Ask.Options) {
+			return false
+		}
+		o := q.Ask.Options[q.Ask.Recommend-1]
+		who := q.Key
+		if who == "" {
+			who = fmt.Sprintf("#%d", i+1)
+		}
+		forms := []string{fmt.Sprintf("%s: %d - %s", who, q.Ask.Recommend, o.Label)}
+		if len(questions) == 1 {
+			forms = append(forms, strconv.Itoa(q.Ask.Recommend), o.Label, o.Label+": "+o.Summary)
+		}
+		line := collapseSpace(lines[i])
+		if !slices.ContainsFunc(forms, func(f string) bool { return strings.EqualFold(collapseSpace(f), line) }) {
+			return false
+		}
+	}
+	return true
+}
+
 // currentDraftProblems runs the code checks of a draft on the slice's current
 // text, as it stands, so a draft can be compared with the spec it would replace
 // (S1588). An empty section adds nothing.

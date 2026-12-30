@@ -656,6 +656,25 @@ func TestSpecDraftPromptTellsTheRoleHowToUseOwnerAnswers(t *testing.T) {
 	}
 }
 
+// S2227 (adj 1485, adj 1490, draft.answer-apply): the draft writes each open
+// question's part as if its recommended option were chosen, and marks each place
+// that depends on it with `{adj #N}`.
+func TestSpecDraftPromptSaysHowToMarkQuestions(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"write that part as if its recommended option were chosen",
+		"`{adj #N}` at each place in the sections that depends on it",
+		"Write no token for a choice already decided",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	if !ascii(p) {
+		t.Error("spec-draft prompt holds a non-ASCII character")
+	}
+}
+
 // S571: the spec draft writes each focused test command in Check as one
 // command per test, never a -run pattern that joins names.
 func TestSpecDraftPromptSaysOneTestPerCommand(t *testing.T) {

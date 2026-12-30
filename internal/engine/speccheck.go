@@ -1227,10 +1227,12 @@ type SpecAnswerConfig struct {
 // question's title and decision key, the answer as recorded and the adj record
 // that holds it (0 when nothing was filed).
 type FiledAnswer struct {
-	Title  string
-	Key    string
-	Answer string
-	ID     int
+	Title  string `json:"title"`
+	Key    string `json:"key,omitempty"`
+	Answer string `json:"answer"`
+	ID     int    `json:"id,omitempty"`
+	// Already is set when adj already decided the key, so nothing was filed (S2227).
+	Already bool `json:"already,omitempty"`
 }
 
 // ErrEmptyAnswer is the error of ResolveSpecAnswer for an answer with no text.
@@ -1377,6 +1379,7 @@ func FileSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) ([]Filed
 			notices = append(notices, "not filed in adj: "+a.Key+": "+err.Error())
 		case already:
 			out[i].ID = id
+			out[i].Already = true
 			notices = append(notices, fmt.Sprintf("already decided in adj: %s (adj %d); not changed", a.Key, id))
 		default:
 			out[i].ID = id
