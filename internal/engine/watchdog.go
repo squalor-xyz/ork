@@ -247,6 +247,8 @@ func (e *Engine) endHungRound(ctx context.Context, rec runrec.Record, r round, i
 		role.CostUSD = res.CostUSD
 		role.SessionTokens = res.SessionTokens
 		role.SessionCostUSD = res.SessionCostUSD
+		role.HaikuRequests = res.HaikuRequests
+		role.HaikuLongRequests = res.HaikuLongRequests
 	})
 	if err != nil {
 		return outcome{}, err

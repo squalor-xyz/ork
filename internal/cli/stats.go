@@ -430,6 +430,10 @@ func printUsage(o *output, res daemon.UsageResult) {
 	frictionTable(o, rows, 0, 1)
 	fmt.Fprintln(o.stdout)
 	fmt.Fprintf(o.stdout, "fix rounds with no fix finding: %d\n", res.EmptyFixRounds)
+	if res.Haiku != nil {
+		fmt.Fprintln(o.stdout)
+		fmt.Fprintf(o.stdout, "haiku requests over 100,000 prompt tokens: %d of %d\n", res.Haiku.LongRequests, res.Haiku.Requests)
+	}
 	fmt.Fprintln(o.stdout)
 	if len(res.Findings) == 0 {
 		fmt.Fprintln(o.stdout, "findings: none")

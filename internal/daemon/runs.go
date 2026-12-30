@@ -4611,7 +4611,7 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 	reasons := map[UsageExitReason]int{}
 	rounds := map[int]int{}
 	findings := map[string]*findingAcc{}
-	var runCount, empty int
+	var runCount, empty, haikuRequests, haikuLongRequests int
 	var earliest time.Time
 	var chains UsageChains
 	var midCost float64
@@ -4689,6 +4689,8 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 				}
 				localModels[localModelKey{role.Role, role.Vendor, role.Model, served}]++
 			}
+			haikuRequests += role.HaikuRequests
+			haikuLongRequests += role.HaikuLongRequests
 			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
 			if fix+owner+later == 0 {
 				continue
@@ -4714,6 +4716,9 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 		Findings:       make([]UsageFinding, 0, len(findings)),
 		LocalModels:    make([]UsageLocalModel, 0, len(localModels)),
 		Outside:        []UsageOutside{},
+	}
+	if haikuRequests > 0 {
+		res.Haiku = &UsageHaiku{Requests: haikuRequests, LongRequests: haikuLongRequests}
 	}
 	chains.Chains = len(chainIDs)
 	chains.MidCostUSD = usageCostValue(midKnown, midCost)

@@ -168,6 +168,16 @@ type UsageResult struct {
 	Outside      []UsageOutside `json:"outside"`
 	OutsideSince string         `json:"outside_since,omitempty"`
 	OutsideError string         `json:"outside_error,omitempty"`
+	// Haiku counts haiku requests over 100,000 prompt tokens (S2226,
+	// *proposed*); nil when no counted record holds haiku requests.
+	Haiku *UsageHaiku `json:"haiku,omitempty"`
+}
+
+// UsageHaiku is haiku requests and those over 100,000 prompt tokens (S2226,
+// *proposed*). LongRequests is present even when it is zero.
+type UsageHaiku struct {
+	Requests     int `json:"requests"`
+	LongRequests int `json:"long_requests"`
 }
 
 // UsageChains counts sliver chains, their slivers and the mid slivers, with the

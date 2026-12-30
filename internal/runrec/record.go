@@ -119,6 +119,12 @@ type RoleRecord struct {
 	// zero.
 	ContextTokens int `json:"context_tokens,omitempty"`
 
+	// HaikuRequests and HaikuLongRequests count a cloud haiku round's
+	// message_start requests, and those over 100,000 prompt tokens (S2226,
+	// *proposed*). Other rounds leave them zero.
+	HaikuRequests     int `json:"haiku_requests,omitempty"`
+	HaikuLongRequests int `json:"haiku_long_requests,omitempty"`
+
 	// Local is what a local round measured (S2136, *proposed*). A cloud round
 	// leaves it nil.
 	Local *LocalMetrics `json:"local,omitempty"`

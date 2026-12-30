@@ -1171,6 +1171,25 @@ func TestStatsTrialText(t *testing.T) {
 	}
 }
 
+func TestStatsUsagePrintsHaikuLongRequests(t *testing.T) {
+	res := usageFixture()
+	res.Haiku = &daemon.UsageHaiku{Requests: 40, LongRequests: 1}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
+	}
+	if !strings.Contains(out, "\nhaiku requests over 100,000 prompt tokens: 1 of 40\n") {
+		t.Fatalf("missing haiku line:\n%s", out)
+	}
+	assertUsageWidth(t, out)
+	res.Haiku = nil
+	code, out, stderr = run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	if code != 0 || stderr != "" || strings.Contains(out, "haiku requests over") {
+		t.Fatalf("nil haiku exit %d stderr %q:\n%s", code, stderr, out)
+	}
+}
+
 func TestStatsUsageLongFindingRoleKeepsCounts(t *testing.T) {
 	res := daemon.UsageResult{Runs: 1, Findings: []daemon.UsageFinding{{Role: strings.Repeat("r", 100), Fix: 123, Owner: 456, Later: 789}}}
 	var got daemon.UsageParams

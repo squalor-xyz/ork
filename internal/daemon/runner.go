@@ -31,6 +31,22 @@ const localStreamCapBytes = 64 << 10
 // localStreamCapReason is the error reason of a session the stream cap ended.
 const localStreamCapReason = "local message streamed over 64 KB"
 
+// haikuCompactWindow is the auto-compact window for a cloud haiku round
+// (S2226, adj 1489): to make compaction run before a prompt passes
+// haikuLongPromptTokens, where haiku pricing rises five times
+// (not yet verified on a real run).
+const haikuCompactWindow = "80000"
+
+// haikuLongPromptTokens is the prompt size over which haiku pricing rises
+// (S2226).
+const haikuLongPromptTokens = 100000
+
+// cloudHaiku reports a cloud haiku round: vendor claude and a model whose
+// lower-cased name contains haiku (S2226).
+func cloudHaiku(vendor, model string) bool {
+	return vendor == "claude" && strings.Contains(strings.ToLower(model), "haiku")
+}
+
 // localStreamStallText is in Claude Code's stream idle error.
 const localStreamStallText = "No data arrived for more than"
 
@@ -215,6 +231,10 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	}
 	var streamedDone engine.RoundUsage
 	var servedModel string
+	// Cloud haiku request counts (S2226): message_start events only, since
+	// assistant lines repeat a request's usage.
+	haiku := cloudHaiku(req.Vendor, req.Model)
+	haikuRequests, haikuLongRequests := 0, 0
 	processTemp := req.TMPDir
 	if processTemp == "" {
 		processTemp = req.TempDir
@@ -225,6 +245,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	defer endStream()
 	streamed, capped := 0, false
 	env := claudeEnv(engine.ToolsPathEnv(r.root, r.env), processTemp, req.Vendor)
+	if haiku {
+		env = roleEnv(env, map[string]string{"CLAUDE_CODE_AUTO_COMPACT_WINDOW": haikuCompactWindow})
+	}
 	if req.RefsDir != "" {
 		env = roleEnv(env, map[string]string{refsDirEnv: req.RefsDir})
 	}
@@ -240,6 +263,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, CitedPaths: req.CitedPaths, WriteDir: writeDir, WriteTMP: writeTMP, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
+			if haiku && ev.UsageStart {
+				haikuRequests++
+				if ev.ContextTokens > haikuLongPromptTokens {
+					haikuLongRequests++
+				}
+			}
 			// S2136, adj 1417: text and usage events carry model output; init does not.
 			if req.OnOutput != nil && (ev.Kind == claude.EventTextDelta || ev.Kind == claude.EventUsage) {
 				req.OnOutput()
@@ -294,7 +323,8 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	// CostUSD is the session's running cost; the engine records the step's own
 	// (engine.stepUsage, S380).
 	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
-		Tokens: int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens)}
+		Tokens:        int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens),
+		HaikuRequests: haikuRequests, HaikuLongRequests: haikuLongRequests}
 	if req.Vendor == "claude-local" {
 		result.ServedModel = servedModel
 		// S2136: the input total counts every input kind; the cache read is its cached part.

@@ -1173,6 +1173,8 @@ change it, and a cloud round leaves it out. *Proposed (S1634, adj 1094):*
 codex-local round's last `turn.completed`; ork records it and never ends the
 round for it. `roles[].local` (S2136; adj 1416 and adj 1417 decide how `local_roles` and `first_event_ms` count), omitted for a cloud round, holds a local round's own `input_tokens` (every input token, cached included), `cached_tokens`, `output_tokens`, `first_event_ms` (from the round's start to its first model output, 0 when none), `output_tok_per_sec` (after that output, 0 when missing) and `local_roles` (the local vendor processes running when it started, this one included) and `served_model` (the model id the server reported, S2140; omitted when none); a resumed codex session's round holds its own share.
 
+*Proposed (S2226):* `roles[].haiku_requests` (int) and `roles[].haiku_long_requests` (int), both omitted when zero, count a cloud haiku round's `message_start` requests and those whose prompt (input plus cache creation plus cache read) is over 100,000 tokens.
+
 *Proposed (S371, S864):* the role's read log is
 `RUNDIR/tmp/readlog-<role>-<round>.txt` for attempt 1 and
 `RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for later attempts,

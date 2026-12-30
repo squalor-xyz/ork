@@ -5500,7 +5500,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   300000 ms default, which a slow first token on that server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
-  (S382, adj 408, `roles.cloud-fixed-context`).
+  (S382, adj 408, `roles.cloud-fixed-context`). (S2226, adj 1489): a cloud haiku role also gets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set to 80000 (`internal/daemon/runner.go`, `haikuCompactWindow`), to make compaction run before a request's prompt passes 100,000 tokens (not yet verified on a real run; `ork stats --usage` counts the requests over that size); other models and local rounds keep their settings.
 
   *Proposed (S855):* `claude-local --help` documents no thinking-token
   variable, only `--effort` and `--autocompact` (adj 845), so ork sets no
@@ -5961,7 +5961,7 @@ report text. Finding tags are counted in the triaged fix text, so tags
 quoted inside owner or later findings do not count as fixes. Only text
 columns are clipped to fit 80 columns; numeric counts are preserved. Clipped
 cells start with `~` and retain their suffix to distinguish related model
-names; JSON carries the full names. After the main table, when any local rounds are present, a separate local-models table lists them by role, vendor, row model and served id with round counts (S2140; adj 1449), and a cloud-only report is unchanged.
+names; JSON carries the full names. After the main table, when any local rounds are present, a separate local-models table lists them by role, vendor, row model and served id with round counts (S2140; adj 1449), and a cloud-only report is unchanged. *Proposed (S2226):* the fold also counts a cloud haiku role's requests and the requests over 100,000 prompt tokens, and prints them after the fix-rounds line when any haiku requests are present.
 Under `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
 kept by review triage counts separately alongside tagged fixes. Triage
 computes `FixCount` before combining segments into fix text, preserving the

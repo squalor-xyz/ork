@@ -3272,6 +3272,33 @@ func resumeHistoryNamed(t *testing.T, name string) resumeHistory {
 	return resumeHistory{}
 }
 
+func TestHaikuRequestCountsReachTheRoleRecord(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		res.HaikuRequests, res.HaikuLongRequests = 3, 1
+		return res, nil
+	}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	role := e.Snapshot().Roles[0]
+	if role.HaikuRequests != 3 || role.HaikuLongRequests != 1 {
+		t.Fatalf("role counts %d/%d, want 3/1", role.HaikuRequests, role.HaikuLongRequests)
+	}
+	raw, err := json.Marshal(role)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"haiku_requests":3`) || !strings.Contains(string(raw), `"haiku_long_requests":1`) {
+		t.Fatalf("role JSON %s, want haiku_requests and haiku_long_requests", raw)
+	}
+}
+
 // S1244: the same histories on a cloud row resume the stored session (adj 26).
 //
 // ork:passes-on-base

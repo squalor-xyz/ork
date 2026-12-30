@@ -135,6 +135,11 @@ type Result struct {
 	// empty when it reported none. Not persisted here; the engine keeps it
 	// in RoleRecord.Local.ServedModel.
 	ServedModel string
+	// HaikuRequests and HaikuLongRequests count a cloud haiku round's
+	// message_start requests, and those over 100,000 prompt tokens (S2226,
+	// *proposed*).
+	HaikuRequests     int
+	HaikuLongRequests int
 }
 
 // RoundUsage is a local round's token counts (S2136, *proposed*). Input counts

@@ -1274,7 +1274,7 @@ failure with and without a stderr tail, and the JSON form), `feedback`
 record; `ork feedback consolidate`: the list and the apply, S1823), and `stats-usage`
 (`ork stats --usage`: the per-role and model table with a known and an unknown cost, the local-models table, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
-(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
+(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). *Proposed (S2226):* `ork stats --usage` also prints a count of haiku requests over 100,000 prompt tokens when there are any; this fixture does not show it. The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
 empty report. The `stats-trial` fixture (`ork stats --trial`) shows the local
 size trial runs beside the haiku figures for the trial size, and the empty

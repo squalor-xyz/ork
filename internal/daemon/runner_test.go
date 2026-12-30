@@ -2915,3 +2915,71 @@ func TestRunDepsClaudeRoleGetsItsTempDirAsTMPDIR(t *testing.T) {
 		t.Fatalf("TMPDIR entries %v, want only the role temp directory", tmpdirs)
 	}
 }
+
+func TestClaudeHaikuRoundCapsTheCompactWindow(t *testing.T) {
+	for _, tc := range []struct {
+		vendor, model, want string
+	}{
+		{"claude", "haiku", "80000"},
+		{"claude", "claude-haiku-5-5", "80000"},
+		{"claude", "sonnet", "500000"},
+		{"claude-local", "haiku", "500000"},
+		{"claude-local", "claude-haiku-5-5", "500000"},
+	} {
+		t.Run(tc.vendor+"/"+tc.model, func(t *testing.T) {
+			var got []string
+			r := claudeRunner{env: []string{"CLAUDE_CODE_AUTO_COMPACT_WINDOW=500000"}, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+				got = s.Env
+				return claude.Round{Class: claude.ClassOK}, nil
+			}}
+			if _, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, Model: tc.model}); err != nil {
+				t.Fatal(err)
+			}
+			var entries []string
+			for _, entry := range got {
+				if strings.HasPrefix(entry, "CLAUDE_CODE_AUTO_COMPACT_WINDOW=") {
+					entries = append(entries, entry)
+				}
+			}
+			if want := []string{"CLAUDE_CODE_AUTO_COMPACT_WINDOW=" + tc.want}; !reflect.DeepEqual(entries, want) {
+				t.Fatalf("compact window entries %v, want %v", entries, want)
+			}
+		})
+	}
+}
+
+func haikuStreamLine(input, cacheCreation, cacheRead int) string {
+	return fmt.Sprintf(`{"type":"stream_event","event":{"type":"message_start","message":{"model":"haiku","usage":{"input_tokens":%d,"cache_creation_input_tokens":%d,"cache_read_input_tokens":%d}}}}`, input, cacheCreation, cacheRead)
+}
+
+func TestClaudeHaikuRoundCountsLongRequests(t *testing.T) {
+	lines := []string{
+		haikuStreamLine(20000, 10000, 20000),
+		haikuStreamLine(50000, 20000, 30000),
+		haikuStreamLine(50000, 20000, 30001),
+		`{"type":"assistant","message":{"usage":{"input_tokens":50000,"cache_creation_input_tokens":20000,"cache_read_input_tokens":30001}}}`,
+	}
+	run := func(model string) engine.Result {
+		r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+			for _, line := range lines {
+				ev, err := claude.ParseLine([]byte(line))
+				if err != nil {
+					t.Fatal(err)
+				}
+				s.OnEvent(ev)
+			}
+			return claude.Round{Class: claude.ClassOK}, nil
+		}}
+		res, err := r.Run(context.Background(), engine.Request{Vendor: "claude", Model: model})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res
+	}
+	if got := run("haiku"); got.HaikuRequests != 3 || got.HaikuLongRequests != 1 {
+		t.Fatalf("haiku counts %d/%d, want 3/1", got.HaikuRequests, got.HaikuLongRequests)
+	}
+	if got := run("sonnet"); got.HaikuRequests != 0 || got.HaikuLongRequests != 0 {
+		t.Fatalf("sonnet counts %d/%d, want 0/0", got.HaikuRequests, got.HaikuLongRequests)
+	}
+}

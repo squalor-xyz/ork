@@ -853,6 +853,66 @@ func TestStatsUsageCountsIndividualFixFindings(t *testing.T) {
 	}
 }
 
+func TestStatsUsageSumsHaikuLongRequests(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	haiku := func(id string, req, long int) runrec.RoleRecord {
+		r := usageStep("implementer", "claude", 10, 0.5)
+		r.Model, r.HaikuRequests, r.HaikuLongRequests = "haiku", req, long
+		return r
+	}
+	putUsageRun(t, store, runrec.Record{ID: "a", Project: p.Name, State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{haiku("a", 20, 1), haiku("a", 20, 0)}}, "2026-11-20T09:00:00Z")
+	putUsageRun(t, store, runrec.Record{ID: "b", Project: p.Name, State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{haiku("b", 5, 0)}}, "2026-11-20T09:00:00Z")
+	v, err := d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"p"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var body struct {
+		Haiku *struct {
+			Requests     int `json:"requests"`
+			LongRequests int `json:"long_requests"`
+		} `json:"haiku"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Haiku == nil || body.Haiku.Requests != 45 || body.Haiku.LongRequests != 1 {
+		t.Fatalf("haiku %+v, want 45 requests and 1 long in %s", body.Haiku, raw)
+	}
+	// A zero long count with requests present still serializes long_requests.
+	putUsageRun(t, store, runrec.Record{ID: "zero", Project: "z", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{haiku("zero", 2, 0)}}, "2026-11-20T09:00:00Z")
+	v, err = d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"z"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err = json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"haiku":{"requests":2,"long_requests":0}`) {
+		t.Fatalf("zero-long haiku JSON %s, want requests 2 and long_requests 0", raw)
+	}
+	putUsageRun(t, store, runrec.Record{ID: "q", Project: "q", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{usageStep("implementer", "claude", 10, 0.5)}}, "2026-11-20T09:00:00Z")
+	v, err = d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"q"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err = json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), `"haiku"`) {
+		t.Fatalf("no-haiku project carries haiku: %s", raw)
+	}
+}
+
 func TestStatsUsageCountsAcceptedReports(t *testing.T) {
 	for _, role := range []string{"reviewer", "architect", "ui", "ui-pass", "gate"} {
 		t.Run(role, func(t *testing.T) {

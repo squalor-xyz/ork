@@ -1603,6 +1603,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				role.CostUSD = res.CostUSD
 				role.SessionTokens = res.SessionTokens
 				role.SessionCostUSD = res.SessionCostUSD
+				role.HaikuRequests = res.HaikuRequests
+				role.HaikuLongRequests = res.HaikuLongRequests
 			})
 			return outcome{}, updateErr
 		}
@@ -1629,6 +1631,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			role.Local = localRecord(entry.Vendor, localUsage, role.StartedAt, role.EndedAt, firstOutput.Load(), localRoles, servedModel)
 			role.Session, role.Tokens, role.CostUSD = res.Session, res.Tokens, res.CostUSD
 			role.SessionTokens, role.SessionCostUSD = res.SessionTokens, res.SessionCostUSD
+			role.HaikuRequests, role.HaikuLongRequests = res.HaikuRequests, res.HaikuLongRequests
 		}); err != nil {
 			return outcome{}, err
 		}
@@ -1773,6 +1776,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role.CostUSD = res.CostUSD
 		role.SessionTokens = res.SessionTokens
 		role.SessionCostUSD = res.SessionCostUSD
+		role.HaikuRequests = res.HaikuRequests
+		role.HaikuLongRequests = res.HaikuLongRequests
 		role.Denials = denialNames(res.Denials)
 		role.DeniedCommands = res.Denials
 		role.Report = file
