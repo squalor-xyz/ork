@@ -16,7 +16,7 @@
 | r44 | Implementer | split part | Claude Code | Claude | sonnet | high | escalation only: after 2 gate fails (owner 2026-12-14) |
 | r40 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | claude-local | Local | glimmer15 | low | 1st choice for a well-specified size S slice that fits a local run (S1933); 2 gate fails: haiku high; Glimmer 1.5 on Splash in oMLX: T28 6/6 (76-140 s), T35 6/6 twice (28-85 s), T29 full relays 2/2 (adj 1404, adj 1405, owner 2026-12-27); size S only, no trial above S (owner 2026-12-27) |
 | r52 | Implementer | well specified, whole slice, not a sliver, effort 1 or 2, size S | codex-local | Local | glimmer15 | low | local, 2nd choice when claude-local's slots are full or it is out; Glimmer 1.5 on Splash in oMLX via codex-local: T28 6/6 (90-185 s), T35 6/6 (30-149 s), logs and recovers from the T30 decimal tool-call error; 2 gate fails: haiku high; never an escalation step |
-| r51 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | 1st choice for a well-specified slice r40 does not take, and r40's fallback; 2 gate fails: next cloud row (owner 2026-12-14; adj 1405) |
+| r51 | Implementer | well specified, whole slice, not a sliver, size S or M | Claude Code | Claude | haiku | high | 1st cloud choice for a well-specified S or M slice that no local row takes and that cannot be slivered; 2 gate fails: next cloud row (owner 2026-12-14, 2026-12-30; adj 1405, adj 1475) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
 | r27 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
@@ -34,6 +34,7 @@
 | r38 | Gate | every slice | Claude Code | Claude | opus | low | fallback when codex is out (owner 2026-12-21) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |
+| r55 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Claude Code | Claude | opus | medium | size L backup, after sonnet high (owner 2026-12-30; adj 1475) |
 
 ## Rules
 

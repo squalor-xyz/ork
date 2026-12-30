@@ -31,6 +31,12 @@
   },
   "decision": "drop-both",
   "rationale": "Jon 2026-12-28 chose 'Drop both, keep S (Recommended)'. Earlier the same day: '(I think a lot of the rules were based around the old models not working right)'.",
+  "narrowed_by": [
+    {
+      "id": 1475,
+      "scope": "a size M slice is slivered for the local model instead of going whole to a cloud row; the rule still says which slices a local run takes whole"
+    }
+  ],
   "history": [
     {
       "date": "2026-12-28",
@@ -39,6 +45,11 @@
     {
       "date": "2026-12-28",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "narrow",
+      "note": "by 1475: a size M slice is slivered for the local model instead of going whole to a cloud row; the rule still says which slices a local run takes whole"
     }
   ]
 }

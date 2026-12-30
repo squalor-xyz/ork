@@ -195,7 +195,10 @@
       "id": "r51",
       "role": "implementer",
       "when": {
-        "size": [],
+        "size": [
+          "S",
+          "M"
+        ],
         "effort": [],
         "importance": [],
         "urgency": [],
@@ -207,7 +210,7 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "1st choice for a well-specified slice r40 does not take, and r40's fallback; 2 gate fails: next cloud row (owner 2026-12-14; adj 1405)"
+      "note": "1st cloud choice for a well-specified S or M slice that no local row takes and that cannot be slivered; 2 gate fails: next cloud row (owner 2026-12-14, 2026-12-30; adj 1405, adj 1475)"
     },
     {
       "id": "r3",
@@ -547,6 +550,29 @@
       "model": "sonnet",
       "reasoning": "medium",
       "note": "the outer session; ork spawns roles itself (owner 2026-12-14)"
+    },
+    {
+      "id": "r55",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "L"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "medium",
+      "note": "size L backup, after sonnet high (owner 2026-12-30; adj 1475)"
     }
   ],
   "rules": [
@@ -603,6 +629,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 55,
+  "next_row": 56,
   "next_rule": 17
 }
