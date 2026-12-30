@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork permission hook in ork run ork-20261207-175824-04577faf, project ork, item S1497:\n\nallow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`\n\nEvidence: \"Bash token \"/dev/null\" is outside worktree\" on a git diff probe in this run"
+      "body": "The implementer of S1497 reported this friction with ork's permission hook (ork run ork-20261207-175824-04577faf). The hook denied a `git diff --no-index` probe with `Bash token \"/dev/null\" is outside worktree`. That command is the plain way to diff a new, untracked file.\n\nThe cause is the Bash path scan in `ApprovalPolicy.evaluate`. It checks every absolute word against the permitted directories, and `/dev/null` is in none of them. The owner decided in adj 1494 (`launch.dev-null-argument`, option git-diff-no-index) that only a single `git diff --no-index` command, also with `-C DIR`, with no shell operators, may name `/dev/null`, on the local and cloud hooks."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go:126-331` - the Bash path scan in `evaluate`, and the new helper.\n- `internal/agent/claude/pretool_test.go` - the two tests.\n- `docs/design.md:5373-5377` - the approval hook paragraph.\n- `docs/guide.md:328-333` - the approval hook paragraph."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both tests are in `internal/agent/claude/pretool_test.go`. Both use a temp worktree that holds a.go, with an allowlist of Bash(git diff*) and Bash(git -C ROOT diff*), where ROOT is that worktree.\n\n- TestEvaluateNoIndexDiffMayNameDevNull: each of these commands gets allow with the reason \"role allowlist\" from a local policy, and `DecisionDefer` from the same policy with `PathsOnly` set:\n  - git diff --no-index /dev/null a.go\n  - git -C ROOT diff --no-index /dev/null a.go\n  - git diff --stat --no-index /dev/null a.go\n- TestEvaluateDevNullStaysDeniedOutsideNoIndexDiff: each of these commands gets deny, on both the local and the `PathsOnly` policy, with a reason that names the token shown. It passes on base, so mark it `// ork:passes-on-base`.\n  - Reason names /dev/null:\n    - cat /dev/null\n    - git diff /dev/null a.go\n    - git log --no-index /dev/null a.go\n    - git diff -- --no-index /dev/null a.go\n    - git diff --no-index /dev/null a.go | head -n 5\n    - git diff --no-index /dev/null a.go 2>&1\n    - git diff --no-index /dev/null a.go && echo x\n    - git diff --no-index a.go b.go > /dev/null\n    - git diff --no-index /dev/null a.go # note\n  - Reason names --output=/dev/null: git diff --no-index --output=/dev/null a.go b.go\n  - Reason names /etc/passwd: git diff --no-index /dev/null /etc/passwd"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool.go`, add a small helper, for example `noIndexDiff(command string) bool`, built on `scanShellStages`. It is true only when all of these hold (adj 1494):\n   - The quoting is valid, there is one stage, the operator string is empty and there is no comment.\n   - No word has `expansion` set.\n   - The first word is `git`, optionally followed by `-C` and one directory word, and the next word is `diff`.\n   - A word equal to `--no-index` follows `diff` and comes before any `--` word.\n2. In `ApprovalPolicy.evaluate`, call the helper once for a Bash call, next to `apiRead` and `tempPy`. In the word loop, do not deny a word when the helper is true and the whole word (`token`, not the text after `=`) is exactly `/dev/null`. Every other word is still checked as before, including the `-C` directory and the other diff operand. Write the comment to cite adj 1494.\n3. Change nothing else. The exception is in the path scan only, so it applies to the local and the `PathsOnly` hooks alike. The allowlist still decides whether the call is allowed. `contains`, `readOnlyPipe` and `scanSimpleCommands` stay as they are. A trailing `2>&1` is a shell operator, so it stays denied.\n4. In the `docs/design.md` paragraph about the cloud write role's hook, extend an existing line with this rule: a single `git diff --no-index` command (also with `-C DIR`), with no shell operators, may name `/dev/null`, for `claude-local` and cloud `claude` hooks (`launch.dev-null-argument`, adj 1494). Cite the code as (`internal/agent/claude/pretool.go`, `evaluate`).\n5. Add the same rule, without the code cite, to the approval hook paragraph in `docs/guide.md`, again by extending an existing line.\n6. Write the changelog entry with `slicer changelog add S1517 --text '...'`.\n\nEdited symbols: `ApprovalPolicy.evaluate`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a role can diff a new file against /dev/null with a single git diff --no-index command, and every other command that names /dev/null is still denied.\n\n- `go -C DIR test -run TestEvaluateNoIndexDiffMayNameDevNull ./internal/agent/claude` exits 0.\n- `go -C DIR test -run TestEvaluateDevNullStaysDeniedOutsideNoIndexDiff ./internal/agent/claude` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
