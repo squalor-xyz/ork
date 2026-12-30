@@ -588,6 +588,33 @@ func matchingEntries(list []string, command string) []string {
 	return got
 }
 
+// S1513: the spec check may list worktrees, plain or pinned to its own
+// checkout, and no other git worktree subcommand.
+func TestSpecCheckWorktreeListAllowlist(t *testing.T) {
+	list := SpecCheckWorktreeList("/w")
+	for _, command := range []string{"git worktree list", "git worktree list --porcelain", "git -C /w worktree list", "git -C /w worktree list --porcelain"} {
+		if got := matchingEntries(list, command); len(got) == 0 {
+			t.Errorf("no entry matches %q in %q", command, list)
+		}
+	}
+	for _, sub := range []string{"add", "remove", "prune", "move", "unlock"} {
+		for _, command := range []string{"git worktree " + sub, "git -C /w worktree " + sub} {
+			if got := matchingEntries(list, command); len(got) != 0 {
+				t.Errorf("entries %q match %q", got, command)
+			}
+		}
+	}
+	if got := matchingEntries(list, "git -C /other worktree list"); len(got) != 0 {
+		t.Errorf("entries %q match git -C /other worktree list", got)
+	}
+	if got := matchingEntries(list, "git -C /w commit -m 'worktree list'"); len(got) != 0 {
+		t.Errorf("entries %q match commit whose message is worktree list", got)
+	}
+	if got := SpecCheckWorktreeList("/w with space"); !slices.Equal(got, []string{"Bash(git worktree list*)"}) {
+		t.Errorf("space worktree list = %q", got)
+	}
+}
+
 // S586 (adj 577, launch.read-only-git-c-form): no read-only entry may match a
 // git write that ends in a subcommand name.
 func TestReadOnlyAllowlistRefusesGitWritesEndingInASubcommand(t *testing.T) {

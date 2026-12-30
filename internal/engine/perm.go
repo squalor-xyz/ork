@@ -31,6 +31,15 @@ func SpecCheckHelpAllowlist(cmd string) []string {
 	return []string{"Bash(" + cmd + " --help)", "Bash(" + cmd + " * --help)"}
 }
 
+// SpecCheckWorktreeList grants a spec check git worktree list only. The
+// trailing `*` admits the list flags, none of which writes. PinGitC drops
+// the `git -C` entry for a worktree it cannot pin.
+func SpecCheckWorktreeList(worktree string) []string {
+	return PinGitC([]string{
+		"Bash(git worktree list*)", "Bash(git -C * worktree list*)",
+	}, worktree)
+}
+
 // LocalReadOnlyAllowlist is the fixed tool list shared by read-only cloud
 // Claude (adj 489) and local launchers (adj 307). The original name is kept
 // for callers. It avoids plan mode's model-backed classifier. Each call
