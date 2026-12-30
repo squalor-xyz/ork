@@ -3003,6 +3003,45 @@ func TestReadOnlyReportSentenceRejectsDrift(t *testing.T) {
 	}
 }
 
+func TestSpecRoleBriefClaimsScratchWritesOnlyWhenGranted(t *testing.T) {
+	const tmpDir = "/state/runs/r1/tmp/process"
+	for _, role := range []string{RoleSpecCheck, RoleSpecDraft} {
+		for _, tc := range []struct {
+			vendor, tmpDir string
+			granted        bool
+		}{
+			{"claude", tmpDir, true}, {"claude-local", tmpDir, true},
+			{"codex", tmpDir, false}, {"codex-local", tmpDir, false},
+			{"grok", tmpDir, false}, {"grok-local", tmpDir, false},
+			{"claude", "", false},
+		} {
+			t.Run(role+"/"+tc.vendor+"/"+tc.tmpDir, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly, in.TMPDir = role, tc.vendor, true, tc.tmpDir
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tc.granted {
+					if !strings.Contains(got, "The only files you may write are scratch files in "+tmpDir) {
+						t.Error("granted brief lacks scratch-write sentence with process temp dir")
+					}
+					if strings.Contains(got, "You may write no file") {
+						t.Error("granted brief says it may write no file")
+					}
+				} else {
+					if !strings.Contains(got, "You may write no file: ork saves your report from your final message.") {
+						t.Error("ungranted brief lacks no-file sentence")
+					}
+					if strings.Contains(got, "The only files you may write") || strings.Contains(got, "scratch files in") {
+						t.Error("ungranted brief claims scratch writes")
+					}
+				}
+			})
+		}
+	}
+}
+
 func requireOneReadOnlyReportRule(t *testing.T, in BriefInput) {
 	t.Helper()
 	got, err := BuildBrief(in)

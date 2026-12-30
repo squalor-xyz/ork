@@ -50,6 +50,9 @@ var briefRunnerClaims = []struct {
 	{"You may create and change files under your temp directory with Edit or Write", func(_ engine.Request, g runnerGrant) bool {
 		return g.writeTMP
 	}},
+	{"The only files you may write are scratch files in", func(req engine.Request, g runnerGrant) bool {
+		return (req.Role == engine.RoleSpecCheck || req.Role == engine.RoleSpecDraft) && g.writeTMP
+	}},
 	// Only the cloud pass is told its allowed forms (S416).
 	{"; Edit and Write under ", func(req engine.Request, g runnerGrant) bool {
 		return req.Vendor == "claude" && g.writeDir != ""
