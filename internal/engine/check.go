@@ -581,15 +581,7 @@ func ScopeWarnings(changed, allowed []string) []string {
 		if path == ".slicer" || strings.HasPrefix(path, ".slicer/") {
 			continue
 		}
-		covered := false
-		for _, entry := range allowed {
-			entry = strings.TrimRight(entry, "/")
-			if path == entry || strings.HasPrefix(path, entry+"/") {
-				covered = true
-				break
-			}
-		}
-		if !covered {
+		if !coveredByFiles(path, allowed) {
 			seen[path] = true
 		}
 	}

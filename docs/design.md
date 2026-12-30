@@ -1118,7 +1118,7 @@ slice.
   the round back with a one-line log, unless the slice has the tracking-only flag
   (`slicer set ID --add-flag tracking-only`), whose round goes on to its checks
   and review (*proposed*, S1786). Two such rounds in a row pause for the
-  owner as a round with no progress does. A refuted claim in an empty round skips
+  owner as a round with no progress does. *Decided (adj 1441):* a round whose branch changes files outside the tracking paths, but none in the slice's Files section, goes back to the implementer the same way, and two such rounds in a row pause. A slice with no Files list, or a failed read, goes on to the round check (`internal/engine/filescope.go`, `touchesSliceFiles`). A refuted claim in an empty round skips
   checks and goes to the reviewer; if the reviewer agrees, ork retires the slice
   with the reviewer reason and stops the run (S1694, adj 1126). An owner answer on the round, or a `[fix]` finding in the reviewer report, keeps the slice open: the claim is dropped and the report is triaged as usual (*proposed*, S1745). *Proposed (S1561):* in a project with
   `go.mod`, the round check (and its replay, and the check after a render,
