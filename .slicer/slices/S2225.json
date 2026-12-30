@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "adj 1476 (Jon, 2026-12-30) starts a trial where Codex reviews size S slices and Claude runs the final gate. `cleanFirstRound` in `internal/engine/gateincode.go` passes a clean first round in code without looking at which vendor reviewed. A Codex review with no findings would therefore land with no Claude check at all.\n\nGoal: a clean first round passes in code only when the reviewer report of that round came from Claude. When another vendor reviewed it, the model gate runs from the matrix Gate rows as usual. The in-code pass for a mid sliver of a batched chain (adj 1064) does not change.\n\nWhen this lands, matrix rows r56 and r57 move ahead of r5 and r50 and the trial starts."
+      "body": "adj 1476 (Jon, 2026-12-30) starts a trial where Codex reviews size S slices and Claude runs the final gate. `cleanFirstRound` in `internal/engine/gateincode.go` passes a clean first round in code without looking at which vendor reviewed. A Codex review with no findings would therefore land with no Claude check at all.\n\nGoal: a clean first round passes in code only when the reviewer report of that round came from Claude, meaning the vendor `claude`. The vendor `claude-local` runs a local model and counts as another vendor. When another vendor reviewed the round, the model gate runs from the matrix Gate rows as usual. The in-code pass for a mid sliver of a batched chain (adj 1064) does not change.\n\nWhen this lands, matrix rows r56 and r57 move ahead of r5 and r50 and the trial starts."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/gateincode.go:33-78`\n- `internal/engine/gateincode_test.go:163-218`\n- `docs/design.md:1567-1572`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both are new cases in the table of `TestCleanFirstRoundNeedsEveryConditionInCode` in `internal/engine/gateincode_test.go`. Each changes a record that qualifies and asserts that `cleanFirstRound` returns false. Both fail on the base, where the record still qualifies.\n\n- \"local reviewer\": the `RoleRecord.Vendor` of the reviewer record is `claude-local`. This guards against counting the local model as Claude.\n- \"codex review after a failed claude one\": a `claude` reviewer record of round 1 with a rate-limited exit comes before the reviewer record that holds the report, and that later record has vendor `codex`. This asserts that the vendor of the newest reviewer record of the round decides, not the presence of any Claude record."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add the two cases to the table in `TestCleanFirstRoundNeedsEveryConditionInCode`. The index `reviewer` already points at the reviewer record. For the second case, insert the failed record at that index with `slices.Insert`, then set the vendor of the original record, now one place later.\n2. In `cleanFirstRound` in `internal/engine/gateincode.go`, return false unless the newest `RoleReviewer` record of `rec.Round` has `RoleRecord.Vendor` equal to `claude`. This is the same record that `roundReport` reads the report from. Compare with `claude` exactly. Do not use `claudeVendor`, which also accepts `claude-local`. The UI pass vendor is not checked.\n3. Add the new condition to the doc comment of `cleanFirstRound`: the reviewer report of the round came from the vendor `claude` (adj 1476). Leave `batchedMid`, `passGateInCode`, `gateEntries` and the two in-code report texts as they are.\n4. In the gate bullet of `docs/design.md`, extend the sentence about the clean first round (S1552): it passes in code only when the vendor `claude` reviewed it, and any other vendor, `claude-local` included, gets the model gate (adj 1476). Change or rewrap the existing lines; insert no bare line into the paragraph.\n5. Write the changelog entry: `slicer changelog add S2225 --text 'A clean first round passes the gate in code only when Claude reviewed it. After a review by another vendor the model gate runs.'`\n\nEdited symbols: `cleanFirstRound`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a clean first round reviewed by Claude still passes the gate in code, and a clean first round reviewed by any other vendor, the local Claude runner included, goes to the model gate.\n\n- `go -C DIR test -run TestCleanFirstRoundNeedsEveryConditionInCode -v ./internal/engine` Exit status 0. The verbose output shows a PASS line for the subtests \"local reviewer\" and \"codex review after a failed claude one\".\n- `go -C DIR test -run TestCleanFirstRoundPassesTheGateInCode -v ./internal/engine` Exit status 0, with a PASS line for the test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
