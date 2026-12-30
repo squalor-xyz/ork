@@ -2,7 +2,7 @@
 {
   "id": 1120,
   "title": "CI: run the tests on macOS nightly as well as ubuntu per push",
-  "status": "decided",
+  "status": "superseded",
   "key": "ci.macos-nightly",
   "decided_by": "Jon Robbins",
   "via": "Claude Code session",
@@ -28,6 +28,7 @@
   },
   "decision": "nightly",
   "rationale": "Jon, Claude Code session 2026-12-10, AskUserQuestion: 'Nightly macOS run (Recommended)'",
+  "superseded_by": 1492,
   "refs": [
     "S1717"
   ],
@@ -39,6 +40,11 @@
     {
       "date": "2026-12-10",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-30",
+      "event": "supersede",
+      "note": "by 1492"
     }
   ]
 }

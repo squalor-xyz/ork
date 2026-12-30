@@ -25,10 +25,10 @@ release keeps its notes and receives replacement assets with `--clobber`.
 *Decided (S970, adj 907):* `.github/workflows/ci.yml` runs
 `go test -race -timeout 20m ./...`, `go vet ./...` and the gofmt check on
 ubuntu-latest on every push to main and every pull request.
-*Decided (adj 1120):* `.github/workflows/macos-nightly.yml` runs the same
-steps on macos-latest every night and on demand (`workflow_dispatch`), and the
-release workflow tests on ubuntu-latest only (adj 1124); the nightly runs
-`go test` on macOS without `-race` (adj 1123).
+*Decided (adj 1492):* `.github/workflows/macos.yml` runs the same steps on
+macos-latest weekly, on a release tag and on demand (`workflow_dispatch`), and
+the release workflow tests on ubuntu-latest only (adj 1124); the macOS run uses
+`go test` without `-race` (adj 1123). Run it on demand before pushing a tag.
 
 After landing, the owner first runs `workflow_dispatch` from the Actions tab.
 This proposed dry run tests and builds, retains the archives and checksums
