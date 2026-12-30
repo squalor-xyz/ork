@@ -19,6 +19,7 @@
 | r51 | Implementer | well specified, whole slice, not a sliver, size S or M | Claude Code | Claude | haiku | high | 1st cloud choice for a well-specified S or M slice that no local row takes and that cannot be slivered; 2 gate fails: next cloud row (owner 2026-12-14, 2026-12-30; adj 1405, adj 1475) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-14) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-14) |
+| r55 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Claude Code | Claude | opus | medium | size L backup, after sonnet high (owner 2026-12-30; adj 1475) |
 | r27 | Implementer | sliver | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r29 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r26 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
@@ -27,14 +28,15 @@
 | r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
+| r56 | Reviewer | size S | Codex | OpenAI | gpt-6.1-sol | medium | size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476) |
 | r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
 | r14 | Reviewer | every slice | Claude Code | Claude | opus | medium | UI pass, only for a slice that touches the UI (u10) (owner 2026-12-14) |
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u11); not a reviewer fallback (owner 2026-12-14) |
+| r57 | Gate | size S | Claude Code | Claude | opus | low | size S 1st choice while Codex reviews size S, so the review and the gate are not both Codex (adj 1476) |
 | r50 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | 1st choice, trial over about 10 slices; read-only, so it judges from the diff and the check log (owner 2026-12-21) |
 | r38 | Gate | every slice | Claude Code | Claude | opus | low | fallback when codex is out (owner 2026-12-21) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |
-| r55 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Claude Code | Claude | opus | medium | size L backup, after sonnet high (owner 2026-12-30; adj 1475) |
 
 ## Rules
 
@@ -42,7 +44,7 @@
 - u3: Roles on the orchestrator's own agent run as subagents; a role on another agent runs headless in the slice worktree with the same brief.
 - u4: "well specified" means the slice names its files, failing tests, implementation steps and checks, and needs no open owner decision.
 - u5: Split a slice only into parts with disjoint files and their own tests; a slice too big for one implementer is two slices or a slivered slice.
-- u6: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen.
+- u6: Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Size M: always sliver when eligible, slivers to the local rows, haiku as backup. Size S: slivering is optional, to reduce complexity. Size L: sliver only in the counted experiment (S2224). Whole-slice rows apply when slivering is impossible or not chosen (owner 2026-12-30; adj 1475).
 - u7: Slivers share the parent's worktree and branch, run one after another, and land once (record 124); `ork run PARENT --slivers` runs the chain.
 - u8: Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed); codex implements only when every Claude row is out (owner 2026-12-21).
 - u10: A slice that touches the UI (internal/tui and its golden views, docs/tui.md, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/tui.md, docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921). The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave.

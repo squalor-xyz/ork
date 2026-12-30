@@ -251,6 +251,29 @@
       "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
     },
     {
+      "id": "r55",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "L"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "medium",
+      "note": "size L backup, after sonnet high (owner 2026-12-30; adj 1475)"
+    },
+    {
       "id": "r27",
       "role": "implementer",
       "when": {
@@ -424,6 +447,26 @@
       "note": "last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21)"
     },
     {
+      "id": "r56",
+      "role": "reviewer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-sol",
+      "reasoning": "medium",
+      "note": "size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476)"
+    },
+    {
       "id": "r5",
       "role": "reviewer",
       "when": {
@@ -476,6 +519,26 @@
       "model": "sonnet",
       "reasoning": "medium",
       "note": "spec check (u11); not a reviewer fallback (owner 2026-12-14)"
+    },
+    {
+      "id": "r57",
+      "role": "gate",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "low",
+      "note": "size S 1st choice while Codex reviews size S, so the review and the gate are not both Codex (adj 1476)"
     },
     {
       "id": "r50",
@@ -550,29 +613,6 @@
       "model": "sonnet",
       "reasoning": "medium",
       "note": "the outer session; ork spawns roles itself (owner 2026-12-14)"
-    },
-    {
-      "id": "r55",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "L"
-        ],
-        "effort": [
-          1,
-          2
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "opus",
-      "reasoning": "medium",
-      "note": "size L backup, after sonnet high (owner 2026-12-30; adj 1475)"
     }
   ],
   "rules": [
@@ -594,7 +634,7 @@
     },
     {
       "id": "u6",
-      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen."
+      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Size M: always sliver when eligible, slivers to the local rows, haiku as backup. Size S: slivering is optional, to reduce complexity. Size L: sliver only in the counted experiment (S2224). Whole-slice rows apply when slivering is impossible or not chosen (owner 2026-12-30; adj 1475)."
     },
     {
       "id": "u7",
@@ -629,6 +669,6 @@
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
     }
   ],
-  "next_row": 56,
+  "next_row": 58,
   "next_rule": 17
 }
