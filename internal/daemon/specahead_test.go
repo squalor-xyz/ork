@@ -507,6 +507,66 @@ func TestSpecAheadRedraftsADecidedDraftQuestion(t *testing.T) {
 	}
 }
 
+// S2227 (adj 1490, draft.answer-apply): a decided draft question whose decision takes
+// the recommended options is applied from the saved draft, each mark cited as its
+// record, and no draft runs. Any other decision redrafts as before.
+func TestSpecAheadAppliesARecommendedDecision(t *testing.T) {
+	const owner = "Question: Which store holds the index?\nOptions:\n1. file: one JSON file\n2. memory: rebuilt at each start\n" +
+		"Recommend: 2 - nothing reads it across restarts\n"
+	marked := strings.Replace(strings.Replace(draftReportS1, "New why for S1.", "The index lives in memory, as {adj #1} decided.", 1),
+		"## Owner needed\nnone\n", "## Owner needed\n"+owner, 1)
+	// The first pass files the question as record 42, with the draft saved. The
+	// second finds record 42 decided with the given decision.
+	decidedPass := func(t *testing.T, decision string) (*specRig, registry.Project) {
+		t.Helper()
+		extra := []clitest.Route{{Tool: "adj", Args: []string{"show", "42"}, Prefix: true, Stdout: adjShow(t, 42, draftKey, owner, decision)}}
+		rig, proj := askRigRoutes(t, extra, adjNoRecord, adjNoRecord, adjRecordCheck("decided", 42, draftKey))
+		rig.draft = marked
+		if _, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil || len(skipped) != 1 {
+			t.Fatalf("the first pass: skipped %+v, err %v", skipped, err)
+		}
+		return rig, proj
+	}
+	t.Run("the recommended decision", func(t *testing.T) {
+		rig, proj := decidedPass(t, "memory: rebuilt at each start")
+		drafts, asks := len(rig.drafts), rig.adjWrites()
+		drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+		if err != nil || len(skipped) != 0 || !reflect.DeepEqual(drafted, []string{"S1"}) {
+			t.Fatalf("drafted %v, skipped %+v, err %v; want S1 applied", drafted, skipped, err)
+		}
+		if len(rig.drafts) != drafts || rig.adjWrites() != asks {
+			t.Errorf("the pass ran %d draft rounds and %d adj writes; want none", len(rig.drafts)-drafts, rig.adjWrites()-asks)
+		}
+		var why []string
+		for _, e := range rig.edits() {
+			if e[3] == "Why" {
+				why = e
+			}
+			if strings.Contains(strings.Join(e, " "), "{adj") {
+				t.Errorf("an applied section keeps a mark: %v", e)
+			}
+		}
+		if why == nil || !strings.Contains(strings.Join(why, " "), "as adj 42 decided.") {
+			t.Errorf("Why edit %v: want the record cited", why)
+		}
+		if notes := rig.notes(); len(notes) != 1 || !strings.Contains(strings.Join(notes[0], " "), SpecAheadNote) {
+			t.Errorf("notes: %v", notes)
+		}
+		if reqs := rig.requests(); len(reqs) != 1 || !reflect.DeepEqual(reqs[0].SpecItems, []string{"S1"}) {
+			t.Errorf("spec checks: %+v", reqs)
+		}
+	})
+	t.Run("another decision", func(t *testing.T) {
+		rig, proj := decidedPass(t, "file: one JSON file")
+		rig.draft = draftReportS1
+		drafts := len(rig.drafts)
+		drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+		if err != nil || len(skipped) != 0 || !reflect.DeepEqual(drafted, []string{"S1"}) || len(rig.drafts) != drafts+1 {
+			t.Fatalf("drafted %v, skipped %+v, err %v, %d more drafts; want one redraft", drafted, skipped, err, len(rig.drafts)-drafts)
+		}
+	})
+}
+
 // A closed draft question still skips the slice, with no draft and nothing filed
 // (adj 1233). It guards against redrafting a closed question.
 //

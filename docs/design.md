@@ -104,7 +104,7 @@ ork (TUI)  ork status --json (CLI)
   "draft question unanswered" until an answer given with `ork spec draft` and
   `--answer` leaves a draft with no question, or until the spec changes. A
   question that is open or closed skips the slice with no new draft (adj 1233). With `auto_answer_routine` on and every question of the draft marked routine, ork decides the new record as `ork-autopilot` (`internal/daemon/specahead.go`, `specAheadOne`; adj 1451), once per slice (adj 1453); a later draft question waits for the owner. A decided question is redrafted from once, and each
-  decided question goes into the brief as adj holds it (adj 1229, adj 1234). The
+  decided question goes into the brief as adj holds it (adj 1229, adj 1234). *Proposed (S2227, adj 1485, adj 1490):* when that record's decision takes every recommended option and the saved draft matches it (`citeRecommendedDraft`, `citeEntry`), the pass runs no draft: it cites the record in the saved sections and applies them. The
   record's number is stored in `auto-redrafted.json` before the redraft starts,
   and a redraft that the cap or a move of main stopped does not count. Once per pass, when `dashboard_artifact` or a
   `report_artifact` is set, the pass builds the publish pages
@@ -648,6 +648,8 @@ ork (TUI)  ork status --json (CLI)
    each section view also carries `current_problems`, the same code checks on
    the current text, which never block (`internal/engine/specdraft.go`,
    `CheckDraftShape`).
+
+   *Proposed (S2227; `draft.answer-apply`, adj 1485, adj 1490):* the spec-draft role writes each open question's part as if its recommended option were chosen, and puts `{adj #N}` at each place in the sections that depends on it, N being the question's position under Owner needed. `engine.CiteDraftMarks` replaces a mark with `adj N`, or with `owner answer` when adj holds no record, and renumbers the marks of the questions still open (`engine.DraftMarks` finds them). A section with a mark that is still open is a problem, so `spec.draft-apply` refuses it. When every answer of a call takes the recommended option, the spec still has the draft's fingerprint, and each keyed decision adj already holds is the answer (`adj show`), the call files the answers as before and runs no role: it cites the records in the remembered draft and drops the answered questions (`citeEntry`). Any other answer redrafts, and the brief holds every answer the draft has had (`draftBriefSections`). The remembered draft with an open question is saved as `draft.json` in the item's spec folder (`persistDraft`), so a restart keeps it, and `loadDraft` reads it when memory has none. This narrows adj 759 and adj 1233.
 
    S863 (adj 972, `wave.spec-ahead-trigger` = command; adj 857,
    `wave.spec-ahead-approval` = batch-review; adj 1021,

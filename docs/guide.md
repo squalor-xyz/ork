@@ -1812,12 +1812,12 @@ lists them as drafted. When `wake_commit` is on, the pass also commits that
 slice's tracking files on main right after the apply, and with it off it commits
 nothing (S2057, adj 1296). A draft with an owner question is not applied: the pass
 files the question in adj as `autopilot.ITEM-draft`, or as `autopilot.ITEM-draft-2`
-and so on when that key is taken (adj 1235), and skips the slice. With `auto_answer_routine` on and every question of the draft routine, ork decides that record itself, once per slice, and the skip says `draft question decided by ork; adj N`; the next pass redrafts. While the
+and so on when that key is taken (adj 1235), and skips the slice. With `auto_answer_routine` on and every question of the draft routine, ork decides that record itself, once per slice, and the skip says `draft question decided by ork; adj N`; the next pass applies the saved draft with the record cited when the saved draft still matches (S2227), and redrafts otherwise. While the
 latest question is open or closed, every later pass skips the slice with no new
 draft (adj 1233). When the latest question is decided, the pass redrafts the
 slice once from it, and the decided questions go into the brief as adj holds
 them (adj 1229, adj 1234); a redraft that the cap or a move of main stopped does
-not count. A project with
+not count. *Proposed (S2227, adj 1485, adj 1490):* when the decided record's decision takes every recommended option, written as one line `KEY: N - LABEL` for each question (`#N: N - LABEL` for a question with no key; a single question also takes `N`, `LABEL` or `LABEL: summary`), and the saved draft matches it, the pass applies the saved sections with each mark cited as `adj N` and runs no draft. A project with
 no adj, or with `file_answers` off, files nothing, and the slice is skipped until the question is answered with `ork spec draft` and `--answer`, or its spec changes (S1986, *proposed*). The skip says `draft question unanswered; run ork spec draft PROJECT ID`, and the question is kept in `auto-asked.json`. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the

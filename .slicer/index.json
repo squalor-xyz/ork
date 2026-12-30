@@ -102075,10 +102075,25 @@
       "id": "S2227",
       "title": "Apply an answer that takes the recommended option in code, with no new spec draft",
       "short_title": "Apply an answer that takes the recommended option in code, with no new spec draft",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "19d83563-b0b2-4a9e-b3c9-b120d0df5bcb",
+          "kind": "",
+          "text": "**2026-12-30** — S2227 fixes the applied-section offer, adds the routine-text row, and corrects the docs the review named; engine and roles pass, and the daemon passes except TestClaudeRoundEnvSetsTMPDIR/inherit, which this slice does not touch and which is unverified on base.",
+          "created_at": "2026-12-30T16:44:07Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -102096,7 +102111,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

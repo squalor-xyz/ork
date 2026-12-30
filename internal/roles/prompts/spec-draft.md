@@ -87,8 +87,12 @@ the brief and this prompt disagree, the brief wins; say so in your report.
      sit in another package, and a Check limited to one package misses it.
 5. **Implement**: the steps in order, naming the symbols and files. Leave no design
    choice that is the owner's open in the text: interfaces, data models, new
-   components and tradeoffs. Ask the owner about them in `## Owner needed` instead and
-   keep that part of the text neutral. When the slice only edits `.md` files and
+   components and tradeoffs. Ask the owner about them in `## Owner needed` instead.
+   For each such question, write that part as if its recommended option were chosen,
+   and put `{adj #N}` at each place in the sections that depends on it, where N is the
+   question's position under Owner needed, counted from 1. Write no token for a choice
+   already decided: a token stands only for an open question, and ork replaces it with
+   the adj record of the owner's answer. When the slice only edits `.md` files and
    removes a concept, or when a step in any slice renames or rewrites a string such
    as a path, a name or a term, write one line in **Implement** that starts with
    `Removed phrases:`.

@@ -369,7 +369,9 @@ func (d *Daemon) promoteRow(ctx context.Context, deps engine.Deps, proj registry
 // leads to a draft with no question (S1986). Before a draft, the pass reads the
 // item's draft questions in order. A latest question that is open or closed skips the slice
 // with no new draft, "draft question STATE; adj N" (adj 1233). A latest question
-// that is decided is redrafted from once (adj 1229, adj 1234): each decided
+// that is decided is redrafted from once (adj 1229, adj 1234), or applied from the
+// saved draft with its record cited when that record takes the recommended options
+// and the draft still matches (S2227): each decided
 // question goes into the role's brief as adj holds it, and the redraft is
 // recorded in auto-redrafted.json before it starts, so a later pass skips the
 // slice with "redrafted once from adj N" until a newer question is decided. The
@@ -520,6 +522,9 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 		// autoDecided says an earlier draft record of the slice was decided by ork (S2142; adj 1453).
 		autoDecided := false
 		from := 0 // the adj number a redraft starts from; 0 for a first draft
+		// latestRec is the record of the latest draft question when it is decided
+		// (S2227, adj 1490): the saved draft may be applied from it.
+		var latestRec *adjcli.Record
 		if filing {
 			found, next, err := draftQuestions(ctx, deps, proj, w, id)
 			if err != nil {
@@ -547,6 +552,9 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 					decided = append(decided, engine.DecidedDraftQuestion{ID: q.id, Key: q.key, Context: rec.Context, Decision: rec.Decision})
 					if rec.DecidedBy == engine.RoutineDecider {
 						autoDecided = true
+					}
+					if q.id == latest.id {
+						latestRec = rec
 					}
 				}
 				if err := d.setRedrafted(redraft, latest.id); err != nil {
@@ -588,17 +596,32 @@ func (d *Daemon) specAheadOne(ctx context.Context, proj registry.Project, item s
 			d.commitSpecAhead(ctx, deps, fresh, id)
 			d.runs.specMu.Unlock()
 		}
-		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
-		if err != nil {
-			if from != 0 && (capFull(err) || engine.IsSpecMainMoved(err)) {
-				if err := d.setRedrafted(redraft, 0); err != nil {
-					fmt.Fprintf(os.Stderr, "autopilot: redraft of %s not forgotten: %v\n", id, err)
+		// A decided draft whose decision takes the recommended options is applied from
+		// the saved draft, with its record cited, and no draft runs (S2227).
+		var draft *SpecDraftResult
+		cited := false
+		if latestRec != nil {
+			draft, cited, err = d.citeRecommendedDraft(ctx, deps, proj, id, latestRec)
+			if err != nil {
+				if rerr := d.setRedrafted(redraft, 0); rerr != nil {
+					fmt.Fprintf(os.Stderr, "autopilot: redraft of %s not forgotten: %v\n", id, rerr)
 				}
+				return false, nil, false, err
 			}
-			if capFull(err) {
-				return false, nil, true, nil
+		}
+		if !cited {
+			draft, err = d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
+			if err != nil {
+				if from != 0 && (capFull(err) || engine.IsSpecMainMoved(err)) {
+					if err := d.setRedrafted(redraft, 0); err != nil {
+						fmt.Fprintf(os.Stderr, "autopilot: redraft of %s not forgotten: %v\n", id, err)
+					}
+				}
+				if capFull(err) {
+					return false, nil, true, nil
+				}
+				return false, nil, false, err
 			}
-			return false, nil, false, err
 		}
 		if !filing {
 			// Without a record in adj the question is remembered by the draft's spec
