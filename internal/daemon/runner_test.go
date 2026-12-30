@@ -464,8 +464,8 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*),Bash(python3 -m unittest*)"
 			}
 			if role == engine.RoleSpecCheck {
-				// A spec check may run git --version (S1133).
-				want += ",Bash(git --version)"
+				// A spec check may run git --version (S1133) and git worktree list (S1513).
+				want += ",Bash(git --version),Bash(git worktree list*),Bash(git -C /work/tree worktree list*)"
 			}
 			if role == engine.RoleSpecCheck || role == engine.RoleSpecDraft {
 				// A spec check and a spec draft may run the tracker reads (S2176).
@@ -1650,8 +1650,8 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 						readOnly += ",Bash(git check-ignore*),Bash(python3 -m unittest*)"
 					}
 					if role == engine.RoleSpecCheck {
-						// A spec check may run git --version (S1133).
-						readOnly += ",Bash(git --version)"
+						// A spec check may run git --version (S1133) and, with no worktree, only the plain git worktree list (S1513).
+						readOnly += ",Bash(git --version),Bash(git worktree list*)"
 					}
 					if role == engine.RoleSpecCheck || role == engine.RoleSpecDraft {
 						// A spec check and a spec draft may run the tracker reads (S2176).

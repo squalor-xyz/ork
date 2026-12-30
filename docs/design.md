@@ -4543,7 +4543,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   `slicer refs ID` and `slicer refs ID --root ROOT` for each slice it checks,
   and no other `slicer refs` form; `--fix` stays denied (S1121, S1781). It
   may also run `git --version`, exactly, to confirm git is there (S1133), and
-  *proposed (S2176)* a claude or claude-local spec check and spec draft may run
+  *proposed (S1513)* a claude or claude-local spec check may also run
+  `git worktree list`, plain or with `git -C` on the folder it runs in, and no
+  other `git worktree` subcommand. *Proposed (S2176):* a claude or claude-local
+  spec check and spec draft may run
   the slicer and adj commands that only read, as (`internal/engine/perm.go`,
   `SpecTrackerReads`) lists them: the help and version forms, `slicer status`,
   `slicer stats`, `slicer log`, `slicer sections`, `slicer next-id`,
