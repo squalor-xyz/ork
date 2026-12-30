@@ -28,12 +28,12 @@
 | r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
 | r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | last resort, only when every Claude row is out; credits kept for the gate (owner 2026-12-21) |
-| r56 | Reviewer | size S | Codex | OpenAI | gpt-6.1-sol | medium | size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476) |
 | r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
+| r56 | Reviewer | size S | Codex | OpenAI | gpt-6.1-sol | medium | size S trial over about 10 slices (adj 1476); on hold behind r5 until a clean Codex review still gets a Claude gate |
 | r14 | Reviewer | every slice | Claude Code | Claude | opus | medium | UI pass, only for a slice that touches the UI (u10) (owner 2026-12-14) |
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u11); not a reviewer fallback (owner 2026-12-14) |
-| r57 | Gate | size S | Claude Code | Claude | opus | low | size S 1st choice while Codex reviews size S, so the review and the gate are not both Codex (adj 1476) |
 | r50 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | 1st choice, trial over about 10 slices; read-only, so it judges from the diff and the check log (owner 2026-12-21) |
+| r57 | Gate | size S | Claude Code | Claude | opus | low | size S gate for the Codex review trial (adj 1476); moves ahead of r50 when the trial starts |
 | r38 | Gate | every slice | Claude Code | Claude | opus | low | fallback when codex is out (owner 2026-12-21) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |

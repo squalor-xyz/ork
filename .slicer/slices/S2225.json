@@ -1,0 +1,39 @@
+{
+  "id": "S2225",
+  "title": "Run the model gate after a clean first round when the reviewer was not Claude",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1476 (Jon, 2026-12-30) starts a trial where Codex reviews size S slices and Claude runs the final gate. `cleanFirstRound` in `internal/engine/gateincode.go` passes a clean first round in code without looking at which vendor reviewed. A Codex review with no findings would therefore land with no Claude check at all.\n\nGoal: a clean first round passes in code only when the reviewer report of that round came from Claude. When another vendor reviewed it, the model gate runs from the matrix Gate rows as usual. The in-code pass for a mid sliver of a batched chain (adj 1064) does not change.\n\nWhen this lands, matrix rows r56 and r57 move ahead of r5 and r50 and the trial starts."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -21022,3 +21022,10 @@
 {"when": "2026-12-30T13:37:42Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "", "to": "gate", "note": "add"}
 {"when": "2026-12-30T13:37:42Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "31", "to": "27", "note": "move"}
 {"when": "2026-12-30T13:37:42Z", "item": "relay-roles.u6", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-30T13:38:01Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "23", "to": "24", "note": "move"}
+{"when": "2026-12-30T13:38:02Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T13:38:02Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "27", "to": "28", "note": "move"}
+{"when": "2026-12-30T13:38:02Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T13:38:03Z", "item": "S2225", "action": "add", "from": "", "to": "open", "note": "Run the model gate after a clean first round when the reviewer was not Claude"}
+{"when": "2026-12-30T13:38:03Z", "item": "S2225", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T13:38:03Z", "item": "S2225", "action": "edit", "from": "", "to": "", "note": "Why"}
