@@ -21196,3 +21196,9 @@
 {"when": "2026-12-30T19:18:17Z", "item": "S1520", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-30T19:18:17Z", "item": "S1520", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-30T19:18:18Z", "item": "S1520", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T20:05:04Z", "item": "S2230", "action": "add", "from": "", "to": "open", "note": "Do not count evidence after \"nothing.\" or beside a [later] finding as a fix finding"}
+{"when": "2026-12-30T20:05:04Z", "item": "S2230", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T20:05:04Z", "item": "S2230", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T20:05:05Z", "item": "S2231", "action": "add", "from": "", "to": "open", "note": "Do not refuse a launch over an example path such as ../x in a test table"}
+{"when": "2026-12-30T20:05:05Z", "item": "S2231", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-30T20:05:05Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Why"}

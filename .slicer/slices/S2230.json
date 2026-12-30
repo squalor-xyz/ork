@@ -1,0 +1,39 @@
+{
+  "id": "S2230",
+  "title": "Do not count evidence after \"nothing.\" or beside a [later] finding as a fix finding",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S2223 paused for nearly two hours after round 3 although neither review found anything to fix (run ork-20261230-142559-8c7ced5d, `ui-3.md`, `findings-3.md`). Two shapes in the UI report were read as fix findings by `triage` in `internal/engine/report.go`:\n\n1. Section (A) and (B) open with \"nothing.\" and go on with evidence on the same line. `opensNothing` accepts the word only when it is alone on its line.\n2. Section (D) holds a sentence of evidence and then a [later] finding. The untagged sentence counts as a fix finding.\n\nThe false findings used up the last round and paused the run. Wanted: a section that opens with the sentence \"nothing.\" or \"none.\" counts as empty whatever follows on that line, and a section whose only tagged findings are [later] or [owner] has a clear rule for its untagged prose. A line such as \"nothing blocks a wrong size here\" must still count as a finding."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
