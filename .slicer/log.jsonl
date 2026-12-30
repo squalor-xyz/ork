@@ -21042,3 +21042,22 @@
 {"when": "2026-12-30T14:00:04Z", "item": "S2225", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-30T14:17:30Z", "item": "S2225", "action": "note", "from": "", "to": "", "note": "Fixed the reviewer finding in docs/design.md: the gate-recor", "by": "Jon Robbins"}
 {"when": "2026-12-30T14:17:31Z", "item": "S2225", "action": "status", "from": "started", "to": "done", "note": "Fixed the reviewer finding in docs/design.md: the gate-recording sentence now names the in-code pass as its subject. Code, tests, and changelog from round 1 unchanged and green.", "by": "Jon Robbins"}
+{"when": "2026-12-30T14:08:46Z", "item": "S1512", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:08:46Z", "item": "S1512", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T14:08:47Z", "item": "S1512", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T14:08:47Z", "item": "S1512", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T14:08:48Z", "item": "S1512", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T14:08:49Z", "item": "S1512", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-30T14:08:50Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T14:10:28Z", "item": "S1513", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:10:28Z", "item": "S1513", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T14:10:29Z", "item": "S1513", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T14:10:29Z", "item": "S1513", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T14:10:30Z", "item": "S1513", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T14:10:31Z", "item": "S1513", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-30T14:10:32Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T14:16:17Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T14:16:18Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T14:16:18Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T14:16:19Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T14:16:19Z", "item": "S2223", "action": "edit", "from": "", "to": "", "note": "Check"}
