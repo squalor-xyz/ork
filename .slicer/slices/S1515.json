@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1497, project ork, item S1497:\n\nlet the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt\n\nEvidence: the prompt allows scratch files there, but Write of tmp/zz_size_test.go and tmp/overlay.json was denied with \"Path is outside allowed working directories\""
+      "body": "The spec check of S1497 reported that its prompt let it write scratch files in its temp directory, but the Write calls were denied. For `claude` and `claude-local` this is already fixed. S1397 (adj 1390, adj 1391) gives the spec check and spec draft a write grant on their process temp directory.\n\nThe other half remains. The `spec-check` and `spec-draft` prompts still say \"The only files you may write are scratch files in\" the temp directory for every vendor. `BuildBrief` (`internal/engine/brief.go`) and the Claude runner give that grant only to `claude` and `claude-local` roles with a process temp directory. A Codex or Grok spec role is therefore promised a write it does not get. This slice drops the permission from the brief wherever no grant is given. It adds no write grant."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "In `internal/engine/brief_test.go`:\n\n- `TestSpecRoleBriefClaimsScratchWritesOnlyWhenGranted`: a table over read-only briefs for both `RoleSpecCheck` and `RoleSpecDraft`.\n  - For `claude` and `claude-local` with a process temp directory, the brief holds \"The only files you may write are scratch files in\" followed by that directory. It does not hold \"You may write no file\".\n  - For `codex`, `codex-local`, `grok`, `grok-local`, and `claude` without a process temp directory, the brief holds \"You may write no file: ork saves your report from your final message.\" It holds neither \"The only files you may write\" nor \"scratch files in\".\n  - It fails now on the second group, because the brief keeps the prompt's permission."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the failing test and watch it fail.\n\n2. In `internal/engine/brief.go`, add two constants next to `originalReportSentence`. The first is the sentence both spec prompts hold: \"The only files you may write are scratch files in {{temp_dir}}. ork saves your report from your final message.\" The second is the sentence the carve prompt already uses: \"You may write no file: ork saves your report from your final message.\"\n\n3. In `BuildBrief`, move the `writesTMP` assignment and its comment above the `strings.NewReplacer` call that fills the placeholders. The condition itself does not change.\n\n4. Before that replacer runs, when the role is `RoleSpecCheck` or `RoleSpecDraft`, `in.Carve` is false and `writesTMP` is false, replace the first constant with the second in `prompt`. Return an error if the prompt does not hold the first constant, as `readOnlyReportPrompt` does for its sentence. A carve is skipped because `roles.CarvePrompt` already says it may write no file.\n\n5. Leave the prompt files in `internal/roles/prompts`, their goldens and the runner grants as they are.\n\n6. In `docs/design.md`, in the paragraph that starts its sentence with \"The spec check and spec draft get the temp-dir write grant\", change the clause about their prompts. *Proposed (S1515):* their brief says their only writes are scratch files in the temp directory only when the grant is given; for Codex, Grok or a role with no process temp directory it says they may write no file. Change the existing line or rewrap the paragraph, and insert no bare line.\n\n7. Run `slicer changelog add S1515 --text 'A Codex or Grok spec check or spec draft is no longer told it may write scratch files, because it has no write grant.'`\n\nEdited symbols: `BuildBrief`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check or spec draft brief offers scratch writes only when the role really has the write grant, and otherwise says it may write no file.\n\n- `go -C DIR test -v -run TestSpecRoleBriefClaimsScratchWritesOnlyWhenGranted ./internal/engine` exits 0 and shows the test passing.\n- `go -C DIR test -run TestBriefClaimsMatchWhatTheRunnerGrants ./internal/daemon` exits 0.\n- `go -C DIR test -run TestSpecRoundPromptsClaimNoScratchWrites ./internal/roles` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
