@@ -41,6 +41,52 @@ func (e *Engine) changedPaths(ctx context.Context, worktree string) ([]string, e
 	return parsePorcelainZ(out), nil
 }
 
+// coveredByFiles reports whether path is an allowed entry or lies under a
+// listed directory, with trailing slashes trimmed.
+func coveredByFiles(path string, allowed []string) bool {
+	for _, entry := range allowed {
+		entry = strings.TrimRight(entry, "/")
+		if path == entry || strings.HasPrefix(path, entry+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// touchesSliceFiles reports whether any path is covered by the slice's Files
+// list. An empty list or any failed read (the slice, the prefix) reports true,
+// so a failed read never stops a round.
+func (e *Engine) touchesSliceFiles(ctx context.Context, rec runrec.Record, paths []string) bool {
+	root, err := e.slicerRoot(ctx, rec)
+	if err != nil {
+		return true
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item)
+	if err != nil {
+		return true
+	}
+	var detail slicercli.Detail
+	if json.Unmarshal(raw, &detail) != nil || len(detail.Paths) == 0 {
+		return true
+	}
+	allowed := detail.Paths
+	if prefix, err := projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path); err != nil {
+		return true
+	} else if prefix != "" {
+		joined := make([]string, len(allowed))
+		for i, entry := range allowed {
+			joined[i] = prefix + entry
+		}
+		allowed = joined
+	}
+	for _, path := range paths {
+		if coveredByFiles(path, allowed) {
+			return true
+		}
+	}
+	return false
+}
+
 // scopeSection is advisory: unavailable scope or status never blocks a gate.
 func (e *Engine) scopeSection(ctx context.Context, rec runrec.Record) *BriefSection {
 	root, err := e.slicerRoot(ctx, rec)

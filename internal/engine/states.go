@@ -332,8 +332,9 @@ func (e *Engine) roundLimit(rec runrec.Record) int {
 
 // noProgress requires adjacent checks and implementer content fingerprints.
 // Missing fingerprints from older run records cannot prove no progress. Two
-// empty rounds need no equal fingerprints: tracking files may change between
-// them, and neither round changed a product file (S1452).
+// rounds of one kind need no equal fingerprints: two empty rounds may change
+// tracking files between them, and two rounds touching none of the slice's
+// Files paths need not change the same product files (S1452, S1465).
 func noProgress(rec runrec.Record) bool {
 	var trees [2]string
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
@@ -346,20 +347,28 @@ func noProgress(rec runrec.Record) bool {
 	if trees[0] == "" || trees[1] == "" || !sameCheckLog(rec) {
 		return false
 	}
-	return trees[0] == trees[1] || emptyRounds(rec)
+	return trees[0] == trees[1] || emptyRounds(rec, emptyRoundCommand) || emptyRounds(rec, untouchedRoundCommand)
 }
 
 // emptyRoundCommand is the command of the round check record of an empty
 // implementer round (S1452).
 const emptyRoundCommand = "ork: empty round"
 
+// untouchedRoundCommand is the command of the round check record of a round
+// whose branch touches none of the slice's Files paths (S1465).
+const untouchedRoundCommand = "ork: no Files path"
+
+// untouchedRoundLine is the one line of the checks log of such a round.
+const untouchedRoundLine = "ork: the branch changes none of the paths in the slice's Files section; no check, review or gate ran. Make the slice's changes in the listed files, or say in your report why the list is wrong."
+
 // emptyRounds says the check records of this round and the previous one are
-// both empty rounds (S1452).
-func emptyRounds(rec runrec.Record) bool {
+// both rounds of the given kind: an empty round (S1452) or a round touching
+// none of the slice's Files paths (S1465), whichever command is given.
+func emptyRounds(rec runrec.Record, command string) bool {
 	var empty [2]bool
 	for _, c := range rec.Checks {
 		d := rec.Round - c.Round
-		if c.Command == emptyRoundCommand && c.Log == fmt.Sprintf("checks-%d.log", c.Round) && d >= 0 && d < 2 {
+		if c.Command == command && c.Log == fmt.Sprintf("checks-%d.log", c.Round) && d >= 0 && d < 2 {
 			empty[d] = true
 		}
 	}
@@ -613,13 +622,32 @@ func (e *Engine) trackingOnly(ctx context.Context, rec runrec.Record) bool {
 	return false
 }
 
-// emptyRoundBack returns an empty implementer round to the implementer with
-// emptyRoundLine as its feedback. No check, reviewer, UI pass, architect or gate
-// runs. The check record and the log let bumpRound see two such rounds in a
-// row as no progress (S1452).
-func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record) error {
+// prefixStrippedPaths removes the project prefix from branch paths, which
+// branchPaths lists from the repository root. The second result is false when
+// the prefix read fails, so the caller keeps the round check.
+func (e *Engine) prefixStrippedPaths(ctx context.Context, rec runrec.Record, paths []string) ([]string, bool) {
+	prefix, err := projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path)
+	if err != nil {
+		return nil, false
+	}
+	if prefix == "" {
+		return paths, true
+	}
+	stripped := make([]string, len(paths))
+	for i, p := range paths {
+		stripped[i] = strings.TrimPrefix(p, prefix)
+	}
+	return stripped, true
+}
+
+// emptyRoundBack returns a round that gets no check to the implementer with
+// the given line as its feedback: an empty round (S1452) or a round touching
+// none of the slice's Files paths (S1465). No check, reviewer, UI pass,
+// architect or gate runs. The check record and the log let bumpRound see two
+// such rounds of the same kind in a row as no progress.
+func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record, command, line string) error {
 	logName := fmt.Sprintf("checks-%d.log", rec.Round)
-	text := emptyRoundLine + "\n"
+	text := line + "\n"
 	logPath := filepath.Join(e.run.Dir(), logName)
 	err := os.WriteFile(logPath, []byte(text), 0o600)
 	if err == nil {
@@ -630,12 +658,12 @@ func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record) error {
 	}
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: emptyRoundCommand, OK: false, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(text)))})
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: false, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(text)))})
 	})
 	if err != nil {
 		return err
 	}
-	return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: logName}, emptyRoundLine)
+	return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: logName}, line)
 }
 
 func (e *Engine) checks(ctx context.Context) error {
@@ -661,7 +689,21 @@ func (e *Engine) checks(ctx context.Context) error {
 		return e.run.Update(func(r *runrec.Record) { r.RefutedClaim = claim; r.State = runrec.StateReview })
 	}
 	if pathsErr == nil && emptyRound(paths) && !e.trackingOnly(ctx, rec) {
-		return e.emptyRoundBack(ctx, rec)
+		return e.emptyRoundBack(ctx, rec, emptyRoundCommand, emptyRoundLine)
+	}
+	if pathsErr == nil && !emptyRound(paths) {
+		// branchPaths lists paths from the repository root, so a project in a
+		// subfolder has tracking paths the bare prefixes do not match. Classify
+		// with the project prefix removed: a tracking-only flagged slice then
+		// runs its round check as S1786 provides, and a failed prefix read
+		// keeps the round check too.
+		if stripped, ok := e.prefixStrippedPaths(ctx, rec, paths); ok && emptyRound(stripped) {
+			if !e.trackingOnly(ctx, rec) {
+				return e.emptyRoundBack(ctx, rec, emptyRoundCommand, emptyRoundLine)
+			}
+		} else if ok && !e.touchesSliceFiles(ctx, rec, paths) {
+			return e.emptyRoundBack(ctx, rec, untouchedRoundCommand, untouchedRoundLine)
+		}
 	}
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())
 	if paused || err != nil {

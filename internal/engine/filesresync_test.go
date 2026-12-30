@@ -118,9 +118,11 @@ func TestResyncFilesCopiesMainFilesIntoWorktreeBrief(t *testing.T) {
 func TestResyncFilesCopiesInTheReviewersRound(t *testing.T) {
 	// Reads in order: the implementer's cited and resync main reads (the first
 	// main reply is the one New takes), the worktree reads of the implementer's
-	// resync and its own round, one more worktree read, then the reviewer's
-	// resync (base), where main's reply has changed, and its own round (copy).
-	h := filesResyncHarness(t, []string{resyncBase, resyncBase, resyncBase, resyncBase, resyncMain}, []string{resyncBase, resyncBase, resyncBase, resyncMain, resyncMain}, resyncBase)
+	// resync and its own round, one more worktree read, the checks read for
+	// the Files paths (S1465, one worktree reply of the base Files), then the
+	// reviewer's resync (base), where main's reply has changed, and its own
+	// round (copy).
+	h := filesResyncHarness(t, []string{resyncBase, resyncBase, resyncBase, resyncBase, resyncBase, resyncMain}, []string{resyncBase, resyncBase, resyncBase, resyncMain, resyncMain}, resyncBase)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	if edits := resyncEdits(h); len(edits) != 1 {
 		t.Fatalf("slicer edit calls = %d, want 1: %v", len(edits), edits)
