@@ -205,24 +205,6 @@
       "note": "size L backup, after sonnet high (owner 2026-12-30; adj 1475)"
     },
     {
-      "id": "r5",
-      "role": "reviewer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "opus",
-      "reasoning": "medium",
-      "note": "every slice (owner 2026-12-14)"
-    },
-    {
       "id": "r27",
       "role": "implementer",
       "when": {
@@ -258,7 +240,25 @@
       "vendor": "OpenAI",
       "model": "gpt-6.2-sol",
       "reasoning": "medium",
-      "note": "size S trial over about 10 slices (adj 1476, adj 1484); on hold behind r5 until S2225 lands"
+      "note": "size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476, adj 1484)"
+    },
+    {
+      "id": "r5",
+      "role": "reviewer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "medium",
+      "note": "every slice (owner 2026-12-14)"
     },
     {
       "id": "r58",
@@ -321,24 +321,6 @@
       "note": "spec check (u11); not a reviewer fallback (owner 2026-12-14)"
     },
     {
-      "id": "r50",
-      "role": "gate",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.2-sol",
-      "reasoning": "medium",
-      "note": "1st choice; judges from the diff and the check log (owner 2026-12-21, 2026-12-30; adj 1484)"
-    },
-    {
       "id": "r57",
       "role": "gate",
       "when": {
@@ -356,7 +338,25 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "low",
-      "note": "size S gate for the Codex review trial (adj 1484); moves ahead of r50 when the trial starts"
+      "note": "size S gate during the Codex review trial, so the review and the gate are not both Codex; r38 is the Claude backup (adj 1476, adj 1484)"
+    },
+    {
+      "id": "r50",
+      "role": "gate",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.2-sol",
+      "reasoning": "medium",
+      "note": "1st choice; judges from the diff and the check log (owner 2026-12-21, 2026-12-30; adj 1484)"
     },
     {
       "id": "r38",

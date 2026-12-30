@@ -21101,3 +21101,10 @@
 {"when": "2026-12-30T14:20:33Z", "item": "S2229", "action": "set", "from": "", "to": "", "note": "depends_on -→S2227"}
 {"when": "2026-12-30T14:20:33Z", "item": "S2224", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-30T14:20:34Z", "item": "S2224", "action": "set", "from": "", "to": "", "note": "title Counted experiment: sliver size L slices for the local model and report the results→Counted trial: sliver size L and effort 3 slices for the local model and report the results; short_title Counted experiment: sliver size L slices for the local model and report the results→Counted trial: sliver size L and effort 3 slices for the local model and report the results"}
+{"when": "2026-12-30T14:21:20Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "12", "to": "11", "note": "move"}
+{"when": "2026-12-30T14:21:20Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "13", "to": "12", "note": "move"}
+{"when": "2026-12-30T14:21:20Z", "item": "relay-roles.r56", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T14:21:21Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "18", "to": "17", "note": "move"}
+{"when": "2026-12-30T14:21:21Z", "item": "relay-roles.r57", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-30T14:21:21Z", "item": "relay-roles.r38", "action": "relay-roles", "from": "19", "to": "18", "note": "move"}
+{"when": "2026-12-30T14:21:22Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "19", "to": "18", "note": "move"}

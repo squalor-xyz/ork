@@ -16,14 +16,14 @@
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | backup for S and M; 1st choice for L and effort 3 (owner 2026-12-30; adj 1484) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 backup, after sonnet high (owner 2026-12-30; adj 1484) |
 | r55 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Claude Code | Claude | opus | medium | size L backup, after sonnet high (owner 2026-12-30; adj 1475) |
-| r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
 | r27 | Implementer | whole slice | Codex | OpenAI | gpt-6.1-terra | high | last resort for every slice and sliver, only when every Claude row is out (owner 2026-12-21, 2026-12-30; adj 1484) |
-| r56 | Reviewer | size S | Codex | OpenAI | gpt-6.2-sol | medium | size S trial over about 10 slices (adj 1476, adj 1484); on hold behind r5 until S2225 lands |
+| r56 | Reviewer | size S | Codex | OpenAI | gpt-6.2-sol | medium | size S 1st choice, trial over about 10 slices from 2026-12-30; r5 is the backup (adj 1476, adj 1484) |
+| r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice (owner 2026-12-14) |
 | r58 | Reviewer | effort 1 or 2, size S or M | Claude Code | Claude | sonnet | medium | UI pass on S and M, trial over about 10 slices from 2026-12-30; r14 is the backup (u10; adj 1484) |
 | r14 | Reviewer | every slice | Claude Code | Claude | opus | medium | UI pass on L and effort 3, and the backup for r58 (u10; adj 1484) |
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | medium | spec check (u11); not a reviewer fallback (owner 2026-12-14) |
+| r57 | Gate | size S | Claude Code | Claude | sonnet | low | size S gate during the Codex review trial, so the review and the gate are not both Codex; r38 is the Claude backup (adj 1476, adj 1484) |
 | r50 | Gate | every slice | Codex | OpenAI | gpt-6.2-sol | medium | 1st choice; judges from the diff and the check log (owner 2026-12-21, 2026-12-30; adj 1484) |
-| r57 | Gate | size S | Claude Code | Claude | sonnet | low | size S gate for the Codex review trial (adj 1484); moves ahead of r50 when the trial starts |
 | r38 | Gate | every slice | Claude Code | Claude | opus | low | fallback when codex is out (owner 2026-12-21) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only (owner 2026-12-14) |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session; ork spawns roles itself (owner 2026-12-14) |
