@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/codemap"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
@@ -164,7 +165,7 @@ type citedText struct {
 // path inside a Go string literal (a double-quoted word) is skipped, so a
 // test-case fixture path does not refuse the slice (adj 1148). A missing rooted
 // word whose first element is absent at the filesystem root, or a path that a
-// Files line marks (new), is skipped too (S1904). A missing path named in the
+// Files line marks (new) right after the path, is skipped too (S1904). A missing path named in the
 // Why's prose is skipped as well, so prose cannot refuse the slice (S1637). Both
 // lists are sorted and hold each path once.
 func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
@@ -255,17 +256,18 @@ func absentAtRoot(path string) bool {
 	return err != nil
 }
 
-// newFileWords returns the paths that a Files section names in backticks on a
-// line that says (new). The slice creates them, so they may not exist yet
-// (S1904).
+// newFileWords returns the paths that a Files section names in backticks
+// where a (new) mark follows the span itself, with nothing but spaces or
+// tabs between them (S1512). A (new) after a symbol or a note does not count.
+// The slice creates those files, so they may not exist yet (S1904).
 func newFileWords(files, projectRoot string) map[string]bool {
 	paths := map[string]bool{}
 	for _, line := range strings.Split(files, "\n") {
-		if !strings.Contains(line, "(new)") {
-			continue
-		}
-		for _, span := range backticked.FindAllStringSubmatch(line, -1) {
-			for _, word := range strings.Fields(span[1]) {
+		for _, loc := range backticked.FindAllStringSubmatchIndex(line, -1) {
+			if !codemap.MarkedNew(line[loc[3]+1:]) {
+				continue
+			}
+			for _, word := range strings.Fields(line[loc[2]:loc[3]]) {
 				if path, _, ok := citedWord(word, projectRoot); ok {
 					paths[path] = true
 				}

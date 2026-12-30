@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/squalor-xyz/ork/internal/codemap"
 )
 
 // newFilesThatExist lists each path a slice's Files section marks `(new)`
@@ -19,7 +21,7 @@ func newFilesThatExist(root, raw string) []string {
 	seen := map[string]bool{}
 	for _, line := range strings.Split(sliceChecklistSections(raw)["Files"], "\n") {
 		m := filesLine.FindStringSubmatch(line)
-		if m == nil || !strings.Contains(m[2], "(new)") {
+		if m == nil || !codemap.MarkedNew(m[2]) {
 			continue
 		}
 		path := lineAnchor.ReplaceAllString(m[1], "")

@@ -181,6 +181,14 @@ func TestCitedPathsSkipsNewFilesEntry(t *testing.T) {
 	if len(granted) != 0 || !slices.Equal(missing, []string{path}) {
 		t.Fatalf("granted %q missing %q, want missing %q", granted, missing, path)
 	}
+	granted, missing = c.cited(t, [2]string{"Files", "- `../sib/new.go` (`New` (new))\n"})
+	if len(granted) != 0 || !slices.Equal(missing, []string{path}) {
+		t.Fatalf("(new) after a symbol: granted %q missing %q, want missing %q", granted, missing, path)
+	}
+	granted, missing = c.cited(t, [2]string{"Files", "- `../sib/new.go`  (new)\n"})
+	if len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("two spaces before (new): granted %q missing %q, want neither", granted, missing)
+	}
 }
 
 // TestCitedPathsGrantsProseWhyPath: a path that the Why names in plain prose is

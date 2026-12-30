@@ -211,8 +211,10 @@ func outlineDir(abs, rel string, matches []string) (any, string, int) {
 // filesLine and lineAnchor are copies of filesLine in internal/engine/specdraft.go
 // and lineAnchor in internal/engine/states.go. A Files bullet is a list item
 // whose first backtick span is the path. A trailing :N or :N-M inside that
-// span is the cited range. The text after the span may hold a (new) mark or
-// name a symbol in backticks (S885). A named symbol is also printed as moved
+// span is the cited range. The (new) mark comes right after the span, with
+// nothing but spaces or tabs between them; a (new) later in the text, after
+// a symbol or a note, does not mark the file new (S1512). The text after the
+// span may name a symbol in backticks (S885). A named symbol is also printed as moved
 // when the range now sits in a different symbol (S896). A Markdown range
 // inside a much larger section also gets the paragraph that starts nearest it
 // (S898). A Markdown bullet naming a full heading or the SNNN paragraph after
@@ -420,6 +422,14 @@ type bulletAnchor struct {
 	note       string
 }
 
+// MarkedNew reports whether rest, the text of a Files line after the path's
+// closing backtick, marks the path as a new file: rest, with leading spaces
+// and tabs trimmed, starts with "(new)". A "(new)" anywhere later in the
+// line does not count.
+func MarkedNew(rest string) bool {
+	return strings.HasPrefix(strings.TrimLeft(rest, " \t"), "(new)")
+}
+
 func parseFileBullets(body string) []fileBullet {
 	var order []fileBullet
 	index := map[string]int{}
@@ -429,7 +439,7 @@ func parseFileBullets(body string) []fileBullet {
 			continue
 		}
 		path, start, end, cited := splitAnchor(m[1])
-		isNew := strings.Contains(m[2], "(new)")
+		isNew := MarkedNew(m[2])
 		i, ok := index[path]
 		if !ok {
 			index[path] = len(order)

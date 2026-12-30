@@ -41,6 +41,7 @@ func TestNewFilesThatExist(t *testing.T) {
 		{name: "absolute", files: "- `" + abs + "` (new)"},
 		{name: "dot dot", files: "- `../outside.go` (new)"},
 		{name: "repeat", files: "- `internal/x.go` (new)\n- `internal/x.go:3` (new)", want: finding},
+		{name: "(new) after a symbol", files: "- `internal/x.go:1` (`F` (new))"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

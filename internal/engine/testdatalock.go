@@ -15,6 +15,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/squalor-xyz/ork/internal/codemap"
 )
 
 // testdataListing is one os.ReadDir call in a top-level Test function of a test
@@ -41,7 +43,7 @@ func testdataLockNote(root, filesBody string) string {
 	var newFiles []string
 	for _, line := range strings.Split(filesBody, "\n") {
 		m := filesLine.FindStringSubmatch(line)
-		if m == nil || !strings.Contains(m[2], "(new)") {
+		if m == nil || !codemap.MarkedNew(m[2]) {
 			continue
 		}
 		p := filepath.Clean(lineAnchor.ReplaceAllString(m[1], ""))

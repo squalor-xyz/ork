@@ -713,7 +713,9 @@ func TestSpecDraftRefusesAFilesPathThatDoesNotExist(t *testing.T) {
 		"- `internal/a/a.go`",
 		"- `internal/a/a.go:3-9` (an anchor is not part of the path)",
 		"- `internal/a/gone.go`",
+		"- `internal/a/gone.go:3` (`Gone` (new))",
 		"- `internal/a/fresh.go` (new)",
+		"- `internal/a/fresh2.go`  (new)",
 		"- not a path line",
 		"- `../outside.go`",
 	}, "\n")
@@ -724,6 +726,7 @@ func TestSpecDraftRefusesAFilesPathThatDoesNotExist(t *testing.T) {
 	}
 	got := CheckDraftFiles(root, secs)
 	want := []SpecDraftProblem{
+		{Section: "Files", Message: "`internal/a/gone.go` is not in the checkout; mark a new file `(new)`"},
 		{Section: "Files", Message: "`internal/a/gone.go` is not in the checkout; mark a new file `(new)`"},
 		{Section: "Files", Message: "`../outside.go` is outside the checkout"},
 	}
