@@ -21238,3 +21238,10 @@
 {"when": "2026-12-30T21:25:37Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-30T21:25:38Z", "item": "S2231", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-30T21:25:39Z", "item": "S2231", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-30T21:48:34Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-30T21:48:34Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-30T21:48:35Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-30T21:48:35Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-30T21:48:36Z", "item": "S1523", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-30T21:48:37Z", "item": "S1523", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
