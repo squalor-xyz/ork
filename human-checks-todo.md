@@ -630,3 +630,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S2100 (run ork-20261229-212116-33d4ec98, 2026-12-30)
 
 - [ ] In a real registered project with a clean checkout, file one later finding with proposed scores. One new commit with the slice and its scores is on origin, the main checkout is clean and level with it, and no temporary worktree remains. This shows that the real slicer writes correctly in the temporary worktree, which the fake in the tests does not.
+
+## S2226 (run ork-20261230-144700-6827dd94, 2026-12-30)
+
+- [ ] After landing, the owner rebuilds the daemon and lets one cloud haiku implementer run finish on work large enough to pass 80,000 prompt tokens. The usage statistics for runs since that day show 0 haiku requests over 100,000 out of a non-zero total. The run's stream also shows that compaction happened, so the window value was honoured.
