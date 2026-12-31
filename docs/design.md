@@ -3564,6 +3564,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `## Edited const value test lines` (`internal/engine/editedsymbols.go`,
     `editedConstValueFindings`). That list is advisory too.
 
+    (S1628, *proposed*): the spec check brief also lists test files outside
+    Files that use an exported constant named on the slice's `Edited symbols:`
+    line from another package, or that quote a phrase from its `Removed phrases:`
+    line, under `## Tests outside Files on changed constants and strings`, in
+    path and line order. The list is advisory (`internal/engine/outsidetests.go`,
+    `outsideTestFindings`).
+
     (S1461, *proposed*; adj 1448 decided the marker line): when a slice's
     Implement has an `Added roles:` line naming a role constant in backticks and
     a double-quoted fragment of a brief sentence, the spec check brief lists

@@ -79302,7 +79302,7 @@
       "id": "S1628",
       "title": "list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes",
       "short_title": "list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -79312,6 +79312,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T18:29:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "db68b784-ab1b-42c8-aa7e-d43f04286b6d",
+          "kind": "",
+          "text": "**2026-12-31** — Named pipe listed in Files no longer stalls spec check; `outsideTestFindings` requires a regular file via `rootHandle.Stat` before `ReadFile`.",
+          "created_at": "2026-12-31T22:03:09Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -79338,7 +79352,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
