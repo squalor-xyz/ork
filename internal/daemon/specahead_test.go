@@ -97,14 +97,14 @@ func TestSpecAheadPick(t *testing.T) {
 func TestSpecAheadOneDraftsOnlyItsItem(t *testing.T) {
 	rig, proj := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1", "S2"), aheadList("S1", "S2"),
 		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
-	picks, err := rig.d.specAheadPicks(context.Background(), proj, 8, 5)
+	picks, err := rig.d.specAheadPicks(context.Background(), proj, 8)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(picks) != 2 {
 		t.Fatalf("picks %v, want 2 items", picks)
 	}
-	drafted, skip, full, err := rig.d.specAheadOne(context.Background(), proj, picks[1])
+	drafted, skip, full, _, err := rig.d.specAheadOne(context.Background(), proj, picks[1])
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1732,5 +1732,73 @@ func TestSpecAheadDecidesOneDraftRecordPerSlice(t *testing.T) {
 	}
 	if decides := adjCallsWith(rig, "decide"); len(decides) != 0 {
 		t.Errorf("decide calls %q, want none for the redraft", decides)
+	}
+}
+
+func singleAheadProject(t *testing.T, rig *specRig, proj registry.Project, adj bool) []registry.Project {
+	t.Helper()
+	proj.Adj = adj
+	proj.SpecAheadBuffer = 9
+	if err := registry.Save(rig.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: []registry.Project{proj}}); err != nil {
+		t.Fatal(err)
+	}
+	if adj {
+		rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	}
+	return []registry.Project{proj}
+}
+
+func TestSpecAheadSkippedPicksDoNotFillTheBatch(t *testing.T) {
+	extra := []clitest.Route{{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`}}
+	for i, id := range []string{"S1", "S2", "S3"} {
+		key := "autopilot." + strings.ToLower(id) + "-draft"
+		extra = append(extra,
+			clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: adjRecordCheck("open", 41+i, key)},
+			clitest.Route{Tool: "adj", Args: []string{"check", key + "-2", "--json"}, Prefix: true, Stdout: adjNoRecord})
+	}
+	for _, id := range []string{"S4", "S5", "S6", "S7"} {
+		key := "autopilot." + strings.ToLower(id) + "-draft"
+		extra = append(extra, clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: adjNoRecord})
+	}
+	for _, id := range []string{"S4", "S5"} {
+		extra = append(extra,
+			clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true, Stdout: fmt.Sprintf(`{"id":%q,"title":"T","slice":{"id":%q,"title":"T","sections":[{"heading":"Why","body":"why %s"}]}}`, id, id, id)},
+			clitest.Route{Tool: "slicer", Args: []string{"edit", id}, Prefix: true, Stdout: fmt.Sprintf(`{"id":%q}`, id)})
+	}
+	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")}}, extra...)
+	rig, proj := aheadRig(t, aheadPlan(ready8, "S1", "S2", "S3", "S4", "S5", "S6", "S7"), aheadList("S1", "S2", "S3", "S4", "S5", "S6", "S7"), routes...)
+	projects := singleAheadProject(t, rig, proj, true)
+	results, _ := rig.d.specAheadShare(context.Background(), projects, "", 2)
+	if got := results[proj.Name].drafted; !reflect.DeepEqual(got, []string{"S4", "S5"}) {
+		t.Errorf("drafted %v, want [S4 S5]", got)
+	}
+	if got := results[proj.Name].skipped; len(got) != 3 {
+		t.Fatalf("skipped %+v, want 3", got)
+	} else {
+		for i, id := range []string{"S1", "S2", "S3"} {
+			if got[i].Item != id || !strings.Contains(got[i].Reason, "draft question open") {
+				t.Errorf("skipped[%d] %+v, want %s with draft question open", i, got[i], id)
+			}
+		}
+	}
+	if len(rig.drafts) != 2 {
+		t.Errorf("draft role ran %d times, want 2", len(rig.drafts))
+	}
+}
+
+// ork:passes-on-base
+func TestSpecAheadAskedDraftsFillTheBatch(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan(ready8, "S1", "S2", "S3", "S4"), aheadList("S1", "S2", "S3", "S4"),
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", clitest.AnyArg}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	rig.draft = askingReport
+	projects := singleAheadProject(t, rig, proj, false)
+	rig.d.specAheadShare(context.Background(), projects, "", 2)
+	if len(rig.drafts) != 2 {
+		t.Fatalf("draft role ran %d times, want 2", len(rig.drafts))
+	}
+	for _, d := range rig.drafts {
+		if d.SpecItems[0] == "S3" || d.SpecItems[0] == "S4" {
+			t.Errorf("drafted %v, want only S1 and S2", d.SpecItems)
+		}
 	}
 }

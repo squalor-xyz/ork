@@ -94,7 +94,7 @@ ork (TUI)  ork status --json (CLI)
   one retry across restarts. *Proposed (S1619):* after the refill comes the
   spec-ahead step (`internal/daemon/specahead.go`, `specAheadShare`, `specAheadOne`; adj 1083). When
   `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
-  5 unspecced slices (`specDraft`). *Proposed (S2171):* it also drafts `no_files` slices, promoting a row with no slice file first (`promoteRow`), and a pass runs spec-ahead after every project's refill, one slice per project per round, starting after the project that drafted last (`specAheadShare`; adj 1407, round-robin). It applies each section with no problem
+  up to 5 unspecced slices per project in list order (`specDraft`), and a slice skipped before a draft does not count toward the 5. *Proposed (S2171):* it also drafts `no_files` slices, promoting a row with no slice file first (`promoteRow`), and a pass runs spec-ahead after every project's refill, one slice per project per round, starting after the project that drafted last (`specAheadShare`; adj 1407, round-robin). It applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice, commits the slice's tracking files on main when `wake_commit` is on (S2057, adj 1296; with it off nothing is committed), and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
   `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the

@@ -134,8 +134,9 @@ type autoLast struct {
 }
 
 // autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
-// slices drafted at a time (adj 972, decided: command). The buffer is the
-// project's spec_ahead_buffer (S1898; adj 1175, decided).
+// draft roles started for one project in a pass (adj 972, decided: command);
+// a slice skipped before any draft runs does not count toward the batch. The
+// buffer is the project's spec_ahead_buffer (S1898; adj 1175, decided).
 const autoSpecBatch = 5
 
 // autoSet puts a project on the autopilot allowlist or takes it off. Unfinished
