@@ -568,6 +568,9 @@ func TestSpecDraftAnswerRefusesWhatItCannotMatch(t *testing.T) {
 			if len(rig.drafts) != 1 {
 				t.Errorf("a refused answer ran the role: %d rounds", len(rig.drafts))
 			}
+			if name == "unknown key" && !strings.Contains(err.Error(), "no open question of S1 matches cache.other; accepted keys: cache.index-store, #2") {
+				t.Errorf("unknown-key refusal does not list accepted keys: %v", err)
+			}
 		})
 	}
 	// The refusals leave the first draft in place.

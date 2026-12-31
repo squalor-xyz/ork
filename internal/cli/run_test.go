@@ -987,7 +987,7 @@ func TestRunRefusesPipedSpecAnswers(t *testing.T) {
 			t.Errorf("%s was called: %v", c, stub.calls)
 		}
 	}
-	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: #2", "held: S1: input is not a terminal; answer with --answer KEY=LABEL\n"} {
+	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: #2", "held: S1: input is not a terminal; answer with --answer '#2=N'\n"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("missing %q:\n%s", want, out.String())
 		}

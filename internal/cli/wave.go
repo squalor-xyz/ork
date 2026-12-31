@@ -590,7 +590,7 @@ func (a *App) startWave(ctx context.Context, o *output, reader *bufio.Reader, pr
 		return ExitOK
 	} else if len(opts.spec.answers) > 0 {
 		key, _, _ := strings.Cut(opts.spec.answers[0], "=")
-		return o.usage("%v", opts.spec.unknownAnswer(key))
+		return o.usage("%v", opts.spec.unknownAnswer(key, nil))
 	}
 	if held == nil {
 		held = []string{}
@@ -917,12 +917,8 @@ func (a *App) specCheck(ctx context.Context, o *output, in *bufio.Reader, w io.W
 		}
 		if len(stalled) > 0 {
 			// A wave answer needs the item prefix (specFlags.address).
-			form := "KEY=LABEL"
-			if flags.wave {
-				form = "ITEM:KEY=LABEL"
-			}
 			for _, item := range stalled {
-				fmt.Fprintf(w, "held: %s: input is not a terminal; answer with --answer %s\n", plainLine(item), form)
+				fmt.Fprintf(w, "held: %s: input is not a terminal; answer with --answer %s\n", plainLine(item), plainLine(flags.answerForm(item, open[item].Questions)))
 			}
 			if o.json {
 				if code := o.printJSON(flags.data); code != ExitOK {
@@ -1121,12 +1117,39 @@ func (f *specFlags) address(item string, q engine.SpecQuestion, i int) string {
 	return key
 }
 
-func (f *specFlags) unknownAnswer(key string) error {
+// answerForm returns the --answer form for one stalled item: the first
+// keyless question quoted as '#N=N' (or '#N=TEXT' when it is free text),
+// or KEY=LABEL (ITEM:KEY=LABEL in a wave) when every question has a key.
+func (f *specFlags) answerForm(item string, questions []engine.SpecQuestion) string {
+	for i, q := range questions {
+		if q.Key == "" {
+			value := "N"
+			if q.Ask == nil {
+				value = "TEXT"
+			}
+			return "'" + f.address(item, q, i) + "=" + value + "'"
+		}
+	}
+	if f.wave {
+		return "ITEM:KEY=LABEL"
+	}
+	return "KEY=LABEL"
+}
+
+func (f *specFlags) unknownAnswer(key string, order []string) error {
 	hint := ""
 	if f.wave {
 		hint = " (wave answers use ITEM:KEY)"
 	}
-	return fmt.Errorf("no open question matches %s%s", key, hint)
+	msg := fmt.Sprintf("no open question matches %s%s", key, hint)
+	if len(order) > 0 {
+		accepted := make([]string, len(order))
+		for i, k := range order {
+			accepted[i] = plainLine(k)
+		}
+		msg += "; accepted keys: " + strings.Join(accepted, ", ")
+	}
+	return fmt.Errorf("%s", msg)
 }
 
 func (f *specFlags) mapAnswers(items []daemon.RunParams, open map[string]daemon.SpecItemResult) (map[string][]string, []string, error) {
@@ -1164,7 +1187,7 @@ func (f *specFlags) mapAnswers(items []daemon.RunParams, open map[string]daemon.
 		}
 		t, ok := targets[key]
 		if !ok {
-			return nil, nil, f.unknownAnswer(key)
+			return nil, nil, f.unknownAnswer(key, order)
 		}
 		if seen[key] {
 			return nil, nil, fmt.Errorf("duplicate answer for %s", key)

@@ -632,7 +632,9 @@ ork (TUI)  ork status --json (CLI)
    option's number or label, or free text, resolved as a run's `--answer` is),
    and `By`, the caller's `ADJ_DECIDED_BY`. With answers it refuses (`refused`,
    before any adj call) when there is no remembered draft, or an answer has no
-   `=`, an empty or out-of-range value, an unknown key or a repeated key. It
+   `=`, an empty or out-of-range value, an unknown key or a repeated key; an
+   unknown key also lists the accepted keys in the draft's question order
+   (`internal/daemon/specdraft.go`, `matchDraftAnswers`). It
    files each picked option in adj as the spec check's answers are filed
    (`adj check`, `adj ask`, `adj decide`; a key adj already holds as decided is
    left unchanged; free text is not filed; none of it when the project has no
@@ -6105,7 +6107,10 @@ a value equal to one option's label, trimmed and without regard to case,
 selects that option and records `Label: Summary` (*proposed*, S404, adj 452);
 any other nonempty value is free text. The CLI
 validates the whole batch before the first `spec.answer`: unknown, duplicate,
-empty or out-of-range answers are usage errors naming the address. Missing
+empty or out-of-range answers are usage errors naming the address, and an
+unknown address also lists the accepted keys when there are accepted
+addresses (`internal/cli/wave.go`, `unknownAnswer`).
+Missing
 answers list their addresses, print each missing question in full (as the
 listing does) and hold the whole batch with exit 3 and no recording.
 *Proposed (S404, adj 452):* when no `--answer` is given and the input is not a
@@ -6113,7 +6118,11 @@ terminal (`App.terminal`), `run` and `wave start` read no answer from it: they
 print every open question with its answer address, then
 `held: ID: input is not a terminal; answer with --answer KEY=LABEL` for each
 item (`--answer ITEM:KEY=LABEL` for `wave start`, whose addresses carry the
-item), start nothing and exit 3, as an incomplete batch does. For `wave start`
+item), except that for an item with a keyless question the line names the
+exact quoted flag for the first one (`internal/cli/wave.go`, `answerForm`), such as
+`--answer '#2=N'` or `--answer 'S1:#2=N'` for a wave, with `=TEXT` for a
+free-text question. Both commands then start nothing and exit 3, as an
+incomplete batch does. For `wave start`
 this applies with `--yes`; without `--yes` it stops earlier (see S337 below).
 Complete batches use the existing `RecordSpecAnswers` path, so
 the Owner decisions paragraph retains each decision key. Answers with no

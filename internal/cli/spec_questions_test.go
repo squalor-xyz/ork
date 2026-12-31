@@ -522,6 +522,46 @@ func TestSpecReasonRoleBreakMatchesItsWrap(t *testing.T) {
 	}
 }
 
+// S1526: the held line for a keyless question names the exact quoted flag.
+func TestHeldLineAnswerForm(t *testing.T) {
+	cases := []struct {
+		name  string
+		check string
+		want  string
+	}{
+		{"keyless free text", `{"items":[{"item":"S1","ready":false,"questions":[{"ask":null,"text":"Describe the limit"},{"ask":null,"text":"Name the other limit"}]}]}`, "held: S1: input is not a terminal; answer with --answer '#1=TEXT'\n"},
+		{"all keyed", `{"items":[{"item":"S1","ready":false,"questions":[{"ask":{"title":"Store?","options":[{"label":"file","summary":"on disk"}],"recommend":1,"reason":"fast"},"key":"k1","text":"Store block"}]}]}`, "held: S1: input is not a terminal; answer with --answer KEY=LABEL\n"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			stub := &specStub{t: t, check: tc.check}
+			var out, errs bytes.Buffer
+			app := &App{Input: strings.NewReader(""), Terminal: func() bool { return false }, Call: stub.call}
+			code := app.Run(context.Background(), []string{"run", "p", "S1", "--well-specified", "y", "--split", "n"}, &out, &errs)
+			if code != ExitWaitQuestion || !strings.Contains(out.String(), tc.want) {
+				t.Fatalf("exit %d: missing %q:\n%s %s", code, tc.want, out.String(), errs.String())
+			}
+		})
+	}
+}
+
+// S1526: a wrong --answer key lists the accepted keys.
+func TestBatchUnknownKeyListsAcceptedKeys(t *testing.T) {
+	check := strings.Replace(batchQuestions, `"key":"k3",`, "", 1)
+	for _, wave := range []bool{false, true} {
+		t.Run(fmt.Sprint(wave), func(t *testing.T) {
+			want := "no open question matches 1; accepted keys: k1, k2, #3"
+			if wave {
+				want = "no open question matches 1 (wave answers use ITEM:KEY); accepted keys: S1:k1, S1:k2, S1:#3"
+			}
+			code, out, errs, stub := batchCommand(t, wave, check, "--answer", "1=1", "--yes")
+			if code != ExitUsage || len(stub.answers) != 0 || len(stub.started) != 0 || !strings.Contains(errs, want) {
+				t.Fatalf("exit %d answers %+v started %v: missing %q:\n%s %s", code, stub.answers, stub.started, want, out, errs)
+			}
+		})
+	}
+}
+
 func TestBatchWaveValidatesAllItemsBeforeRecording(t *testing.T) {
 	check := strings.TrimSuffix(batchQuestions, `]}`) + `,{"item":"S2","ready":false,"questions":[{"ask":null,"key":"k1","text":"Other item"}]}]}`
 	for _, answer := range []string{"S2:k1=", "S2:unknown=1", "k1=1"} {

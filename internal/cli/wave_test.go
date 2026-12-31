@@ -977,7 +977,7 @@ func TestWaveStartRefusesPipedSpecAnswers(t *testing.T) {
 	if code != ExitWaitQuestion || len(stub.answers) != 0 || len(stub.started) != 0 || stub.waveStarts() != 0 {
 		t.Fatalf("exit %d answers %+v started %v calls %v: %s %s", code, stub.answers, stub.started, stub.calls, out.String(), errs.String())
 	}
-	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: S1:#2", "held: S1: input is not a terminal; answer with --answer ITEM:KEY=LABEL\n"} {
+	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: S1:#2", "held: S1: input is not a terminal; answer with --answer 'S1:#2=N'\n"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("missing %q:\n%s", want, out.String())
 		}

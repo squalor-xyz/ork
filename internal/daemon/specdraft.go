@@ -418,7 +418,15 @@ func matchDraftAnswers(item, ownerNeeded string, raw []string) ([]engine.SpecQue
 		}
 		i, ok := index[key]
 		if !ok {
-			return nil, nil, nil, refused("no open question of %s matches %s", item, key)
+			var accepted []string
+			for qi, q := range questions {
+				address := q.Key
+				if address == "" {
+					address = fmt.Sprintf("#%d", qi+1)
+				}
+				accepted = append(accepted, address)
+			}
+			return nil, nil, nil, refused("no open question of %s matches %s; accepted keys: %s", item, key, strings.Join(accepted, ", "))
 		}
 		if _, dup := resolved[i]; dup {
 			return nil, nil, nil, refused("duplicate answer for %s", key)
