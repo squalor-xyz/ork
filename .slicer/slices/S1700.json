@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-123441-cbd3f408, project ork, item S1684:\n\nFor a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new\n\nEvidence: baseoverlay.go:491-495 listed as unreached but the diff only re-indents them under `if entry.passed`"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in run ork-20261210-123441-cbd3f408, item S1684. Unreached changes listed `internal/engine/baseoverlay.go:491-495`, but the diff only re-indented those lines under a new `if entry.passed` block. The reviewer then has to open the diff to learn that the listed lines are not new code.\n\n`unreachedChangesSection` takes its changed lines from `git diff -U0`, which counts a re-indented line as added. The same diff with `-b` (ignore changes in the amount of space) leaves such lines out. On commit d13c737eb, the `-b` diff of that file adds none of the re-indented lines and keeps the new `if entry.passed {` line. The range stays listed, because no test reaches it, and its line says the changed lines are not new."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/unreached.go`\n- `internal/engine/unreached_test.go`\n- `docs/design.md:3972-3978`\n- `landed-changed/S1700.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestUnreachedChangesSectionSaysReindentedLinesAreNotNew, in `internal/engine/unreached_test.go`: a table test of `unreachedChangesSection`. It uses the `unreachedProduct` and `unreachedTest` fixtures, a coverage profile that leaves lines 6-8 unreached, and a plain `git diff -U0 --no-renames` reply that adds lines 6-8. Each case sets the reply of the second diff, the one with `-b`. Each case asserts the exact lines returned by `unreachedLines`. Below, PLAIN is the line the section prints today for this range, as in TestUnreachedChangesSectionListsTheGuard, and NOTED is that line with `; changed lines only re-indented or re-spaced, not new` added inside the parentheses, after the first-line text.\n  - `-b` reply empty (every change is spacing): NOTED.\n  - `-b` reply `@@ -3,0 +4 @@` (the only new line is outside the range, like a new wrapper `if`): NOTED.\n  - `-b` reply `@@ -5,0 +7 @@` (one line in the range is really new): PLAIN. A range with any new line gets no note.\n  - `-b` diff exits 128: PLAIN, with no Check incomplete line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/unreached.go`, in `unreachedChangesSection`, add a `reindented` flag to the local `entry` type.\n2. For each product file, when its plain diff is not empty and `unreachedRanges` returns at least one range, read a second diff with `e.gitRead` and the arguments `diff`, `-U0`, `--no-renames`, `-b`, the merge base, `--` and the file. Read it once for each file, and not at all for a file with no listed range. Take its added lines with `addedNewLines`.\n3. Set `reindented` on a range when the second diff was read without error and none of its added lines falls inside the range. An empty second diff is a successful read with no added lines.\n4. An untracked file has an empty plain diff and every line counts as added, so it gets no second diff and no note. A failed second diff also gives no note and no Check incomplete line, because the note is only extra information.\n5. When printing a range with `reindented` set, put the part `changed lines only re-indented or re-spaced, not new` where the `changedNote` part goes, instead of that part. Keep the first-line text, the spec's Implement names, the older-test ending, the sort order and the `baseOverlayLimit` cut as they are. The range stays listed. `unreachedIntro`, `unreachedRanges` and `changedNote` do not change.\n6. Add the doc comment text that says what the flag means and name S1700 in it.\n7. Add TestUnreachedChangesSectionSaysReindentedLinesAreNotNew to `internal/engine/unreached_test.go`, with its own `newHarness` routes for both diff calls. The existing exact-route harnesses need no change: an unrouted second diff fails and leaves their lines as they are.\n8. In `docs/design.md`, in the Unreached changes paragraph, extend an existing line (do not insert a bare line) with a sentence marked *Proposed (S1700)*: a range whose changed lines `git diff -b` does not count as added says they are only re-indented or re-spaced, not new (`internal/engine/unreached.go`, `unreachedChangesSection`).\n9. Run `slicer changelog add S1700 --text 'Unreached changes says when the changed lines of a listed range are only re-indented or re-spaced, not new.'`\n\nEdited symbols: `unreachedChangesSection`\nAdded calls: `git diff`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the reviewer brief still lists an unreached range whose changed lines were only moved into a new block, and its line says they are only re-indented or re-spaced, not new; a range with a real new line reads as before.\n\n- `go -C DIR test -run TestUnreachedChangesSectionSaysReindentedLinesAreNotNew ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
