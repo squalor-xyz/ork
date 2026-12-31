@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2233,
+  "next_id": 2234,
   "preamble": "",
   "passes": [
     {
@@ -74500,7 +74500,7 @@
       "id": "S1516",
       "title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
       "short_title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74510,6 +74510,34 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T15:22:10Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b475131d-cccb-4606-aa1a-527506517101",
+          "kind": "",
+          "text": "**2026-12-30** — Review FAIL: - Earlier blockers: resolved. reviewer-1's 8 MiB finding is fixed at `internal/engine/round.go:681` (`readCheckLogFull`, then filter, then cut). `TestRoundCheckSectionLeavesOutSlicerWarningsOver8MiB` (`internal/engine/brief_test.go:2285`) covers it, and the implementer reported it red with the change reverted. - No `[fix]` finding: not met, see below. - No `blocker` owner finding: met, none. - Tests green: met. ork's round 2 check (`checks-2.log`, `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"`) exited 0. All ten slice Check rows exited 0; rows 6 and 7 (`go test ./...`, `go vet ./.....",
+          "created_at": "2026-12-30T23:24:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "140815ca-60d0-4e46-8fad-827570c14104",
+          "kind": "",
+          "text": "**2026-12-30** — Fixed the gate [fix] finding: `checkLogCompareSection` now reads both check logs whole and filters slicer check warnings out before comparing, with a covering test and a docs sentence.",
+          "created_at": "2026-12-30T23:39:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74536,7 +74564,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74600,7 +74628,7 @@
       "id": "S1518",
       "title": "do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log",
       "short_title": "do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74610,6 +74638,20 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T19:16:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a5f4c4ad-976d-455d-b60f-7127845d1e17",
+          "kind": "",
+          "text": "**2026-12-31** — Fixed reviewer finding — TestSkipConfigKeysDropsAnUnrecordedConfigKey now uses a recording fake slicer and asserts zero config calls for found-record and adj-error pass-throughs; mutation verified.",
+          "created_at": "2026-12-31T00:02:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74636,7 +74678,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74743,7 +74785,7 @@
       "id": "S1521",
       "title": "add a mutation helper that applies one replacement, runs one test and restores the file byte for byte",
       "short_title": "add a mutation helper that applies one replacement, runs one test and restores the file byte for byte",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74775,7 +74817,7 @@
         "key": "tool-feedback-ork-a8c505e9",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S1511, which has the full spec (adj 1497).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -74786,7 +74828,7 @@
       "id": "S1522",
       "title": "slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them",
       "short_title": "slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -74803,7 +74845,7 @@
         "key": "tool-feedback-slicer-check-77364e32",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Already in slicer-go as check --summary (slicer-go S124); adj 1499.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -74814,7 +74856,7 @@
       "id": "S1523",
       "title": "do not report a file as marked (new) when the mark follows a backticked symbol in its note",
       "short_title": "do not report a file as marked (new) when the mark follows a backticked symbol in its note",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74846,7 +74888,7 @@
         "key": "tool-feedback-ork-da3577d9",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Already fixed by S1512 (adj 1504).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -74857,7 +74899,7 @@
       "id": "S1524",
       "title": "make the Held text check match a held marker rather than the ordinary verb",
       "short_title": "make the Held text check match a held marker rather than the ordinary verb",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74867,6 +74909,20 @@
           "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-30T22:58:30Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7ac1d604-d0ea-408e-8671-2d9d6c3f7cdb",
+          "kind": "",
+          "text": "**2026-12-31** — Held text check now matches hold markers only, so ordinary uses of \"held\" no longer flag; marker rows, docs, and changelog updated.",
+          "created_at": "2026-12-31T00:01:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74893,7 +74949,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74943,13 +74999,42 @@
       "id": "S1526",
       "title": "When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'.",
       "short_title": "When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e1bec5c4-425e-4f38-897b-eec9da893bda",
+          "kind": "",
+          "text": "**2026-12-30** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-30T23:13:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d4ac80ec-fe37-46cb-8fc5-314d7c065c53",
+          "kind": "",
+          "text": "**2026-12-31** — Applied both round-2 doc findings; full suite matches the round-2 baseline (7667 passed, 1 pre-existing failure).",
+          "created_at": "2026-12-31T01:03:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74963,8 +75048,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -75045,10 +75130,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b080ce4-a504-492a-8ab3-bce911236b83",
+          "kind": "",
+          "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-31T15:03:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -75062,7 +75162,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -75113,7 +75213,7 @@
       "id": "S1531",
       "title": "Pick sliver rows by the parent (adj 1041)",
       "short_title": "Pick sliver rows by the parent (adj 1041)",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -75130,7 +75230,7 @@
         "key": "",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Dropped: all slivers go to local first (adj 1505, replaces adj 1041).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -75568,7 +75668,7 @@
       "id": "S1543",
       "title": "Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule.",
       "short_title": "Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -75585,7 +75685,7 @@
         "key": "tool-feedback-ork-17f310e8",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Dropped: all slivers go to local first (adj 1505, replaces adj 1041).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -102646,6 +102746,34 @@
         "reason": "",
         "importance": 3,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2233",
+      "title": "Autopilot spec-ahead stops drafting when the first five draftable slices are all skipped; a skip must not use up a place in the batch",
+      "short_title": "Autopilot spec-ahead stops drafting when the first five draftable slices are all skipped; a skip must not use up a place in the batch",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2227",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }

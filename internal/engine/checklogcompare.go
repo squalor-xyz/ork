@@ -61,14 +61,19 @@ func checkLogCompareSection(runDir string, checks []runrec.CheckRecord) *BriefSe
 	if base == nil {
 		return nil
 	}
-	curLog, err := ReadReport(runDir, cur.Log)
+	curLog, err := readCheckLogFull(runDir, cur.Log)
 	if err != nil {
 		return nil
 	}
-	baseLog, err := ReadReport(runDir, base.Log)
+	baseLog, err := readCheckLogFull(runDir, base.Log)
 	if err != nil {
 		return nil
 	}
+	// S1516, proposed: filter the slicer check warnings out of both logs
+	// before comparing, as roundCheckSection does, so shared warning lines
+	// are not listed.
+	curLog = withoutSlicerWarnings(curLog)
+	baseLog = withoutSlicerWarnings(baseLog)
 	inBase := map[string]bool{}
 	for _, line := range strings.Split(baseLog, "\n") {
 		inBase[normalizeCheckLine(line)] = true

@@ -3,16 +3,19 @@
 package engine
 
 import (
+	"context"
 	"errors"
 	"regexp"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/codemap"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// ErrCodeName is what a SkipCodeNames check returns for a cited name adj does
-// not find that codeName finds in the project's code (S993, S1294).
+// ErrCodeName is what a SkipCodeNames or SkipConfigKeys check returns for a
+// cited name adj does not find that codeName finds in the project's code
+// (S993, S1294) or that slicer config knows as a config key (S1518, adj 1495).
 var ErrCodeName = errors.New("a code name, not an adj key")
 
 // codeIdentifier is the shape of a Go or Python identifier.
@@ -44,6 +47,23 @@ func SkipCodeNames(root string, check func(string) (string, *adjcli.Record, erro
 		state, record, err := check(key)
 		if err == nil && record == nil && codeName(root, key) {
 			return "", nil, ErrCodeName
+		}
+		return state, record, err
+	}
+}
+
+// SkipConfigKeys wraps an adj key check so that a cited name adj does not
+// find and that slicer config knows as a config key, such as id.prefix,
+// returns ErrCodeName. A found record or an error from check is passed
+// through untouched, and slicer config is read only for a name adj did not
+// find; a failed slicer config call leaves the key listed (S1518, adj 1495).
+func SkipConfigKeys(ctx context.Context, sc slicercli.Client, root string, check func(string) (string, *adjcli.Record, error)) func(string) (string, *adjcli.Record, error) {
+	return func(key string) (string, *adjcli.Record, error) {
+		state, record, err := check(key)
+		if err == nil && record == nil {
+			if _, cerr := sc.ConfigValue(ctx, root, key); cerr == nil {
+				return "", nil, ErrCodeName
+			}
 		}
 		return state, record, err
 	}

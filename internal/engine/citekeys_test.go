@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -522,6 +523,57 @@ func TestSkipCodeNamesDropsAJSMemberAccess(t *testing.T) {
 	found := func(string) (string, *adjcli.Record, error) { return "decided", want, nil }
 	if state, record, err := SkipCodeNames(root, found)("state.from"); state != "decided" || record != want || err != nil {
 		t.Errorf("state.from with an adj record = %q, %v, %v, want the decided record", state, record, err)
+	}
+}
+
+// TestSkipConfigKeysDropsAnUnrecordedConfigKey guards that a cited name adj
+// does not find but slicer config knows is dropped, while a missing key and
+// pass-through cases are unchanged (S1518, adj 1495).
+func TestSkipConfigKeysDropsAnUnrecordedConfigKey(t *testing.T) {
+	root := t.TempDir()
+	bin := filepath.Join(t.TempDir(), "slicer")
+	logFile := filepath.Join(t.TempDir(), "config-calls.log")
+	script := "#!/bin/sh\necho \"$1 $2\" >> '" + logFile + "'\nif [ \"$1\" = config ] && [ \"$2\" = id.prefix ]; then echo '{\"value\":\"S\"}'; exit 0; fi\nexit 2\n"
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sc := slicercli.Client{Bin: bin}
+	configCalls := func() int {
+		data, err := os.ReadFile(logFile)
+		if errors.Is(err, os.ErrNotExist) {
+			return 0
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(string(data), "\n")
+	}
+	inner := func(string) (string, *adjcli.Record, error) { return "not found", nil, nil }
+	check := SkipConfigKeys(context.Background(), sc, root, inner)
+	if _, record, err := check("id.prefix"); !errors.Is(err, ErrCodeName) || record != nil {
+		t.Errorf("id.prefix = %v, %v, want ErrCodeName", record, err)
+	}
+	if state, record, err := check("storage.missing-key"); state != "not found" || record != nil || err != nil {
+		t.Errorf("storage.missing-key = %q, %v, %v, want not found", state, record, err)
+	}
+	// Found record and adj error pass through without a slicer config call.
+	want := &adjcli.Record{ID: 7, Key: "id.prefix", Status: "decided", Title: "Found"}
+	found := func(string) (string, *adjcli.Record, error) { return "decided", want, nil }
+	before := configCalls()
+	if state, record, err := SkipConfigKeys(context.Background(), sc, root, found)("id.prefix"); state != "decided" || record != want || err != nil {
+		t.Errorf("found record = %q, %v, %v, want the decided record", state, record, err)
+	}
+	if got := configCalls(); got != before {
+		t.Errorf("found record made %d config call(s), want 0", got-before)
+	}
+	down := errors.New("adj: down")
+	failing := func(string) (string, *adjcli.Record, error) { return "", nil, down }
+	before = configCalls()
+	if _, _, err := SkipConfigKeys(context.Background(), sc, root, failing)("id.prefix"); err != down {
+		t.Errorf("adj error = %v, want %v", err, down)
+	}
+	if got := configCalls(); got != before {
+		t.Errorf("adj error made %d config call(s), want 0", got-before)
 	}
 }
 

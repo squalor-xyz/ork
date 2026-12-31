@@ -2420,7 +2420,7 @@ func TestSpecCheckBriefNamesTheSlicerRefsForm(t *testing.T) {
 }
 
 func TestSpecCheckBriefLeavesOutCodeNames(t *testing.T) {
-	s10 := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`.")
+	s10 := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`. Config `id.prefix`.")
 	s11 := citedSliceJSON(t, "S11", "Stay inside.", "Nothing cited.")
 	notFound := `{"decided":[],"open":[],"closed":[]}`
 	h := newHarness(t, func(o *harnessOpts) {
@@ -2434,6 +2434,9 @@ func TestSpecCheckBriefLeavesOutCodeNames(t *testing.T) {
 				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
 				{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", P}, Stdout: notFound},
 				{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: notFound},
+				{Tool: "adj", Args: []string{"check", "id.prefix", "--json", "--root", P}, Stdout: notFound},
+				{Tool: "slicer", Args: []string{"config", "id.prefix", "--json", "--root", P}, Stdout: `{"value":"S"}`},
+				{Tool: "slicer", Args: []string{"config", "storage.missing-key", "--json", "--root", P}, Exit: 2, Stderr: "no such key"},
 			}
 		}
 	})
@@ -2456,6 +2459,9 @@ func TestSpecCheckBriefLeavesOutCodeNames(t *testing.T) {
 	}
 	if strings.Contains(cited, "watch.touch") {
 		t.Fatalf("Cited decisions lists the code name watch.touch:\n%s", cited)
+	}
+	if strings.Contains(cited, "id.prefix") {
+		t.Fatalf("Cited decisions lists the config key id.prefix:\n%s", cited)
 	}
 }
 

@@ -632,7 +632,9 @@ ork (TUI)  ork status --json (CLI)
    option's number or label, or free text, resolved as a run's `--answer` is),
    and `By`, the caller's `ADJ_DECIDED_BY`. With answers it refuses (`refused`,
    before any adj call) when there is no remembered draft, or an answer has no
-   `=`, an empty or out-of-range value, an unknown key or a repeated key. It
+   `=`, an empty or out-of-range value, an unknown key or a repeated key; an
+   unknown key also lists the accepted keys in the draft's question order
+   (`internal/daemon/specdraft.go`, `matchDraftAnswers`). It
    files each picked option in adj as the spec check's answers are filed
    (`adj check`, `adj ask`, `adj decide`; a key adj already holds as decided is
    left unchanged; free text is not filed; none of it when the project has no
@@ -1959,7 +1961,8 @@ slice.
   by import: say so in the report and leave it alone when it passes alone
   (S778). The line is advice; ork does not judge package reach there, and an
   unreadable diff leaves the brief as it was. A red slice check gets no such
-  line. The reruns of S239, S701 and S746 are unchanged. The role does not
+  line, and *proposed* (S1516) its brief puts the failing test lines first.
+  The reruns of S239, S701 and S746 are unchanged. The role does not
   commit: ork commits its change at the next approval. Then the checks, the
   gate and a new approval follow. `land_fixes` counts that round only, and
   `ork status` says the approval is a repeat (`again: the landing was blocked
@@ -3044,7 +3047,9 @@ separately.
 
 The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
-including failing lines. It uses the same report reader and 64 KiB truncation.
+including failing lines. *Proposed (S1516):* the section leaves out the
+`slicer check --json` warnings array and gives its count, and cuts what is
+left to 64 KiB at a line end.
 The reviewer is not told to run the suite. *Proposed (S921):* when the check
 passed, the section also says that ork ran it outside every role's sandbox,
 and that this result replaces an earlier report's count of sandbox-limited
@@ -3056,7 +3061,7 @@ A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
 (`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
-*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. It does not decide whether a shared line matters; the reviewer judges that.
+*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. *Proposed (S1516):* it leaves out the slicer check warnings array from both logs before comparing, so shared warning lines are not listed. It does not decide whether a shared line matters; the reviewer judges that.
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
@@ -3288,9 +3293,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     and ork api spec, also list each Implement line that says proposed and
     cites a record the section lists as decided, as Proposed text cites
     decided adj N (key K) in ID Implement: LINE. ork reads no record for it
-    beyond those already listed. *Proposed (S982):* a line that says held,
-    waits on or blocked on and cites a decided record is listed the same
-    way, as Held text cites decided adj N (key K) in ID Implement: LINE.
+    beyond those already listed. *Proposed (S982):* a line with a hold
+    marker (Held:, held on, for, until or pending before a citation, a
+    slice or step that is held, waits on, or blocked on) that cites a
+    decided record is listed the same way, as Held text cites decided adj
+    N (key K) in ID Implement: LINE. The word held alone is not a marker
+    (S1524).
 
     *Decided (S1184, adj 1298):* the spec draft and spec check Cited decisions section, and ork api spec, also list each uncited decided adj record that refs a direct dependency of the slice and was decided on or after the day of the slice's newest Implement write. The newest write is the last edit of the Implement section, and a promote counts. A line names the slice, the record's id, key, decision date, the dependencies it refs and its title. The brief line also names the decision's first line, which ork api spec leaves out; `--json` lists the same lines in `dependency_decisions`. The brief and the ork api spec text view put one advisory sentence before these lines; `--json` leaves it out. ork reads the decided adj records once, and the Implement write of each slice that has depends_on. A failed read adds one Check incomplete line and stops nothing.
 
@@ -3309,7 +3317,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     starts, ends, remove, drop or delete, a double-quoted example after such as, for example, for instance or e.g. (with an optional comma or colon), and a proposed word right after no,
     not or without, and a step that removes the Proposed marker (remove, drop or delete) does not say proposed; a whole step's citations are read without its quoted anchors (S1360); since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
     when its last part is a symbol `ork api sym` finds in the project, such as
-    `watch.touch`, which is the Go method `(*roleWatch).touch`. (S1294, adj 1333, `spec.cited-js-name`): a cited name adj does not find is also left out when a `.js` file in the project holds the whole dotted name as a complete member access, such as `state.from`.
+    `watch.touch`, which is the Go method `(*roleWatch).touch`. (S1294, adj 1333, `spec.cited-js-name`): a cited name adj does not find is also left out when a `.js` file in the project holds the whole dotted name as a complete member access, such as `state.from`. (S1518, adj 1495): a cited name adj does not find is also left out when `slicer config` knows it as a config key, such as `id.prefix`.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI
@@ -6099,7 +6107,10 @@ a value equal to one option's label, trimmed and without regard to case,
 selects that option and records `Label: Summary` (*proposed*, S404, adj 452);
 any other nonempty value is free text. The CLI
 validates the whole batch before the first `spec.answer`: unknown, duplicate,
-empty or out-of-range answers are usage errors naming the address. Missing
+empty or out-of-range answers are usage errors naming the address, and an
+unknown address also lists the accepted keys when there are accepted
+addresses (`internal/cli/wave.go`, `unknownAnswer`).
+Missing
 answers list their addresses, print each missing question in full (as the
 listing does) and hold the whole batch with exit 3 and no recording.
 *Proposed (S404, adj 452):* when no `--answer` is given and the input is not a
@@ -6107,7 +6118,11 @@ terminal (`App.terminal`), `run` and `wave start` read no answer from it: they
 print every open question with its answer address, then
 `held: ID: input is not a terminal; answer with --answer KEY=LABEL` for each
 item (`--answer ITEM:KEY=LABEL` for `wave start`, whose addresses carry the
-item), start nothing and exit 3, as an incomplete batch does. For `wave start`
+item), except that for an item with a keyless question the line names the
+exact quoted flag for the first one (`internal/cli/wave.go`, `answerForm`), such as
+`--answer '#2=N'` or `--answer 'S1:#2=N'` for a wave, with `=TEXT` for a
+free-text question. Both commands then start nothing and exit 3, as an
+incomplete batch does. For `wave start`
 this applies with `--yes`; without `--yes` it stops earlier (see S337 below).
 Complete batches use the existing `RecordSpecAnswers` path, so
 the Owner decisions paragraph retains each decision key. Answers with no
@@ -6545,8 +6560,8 @@ may be a regular `.log` file; every other guard above holds (plain name in the
 run directory, no link, the same file as listed, plain text, at most 64 KiB).
 Nothing else is served: no live tail, no `run.json`, no vendor output and no
 fixture directory (owner decision 2026-11-05, Q3 and Q4). The check log is a
-raw tail of each command's output (30000 bytes per command) and
-`slicer check --json`, so it can hold what a command printed.
+raw tail of each command's output (30000 bytes per command), and
+`slicer check --json` is kept whole (*proposed*, S1516), so it can hold what a command printed.
 
 *Proposed (S297):* `run.show` takes `{run}` and returns what the stored record
 says of a run, as file names and text fields, never file text: `id`, `item`,

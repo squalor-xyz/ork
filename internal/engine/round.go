@@ -678,9 +678,19 @@ func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection
 				break
 			}
 		}
-		log, err := ReadReport(runDir, check.Log)
+		log, err := readCheckLogFull(runDir, check.Log)
 		if err != nil {
 			return BriefSection{}, fmt.Errorf("round check evidence: %w", err)
+		}
+		// S1516 (*proposed*): leave the slicer check warnings out first, then
+		// cut what is left to 64 KiB at a line end.
+		log = withoutSlicerWarnings(log)
+		if len(log) > maxReportBytes {
+			log = log[:maxReportBytes]
+			if i := strings.LastIndex(log, "\n"); i >= 0 {
+				log = log[:i]
+			}
+			log += "\n(cut: over 64 KiB)"
 		}
 		status := "nonzero (failed; see log for exit code or timeout)"
 		note := ""

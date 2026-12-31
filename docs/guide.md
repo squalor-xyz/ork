@@ -602,7 +602,9 @@ Flag order does not matter. A wave requires an item prefix on every answer:
 The wave listing shows `Decision key: k1 (answer as S1:k1)`. Keyless questions
 show `Answer as: #N` for run and `Answer as: ITEM:#N` for wave.
 Unknown keys, duplicate keys, empty answers and option numbers outside the
-range are refused before any answer is recorded. Missing answers hold the
+range are refused before any answer is recorded; an unknown key also lists
+the accepted keys (the addresses, with the item prefix for a wave) when there
+are accepted addresses. Missing answers hold the
 whole batch, list the missing addresses, print each missing question in full
 with its options and answer address, and exit 3 without recording answers
 or starting anything. Answers with no pending questions are refused.
@@ -610,8 +612,13 @@ Standard input that is not a terminal is never read for answers (*proposed*,
 S404): `printf '1\n1\n' | ork run P ID` with open questions prints every
 question with its answer address, prints
 `held: ID: input is not a terminal; answer with --answer KEY=LABEL`,
-starts nothing and exits 3. `ork wave start` does the same for the whole wave,
-and its line names the prefixed form: `answer with --answer ITEM:KEY=LABEL`.
+starts nothing and exits 3. An item with a keyless question gets instead the
+exact quoted flag for its first such question, such as `--answer '#2=N'`
+(`--answer '#2=TEXT'` for a free-text question), where `N` or `TEXT` stands
+for your answer; every other open question still needs its own `--answer`.
+With `--yes`, `ork wave start` does the same for the whole wave, with the
+item prefix: `--answer 'S1:#2=N'` for an item with a keyless question, and
+`--answer ITEM:KEY=LABEL` for an item whose questions all have keys.
 `--questions` cannot be combined with `--yes` or `--answer`.
 
 With `--json`, these flags add `questions` and `answered` arrays to the one

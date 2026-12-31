@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-182632-0acce8d5, project slicer-go, item S54:\n\nallow `-count=1` on the parity command form, or have the harness defeat the Go test cache\n\nEvidence: `ok .../parity (cached)` while internal/cli/track.go was mutated"
+      "body": "An implementer on slicer-go S54 (ork run ork-20261207-182632-0acce8d5) got `ok .../parity (cached)` while `internal/cli/track.go` was mutated. The cached pass said nothing about the mutated code.\n\nork admits an env-prefixed Check line for a Claude role only as one exact allowlist entry (`internal/engine/citedpaths.go`, `admittedCheckLines`; adj 1029). A role that adds `-count=1` to such a `go test` line no longer matches the entry, so it cannot turn the Go test cache off. ork will also admit the same line with `-count=1` right after `test` adj 1503."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "In `internal/engine/citedpaths_test.go`:\n\n- `TestCitedPathsAdmitsUncachedCheckLines` (new, a table on `admittedCheckLines`, with a granted dir and the go preset allowlist pinned to the worktree). Each case asserts the exact returned entries, in order:\n  - `SIB_SRC=ABS go test ./parity/ -run TestParity/version` returns the line's entry, then the entry for `SIB_SRC=ABS go test -count=1 ./parity/ -run TestParity/version`.\n  - `SIB_SRC=ABS go -C W test ./parity/`, with W the worktree, returns the line's entry, then the entry for `SIB_SRC=ABS go -C W test -count=1 ./parity/`.\n  - A line that already holds `-count=1` returns only its own entry.\n  - An admitted `SIB_SRC=ABS go vet ./parity/` returns only its own entry.\n  - A refused line (an env value that is not granted) returns nothing.\n- `TestCitedPathsAdmitsCheckLines` (changed): each admitted `go test` line, including the line listed twice, now expects its own entry and then the `-count=1` entry, each once.\n- `TestCitedPathsAdmitsSlicerPySrcCheckLine` (changed): the granted `SLICER_PY_SRC` line expects both entries. The two refused cases still expect none."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the failing tests and see them fail. In `TestCitedPathsAdmitsSlicerPySrcCheckLine`, remove the `ork:passes-on-base` marker from its comment, because the changed test fails on the base.\n\n2. In `internal/engine/citedpaths.go`, `admittedCheckLines` adj 1503: after it appends a line's exact entry, it also appends the exact entry of the uncached form when the line has one. The uncached form is the same command text with ` -count=1` inserted right after the `test` word.\n   - A line has one only when the command after the env words is `go test ...` or `go -C DIR test ...`. Read those words with `scanWord`.\n   - A line that already has a `-count` flag (`-count`, `--count` or `-test.count`, with or without `=`) has none.\n   - Every existing refusal stays as it is and applies before either entry is added. Neither entry is added twice.\n   - Extend the function's doc comment: the uncached form only turns off the Go test cache (S1529).\n\nEdited symbols: `admittedCheckLines`\n\n3. Change nothing in the hook (`internal/agent/claude/pretool.go`) or the brief. The new entry is exact, so the hook's exact-match rule covers it, and the brief's allowed forms list it with the other entries.\n\n4. In `docs/design.md`, extend the sentence \"admits the slice's own env-prefixed Check lines verbatim (`admittedCheckLines`)\" to say that a `go test` line is also admitted with `-count=1` right after `test` (S1529). Change and rewrap the existing lines of that paragraph. Insert no bare line into it.\n\nAdded calls: none\n\n5. Run `slicer changelog add S1529 --text 'A Claude role can now run a slice env-prefixed go test Check line with -count=1 added after test, so a cached pass does not hide a change.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Claude role whose slice has an env-prefixed go test Check line can run that line as written, or with the count flag set to 1 right after test, and the second form does not use the Go test cache adj 1503.\n\n- `go -C DIR test -run TestCitedPathsAdmitsUncachedCheckLines ./internal/engine` exits 0\n- `go -C DIR test -run TestCitedPathsAdmitsCheckLines ./internal/engine` exits 0\n- `go -C DIR test -run TestCitedPathsAdmitsSlicerPySrcCheckLine ./internal/engine` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
     },
     {
       "heading": "Git",

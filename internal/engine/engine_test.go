@@ -3888,6 +3888,44 @@ func TestCheckFailureBodyLeavesOutSlicerWarnings(t *testing.T) {
 	}
 }
 
+func TestRedCheckWithLongSlicerCheckJSONLeavesWarningsOut(t *testing.T) {
+	var warnings []string
+	for i := 0; i < 1000; i++ {
+		warnings = append(warnings, fmt.Sprintf("S9999: warning text number %d", i))
+	}
+	raw, err := json.Marshal(map[string]any{"ok": false, "stale_render": []string{}, "orphan_render": []string{}, "stale_sync": []string{}, "problems": []string{"S04: bad"}, "warnings": warnings})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, false), redThenGreenSlicerCheck(w, string(raw))}
+		}
+	})
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	brief := h.runner.requests()[1].Brief
+	if brief == "" {
+		t.Fatalf("no fix-round brief: %v", h.runner.roles())
+	}
+	if !strings.Contains(brief, "S04: bad") {
+		t.Errorf("the brief holds the problem:\n%.2000s", brief)
+	}
+	if !strings.Contains(brief, "(1000 slicer check warnings left out; the check log has them)") {
+		t.Errorf("the brief holds the warning count:\n%.2000s", brief)
+	}
+	if strings.Contains(brief, "warning text number") {
+		t.Errorf("the brief holds no warning text:\n%.2000s", brief)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	if !strings.Contains(log, "warning text number 0") || !strings.Contains(log, "warning text number 999") {
+		t.Errorf("the check log keeps the first and last warning")
+	}
+	if strings.Contains(log, "[...cut...]") {
+		t.Errorf("the check log is not cut:\n%.2000s", log)
+	}
+}
+
 // S1412: a gofmt line of a check log opens the check body, ahead of the log tail,
 // and the advisory section of slicer_check_command after it does not hide the
 // line. The warnings of the JSON before the line are still left out.

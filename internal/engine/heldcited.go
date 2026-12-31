@@ -8,10 +8,10 @@ import (
 	"strconv"
 )
 
-// heldWord matches the hold language checked by S982.
-var heldWord = regexp.MustCompile(`(?i)\b(?:held|waits\s+on|blocked\s+on)\b`)
+// heldWord matches hold markers, not the word "held" alone (S982, S1524).
+var heldWord = regexp.MustCompile("(?i)\\bheld\\s*:|\\bheld\\s+(?:on|for|until|pending)\\s+(?:(?:the|an?)\\s+)?(?:adj\\b|decision\\b|`)|\\b(?:slice|step)\\s+(?:is|stays|remains)\\s+held\\b|\\b(?:waits\\s+on|blocked\\s+on)\\b")
 
-// heldCitedLines keeps lines that say held and cite an adj id or key (S982).
+// heldCitedLines keeps lines with a hold marker that cite an adj id or key (S982, S1524).
 func heldCitedLines(lines []decisionLine) []proposedCite {
 	var out []proposedCite
 	for _, line := range lines {
