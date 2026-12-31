@@ -3119,6 +3119,33 @@ func TestBaseOverlayMarksInnerGoBuildInconclusive(t *testing.T) {
 	}
 }
 
+// TestBaseOverlayInnerBuildDropsThePassNote: a passing entry for a package
+// whose tests run go build themselves shows the Inconclusive line and makes no
+// pass-note claim that no test covers the file (S1639).
+func TestBaseOverlayInnerBuildDropsThePassNote(t *testing.T) {
+	h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	if err := os.MkdirAll(filepath.Join(h.W, "internal/x"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(h.W, "internal/x/a_test.go"), []byte("package x\nimport \"os/exec\"\nfunc TestBuild(t *T) { exec.Command(\"go\", \"build\", \"./cmd/x\") }\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e := &Engine{d: h.deps, proj: h.proj}
+	tmp := t.TempDir()
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "", nil)
+	if section == nil {
+		t.Fatal("no Base overlays section")
+	}
+	if !strings.Contains(section.Body, overlayInnerBuildWant) {
+		t.Fatalf("Inconclusive line missing: %s", section.Body)
+	}
+	for _, want := range []string{"Passes in full with this file reverted", "no test in this package covers it"} {
+		if strings.Contains(section.Body, want) {
+			t.Fatalf("body holds pass-note claim %q: %s", want, section.Body)
+		}
+	}
+}
+
 // TestBaseOverlayInnerBuildLineEndsTheEntry: the Inconclusive line comes after
 // the API-kept line of its entry, and no sub-line of that entry follows it (S1636).
 func TestBaseOverlayInnerBuildLineEndsTheEntry(t *testing.T) {

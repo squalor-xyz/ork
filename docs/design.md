@@ -3737,7 +3737,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     the first failure message before counting the red. An entry for a file
     whose package's tests run go build, go run or go install themselves ends
     with an indented Inconclusive line, because that inner build ignores
-    -overlay (S1636). Each built entry also gets indented
+    -overlay (S1636), and such an entry also gets no "Passes in full" note
+    (S1639). Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName

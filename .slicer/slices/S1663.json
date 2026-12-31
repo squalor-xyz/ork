@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-190423-f3d7563f, project ork, item S1620:\n\nThe brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones\n\nEvidence: go test -run TestRenderCLIViews ./internal/cli -renders DIR -render-print exited 1 with \"flag provided but not defined: -render-print\""
+      "body": "The S1620 reviewer ran `go test -run TestRenderCLIViews ./internal/cli -renders DIR -render-print`, which exited 1 with \"flag provided but not defined: -render-print\". The CLI render test defines only `-renders` and `-render-fixture` (`internal/cli/render_test.go`). `-render-print` and `-render-size` belong to the TUI render test (`internal/tui/render_views_test.go`).\n\nThe text does not say so. The \"Render TUI views\" paragraph of `AGENTS.md` names `-render-print` and then says only that CLI views use \"the test flag of S475\". The UI pass brief (`BuildBrief`, `internal/engine/brief.go`) lists the flags in its CLI and TUI sections but never says that the CLI test lacks two of them. As the title asks, this slice names the CLI flags separately. It adds no flag to the CLI test."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestUIPassBriefNamesTheCLIRenderFlags` (`internal/engine/brief_test.go`): the UI brief's CLI text renders section says that the CLI render test has only `-renders` and `-render-fixture`, and that `-render-size` and `-render-print` are the TUI render test's flags. It reads the section with `cliTextRendersSection`, so the same words elsewhere in the brief do not pass it.\n  - Input: UI role, vendor claude, CLI and TUI render tests present. Output: the CLI section holds the new sentence, and the TUI renders section still holds `-render-print` and `-render-size WxH[,WxH...]`.\n  - Input: UI role, vendor codex, both render tests present. Output: the CLI section, with its `go -C` command, holds the same sentence.\n  - Input: UI role, CLI render test only. Output: the CLI section holds the sentence, and the brief has no TUI renders section.\n  - Input: implementer role, both render tests present. Output: the brief does not hold the sentence."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write `TestUIPassBriefNamesTheCLIRenderFlags` in `internal/engine/brief_test.go` and watch it fail.\n2. In `BuildBrief` (`internal/engine/brief.go`), add this to the end of the CLI text renders paragraph, which both the codex form and the other form share: \"The CLI render test has only the `-renders` and `-render-fixture` flags. It has no `-render-size` and no `-render-print`; those are the TUI render test's flags. To read a CLI view, open its NAME.txt file.\" Leave the TUI renders section as it is.\n3. In `AGENTS.md`, in the \"Render TUI views\" paragraph, replace the sentence about the S475 test flag. The new text says that the flags above are the TUI render test's. It also says that CLI views render with `go test ./internal/cli -run TestRenderCLIViews -renders DIR` (adj 505), which takes only `-renders` and `-render-fixture`, with no `-render-size` or `-render-print`.\n4. In `docs/guide.md`, in the paragraph that holds \"Without `-renders` the render test writes nothing\", add one sentence: the CLI render test has no `-render-size` or `-render-print` flag, which are the TUI render test's. Change an existing line or rewrap the paragraph; insert no bare line.\n5. In `docs/design.md`, add the same sentence to the UI pass paragraph that names the CLI render command, again by changing an existing line.\n6. Add the changelog entry: `slicer changelog add S1663 --text 'The UI pass brief and AGENTS.md say that the CLI render test takes only -renders and -render-fixture; -render-size and -render-print belong to the TUI render test.'`\n\nEdited symbols: `BuildBrief`\n\nRemoved phrases: \"CLI views use the test flag of S475\"\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the UI pass brief and the project guidance say which render flags the CLI render test takes, and that the size and print flags belong only to the TUI render test.\n\n- `go -C DIR test -run TestUIPassBriefNamesTheCLIRenderFlags ./internal/engine`\n- `go -C DIR test -run TestUIPassBriefNamesTheTUIRenderCommand ./internal/engine`\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli`\n- `go -C DIR test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
