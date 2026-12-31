@@ -132,7 +132,7 @@ func TestCitedPathsMissing(t *testing.T) {
 func TestCitedPathsSkipsMissingGoLiteral(t *testing.T) {
 	c := newCitedTree(t)
 	abs := filepath.Join(c.root, "gone", "fixture")
-	rel := filepath.Join("..", "gone", "fixture")
+	rel := filepath.Join("..", "sib", "fixture")
 	granted, missing := c.cited(t,
 		[2]string{"Implement", spans(fmt.Sprintf("call %q %q %q", abs, rel, c.sib))},
 		[2]string{"Why", spans(abs)})
@@ -153,17 +153,17 @@ func TestCitedPathsSkipsRootAnchoredPattern(t *testing.T) {
 	}
 }
 
-// TestCitedPathsKeepsRelativeMissing: a ../ word is not a rooted pattern, so its
-// missing path stays an error even when its first element is absent at the root
-// (S1904 guard against over-skipping).
-//
-// ork:passes-on-base
-func TestCitedPathsKeepsRelativeMissing(t *testing.T) {
+// TestCitedPathsSkipsMissingSiblingExample: an example path such as ../x, with
+// no directory x beside the project, is skipped, while a missing file in an
+// existing sibling repository is still reported (adj 1498).
+func TestCitedPathsSkipsMissingSiblingExample(t *testing.T) {
 	c := newCitedTree(t)
-	sections := [][2]string{{"Why", spans("../sib/nope.md")}}
-	_, missing := citedPaths([]byte(sectionsSliceJSON(t, "S04", sections...)), "/nosuchtop/ork", c.W, c.home, c.store)
-	if want := []string{"/nosuchtop/sib/nope.md"}; !slices.Equal(missing, want) {
-		t.Fatalf("missing %q, want %q", missing, want)
+	granted, missing := c.cited(t,
+		[2]string{"Failing tests", spans("../x", "../x:3", "../x/y.go")},
+		[2]string{"Check", spans(`ls "../x"`)},
+		[2]string{"Why", spans("../sib/nope.md")})
+	if len(granted) != 0 || !slices.Equal(missing, []string{filepath.Join(c.sib, "nope.md")}) {
+		t.Fatalf("granted %q missing %q, want no granted and missing %q", granted, missing, filepath.Join(c.sib, "nope.md"))
 	}
 }
 
