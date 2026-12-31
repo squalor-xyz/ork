@@ -3032,6 +3032,8 @@ the project's closing commands.
 
 The spec draft and spec check prompts ask for an external-checkout Check (one that reads or compares against a checkout outside the worktree) to print the line `touches N of M files`, where N is how many of the checkout's files the test reads and M is how many files of the compared kind the checkout holds, in all its folders, counted apart from the test's own glob (`review.checkout-coverage`, adj 1283). ork itself counts nothing: the test prints the line and the reviewer reports it, or writes `touches unknown` when neither its brief nor its own run shows it (`internal/roles/prompts/reviewer.md`).
 
+*Proposed (S1650):* the spec check prompt flags a step that parses text its writer cuts first, when the input is over the cut (`internal/roles/prompts/spec-check.md`).
+
 Only backtick spans identify commands; prose bullets without backticks are
 absent from the command lists.
 The gate names ork-run commands from ork's recorded rows, and names the

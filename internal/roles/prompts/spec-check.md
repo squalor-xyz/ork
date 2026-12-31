@@ -65,6 +65,7 @@ the whole batch in one pass, so the owner answers every question in one sitting.
      This is a gap you close yourself: write a `Finding:` line that adds the print to the
      test, the output flag to the command and the line to the Check. It asks no owner
      question.
+   - a step that parses text that ork or another step wrote (a check log, a report or a command's output), when the writer cuts that text first (for example it keeps only the last N bytes), so the parser may never get a whole value. Read the writer and compare its cut with the size of that input today; in ork, `checkLogOutput` and `tail` cut command output before it goes into the check log. When the input is over the cut, write a `Finding:` line that names the function that cuts, the limit, the size and how the step gets the whole input. When the only fix changes what ork writes, keeps or shows, that choice is the owner's: ask it. When you cannot measure the size, say so in a `Finding:` line.
 3. A gap you can close by reading the code is not a question. Close it and call the
    slice ready. Ask only what the owner alone can decide.
    Read the slice, its Files and the project's `AGENTS.md` for the command and
