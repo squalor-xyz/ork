@@ -602,8 +602,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		note := ""
 		if entry.passed {
-			note = ". " + baseOverlayDiskReadEntryNote
-			if !entry.diskRead {
+			if entry.diskRead {
+				note = ". " + baseOverlayDiskReadEntryNote
+			} else if !entry.inner {
 				note = ". " + baseOverlayPassNote
 				if entry.count > 1 {
 					_, rest, _ := strings.Cut(baseOverlayPassNote, ":")

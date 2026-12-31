@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 383 · done 1263 · retired 588
+2234 items · — 382 · done 1264 · retired 588
 
 ## v1.6
 
@@ -302,7 +302,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 248 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 249 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
 | 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it | S | 1 |  | discovered from S1533 | done |
-| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay | S | 1 |  |  | — |
+| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay | S | 1 |  |  | done |
 | 252 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1544 | retired |
 | 253 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built | S | 1 |  | discovered from S1576 | — |
 | 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card | S | 2 |  | discovered from S1617 | — |
