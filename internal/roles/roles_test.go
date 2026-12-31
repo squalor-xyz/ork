@@ -721,6 +721,27 @@ func TestSpecDraftPromptSaysHowToWriteCheck(t *testing.T) {
 	}
 }
 
+// S2232: the spec draft asks for concrete input and expected output cases in
+// Failing tests when a slice changes behaviour that has both.
+func TestSpecDraftPromptAsksForExamples(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"When the slice changes behaviour that has an input and an output, **Failing tests** also gives a few concrete cases, each with its input and its expected output, including the edge case most likely to be misread.",
+		"A slice with no such behaviour needs none.",
+		"Each example agrees with the rules in Why and Implement.",
+		"Write the cases as indented lines under the entry of the test that checks them, never in **Check**.",
+		"A path in an example is relative.",
+		"When a case needs a path that starts with `/` or `../`, give it a first name that does not exist, such as `/nonexistent/x` or `../x`, alone in its own backticked span, so the cited-path check and the absolute-path check pass it.",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	if !ascii(p) {
+		t.Error("spec-draft prompt holds a non-ASCII character")
+	}
+}
+
 // S1160 (adj 1283, review.checkout-coverage): a Check that compares against an
 // external checkout prints how many files the checkout holds and how many its
 // test touches. The spec prompts require the line and the reviewer reports it.

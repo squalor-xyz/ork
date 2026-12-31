@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 391 · done 1255 · retired 588
+2234 items · — 390 · done 1256 · retired 588
 
 ## v1.6
 
@@ -272,33 +272,33 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 218 | [S1545](slices/S1545.md) | Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. | S | 1 |  |  | — |
 | 219 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
 | 220 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |
-| 221 | [S1556](slices/S1556.md) | The "(new) file already exists" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line. |  | - |  | discovered from S1504 | — |
+| 221 | [S1556](slices/S1556.md) | The "(new) file already exists" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line. | S | 1 |  | discovered from S1504 | — |
 | 222 | [S1557](slices/S1557.md) | allow read-only slicer log for reviewers when the slice's code parses its output |  | - |  | discovered from S1504 | — |
-| 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing |  | - |  | discovered from S1502 | — |
+| 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing | S | 2 |  | discovered from S1502 | — |
 | 224 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1505 | retired |
-| 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` |  | - |  | discovered from S1552 | — |
-| 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method |  | - |  | discovered from S1552 | — |
-| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new |  | - |  | discovered from S1553 | — |
+| 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | — |
+| 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | — |
+| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | — |
 | 228 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 229 | [S1577](slices/S1577.md) | list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them |  | - |  | duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1567 | retired |
-| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them |  | - |  | discovered from S1549 | — |
+| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them | S | 1 |  | discovered from S1549 | — |
 | 231 | [S1581](slices/S1581.md) | keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form |  | - |  | discovered from S1538 | — |
 | 232 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |
 | 233 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
 | 234 | [S1597](slices/S1597.md) | Make gate-FAIL escalation hold for lineups outside the current matrix |  | 1 |  | discovered from S1530 | — |
-| 235 | [S1600](slices/S1600.md) | an `ork api mutate` that applies one edit, runs one test and always restores the file |  | - |  | discovered from S1590 | — |
-| 236 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer |  | 2 |  | discovered from S1590 | — |
+| 235 | [S1600](slices/S1600.md) | an `ork api mutate` that applies one edit, runs one test and always restores the file | S | 1 |  | discovered from S1590 | — |
+| 236 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer | S | 2 |  | discovered from S1590 | — |
 | 237 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 238 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 239 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 240 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 | 241 | [S1613](slices/S1613.md) | have the spec check reject backticked non-commands in a Check section before the run starts |  | - |  | discovered from S1610 | — |
-| 242 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
+| 242 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache | S | 1 |  | discovered from S1610 | — |
 | 243 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 244 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 245 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
 | 246 | [S1627](slices/S1627.md) | add go build to the allowed command forms |  | - |  | duplicate of S1242 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes |  | - |  | discovered from S1533 | — |
+| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes | S | 2 |  | discovered from S1533 | — |
 | 248 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 249 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
 | 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
@@ -714,7 +714,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 660 | [S2229](slices/S2229.md) | Give spec drafting and carving their own matrix row, apart from the spec check | S | 1 |  |  | done |
 | 661 | [S2230](slices/S2230.md) | Do not count evidence after "nothing." or beside a [later] finding as a fix finding | S | 1 |  | discovered from S2223 | done |
 | 662 | [S2231](slices/S2231.md) | Do not refuse a launch over an example path such as ../x in a test table | S | 1 |  | discovered from S1511 | done |
-| 663 | [S2232](slices/S2232.md) | Ask spec drafts for concrete input and output examples in Failing tests | S | 1 |  |  | — |
+| 663 | [S2232](slices/S2232.md) | Ask spec drafts for concrete input and output examples in Failing tests | S | 1 |  |  | done |
 | 664 | [S2233](slices/S2233.md) | Autopilot spec-ahead stops drafting when the first five draftable slices are all skipped; a skip must not use up a place in the batch | S | 1 |  | discovered from S2227 | done |
 | 665 | S2234 | CI failed: CI on 55d873d |  | - |  |  | — |
 

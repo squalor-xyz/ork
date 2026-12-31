@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-204126-83748c58, project ork, item S1502:\n\nbefore starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing\n\nEvidence: the S1502 review started with only four .slicer files changed and an implementer report that ends at \"Now let me examine the existing code structure\""
+      "body": "A reviewer on S1502 (ork run ork-20261207-204126-83748c58) started when only four `.slicer` files had changed and the implementer report stopped mid-exploration. The reviewer asked for a deterministic check that fails the implementer round before any reviewer starts.\n\nThe first half of that request is already in place. A round that changes no file outside `.slicer/`, `decisions/` and `landed-changed/` goes back to the implementer (S1452; the tracking-only flag of S1786 is the exception). So does a round that touches none of the slice's Files paths (adj 1441). Both are in `checks` in `internal/engine/states.go`.\n\nThe missing half is a new file. A round that edits one listed file but never creates a file the Files section marks `(new)` still passes to review. This slice makes the round check red for each such file, so the implementer gets it back first adj 1515."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/newfilesexist.go`: add `missingNewFiles` beside `newFilesThatExist`.\n- `internal/engine/newfilesexist_test.go`: the two new tests.\n- `internal/engine/states.go`: `runChecks` adds the red lines.\n- `internal/engine/failures.go`: `failedCheckHead` picks up the new line.\n- `docs/design.md`: one sentence in the round check paragraph."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestMissingNewFiles` (`internal/engine/newfilesexist_test.go`): a table over a temporary root.\n  - A `(new)` path that does not exist is returned, with any line anchor stripped.\n  - A path listed twice is returned once, in Files order.\n  - Nothing is returned for an existing `(new)` path, a missing path without the mark, a `(new)` that comes after a symbol, an absolute path, or a path that leaves the root.\n- `TestRoundCheckFailsOnAMissingNewFile` (`internal/engine/newfilesexist_test.go`): the harness worktree has no `go.mod`, and the slice's Files section lists `internal/ai/ai.go` as `(new)`. The script creates the file only in implementer round 2. adj 1515 The test asserts:\n  - The role rounds are implementer-1, implementer-2, reviewer-2, gate-2.\n  - The first check record is not OK and the second is OK.\n  - The log checks-1.log holds the line \"Files lists internal/ai/ai.go as (new), but it does not exist in the worktree.\"\n  - The round 2 implementer brief shows that line under \"Failed checks:\".\n  - The log checks-2.log does not hold the line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/newfilesexist.go`, add `missingNewFiles(root, raw string) []string`. It reads the Files section of `raw` the way `newFilesThatExist` does, with `filesLine`, `codemap.MarkedNew`, `lineAnchor` and `filepath.IsLocal`. It returns, once each and in Files order, every `(new)` path for which `os.Stat` under `root` reports that the path does not exist. Any other stat error is not reported.\n2. In `runChecks` in `internal/engine/states.go`, extend the S1561 block adj 1515. For state `checks` and the prefixes `checks`, `replayPrefix` and `renderPrefix`, read the slice once with `ShowRaw`, in every worktree. Keep the named-test and Check-path lines behind `isGoWorktree`. The new-file lines apply with or without a `go.mod`.\n3. In the same block, take the project folder from `e.CheckDir(ctx, e.proj.Path, rec.Worktree)`, because Files paths are relative to the project. For each path from `missingNewFiles`, log `Files lists PATH as (new), but it does not exist in the worktree.`. Set `ok` and `staleOnly` to false, and set `failure` when it is empty, as the missing-test lines do. A failed slice or folder read adds no line. Update the block's comment, which says that a worktree without a `go.mod` does not read the slice.\n4. In `failedCheckHead` in `internal/engine/failures.go`, also collect lines that start with `Files lists `, and say so in its comment.\n5. Leave the empty-round and no-Files-path returns in `checks` as they are.\n6. In `docs/design.md`, extend a line of the paragraph that describes the S1561 and S1428 red lines. Say that the round check, its replay and the check after a render are also red when a path the Files section marks `(new)` does not exist in the worktree (*proposed*, S1558). Cite (`internal/engine/newfilesexist.go`, `missingNewFiles`).\n7. Run `slicer changelog add S1558 --text 'The round check is red when a file the slice Files section marks (new) does not exist, so no reviewer starts on that round.'`.\n\nEdited symbols: `runChecks`, `failedCheckHead`\nAdded calls: `slicer show`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a round that leaves out a file the slice marks as new goes back to the implementer with a line naming the file, and no reviewer starts until the file exists.\n\n- `go -C DIR test -run TestMissingNewFiles ./internal/engine` exits 0.\n- `go -C DIR test -run TestRoundCheckFailsOnAMissingNewFile ./internal/engine` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
