@@ -102738,7 +102738,7 @@
       "id": "S2232",
       "title": "Ask spec drafts for concrete input and output examples in Failing tests",
       "short_title": "Ask spec drafts for concrete input and output examples in Failing tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S2231"
@@ -102750,6 +102750,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T16:36:40Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3d4d2cd8-fd61-47ce-9ed6-6f77e8b4f9d8",
+          "kind": "",
+          "text": "**2026-12-31** — Spec-draft prompt now asks for concrete input/expected-output cases in Failing tests, with path-writing rule; golden, docs, and test updated.",
+          "created_at": "2026-12-31T17:28:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -102776,7 +102790,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

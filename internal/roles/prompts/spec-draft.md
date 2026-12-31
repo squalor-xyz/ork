@@ -50,7 +50,16 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    backticks and nothing else inside them. Check each path with a read before you
    write it. Name a field of a Go struct as `Type.Field` in backticks (S1029,
    adj 986), so the spec check can test it against the struct.
-4. **Failing tests**: each test has a name and says what it asserts. **Check**: each
+4. **Failing tests**: each test has a name and says what it asserts. When the slice
+   changes behaviour that has an input and an output, **Failing tests** also gives
+   a few concrete cases, each with its input and its expected output, including
+   the edge case most likely to be misread. A slice with no such behaviour needs
+   none. Each example agrees with the rules in Why and Implement. Write the cases
+   as indented lines under the entry of the test that checks them, never in
+   **Check**. A path in an example is relative. When a case needs a path that
+   starts with `/` or `../`, give it a first name that does not exist, such as
+   `/nonexistent/x` or `../x`, alone in its own backticked span, so the
+   cited-path check and the absolute-path check pass it. **Check**: each
    entry is a command the implementer's sandbox can run with an expected result
    (counts, exit status, output text or an observable file or state), or a
    `[HUMAN CHECK]` item that says what the owner looks at and what they should see.
