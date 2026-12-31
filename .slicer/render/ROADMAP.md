@@ -323,9 +323,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 269 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | 1 |  | discovered from S1646 | — |
 | 270 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered | S | 1 |  | discovered from S1690 | — |
 | 271 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
-| 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new |  | - |  | discovered from S1684 | — |
+| 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new | S | 2 |  | discovered from S1684 | — |
 | 273 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it |  | - |  | discovered from S1687 | — |
-| 274 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list |  | - |  | discovered from S1707 | — |
+| 274 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list | S | 1 |  | discovered from S1707 | — |
 | 275 | [S1721](slices/S1721.md) | have the report check accept a Tests line with a trailing note, or say so in the prompt |  | - |  | discovered from S1718 | — |
 | 276 | [S1722](slices/S1722.md) | in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay |  | - |  | discovered from S1718 | — |
 | 277 | [S1723](slices/S1723.md) | for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors |  | - |  | discovered from S1709 | — |
