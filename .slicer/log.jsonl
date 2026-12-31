@@ -21451,3 +21451,6 @@
 {"when": "2026-12-31T19:44:55Z", "item": "S1571", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-31T19:59:06Z", "item": "S1571", "action": "note", "from": "", "to": "", "note": "Files resolution now shows a `(new)`-marked path that is alr", "by": "Jon Robbins"}
 {"when": "2026-12-31T19:59:06Z", "item": "S1571", "action": "status", "from": "started", "to": "done", "note": "Files resolution now shows a `(new)`-marked path that is already a regular file in the worktree with its line count, and still shows absent marked paths as `(new)`.", "by": "Jon Robbins"}
+{"when": "2026-12-31T19:59:26Z", "item": "S1579", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:08:08Z", "item": "S1579", "action": "note", "from": "", "to": "", "note": "`ork api outline` on an unsupported file (e.g. .html) still ", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:08:09Z", "item": "S1579", "action": "status", "from": "started", "to": "done", "note": "`ork api outline` on an unsupported file (e.g. .html) still exits 2 and now names the supported types and says to use Grep and Read in line ranges.", "by": "Jon Robbins"}

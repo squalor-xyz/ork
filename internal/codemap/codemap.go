@@ -87,7 +87,7 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 		return outlineDir(abs, rel, matches)
 	}
 	if !info.Mode().IsRegular() || !outlines(abs) {
-		return nil, "outline reads a .go, .cs, .js, .py or .md file\n", 2
+		return nil, "outline reads a .go, .cs, .js, .py or .md file; for any other file, use Grep and Read in line ranges\n", 2
 	}
 	doc, text, code, err := outlineFile(abs, rel, matches, maxLines)
 	if err != nil {

@@ -2022,7 +2022,9 @@ text is at most 150 lines, whole files are left out past that, and `--json`
 gives `dir`, `files` and `cut_files`. When the first file alone fills all 150
 lines and more files follow, its text is one line shorter so the cut note
 fits. *Proposed (S1649):* every brief's Helpers line says outline reads only
-these five kinds of file.
+these five kinds of file. *Proposed (S1579):* the error for any other file,
+`.html` included, names the supported types and says to use Grep and Read in
+line ranges.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with

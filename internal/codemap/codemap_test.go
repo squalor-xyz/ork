@@ -412,9 +412,9 @@ func TestOutlineBrokenGoFile(t *testing.T) {
 
 func TestOutlineOtherFile(t *testing.T) {
 	root := t.TempDir()
-	writeFile(t, filepath.Join(root, "a.txt"), "hello\n")
-	got, code := Outline(root, "a.txt", "")
-	if code != 2 || got != "outline reads a .go, .cs, .js, .py or .md file\n" {
+	writeFile(t, filepath.Join(root, "a.html"), "hello\n")
+	got, code := Outline(root, "a.html", "")
+	if code != 2 || got != "outline reads a .go, .cs, .js, .py or .md file; for any other file, use Grep and Read in line ranges\n" {
 		t.Fatalf("code %d, text %q", code, got)
 	}
 }
