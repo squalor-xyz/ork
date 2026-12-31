@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261208-133753-f2bc9b4f, project ork, item S1590:\n\nan `ork api mutate` that applies one edit, runs one test and always restores the file\n\nEvidence: mutation checks are hand edit and revert pairs, and three mutations were still live when this session's context was compacted"
+      "body": "The implementer on S1590 asked for `ork api mutate`, a command that applies one edit, runs one test and always restores the file. Mutation checks were hand edit and revert pairs, and three mutations were still live when that session's context was compacted.\n\nS1511 already covers this need, and its Why names S1600 as a report of it. It specifies `ork mutate PATH:N-M [--new TEXT] -run NAME PKG`, which edits the file, runs the one named test, restores the file byte for byte and prints the `Mutation:` line. Its code is in the S1511 worktree and not in the main checkout.\n\nThe name in this slice's title is also settled: the owner chose a separate `ork mutate` with its own allowlist entry over `ork api mutate` (adj 1077), and adj 1472 records the edit form and allowlist. S1600 therefore has nothing of its own to build and is retired as a duplicate of S1511 adj 1521."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes in this slice adj 1521. The command is built by S1511, whose own Files section lists its paths."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write no code, tests or docs for this slice adj 1521.\n2. The orchestrator or owner retires S1600 in slicer as a duplicate of S1511. A later need for a list of mutations belongs to S1595, not here."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1600 is retired as a duplicate of S1511, and no second mutation command is added.\n\n- `slicer show S1600 --json --lean` reports the status retired\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
