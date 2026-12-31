@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/structfields.go` (the `methodDecl` regexp, and `structFieldFindings` with its doc comment)\n- `internal/engine/structfields_test.go` (TestStructFieldFindingsImplementDeclaresMethod)\n- `docs/design.md` (the paragraph that starts \"(S1029, adj 986\")"
     },
     {
       "heading": "Failing tests",
