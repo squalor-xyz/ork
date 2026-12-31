@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 func TestNewFilesThatExist(t *testing.T) {
@@ -80,6 +81,78 @@ func TestNewFilesExistSection(t *testing.T) {
 			t.Errorf("empty lists: %+v", s)
 		}
 	})
+}
+
+func TestMissingNewFiles(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "internal"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "internal", "x.go"), []byte("package x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		files string
+		want  []string
+	}{
+		{name: "missing", files: "- `internal/y.go` (new)", want: []string{"internal/y.go"}},
+		{name: "line anchor", files: "- `internal/y.go:10-20` (new)", want: []string{"internal/y.go"}},
+		{name: "repeat once in order", files: "- `internal/b.go` (new)\n- `internal/a.go` (new)\n- `internal/b.go:3` (new)", want: []string{"internal/b.go", "internal/a.go"}},
+		{name: "existing", files: "- `internal/x.go` (new)"},
+		{name: "no mark", files: "- `internal/y.go`"},
+		{name: "(new) after a symbol", files: "- `internal/y.go:1` (`F` (new))"},
+		{name: "absolute", files: "- `/internal/y.go` (new)"},
+		{name: "dot dot", files: "- `../outside.go` (new)"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", c.files})
+			if got := missingNewFiles(root, raw); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %q\nwant %q", got, c.want)
+			}
+		})
+	}
+}
+
+// TestRoundCheckFailsOnAMissingNewFile: the round check is red when a file
+// the Files section marks (new) does not exist, even without a go.mod.
+func TestRoundCheckFailsOnAMissingNewFile(t *testing.T) {
+	const line = "Files lists internal/ai/ai.go as (new), but it does not exist in the worktree."
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+					Stdout: sectionsSliceJSON(t, item, [2]string{"Files", "- `internal/ai/ai.go` (new)"})},
+			}
+			return append(routes, presentWorktreeRoutes(P, W)...)
+		}
+	})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && req.Round == 2 {
+			if err := os.MkdirAll(filepath.Join(h.W, "internal", "ai"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(h.W, "internal", "ai", "ai.go"), "package ai\n")
+		}
+		return Result{}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v: no review for the round without the new file", got, want)
+	}
+	if len(rec.Checks) < 2 || rec.Checks[0].OK || !rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-1.log"); !strings.Contains(log, "\n"+line+"\n") {
+		t.Errorf("the round 1 log lacks the line:\n%s", log)
+	}
+	if log := h.readReport(rec, "checks-2.log"); strings.Contains(log, line) {
+		t.Errorf("the round 2 log holds the line:\n%s", log)
+	}
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, "Failed checks:\n"+line) {
+		t.Errorf("the fix brief lacks the line under Failed checks:\n%.3000s", brief)
+	}
 }
 
 // newFilesSpecCheckBrief runs a spec check of S10 and S11 where internal/x.go

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 391 · done 1255 · retired 588
+2234 items · — 390 · done 1256 · retired 588
 
 ## v1.6
 
@@ -274,7 +274,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 220 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |
 | 221 | [S1556](slices/S1556.md) | The "(new) file already exists" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line. | S | 1 |  | discovered from S1504 | — |
 | 222 | [S1557](slices/S1557.md) | allow read-only slicer log for reviewers when the slice's code parses its output |  | - |  | discovered from S1504 | — |
-| 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing | S | 2 |  | discovered from S1502 | — |
+| 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing | S | 2 |  | discovered from S1502 | done |
 | 224 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1505 | retired |
 | 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | — |
 | 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | — |
