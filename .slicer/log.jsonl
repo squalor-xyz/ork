@@ -21312,3 +21312,8 @@
 {"when": "2026-12-31T16:11:46Z", "item": "S2231", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-31T16:30:26Z", "item": "S2231", "action": "note", "from": "", "to": "", "note": "Example ../x paths with no such directory beside the project", "by": "Jon Robbins"}
 {"when": "2026-12-31T16:30:26Z", "item": "S2231", "action": "status", "from": "started", "to": "done", "note": "Example ../x paths with no such directory beside the project no longer refuse a launch, while a missing file in an existing sibling repository is still reported.", "by": "Jon Robbins"}
+{"when": "2026-12-31T16:36:37Z", "item": "S2232", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T16:36:38Z", "item": "S2232", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T16:36:38Z", "item": "S2232", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T16:36:39Z", "item": "S2232", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T16:36:40Z", "item": "S2232", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
