@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-123453-bb65b31a, project ork, item S1690:\n\ngive the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered\n\nEvidence: the brief's fixture table maps auto.go to auto-pass and auto-status, which print stdout only, so `no pass ran` had to be written by hand from the test's expected text"
+      "body": "The S1690 UI pass could not render the line `no pass ran` and had to write it by hand from a test's expected text. The brief's fixture table sends `internal/cli/auto.go` to `auto-status` and `auto-pass`, and neither view shows stderr. `auto-pass` checks that stderr is the `running one pass for ork...` line, then returns stdout only. It also has no refused pass, so `no pass ran` appears in no render.\n\n`renderSteps` in `internal/cli/render_test.go` already includes stderr, but prints all of a step's stdout before its stderr. For `ork auto pass` that would put the `running one pass` line after the result, which is not what a terminal shows. A render step that keeps both streams in the order they were written fixes this, and `auto-pass` uses it. Other fixtures keep their current text."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- The `auto-pass` subtest of `TestRenderReportFixtures` (`internal/cli/render_test.go`, changed): the fixture text is exactly the text below. It fails today because the view holds only the stdout of the first command. The two `$ ork` blocks are separated by one empty line, and the text ends with one newline.\n  - Input, first step: `ork auto pass ork` over the current canned reply. Input, second step: `ork auto pass` where the daemon call fails with a refusal whose message is `no project has auto on; name a PROJECT`.\n  - Expected output, in which `running one pass` comes before the status lines, as a terminal shows it:\n\n        $ ork auto pass ork\n        running one pass for ork...\n        ork off last pass 12:00 UTC (tracking committed, push ok) started S1\n        slicer on no pass yet\n        pass every 10 minutes\n\n        $ ork auto pass (exit 1)\n        running one pass for the projects on the autopilot...\n        ork: no project has auto on; name a PROJECT\n        no pass ran"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/render_test.go`, add `renderScreenSteps(t, steps ...renderStep) string`. It prints the same `$ ork ARGS` headers, exit notes and blank line between steps as `renderSteps`. For each step it passes one `bytes.Buffer` to `App.Run` as both stdout and stderr, so the text is in write order. Use the same 20 second context as `renderRun`. Share the header and joining code with `renderSteps` instead of copying it. The output of `renderSteps` does not change, and `renderStep` gets no new field, so its unkeyed literals still compile. `renderScreenSteps` does not need to echo an `echoReader`, because no step that uses it reads input.\n2. Change the `auto-pass` fixture in `renderViews` to return `renderScreenSteps` of two steps. The first is `auto pass ork` with the current `fakeReplyApp` reply. The second is `auto pass` with `fakeReplyApp(nil, ...)`, whose error for `daemon.MethodAutoPass` is `&ipc.Error{Code: daemon.CodeRefused, Message: \"no project has auto on; name a PROJECT\"}`. Remove the inline `run` call and its stderr check, and update the comments to say that the view shows both streams and a refused pass.\n3. In the `auto-pass` subtest of `TestRenderReportFixtures`, set `want` to the text in Failing tests.\n4. Do not change `internal/cli/auto.go` or `internal/engine/clifixtures.go`. The fixture keeps its name and still maps to `internal/cli/auto.go`.\n5. In `docs/design.md` and `docs/guide.md`, extend the existing `auto-pass` fixture sentence within its own line: *Proposed (S1695):* the view also shows stderr in the order a terminal does, and a second, refused `ork auto pass` that ends with `no pass ran`. Insert no new line into the paragraph.\n6. Changelog: `slicer changelog add S1695 --text 'The auto-pass CLI render fixture shows stderr, including the no pass ran line of a refused pass.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the rendered auto-pass view shows the running line above the pass result, and a second refused pass whose last line says that no pass ran; every other rendered view is unchanged.\n\n- `go -C DIR test -run TestRenderReportFixtures ./internal/cli`\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli`\n- `go -C DIR test -run TestCLIRenderFlagWritesFiles ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
