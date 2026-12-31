@@ -301,11 +301,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes | S | 2 |  | discovered from S1533 | — |
 | 248 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 249 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
-| 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
-| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay |  | - |  |  | — |
+| 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it | S | 1 |  | discovered from S1533 | — |
+| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay | S | 1 |  |  | — |
 | 252 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1544 | retired |
-| 253 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built |  | - |  | discovered from S1576 | — |
-| 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card |  | - |  | discovered from S1617 | — |
+| 253 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built | S | 1 |  | discovered from S1576 | — |
+| 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card | S | 2 |  | discovered from S1617 | — |
 | 255 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
 | 256 | [S1656](slices/S1656.md) | allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project |  | - |  |  | — |
 | 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns |  | - |  | discovered from S1618 | — |
