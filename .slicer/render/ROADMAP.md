@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 385 · done 1261 · retired 588
+2234 items · — 384 · done 1262 · retired 588
 
 ## v1.6
 
@@ -277,7 +277,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing | S | 2 |  | discovered from S1502 | done |
 | 224 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1505 | retired |
 | 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | done |
-| 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | — |
+| 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | done |
 | 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | done |
 | 228 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 229 | [S1577](slices/S1577.md) | list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them |  | - |  | duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1567 | retired |
@@ -308,10 +308,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card | S | 2 |  | discovered from S1617 | — |
 | 255 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
 | 256 | [S1656](slices/S1656.md) | allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project |  | - |  |  | — |
-| 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns |  | - |  | discovered from S1618 | — |
-| 258 | [S1658](slices/S1658.md) | flag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted |  | - |  |  | — |
-| 259 | [S1659](slices/S1659.md) | flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label |  | - |  | discovered from S1619 | — |
-| 260 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state |  | - |  | discovered from S1619 | — |
+| 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns | S | 2 |  | discovered from S1618 | — |
+| 258 | [S1658](slices/S1658.md) | flag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted | S | 2 |  |  | — |
+| 259 | [S1659](slices/S1659.md) | flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label | S | 2 |  | discovered from S1619 | — |
+| 260 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state | S | 1 |  | discovered from S1619 | — |
 | 261 | [S1662](slices/S1662.md) | let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it |  | - |  | discovered from S1620 | — |
 | 262 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones |  | - |  | discovered from S1620 | — |
 | 263 | [S1665](slices/S1665.md) | Close S1606 as covered once S1620 lands |  | 1 |  | discovered from S1620 | — |

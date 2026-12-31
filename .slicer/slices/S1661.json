@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The architect reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-182022-f269b1d2, project ork, item S1619:\n\nflag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state\n\nEvidence: internal/daemon/specahead.go:107 checks open only; internal/engine/adjrecord.go:131 refuses any state but not found; internal/daemon/autorefill.go:210 uses the not-found rule"
+      "body": "Tool feedback from ork run ork-20261209-182022-f269b1d2 (S1619) asked ork to flag a daemon adj filing helper that treats only state `open` as already filed. `engine.AskRecord` (`internal/engine/adjrecord.go`) refuses every state but `not found`. The evidence cited `internal/daemon/specahead.go:107`. That defect is not in the code now. The landed S1619 commit (1c103c411) already checked for `not found`, and so do both daemon helpers today: `draftQuestions` (`internal/daemon/specahead.go`) and `autoAskSpecQuestion` (`internal/daemon/autorefill.go`).\n\nWhat is left is a gap in the tests. The draft-question helper has tests for decided and closed records. `autoAskSpecQuestion` is only tested with an existing record that is open, so a change to `state == \"open\"` there would pass those tests and ask a decided or rejected question again. This slice adds that guard as a test and changes no product code adj 1537."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/autorefill_test.go`\n- `landed-changed/S1661.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "These guard current behaviour, so they pass on the unchanged code. They must fail when the condition in `autoAskSpecQuestion` is changed to `state == \"open\"` adj 1537.\n\n- `TestAutoAskSpecQuestionFilesNothingForAKeyAdjHolds` in `internal/daemon/autorefill_test.go`: a table test that calls `autoAskSpecQuestion` with a question keyed `cli.example-key`, against a fake adj that already holds that key as record 42. It asserts the returned id, that `filed` is false, that the error is nil, and that the fake saw no `adj ask` call.\n  - Record 42 is decided: returns 42, false, nil; no ask.\n  - Record 42 is closed (rejected): returns 42, false, nil; no ask. A rejected question is not asked again.\n\nThe open and not-found cases are already covered by `TestAutoRefillKeysAnUnkeyedQuestion` and `TestAutoRefillFilesASpecQuestionAndSkips`, so the new test does not repeat them."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/daemon/autorefill_test.go`, add `TestAutoAskSpecQuestionFilesNothingForAKeyAdjHolds` with the two rows `decided` and `closed` adj 1537. In each row:\n   - Install the fake with `clitest.Install` and the routes from `refillAdjRoutes`, giving it the check reply for that state, such as `{\"closed\":[{\"id\":42,\"key\":\"cli.example-key\",\"status\":\"rejected\"}]}`.\n   - Call `autoAskSpecQuestion` with `engine.Deps{Adj: adjcli.Client{Bin: fake.Bin(\"adj\")}}`, a `registry.Project` whose path is `t.TempDir()`, item `S1`, index 0, and an `engine.SpecQuestion` with a text and the key.\n   - Assert the three results, and that no recorded call has `ask` as its first argument.\n2. Do not change `internal/daemon/autorefill.go`, `internal/daemon/specahead.go` or `internal/engine/adjrecord.go`.\n3. To see that the test guards the rule, change the condition in `autoAskSpecQuestion` to `state == \"open\"` for one run, confirm that both rows fail, and restore it.\n4. Changelog: `slicer changelog add S1661 --text 'A test now guards that the autopilot refill does not ask a spec question again when adj holds its key as decided or closed; no product code changed.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a test fails if the autopilot refill would ask again a spec question that adj already holds as decided or closed, and no product code changes.\n\n- `go -C DIR test -run TestAutoAskSpecQuestionFilesNothingForAKeyAdjHolds ./internal/daemon`\n- `git -C DIR diff --stat main -- internal ':!internal/daemon/autorefill_test.go'` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

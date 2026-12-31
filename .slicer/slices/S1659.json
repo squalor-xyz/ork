@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-182022-f269b1d2, project ork, item S1619:\n\nflag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label\n\nEvidence: auto.go:118 joins publishErr into Error; cli/auto.go:144 prints it as \"handoff error: \""
+      "body": "In S1619, Implement joined a new failure source, the page build error, into `AutoStatusResult.Error`. `printAutoStatus` in `internal/cli/auto.go` prints that field as \"handoff error: \", so a page build failure would have been reported as a handoff failure. A reviewer found it and suggested a deterministic check.\n\nork cannot tell from prose that a step adds a source to a field. So the spec names the field on a marker line in Implement, and ork lists the lines that print that field after a fixed label adj 1536. This follows the `Edited symbols:` line (adj 1388)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/widenedfields.go` (new)\n- `internal/engine/widenedfields_test.go` (new)\n- `internal/engine/speccheck.go`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/roles/roles_test.go`\n- `docs/design.md`\n- `landed-changed/S1659.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestWidenedFieldFindings in `internal/engine/widenedfields_test.go`: a table over a temporary checkout. The findings are the fixed-label print lines of each named field, as \"- PATH:N: TEXT\" in path and line order.\n  - Fixture: the file p/print.go declares nothing, has a function with a parameter of type Status, and holds these lines: line 6 prints \"handoff error: \" + clean(res.Error); line 7 prints \"pages \" + res.Error; line 8 is a Printf of \"build error: %s\\n\" with res.Error; line 9 joins \"x: \" + err.Error().\n  - Input: the marker line names Status.Error. Output: lines 6 and 8 only. Line 7 has no label, and line 9 is a method call, not a field read.\n  - Input: no marker line. Output: nothing.\n  - Input: the marker line names Other.Error, and no file names Other. Output: nothing.\n  - Input: the same print line in a _test.go file, under testdata, or under a directory whose name starts with a dot. Output: nothing from those files.\n  - Input: a printer file that is not in Files. Output: its lines are listed.\n  - Input: a line longer than the findings limit. Output: the text is trimmed and cut to `supersededLineChars`.\n- TestSpecCheckBriefListsWidenedFieldPrinters: with `deletedSymBriefWithTree`, S10 carries the marker line and the brief holds one \"Fixed-label printers of widened fields\" section. It lists the S10 line and nothing for S11.\n- TestSpecDraftPromptAsksForTheWidenedFieldsLine in `internal/roles/roles_test.go`: the spec-draft prompt names the `Widened fields:` line, says each name is a backticked Type.Field, says it is for a step that adds a new source to a field's value, and stays ASCII."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. Add `internal/engine/widenedfields.go`, with the SPDX line first. It defines the marker constant for `Widened fields:` and `widenedFieldFindings(root, raw string) []string`, which reads the names with `markerSymbols` adj 1536. A name that is not of the form Type.Field (`structFieldSpan`) is skipped.\n3. `widenedFieldFindings` walks the whole checkout, not only Files. It reads each non-test `.go` file, skipping directories named testdata or vendor and those whose name starts with a dot, and files that do not parse. For each named field, it considers only files that hold the identifier Type.\n4. In such a file, a use of the field is a selector ending in .Field that is not the function of a call. A line is listed in either of two cases:\n   - In a `+` chain, the operand holding the use directly follows a string literal that ends in \":\" once trailing spaces are dropped.\n   - In a call, a string literal argument holds \": %\" and a later argument holds the use.\n5. Format each finding as `editedSymbolFindings` does: \"- PATH:N: TEXT\", slash paths, path and line order, each line once, TEXT trimmed and cut to `supersededLineChars`. The match is by name, so a same-named field of another type in the same file is listed too. The list is advisory.\n6. Add `widenedFieldSection`, shaped like `editedSymbolSection`, with the title \"Fixed-label printers of widened fields\". Its body ends by asking the checker to confirm, for each line, that the label still fits every source of the value. Where it does not, Implement must say how the new source is shown (its own field, or a changed label). If Implement says neither, the checker writes a `Finding:` line after the slice's Ready. The body says the list is advisory.\n7. In `internal/engine/speccheck.go`, in `RunSpecCheck`, collect the findings per slice and append the section after the added role false rows section. The section appears only when a slice has the marker line, so no existing test row changes.\n\nEdited symbols: `RunSpecCheck`\n\nAdded calls: none\n\n8. In `internal/roles/prompts/spec-draft.md`, after the `Added roles:` text, say that a step that adds a new source to the value of a struct field (for example, a second error joined into an error field) also gets one line starting with `Widened fields:`, with no list marker or step number. The line names each field as a backticked Type.Field, and ork lists the lines that print the field after a fixed label adj 1536. Regenerate the golden with `go test ./internal/roles -update` and review the diff.\n9. In `docs/design.md`, add a new paragraph marked (S1659, *proposed*) beside the S1395 and S1461 paragraphs, with a blank line before and after. It describes the line, the two print forms, the section title and the advisory status, and cites (`internal/engine/widenedfields.go`, `widenedFieldFindings`).\n10. Run `slicer changelog add S1659 --text 'ork spec check: when a slice names a field on a Widened fields: line, the brief lists the lines that print that field after a fixed label.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice says it adds a new source to a field, the spec check brief lists each line that prints that field after a fixed label, and a slice that says nothing gets the same brief as before.\n\n- `go -C DIR test -run TestWidenedFieldFindings ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsWidenedFieldPrinters ./internal/engine`\n- `go -C DIR test -run TestSpecDraftPromptAsksForTheWidenedFieldsLine ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

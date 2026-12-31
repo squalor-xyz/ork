@@ -3490,10 +3490,13 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     under `## Struct field names` each backticked `Type.Field` span in a
     slice's sections whose Type is a struct declared in a Go path of the
     slice's Files section and whose Field is not a Go field, json tag name or
-    method of it; a struct with an embedded field, a path that is missing or
-    does not parse, and prose are skipped (`internal/engine/structfields.go`,
-    `structFieldFindings`). The spec draft prompt asks for the `Type.Field`
-    form. The list is advisory.
+    method of it, counting a method the slice's Implement declares as
+    `func (r Type) name` as a method of Type (*proposed*, S1570)
+    (`internal/engine/structfields.go`, `methodDecl`); a struct with an
+    embedded field and a path that is missing or does not parse are skipped,
+    only backticked spans are checked, though Implement text is scanned as
+    a whole for method declarations (`internal/engine/structfields.go`, `structFieldFindings`). The
+    spec draft prompt asks for the `Type.Field` form. The list is advisory.
 
     (S1605, *proposed*): when a slice's Implement names a `Method...`
     identifier that no non-test `const` in `internal/daemon` declares, and its
