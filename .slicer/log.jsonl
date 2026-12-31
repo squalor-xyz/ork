@@ -21522,3 +21522,30 @@
 {"when": "2026-12-31T22:20:34Z", "item": "S1671", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-31T22:20:34Z", "item": "S1671", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-31T22:20:36Z", "item": "S1671", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:46:22Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:46:23Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:46:24Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:46:24Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:46:25Z", "item": "S1676", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T22:46:26Z", "item": "S1676", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:47:18Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:47:19Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T22:47:20Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:47:21Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:47:22Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:47:23Z", "item": "S1679", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T22:47:25Z", "item": "S1679", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:47:32Z", "item": "S2235", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on db5d8ed"}
+{"when": "2026-12-31T22:47:33Z", "item": "S2235", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53049", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:48:44Z", "item": "S1681", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:48:44Z", "item": "S1681", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:48:45Z", "item": "S1681", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-31T22:48:46Z", "item": "S1681", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:50:04Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:50:05Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:50:05Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:50:06Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:50:06Z", "item": "S1695", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-31T22:50:07Z", "item": "S1695", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on a9c5e8d"}
+{"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53050", "by": "Jon Robbins"}
