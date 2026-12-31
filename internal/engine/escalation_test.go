@@ -37,6 +37,7 @@ func TestCurrentEntryEscalatesAfterTwoGateFails(t *testing.T) {
 		name      string
 		role      string
 		chainFrom int
+		gateFrom  int
 		records   []runrec.RoleRecord
 		want      int
 	}{
@@ -45,8 +46,13 @@ func TestCurrentEntryEscalatesAfterTwoGateFails(t *testing.T) {
 		{name: "then one on row 1", records: []runrec.RoleRecord{fail(0), fail(0), fail(1)}, want: 1},
 		{name: "then two on row 1", records: []runrec.RoleRecord{fail(0), fail(0), fail(1), fail(1)}, want: 3},
 		{name: "then two on the last row", records: []runrec.RoleRecord{fail(0), fail(0), fail(1), fail(1), fail(3), fail(3)}, want: 4},
-		{name: "fails before ChainFrom", chainFrom: 2, records: []runrec.RoleRecord{fail(0), fail(0)}, want: 0},
-		{name: "one fail on each side of ChainFrom", chainFrom: 1, records: []runrec.RoleRecord{fail(0), fail(0)}, want: 0},
+		{name: "fails before ChainFrom", chainFrom: 2, gateFrom: 0, records: []runrec.RoleRecord{fail(0), fail(0)}, want: 1},
+		{name: "one fail on each side of ChainFrom", chainFrom: 1, records: []runrec.RoleRecord{fail(0), fail(0)}, want: 1},
+		{name: "fails before GateFrom", chainFrom: 2, gateFrom: 2, records: []runrec.RoleRecord{fail(0), fail(0)}, want: 0},
+		{name: "vendor fallback before ChainFrom is forgotten", chainFrom: 2, gateFrom: 0, records: []runrec.RoleRecord{onRow(RoleImplementer, 0, ExitRateLimited, false), onRow(RoleImplementer, 1, ExitOK, false)}, want: 0},
+		{name: "gate fails then fallback before ChainFrom", chainFrom: 3, gateFrom: 0, records: []runrec.RoleRecord{fail(0), fail(0), onRow(RoleImplementer, 1, ExitRateLimited, false)}, want: 1},
+		{name: "fallback then lower row gate fails before ChainFrom", chainFrom: 4, gateFrom: 0, records: []runrec.RoleRecord{onRow(RoleImplementer, 0, ExitRateLimited, false), fail(1), fail(0), fail(0)}, want: 1},
+		{name: "fallback, two fails on row 1, then two fails on row 0 before ChainFrom", chainFrom: 5, gateFrom: 0, records: []runrec.RoleRecord{onRow(RoleImplementer, 0, ExitRateLimited, false), fail(1), fail(1), fail(0), fail(0)}, want: 3},
 		{name: "a rate limited row moves one row", records: []runrec.RoleRecord{onRow(RoleImplementer, 0, ExitRateLimited, true)}, want: 1},
 		// A second count for the rate limited record would skip the local row 2.
 		{name: "a rate limit is not a second fail", records: []runrec.RoleRecord{fail(0), fail(0), fail(1), onRow(RoleImplementer, 1, ExitRateLimited, true)}, want: 2},
@@ -58,7 +64,7 @@ func TestCurrentEntryEscalatesAfterTwoGateFails(t *testing.T) {
 			if role == "" {
 				role = RoleImplementer
 			}
-			rec := runrec.Record{ChainFrom: tc.chainFrom, Roles: tc.records,
+			rec := runrec.Record{ChainFrom: tc.chainFrom, GateFrom: tc.gateFrom, Roles: tc.records,
 				Lineup: map[string][]runrec.LineupEntry{role: escalationLineup()}}
 			if got := currentEntry(rec, role, 1); got != tc.want {
 				t.Errorf("currentEntry(%s) = %d, want %d", role, got, tc.want)
@@ -399,4 +405,65 @@ func TestRoleSwitchesNamesGateFailEscalation(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRetryAtARoundsPauseKeepsTheEscalatedRow(t *testing.T) {
+	setup := func(t *testing.T) (*harness, *Engine) {
+		t.Helper()
+		h := fallbackHarness(t, RoleImplementer)
+		h.runner.script = gateScript(func(int) bool { return true })
+		e := h.start()
+		r := requireState(t, e, runrec.StatePaused)
+		if r.Round != 3 || r.Pending == nil || r.Pending.Kind != runrec.PendingRounds {
+			t.Fatalf("round pause: round=%d pending=%+v", r.Round, r.Pending)
+		}
+		if got := implementerVendors(h); !reflect.DeepEqual(got, []string{"codex", "codex", "claude"}) {
+			t.Fatalf("vendors before retry %v, want codex codex claude", got)
+		}
+		return h, e
+	}
+	t.Run("plain retry keeps escalated row", func(t *testing.T) {
+		h, e := setup(t)
+		before := len(h.runner.requests())
+		if err := e.RetryNote(context.Background(), "", 2); err != nil {
+			t.Fatal(err)
+		}
+		next := h.runner.requests()[before]
+		if next.Vendor != "claude" || next.Round != 4 {
+			t.Fatalf("round 4 on %s round %d, want claude round 4", next.Vendor, next.Round)
+		}
+		rec := requireState(t, e, runrec.StateStopped)
+		for _, text := range []string{"failed its gate 4 times", "no implementer row is left"} {
+			if !strings.Contains(rec.Reason, text) {
+				t.Errorf("reason %q lacks %q", rec.Reason, text)
+			}
+		}
+	})
+	t.Run("restart chain returns to first row", func(t *testing.T) {
+		h, e := setup(t)
+		before := len(h.runner.requests())
+		if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 2, RestartChain: true}); err != nil {
+			t.Fatal(err)
+		}
+		next := h.runner.requests()[before]
+		if next.Vendor != "codex" || next.Round != 4 {
+			t.Fatalf("round 4 on %s round %d, want codex round 4", next.Vendor, next.Round)
+		}
+		rec := requireState(t, e, runrec.StatePaused)
+		if rec.Pending == nil || rec.Pending.Kind != runrec.PendingRounds {
+			t.Fatalf("pending after round 4 = %+v, want rounds pause", rec.Pending)
+		}
+	})
+	t.Run("new implementer chain returns to first row", func(t *testing.T) {
+		h, e := setup(t)
+		before := len(h.runner.requests())
+		rows := []runrec.LineupEntry{{Vendor: "codex", Model: "sol", Effort: "high"}, {Vendor: "claude", Model: "sonnet", Effort: "medium"}}
+		if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 2, Implementer: rows}); err != nil {
+			t.Fatal(err)
+		}
+		next := h.runner.requests()[before]
+		if next.Vendor != "codex" || next.Round != 4 {
+			t.Fatalf("round 4 on %s round %d, want codex round 4", next.Vendor, next.Round)
+		}
+	})
 }

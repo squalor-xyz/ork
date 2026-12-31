@@ -4853,12 +4853,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   records determine the row from vendor, model, effort, exit and `gate_fail`:
   two `gate_fail` records on one implementer row move the implementer to the
   next cloud row for its later fix rounds (S1530; adj 1058, adj 1059), and a
-  retry at a `rounds` pause restarts that count with the chain.
+  retry at a `rounds` pause keeps the reached row and its count (S1542, adj 1074), while `--restart-chain`, `--implementer` and a stopped-run resume start the count again.
   *Proposed (S255; decisions 214, 215, 216):* a retry that starts a fresh
   round restarts every role's chain at its first row: a retry at a `rounds`
   pause and the resume of a stopped run (S296) set the run record's
   `chain_from` to the number of role records, and the row is then derived from
-  the records from that index on. Other retries (error, lost, shape, budget,
+  the records from that index on. The `rounds` pause restart forgets vendor fallbacks but not gate FAIL escalation. Other retries (error, lost, shape, budget,
   interrupted) rerun the same role and round and keep the sticky row. The
   restarted row still goes through the vendor out marks (S169): a vendor that
   is still out is skipped, so the chain starts at the first row whose vendor is
@@ -4872,8 +4872,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   question first). The S169 out marks still apply: a vendor that is still out
   is skipped. A plain retry is unchanged, so a run that fell back to Claude
   stays there after Codex is back unless the owner adds the flag. A stopped
-  run and a `rounds` pause already restart the chain, so the flag changes
-  nothing there. A claude-local implementer or part report over 64 KB is junk
+  run already restarts the chain and the count, so the flag changes nothing there. A `rounds` pause restarts the chain but keeps the gate FAIL escalation, and the flag drops that too. A claude-local implementer or part report over 64 KB is junk
   and an error exit, not a shape refusal: the round falls back to the next
   row, or stops with `local report is N bytes, over the 64 KB cap` on the last
   row, with no automatic shape retry on the local row, and the report file

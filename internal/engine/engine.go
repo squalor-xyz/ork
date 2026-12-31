@@ -328,6 +328,54 @@ func lineup(l map[string][]runrec.LineupEntry, role string) (runrec.LineupEntry,
 	return runrec.LineupEntry{}, false
 }
 
+// gateFailPrewalk walks rec.Roles[GateFrom:ChainFrom] for implementer gate
+// FAILs only. It returns the reached row and the FAIL count per row. Vendor
+// fallbacks move only the search cursor, so they are forgotten; the reached
+// row never moves down.
+func gateFailPrewalk(rec runrec.Record, entries []runrec.LineupEntry) (int, map[int]int) {
+	from := min(max(rec.GateFrom, 0), len(rec.Roles))
+	to := min(max(rec.ChainFrom, 0), len(rec.Roles))
+	if from > to {
+		from = to
+	}
+	reached, cursor := 0, 0
+	counts := map[int]int{}
+	for _, record := range rec.Roles[from:to] {
+		if record.Role != RoleImplementer {
+			continue
+		}
+		find := func(start int) int {
+			for j := start; j < len(entries); j++ {
+				if record.Vendor == entries[j].Vendor && record.Model == entries[j].Model && record.Effort == entries[j].Effort {
+					return j
+				}
+			}
+			return -1
+		}
+		j := find(cursor)
+		if j < 0 {
+			j = find(reached)
+		}
+		if j < 0 {
+			continue
+		}
+		if fallbackExit(ExitClass(record.Exit)) {
+			cursor = nextEntry(entries, j, ExitClass(record.Exit))
+		} else if record.GateFail {
+			counts[j]++
+			if counts[j] == 2 {
+				reached = nextCloudEntry(entries, j)
+				cursor = reached
+			} else {
+				cursor = j
+			}
+		} else {
+			cursor = j
+		}
+	}
+	return reached, counts
+}
+
 // currentEntry derives the sticky row from the role history. A failed row
 // advances the chain; a successful row stays selected for later rounds.
 // A gate with no history follows the reviewer's current row when its lineup
@@ -340,7 +388,9 @@ func lineup(l map[string][]runrec.LineupEntry, role string) (runrec.LineupEntry,
 // A gate that ork passed in code is no lineup row and is not walked (S1552,
 // *proposed*).
 // Two gate FAILs on one implementer row move the chain to the next cloud row
-// (S1530, adj 1058, adj 1059).
+// (S1530, adj 1058, adj 1059). A retry at a rounds pause keeps the row that
+// gate FAILs reached, and each row's count (adj 1074): records from GateFrom
+// up to ChainFrom are pre-walked for gate FAILs only.
 // A gate after a fix round with a LineupGateFix chain walks gateEntries over its
 // own records of rounds after the first only, with no reviewer seed, so a round
 // 1 gate does not keep it on a Gate row (adj 1052). round is read for the gate
@@ -369,6 +419,9 @@ func currentEntry(rec runrec.Record, role string, round int) int {
 	}
 	exhausted := map[string]bool{}
 	gateFails := map[int]int{} // implementer row index to its gate FAILs
+	if role == RoleImplementer {
+		cur, gateFails = gateFailPrewalk(rec, entries)
+	}
 	for _, record := range roles {
 		if record.Role != role {
 			continue
@@ -966,6 +1019,7 @@ func replaceImplementer(r *runrec.Record, entries []runrec.LineupEntry) {
 	}
 	r.Lineup[RoleImplementer] = append([]runrec.LineupEntry(nil), entries...)
 	r.ChainFrom = len(r.Roles)
+	r.GateFrom = len(r.Roles)
 }
 
 // checkAllow refuses a grant before anything changes (S346): a bad pattern, or
@@ -1121,13 +1175,16 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 			}
 			r.Round++
 			// A fresh round restarts the vendor chain at the first entry (S255,
-			// *proposed*; adj 244). Vendors still out are skipped as usual.
+			// *proposed*; adj 244). The implementer keeps the row and count that
+			// gate FAILs reached, because GateFrom is not set here (S1542,
+			// adj 1074). Vendors still out are skipped as usual.
 			r.ChainFrom = len(r.Roles)
 		}
 		// ork retry --restart-chain restarts the chain at any pause kind
 		// (adj 706). The S169 out marks still apply when the row is chosen.
 		if o.RestartChain {
 			r.ChainFrom = len(r.Roles)
+			r.GateFrom = len(r.Roles)
 		}
 	}
 	if rec.Pending.Retry == nil && len(rec.QueuedQuestions) > 0 {

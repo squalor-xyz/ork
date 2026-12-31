@@ -191,6 +191,7 @@ func (e *Engine) resumeStopped(ctx context.Context, rec runrec.Record, note stri
 		r.RoundLimit = limit
 		r.Fails = 0
 		r.ChainFrom = len(r.Roles) // the new round restarts the vendor chain (S255, *proposed*)
+		r.GateFrom = len(r.Roles)
 		if wave != "" {
 			r.Wave = wave
 			r.WaveName = waveName
