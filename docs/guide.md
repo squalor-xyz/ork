@@ -2015,6 +2015,10 @@ items whose name contains A or B. `--match` is plain text, not a pattern, so
 `a|b` matches nothing and, unquoted, is a shell pipe that the approval hook
 asks about.
 
+*Proposed (S1633):* `ork api sym` has no `--match`; its PATH arguments
+narrow it to the files or directories given. Passing `--match` gives a usage
+error that says so.
+
 *Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
 C#, JavaScript, Python or Markdown file directly in DIR, in name order, with
 `--match` applied to each; a file with no kept item is left out. The whole

@@ -79458,7 +79458,7 @@
       "id": "S1633",
       "title": "ork api sym should accept --match like outline and refs, or the brief should not imply it",
       "short_title": "ork api sym should accept --match like outline and refs, or the brief should not imply it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -79468,6 +79468,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T19:05:35Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "42b66e97-367a-48a1-8ca2-128eb455fff6",
+          "kind": "",
+          "text": "**2026-12-31** — `ork api sym --match` now exits 2 with a PATH hint, and briefs' Helpers section says sym takes no --match.",
+          "created_at": "2026-12-31T21:48:46Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -79494,7 +79508,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

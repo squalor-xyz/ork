@@ -4452,6 +4452,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   so `a|b` matches nothing and, unquoted, is a shell pipe that the approval
   hook asks about. Every brief's Helpers line says so.
 
+  *Proposed (S1633):* `ork api sym` has no `--match`; its PATH arguments
+  narrow it to the files or directories given, and the usage error for
+  `--match` says so. Every brief's Helpers line says so.
+
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs
   `go test -json`, then `-run RE` and `-count N` when given, then the packages
