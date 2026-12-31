@@ -1361,7 +1361,7 @@ share line 2 with a daemon wait) and
 `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) and
 `settings` (S843, *proposed*; the project settings pane at its top) and
 `settings-end` (S843, *proposed*; the same pane after G, at its end) and
-`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) and `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) and
+`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) and `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) and `pane-batched-sliver` (S1601, *proposed*; the open pane of a batched mid sliver, with no reviewer and the gate in code) and
 `stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
@@ -2014,6 +2014,10 @@ the use is not listed.
 items whose name contains A or B. `--match` is plain text, not a pattern, so
 `a|b` matches nothing and, unquoted, is a shell pipe that the approval hook
 asks about.
+
+*Proposed (S1633):* `ork api sym` has no `--match`; its PATH arguments
+narrow it to the files or directories given. Passing `--match` gives a usage
+error that says so.
 
 *Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
 C#, JavaScript, Python or Markdown file directly in DIR, in name order, with

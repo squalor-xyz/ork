@@ -89,7 +89,8 @@ func (m *matchFlags) Set(s string) error {
 // files, changed, moved and tests print at most 150 lines. Spec prints the whole slice. Outline and refs accept --match
 // to filter item names and enclosing names, respectively (S1076). Outline takes
 // --match more than once and keeps the items whose name contains any of the
-// texts; refs takes it once (S1348, *proposed*). Outline, sym, refs and files
+// texts; refs takes it once (S1348, *proposed*). Sym takes no --match and is
+// narrowed by its PATH arguments (S1633). Outline, sym, refs and files
 // first print codemapStaleNote, if any, to stdout, or to stderr with --json; it
 // does not count against the 150-line cap (S1045, *proposed*).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
@@ -188,6 +189,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	pos, err := parse(flags, rest)
 	if err != nil {
+		if sub == "sym" && err.Error() == "flag provided but not defined: -match" {
+			return o.usage("api sym has no --match; to narrow it, give files or directories: ork api sym NAME PATH...")
+		}
 		if sub == "tests" && !errors.Is(err, flag.ErrHelp) {
 			return apiUsage(o, "api tests: "+err.Error())
 		}

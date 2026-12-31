@@ -1414,7 +1414,7 @@ slice.
     `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
     `settings` (S843, *proposed*; the project settings pane at its top) or
     `settings-end` (S843, *proposed*; the same pane after G, at its end) or
-    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) or `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) or
+    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) or `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) or `pane-batched-sliver` (S1601, *proposed*; the open pane of a batched mid sliver, with no reviewer and the gate in code) or
     `stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
@@ -4458,6 +4458,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   items whose name contains A or B. `--match` is plain text, not a pattern,
   so `a|b` matches nothing and, unquoted, is a shell pipe that the approval
   hook asks about. Every brief's Helpers line says so.
+
+  *Proposed (S1633):* `ork api sym` has no `--match`; its PATH arguments
+  narrow it to the files or directories given, and the usage error for
+  `--match` says so. Every brief's Helpers line says so.
 
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs

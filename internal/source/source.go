@@ -427,56 +427,57 @@ func (c EngineCheck) Parts() (prefix, command, suffix string) {
 
 // EngineRun is the daemon's display of one engine run. Wire fields are proposed.
 type EngineRun struct {
-	ReleaseTarget  string                `json:"release_target,omitempty"`
-	PlannedWave    int                   `json:"planned_wave,omitempty"`
-	HumanChecks    []runrec.HumanCheck   `json:"human_checks,omitempty"`    // proposed (S318): marks retained after approval, with original check indexes
-	LastCheck      *EngineCheck          `json:"last_check,omitempty"`      // proposed (S285): the newest check row, so a status names the command that ran
-	ShapeRetry     bool                  `json:"shape_retry,omitempty"`     // proposed (S275): automatic retry active
-	ResumeWaiting  bool                  `json:"resume_waiting,omitempty"`  // proposed (S274, adj 177): a paused run whose answer or retry waits for a slot
-	ResumeQueuedAt time.Time             `json:"resume_queued_at,omitzero"` // queue time of the stored resume (S449)
-	StopAfter      string                `json:"stop_after,omitempty"`      // proposed: per-run stop point (S177)
-	Dismissed      bool                  `json:"dismissed,omitempty"`       // retained for an open run pane; hidden from lists
-	Findings       []EngineFinding       `json:"findings,omitempty"`        // proposed: owner and later findings (adj 163)
-	Card           *runrec.ApprovalCard  `json:"card,omitempty"`            // proposed: the approval card of an awaiting-approval run (S118)
-	Question       *runrec.OwnerQuestion `json:"question,omitempty"`
-	LiveUsageKnown bool                  `json:"live_usage_known,omitempty"` // proposed: current attempt reported usage
-	UsageKnown     bool                  `json:"usage_known,omitempty"`      // proposed: includes reported zero usage
-	TailTruncated  bool                  `json:"tail_truncated,omitempty"`   // proposed: older memory-only text was dropped
-	Tail           string                `json:"tail,omitempty"`             // proposed: daemon memory only
-	Tokens         int                   `json:"tokens,omitempty"`           // proposed: run total including live attempt
-	CostUSD        float64               `json:"cost_usd,omitempty"`         // proposed: completed rounds only
-	Key            string                `json:"key,omitempty"`              // proposed: pending question decision key
-	Unavailable    bool                  `json:"unavailable,omitempty"`      // proposed: no engine or owner actions
-	Error          string                `json:"error,omitempty"`            // proposed: daemon memory only
-	Activity       []int                 `json:"activity,omitempty"`         // proposed: current role stream events, ten 30 s buckets
-	Working        []EngineWork          `json:"working,omitempty"`          // proposed: daemon memory only; the roles and checks running now (S235)
-	Worktree       string                `json:"worktree,omitempty"`
-	Branch         string                `json:"branch,omitempty"`
-	Merged         *bool                 `json:"merged,omitempty"`         // nil: unknown
-	Landed         bool                  `json:"landed,omitempty"`         // proposed: ork landed the slice on the base branch (S119)
-	CleanupFailed  string                `json:"cleanup_failed,omitempty"` // proposed: why the cleanup after a landing failed (S119)
-	Cleaned        bool                  `json:"cleaned,omitempty"`        // proposed: the worktree and branch are gone (S95)
-	WorktreeGone   bool                  `json:"worktree_gone,omitempty"`  // proposed: a committed run's worktree path no longer exists, so the cleanup skips git worktree remove (S153)
-	Roles          []EngineRole          `json:"roles,omitempty"`
-	ID             string                `json:"id"`
-	Item           string                `json:"item"`
-	Parent         string                `json:"parent,omitempty"`
-	Chain          string                `json:"chain,omitempty"`
-	SliverIndex    int                   `json:"sliver_index,omitempty"`
-	SliverCount    int                   `json:"sliver_count,omitempty"`
-	State          string                `json:"state"`
-	Wait           string                `json:"wait,omitempty"`
-	VendorWait     string                `json:"vendor_wait,omitempty"` // proposed: the vendor whose slot a round of this run waits for (S169); daemon memory only
-	LandFixes      int                   `json:"land_fixes,omitempty"`  // proposed: fix rounds a red landing re-check has had; a second approval follows (S238)
-	Pending        string                `json:"pending,omitempty"`     // paused runrec pending kind (ui.pending-kind)
-	Blocker        bool                  `json:"blocker,omitempty"`     // S1985, *proposed*: a paused question that holds work while work has stalled
-	Denials        []string              `json:"denials,omitempty"`     // distinct denial texts in first-seen order, with " xN" for repeats
-	RelayRun       string                `json:"relay_run,omitempty"`
-	Wave           string                `json:"wave,omitempty"`      // proposed (S222): the wave the run was started in, so the TUI can tell which runs share one
-	WaveName       string                `json:"wave_name,omitempty"` // proposed (S326): the saved wave's name, a label and not an id
-	CreatedAt      time.Time             `json:"created_at"`
-	WaitStartedAt  time.Time             `json:"wait_started_at,omitzero"` // entry into awaiting-approval or paused (S138)
-	UpdatedAt      time.Time             `json:"updated_at,omitzero"`
+	ReleaseTarget    string                `json:"release_target,omitempty"`
+	PlannedWave      int                   `json:"planned_wave,omitempty"`
+	HumanChecks      []runrec.HumanCheck   `json:"human_checks,omitempty"`    // proposed (S318): marks retained after approval, with original check indexes
+	LastCheck        *EngineCheck          `json:"last_check,omitempty"`      // proposed (S285): the newest check row, so a status names the command that ran
+	ShapeRetry       bool                  `json:"shape_retry,omitempty"`     // proposed (S275): automatic retry active
+	ResumeWaiting    bool                  `json:"resume_waiting,omitempty"`  // proposed (S274, adj 177): a paused run whose answer or retry waits for a slot
+	ResumeQueuedAt   time.Time             `json:"resume_queued_at,omitzero"` // queue time of the stored resume (S449)
+	StopAfter        string                `json:"stop_after,omitempty"`      // proposed: per-run stop point (S177)
+	Dismissed        bool                  `json:"dismissed,omitempty"`       // retained for an open run pane; hidden from lists
+	Findings         []EngineFinding       `json:"findings,omitempty"`        // proposed: owner and later findings (adj 163)
+	Card             *runrec.ApprovalCard  `json:"card,omitempty"`            // proposed: the approval card of an awaiting-approval run (S118)
+	Question         *runrec.OwnerQuestion `json:"question,omitempty"`
+	LiveUsageKnown   bool                  `json:"live_usage_known,omitempty"` // proposed: current attempt reported usage
+	UsageKnown       bool                  `json:"usage_known,omitempty"`      // proposed: includes reported zero usage
+	TailTruncated    bool                  `json:"tail_truncated,omitempty"`   // proposed: older memory-only text was dropped
+	Tail             string                `json:"tail,omitempty"`             // proposed: daemon memory only
+	Tokens           int                   `json:"tokens,omitempty"`           // proposed: run total including live attempt
+	CostUSD          float64               `json:"cost_usd,omitempty"`         // proposed: completed rounds only
+	Key              string                `json:"key,omitempty"`              // proposed: pending question decision key
+	Unavailable      bool                  `json:"unavailable,omitempty"`      // proposed: no engine or owner actions
+	Error            string                `json:"error,omitempty"`            // proposed: daemon memory only
+	Activity         []int                 `json:"activity,omitempty"`         // proposed: current role stream events, ten 30 s buckets
+	Working          []EngineWork          `json:"working,omitempty"`          // proposed: daemon memory only; the roles and checks running now (S235)
+	Worktree         string                `json:"worktree,omitempty"`
+	Branch           string                `json:"branch,omitempty"`
+	Merged           *bool                 `json:"merged,omitempty"`         // nil: unknown
+	Landed           bool                  `json:"landed,omitempty"`         // proposed: ork landed the slice on the base branch (S119)
+	CleanupFailed    string                `json:"cleanup_failed,omitempty"` // proposed: why the cleanup after a landing failed (S119)
+	Cleaned          bool                  `json:"cleaned,omitempty"`        // proposed: the worktree and branch are gone (S95)
+	WorktreeGone     bool                  `json:"worktree_gone,omitempty"`  // proposed: a committed run's worktree path no longer exists, so the cleanup skips git worktree remove (S153)
+	Roles            []EngineRole          `json:"roles,omitempty"`
+	ID               string                `json:"id"`
+	Item             string                `json:"item"`
+	Parent           string                `json:"parent,omitempty"`
+	Chain            string                `json:"chain,omitempty"`
+	SliverIndex      int                   `json:"sliver_index,omitempty"`
+	SliverCount      int                   `json:"sliver_count,omitempty"`
+	ReviewEachSliver bool                  `json:"review_each_sliver,omitempty"` // *proposed* (S1601): each sliver of the chain runs its own review and gate
+	State            string                `json:"state"`
+	Wait             string                `json:"wait,omitempty"`
+	VendorWait       string                `json:"vendor_wait,omitempty"` // proposed: the vendor whose slot a round of this run waits for (S169); daemon memory only
+	LandFixes        int                   `json:"land_fixes,omitempty"`  // proposed: fix rounds a red landing re-check has had; a second approval follows (S238)
+	Pending          string                `json:"pending,omitempty"`     // paused runrec pending kind (ui.pending-kind)
+	Blocker          bool                  `json:"blocker,omitempty"`     // S1985, *proposed*: a paused question that holds work while work has stalled
+	Denials          []string              `json:"denials,omitempty"`     // distinct denial texts in first-seen order, with " xN" for repeats
+	RelayRun         string                `json:"relay_run,omitempty"`
+	Wave             string                `json:"wave,omitempty"`      // proposed (S222): the wave the run was started in, so the TUI can tell which runs share one
+	WaveName         string                `json:"wave_name,omitempty"` // proposed (S326): the saved wave's name, a label and not an id
+	CreatedAt        time.Time             `json:"created_at"`
+	WaitStartedAt    time.Time             `json:"wait_started_at,omitzero"` // entry into awaiting-approval or paused (S138)
+	UpdatedAt        time.Time             `json:"updated_at,omitzero"`
 
 	// Lineup is the run's planned rows by role, copied from the record: the first
 	// entry of a role is the primary, the rest its fallbacks. The TUI shows the

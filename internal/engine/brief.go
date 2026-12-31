@@ -587,7 +587,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		cwd = "which is your temp directory in this run"
 		helpers += fmt.Sprintf(" This run starts in its temp directory `%s`, not the worktree. The worktree is read-only for you: begin each command that runs in the worktree, `ork api` included, with `cd %s &&`.", in.TempDir, ShellWord(in.Worktree))
 	}
-	helpers += " The ork api commands read the current directory, " + cwd + ", and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs."
+	helpers += " The ork api commands read the current directory, " + cwd + ", and take no --root flag, except ork api spec and ork api config: they take --root DIR, the project folder named in the Check folder section when the brief names one; --match works with outline and refs. `ork api sym NAME PATH...` reads only those files or directories; sym takes no --match."
 	if IsLocalVendor(in.Vendor) && !codexTempStartBrief(in) {
 		helpers += " Run ork commands exactly as `ork api outline PATH --match TEXT`: `-C` is only for go and git; ork takes no `-C` and runs in your worktree."
 	}

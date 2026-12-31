@@ -550,6 +550,41 @@ func TestAPISymJSON(t *testing.T) {
 	golden(t, "cli-api-sym.json", stdout)
 }
 
+// TestAPISymMatchSaysUsePath checks that api sym --match (S1633) exits 2 and
+// tells the caller to narrow by PATH instead.
+func TestAPISymMatchSaysUsePath(t *testing.T) {
+	app := apiFixture(t)
+	for _, args := range [][]string{
+		{"api", "sym", "Draw", "--match", "cli"},
+		{"api", "sym", "Draw", "--match=cli"},
+	} {
+		code, stdout, stderr := run(t, app, args...)
+		if code != ExitUsage {
+			t.Fatalf("%v exit %d, want 2; stderr %q", args, code, stderr)
+		}
+		if stdout != "" {
+			t.Fatalf("%v stdout %q, want empty", args, stdout)
+		}
+		if !strings.Contains(stderr, "api sym has no --match") || !strings.Contains(stderr, "ork api sym NAME PATH...") {
+			t.Fatalf("%v stderr %q lacks the PATH hint", args, stderr)
+		}
+	}
+	jsonArgs := []string{"api", "sym", "Draw", "--match", "cli", "--json"}
+	code, stdout, _ := run(t, app, jsonArgs...)
+	if code != ExitUsage {
+		t.Fatalf("%v exit %d, want 2", jsonArgs, code)
+	}
+	var e struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	mustJSON(t, stdout, &e)
+	if !strings.Contains(e.Error.Message, "api sym has no --match") || !strings.Contains(e.Error.Message, "ork api sym NAME PATH...") {
+		t.Fatalf("%v message %q lacks the PATH hint", jsonArgs, e.Error.Message)
+	}
+}
+
 func TestAPINeedsNoDaemon(t *testing.T) {
 	app := apiFixture(t)
 	for _, args := range [][]string{

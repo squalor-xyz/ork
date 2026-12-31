@@ -30,8 +30,38 @@ func boardLedgers(s source.Snapshot) []slicercli.RelayRun {
 	return out
 }
 
-func pipelineRoles(steps []runTreeStep) []string {
+// sliverShape is what a batched mid sliver changes in the display (S1601):
+// no reviewer, and a gate that runs in code.
+type sliverShape struct {
+	noReviewer bool
+	gateInCode bool
+}
+
+// runShape reports whether r is a batched mid sliver: a chain member before
+// the last, with no review-each flag and no recorded reviewer or UI role.
+func runShape(r source.EngineRun) sliverShape {
+	if r.Chain == "" || r.SliverIndex >= r.SliverCount || r.ReviewEachSliver {
+		return sliverShape{}
+	}
+	for _, role := range r.Roles {
+		if role.Role == "reviewer" || role.Role == "ui" {
+			return sliverShape{}
+		}
+	}
+	shape := sliverShape{noReviewer: true, gateInCode: true}
+	for _, role := range r.Roles {
+		if role.Role == "gate" && role.Vendor != "" && role.Vendor != "ork" {
+			shape.gateInCode = false
+		}
+	}
+	return shape
+}
+
+func pipelineRoles(steps []runTreeStep, shape ...sliverShape) []string {
 	roles := []string{"implementer", "reviewer", "gate"}
+	if len(shape) > 0 && shape[0].noReviewer {
+		roles = []string{"implementer", "gate"}
+	}
 	for _, s := range steps {
 		if s.Role == "architect" {
 			return append([]string{"architect"}, roles...)
@@ -74,24 +104,27 @@ func roleCounts(steps []runTreeStep) map[string]int {
 	return counts
 }
 
-func (m *Model) pipeline(steps []runTreeStep, stale, compact bool) string {
+func (m *Model) pipeline(steps []runTreeStep, stale, compact bool, shape ...sliverShape) string {
 	steps = laneSteps(steps)
 	var parts []string
 	phases := pipelinePhases(steps)
-	for _, role := range pipelineRoles(steps) {
+	for _, role := range pipelineRoles(steps, shape...) {
 		phase := phases[role]
 		text := role
+		if len(shape) > 0 && shape[0].gateInCode && role == "gate" {
+			text = "gate in code"
+		}
 		style := m.cfg.Theme.Dim
 		switch phase {
 		case "done":
 			style = m.cfg.Theme.Passed
 		case "start":
 			if !stale {
-				text = "[" + role + "]"
+				text = "[" + text + "]"
 			}
 			style = m.cfg.Theme.Running
 		case "wait":
-			text = role + " waiting"
+			text += " waiting"
 			style = m.cfg.Theme.Warn
 		case "fail":
 			style = m.cfg.Theme.Error
@@ -118,8 +151,8 @@ func (m *Model) pipelineLine(steps []runTreeStep, stale bool, width int) string 
 
 // pipelineLineRound is pipelineLine; showRound is false when the bar's own
 // round word already says it. The round is the fix rounds plus one.
-func (m *Model) pipelineLineRound(steps []runTreeStep, stale bool, width int, showRound bool) string {
-	line := m.pipeline(steps, stale, false)
+func (m *Model) pipelineLineRound(steps []runTreeStep, stale bool, width int, showRound bool, shape ...sliverShape) string {
+	line := m.pipeline(steps, stale, false, shape...)
 	n := roleCounts(steps)["implementer"]
 	round := fmt.Sprintf("round %d", fixRounds(steps)+1)
 	if showRound && n > 0 && lipgloss.Width(line)+2+len(round) <= width {
@@ -288,13 +321,17 @@ func (m *Model) paneBoardRun() slicercli.RelayRun {
 func (m *Model) boardLines(steps []runTreeStep, width int) []string {
 	r := m.paneBoardRun()
 	live := r.State != "stale" && boardLive(r.State)
-	bar := treeClip(stageBar(steps, m.treeFrame, live), width)
+	var shape sliverShape
+	if run, ok := m.paneEngineRun(); ok {
+		shape = runShape(run)
+	}
+	bar := treeClip(stageBar(steps, m.treeFrame, live, shape), width)
 	if !live {
 		bar = m.cfg.Theme.Dim.Render(bar)
 	}
 	// The bar says "fix N" or "gate" once there is one to say, so only a run
 	// without a round word keeps a round on this line.
-	lines := []string{bar, m.pipelineLineRound(steps, !live, width, roundWord(steps) == "")}
+	lines := []string{bar, m.pipelineLineRound(steps, !live, width, roundWord(steps) == "", shape)}
 	// Last heard sits on the bar's line, after its round word. A
 	// pane too narrow for both keeps it on a line of its own.
 	if heard, style := m.lastHeard(r); heard != "" {
@@ -341,8 +378,12 @@ func (m *Model) boardTail(steps []runTreeStep, width, roleWidth int, nested bool
 		return nil
 	}
 	var lines []string
-	run, _ := m.paneEngineRun()
-	for _, role := range pipelineRoles(steps) {
+	run, ok := m.paneEngineRun()
+	var shape sliverShape
+	if ok {
+		shape = runShape(run)
+	}
+	for _, role := range pipelineRoles(steps, shape) {
 		begun := false
 		for _, step := range laneSteps(steps) {
 			if step.Role == role {
@@ -354,7 +395,9 @@ func (m *Model) boardTail(steps []runTreeStep, width, roleWidth int, nested bool
 			if nested {
 				text = "    " + text
 			}
-			if plan := plannedEntry(run.Lineup, role); plan != "" {
+			if shape.gateInCode && role == "gate" {
+				text += "  in code"
+			} else if plan := plannedEntry(run.Lineup, role); plan != "" {
 				text += "  " + plan
 			}
 			lines = append(lines, m.cfg.Theme.Dim.Render(treeClip(text, width)))
@@ -526,9 +569,9 @@ func runClock(r slicercli.RelayRun, now time.Time) time.Time {
 	return now
 }
 
-func (m *Model) boardRowParts(r slicercli.RelayRun, steps []runTreeStep) []relayRowPart {
-	pipeline := m.pipeline(steps, r.State == "stale", true)
-	bar := stageBar(steps, m.treeFrame, r.State != "stale" && boardLive(r.State))
+func (m *Model) boardRowParts(r slicercli.RelayRun, steps []runTreeStep, shape ...sliverShape) []relayRowPart {
+	pipeline := m.pipeline(steps, r.State == "stale", true, shape...)
+	bar := stageBar(steps, m.treeFrame, r.State != "stale" && boardLive(r.State), shape...)
 	// Last heard follows the bar (and its round) and goes before the pipeline.
 	parts := []relayRowPart{{header: bar, text: bar}}
 	if heard, _ := m.lastHeard(r); heard != "" {

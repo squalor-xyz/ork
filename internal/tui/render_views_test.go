@@ -107,6 +107,10 @@ func renderViews() []renderView {
 			return paneLastCheckModel(t, "go vet ./... && go test -race ./... && go build ./... && gofmt -l .")
 		}},
 		{name: "pane-landing-conflict", general: false, build: landingConflictPaneModel},
+		// S1601: the open pane of a batched mid sliver: no reviewer, gate in code.
+		{name: "pane-batched-sliver", general: false, build: func(t *testing.T) *Model {
+			return sliverHarness(t, "run-b", batchedSliverB).m
+		}},
 		// S784: a landing run that waits for the daemon's build shows the wait on
 		// line 2 of its Running row, in place of its tail.
 		{name: "running-landing-wait", general: false, build: landingWaitModel},

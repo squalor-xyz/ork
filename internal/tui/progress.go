@@ -59,14 +59,14 @@ func pipelinePhases(steps []runTreeStep) map[string]string {
 	return phases
 }
 
-func stageBar(steps []runTreeStep, frame int, live bool) string {
+func stageBar(steps []runTreeStep, frame int, live bool, shape ...sliverShape) string {
 	phases := pipelinePhases(steps)
 	if !live {
 		frame = 0
 	}
 	var b strings.Builder
 	b.WriteByte('[')
-	for _, role := range pipelineRoles(laneSteps(steps)) {
+	for _, role := range pipelineRoles(laneSteps(steps), shape...) {
 		cell := ".."
 		switch phases[role] {
 		case "done":

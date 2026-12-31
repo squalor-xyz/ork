@@ -322,6 +322,7 @@ type liveRun struct {
 	roles []roleFact
 	// tokens is an engine run's "tokens N" cell, "" when it reported none.
 	tokens string
+	shape  sliverShape // batched mid sliver display (S1601); zero for ledger runs
 }
 
 // relayRowPart keeps a role's label and identity whole when its task is cut.
@@ -461,7 +462,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 			// The engine's state tells a fix round from the finish step (S145).
 			steps = withEngineState(steps, r.State)
 			if !r.Unavailable {
-				row.live = &liveRun{item: r.Item, sliver: sliverLabel(r), ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait, quietWait: r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason, roles: engineRoleFacts(r)}
+				row.live = &liveRun{item: r.Item, sliver: sliverLabel(r), ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait, quietWait: r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason, roles: engineRoleFacts(r), shape: runShape(r)}
 				if r.UsageKnown || r.Tokens != 0 {
 					row.live.tokens = "tokens " + compactTokens(r.Tokens)
 				}
@@ -472,7 +473,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 					row.kindW = kindWidth
 					row.kind, row.style = kindError, th.Error
 				}
-				row.stepParts = m.boardRowParts(ledger, steps)
+				row.stepParts = m.boardRowParts(ledger, steps, runShape(r))
 				if r.Error == "" {
 					row.run = m.engineRunRow(s, r, ledger, steps)
 				}
@@ -997,9 +998,9 @@ func sliceTitle(items []slicercli.Item, id string) string {
 }
 
 // newRunRow is the part of a run's two lines that both kinds of run share.
-func (m *Model) newRunRow(id, title string, ledger slicercli.RelayRun, steps []runTreeStep) *runRow {
+func (m *Model) newRunRow(id, title string, ledger slicercli.RelayRun, steps []runTreeStep, shape ...sliverShape) *runRow {
 	live := ledger.State != "stale" && boardLive(ledger.State)
-	rr := &runRow{id: id, title: title, bar: stageBar(steps, m.treeFrame, live)}
+	rr := &runRow{id: id, title: title, bar: stageBar(steps, m.treeFrame, live, shape...)}
 	rr.heard, rr.heardStyle = m.heardCell(ledger)
 	return rr
 }
@@ -1025,7 +1026,7 @@ func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slice
 	if label := sliverLabel(r); label != "" {
 		id += " " + label
 	}
-	rr := m.newRunRow(id, sliceTitle(s.Items.Value, r.Item), ledger, steps)
+	rr := m.newRunRow(id, sliceTitle(s.Items.Value, r.Item), ledger, steps, runShape(r))
 	if r.UsageKnown || r.Tokens != 0 {
 		rr.tokens = "tokens " + compactTokens(r.Tokens)
 	}
@@ -1877,11 +1878,11 @@ func (m *Model) liveDetail(r ovRow) []string {
 	cells := strings.Split(r.text, "  ")
 	if r.live.alert != "" {
 		// The Needs you row carries no board cells.
-		parts := m.boardRowParts(r.live.ledger, r.live.steps)
+		parts := m.boardRowParts(r.live.ledger, r.live.steps, r.live.shape)
 		// The pipeline is the last part. A stopped run brackets the role it
 		// stopped on, as its row does.
 		if state := r.live.ledger.State; state == "stopped" {
-			parts[len(parts)-1].text = m.pipeline(stoppedOn(r.live.steps, state), false, true)
+			parts[len(parts)-1].text = m.pipeline(stoppedOn(r.live.steps, state), false, true, r.live.shape)
 		}
 		for _, part := range parts {
 			cells = append(cells, part.text)
@@ -1959,9 +1960,9 @@ func packEngineCells(cells []string, n int) []string {
 
 // runningRole is the role that is running, in brackets as the pipeline draws
 // it, or "" when none is.
-func runningRole(steps []runTreeStep) string {
+func runningRole(steps []runTreeStep, shape ...sliverShape) string {
 	phases := pipelinePhases(steps)
-	for _, role := range pipelineRoles(laneSteps(steps)) {
+	for _, role := range pipelineRoles(laneSteps(steps), shape...) {
 		if phases[role] == "start" {
 			return "[" + role + "]"
 		}
@@ -2100,13 +2101,13 @@ func (m *Model) liveText(r ovRow) liveText {
 	// A stopped run has no role running: the one it stopped on stands in, so the
 	// row names it (the bar keeps the steps as they are).
 	shown := stoppedOn(lv.steps, lv.ledger.State)
-	t := liveText{item: lv.item, pipeline: m.pipeline(shown, stale, true)}
+	t := liveText{item: lv.item, pipeline: m.pipeline(shown, stale, true, lv.shape)}
 	if lv.sliver != "" {
 		t.item += " " + lv.sliver
 	}
-	t.bar = stageBar(lv.steps, m.treeFrame, !stale && boardLive(lv.ledger.State))
+	t.bar = stageBar(lv.steps, m.treeFrame, !stale && boardLive(lv.ledger.State), lv.shape)
 	if !stale {
-		t.role = runningRole(shown)
+		t.role = runningRole(shown, lv.shape)
 	}
 	t.heard, t.heardStyle = m.heardCell(lv.ledger)
 	if lv.vendorWait != "" || lv.quietWait {
