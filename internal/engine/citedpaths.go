@@ -166,7 +166,10 @@ type citedText struct {
 // test-case fixture path does not refuse the slice (adj 1148). A missing rooted
 // word whose first element is absent at the filesystem root, or a path that a
 // Files line marks (new) right after the path, is skipped too (S1904). A missing path named in the
-// Why's prose is skipped as well, so prose cannot refuse the slice (S1637). Both
+// Why's prose is skipped as well, so prose cannot refuse the slice (S1637). A
+// ../ word whose first name outside the project does not exist is also skipped,
+// as in an example such as ../x, while a missing file in an existing sibling
+// repository is still reported (S2231, adj 1498). Both
 // lists are sorted and hold each path once.
 func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
 	sections := sliceChecklistSections(string(raw))
@@ -205,8 +208,8 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 			if err != nil && goStringPath.MatchString(word) {
 				continue // adj 1148: not marked seen, so an unquoted use is still checked
 			}
-			if err != nil && (rooted && absentAtRoot(path) || newFiles[path] || cited.prose) {
-				continue // S1904, S1637: neither granted nor missing; not marked seen either
+			if err != nil && (rooted && absentAtRoot(path) || !rooted && absentSibling(path, projectRoot) || newFiles[path] || cited.prose) {
+				continue // S1904, S1637, S2231: neither granted nor missing; not marked seen either
 			}
 			seen[path] = true
 			file := err == nil && !info.IsDir()
@@ -253,6 +256,28 @@ func citedWord(word, projectRoot string) (path string, rooted, ok bool) {
 func absentAtRoot(path string) bool {
 	first, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
 	_, err := os.Stat(filepath.Join("/", first))
+	return err != nil
+}
+
+// absentSibling reports that a ../ word names a first element outside the
+// project that does not exist, as in an example such as ../x. The path is
+// taken relative to the project root; its leading .. elements and the next
+// element name the entry checked. A word with no leading .., or with no
+// element after them, is not an absent sibling (adj 1498).
+func absentSibling(path, projectRoot string) bool {
+	rel, err := filepath.Rel(projectRoot, path)
+	if err != nil {
+		return false
+	}
+	elems := strings.Split(rel, string(filepath.Separator))
+	k := 0
+	for k < len(elems) && elems[k] == ".." {
+		k++
+	}
+	if k == 0 || k == len(elems) {
+		return false
+	}
+	_, err = os.Stat(filepath.Join(append([]string{projectRoot}, elems[:k+1]...)...))
 	return err != nil
 }
 

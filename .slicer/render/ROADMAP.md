@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2233 items · — 393 · done 1252 · retired 588
+2233 items · — 392 · done 1253 · retired 588
 
 ## v1.6
 
@@ -713,7 +713,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 659 | [S2228](slices/S2228.md) | File tool feedback as a slice only when it repeats | S | 1 |  |  | done |
 | 660 | [S2229](slices/S2229.md) | Give spec drafting and carving their own matrix row, apart from the spec check | S | 1 |  |  | done |
 | 661 | [S2230](slices/S2230.md) | Do not count evidence after "nothing." or beside a [later] finding as a fix finding | S | 1 |  | discovered from S2223 | done |
-| 662 | [S2231](slices/S2231.md) | Do not refuse a launch over an example path such as ../x in a test table | S | 1 |  | discovered from S1511 | — |
+| 662 | [S2231](slices/S2231.md) | Do not refuse a launch over an example path such as ../x in a test table | S | 1 |  | discovered from S1511 | done |
 | 663 | [S2232](slices/S2232.md) | Ask spec drafts for concrete input and output examples in Failing tests | S | 1 |  |  | — |
 | 664 | [S2233](slices/S2233.md) | Autopilot spec-ahead stops drafting when the first five draftable slices are all skipped; a skip must not use up a place in the batch | S | 1 |  | discovered from S2227 | — |
 
