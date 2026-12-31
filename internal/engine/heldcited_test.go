@@ -26,8 +26,13 @@ func TestHeldCitedLines(t *testing.T) {
 		{"withheld", "The record was withheld (adj 12).", nil, nil},
 		{"quote", "Replace `held on adj 12` with `done`.", nil, nil},
 		{"case-and-space", "BLOCKED\tON adj 7.", []int{7}, nil},
-		{"unique-sorted", "held adj 12, adj 7, adj 12 and `b.key`, adj a.key, `b.key`.", []int{12, 7}, []string{"a.key", "b.key"}},
+		{"unique-sorted", "Held: adj 12, adj 7, adj 12 and `b.key`, adj a.key, `b.key`.", []int{12, 7}, []string{"a.key", "b.key"}},
 		{"no-citation", "Held until tomorrow.", nil, nil},
+		{"ordinary verb", "Add the field with the comment: proposed (this slice; adj 1034): the slots held now, as admission counts them.", nil, nil},
+		{"ordinary until", "The lock stays held until the landing ends (adj 605).", nil, nil},
+		{"held on key", "Held on `a.key`.", nil, []string{"a.key"}},
+		{"step is held", "This step is held until the owner answers adj 12.", []int{12}, nil},
+		{"held for the adj", "Held for the adj 7 answer.", []int{7}, nil},
 		{"starts anchor", `After the paragraph that starts "held on adj 7 (S1)", add: "x."`, nil, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
