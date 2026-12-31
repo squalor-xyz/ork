@@ -4317,8 +4317,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no
-  daemon. The implementer, lead and part briefs carry a `## Files resolution`
-  section with the same text. An allowed call is one read-log line, `files ID`.
+  daemon. *Proposed* (S1571): a path marked `(new)` that is already a file
+  there prints with its line count, like any other existing file. The
+  implementer, lead and part briefs carry a `## Files resolution` section
+  with the same text. An allowed call is one read-log line, `files ID`.
 
   *Proposed (S924):* the implementer, lead and part briefs also carry a
   `## Implement anchors` section when an Implement step's anchor does not hold

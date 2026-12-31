@@ -21448,3 +21448,6 @@
 {"when": "2026-12-31T19:07:31Z", "item": "S1652", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-31T19:07:31Z", "item": "S1652", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2026-12-31T19:07:33Z", "item": "S1652", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T19:44:55Z", "item": "S1571", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-31T19:59:06Z", "item": "S1571", "action": "note", "from": "", "to": "", "note": "Files resolution now shows a `(new)`-marked path that is alr", "by": "Jon Robbins"}
+{"when": "2026-12-31T19:59:06Z", "item": "S1571", "action": "status", "from": "started", "to": "done", "note": "Files resolution now shows a `(new)`-marked path that is already a regular file in the worktree with its line count, and still shows absent marked paths as `(new)`.", "by": "Jon Robbins"}

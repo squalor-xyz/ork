@@ -76880,7 +76880,7 @@
       "id": "S1571",
       "title": "mark a Files entry as existing when the file is already in the worktree, not as new",
       "short_title": "mark a Files entry as existing when the file is already in the worktree, not as new",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76890,6 +76890,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:25:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ac6aab42-9e2d-43ec-a911-14af1939f818",
+          "kind": "",
+          "text": "**2026-12-31** — Files resolution now shows a `(new)`-marked path that is already a regular file in the worktree with its line count, and still shows absent marked paths as `(new)`.",
+          "created_at": "2026-12-31T19:59:06Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76916,7 +76930,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

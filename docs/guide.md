@@ -2027,7 +2027,9 @@ these five kinds of file.
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
 that symbol's current range. It prints at most 150 lines and needs no daemon.
-The implementer, lead and part briefs carry the same text. Their Files
+*Proposed* (S1571): a path marked `(new)` that is already a file there
+prints with its line count, like any other existing file. The implementer,
+lead and part briefs carry the same text. Their Files
 resolution section also carries the Locked testdata warning for a new
 testdata file that a test locks (*proposed*, S1170, adj 1288), which this
 command does not print. The same section also carries a Spec symbol case

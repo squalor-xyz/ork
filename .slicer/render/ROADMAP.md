@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 388 · done 1258 · retired 588
+2234 items · — 387 · done 1259 · retired 588
 
 ## v1.6
 
@@ -278,7 +278,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 224 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1505 | retired |
 | 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | done |
 | 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | — |
-| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | — |
+| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | done |
 | 228 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 229 | [S1577](slices/S1577.md) | list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them |  | - |  | duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1567 | retired |
 | 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them | S | 1 |  | discovered from S1549 | — |

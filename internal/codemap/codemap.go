@@ -212,7 +212,8 @@ func outlineDir(abs, rel string, matches []string) (any, string, int) {
 // and lineAnchor in internal/engine/states.go. A Files bullet is a list item
 // whose first backtick span is the path. A trailing :N or :N-M inside that
 // span is the cited range. The (new) mark comes right after the span, with
-// nothing but spaces or tabs between them; a (new) later in the text, after
+// nothing but spaces or tabs between them, and prints as (new) only while
+// the file does not exist; a (new) later in the text, after
 // a symbol or a note, does not mark the file new (S1512). The text after the
 // span may name a symbol in backticks (S885). A named symbol is also printed as moved
 // when the range now sits in a different symbol (S896). A Markdown range
@@ -491,7 +492,18 @@ func pathOutside(path string) bool {
 
 func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 	if g.isNew {
-		return fileDoc{Path: g.path, New: true}, []string{g.path + "  (new)"}, 0
+		if pathOutside(g.path) {
+			return fileDoc{Path: g.path, New: true}, []string{g.path + "  (new)"}, 0
+		}
+		if abs, _, locCode, _ := locate(root, g.path); locCode == 0 {
+			if info, err := os.Stat(abs); err == nil && info.Mode().IsRegular() {
+				// Existing file: fall through and resolve like an unmarked one.
+			} else {
+				return fileDoc{Path: g.path, New: true}, []string{g.path + "  (new)"}, 0
+			}
+		} else {
+			return fileDoc{Path: g.path, New: true}, []string{g.path + "  (new)"}, 0
+		}
 	}
 	if pathOutside(g.path) {
 		return fileDoc{Path: g.path, Outside: true}, []string{g.path + "  outside the working directory"}, 0
