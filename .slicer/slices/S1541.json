@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1039 was decided to file it:\n\nProposal: let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout\nRole: ui\nRun: ork-20261207-191702-a540c5c9\nProject: ork\nItem: S1500\nEvidence: the dashboard-html and report-html fixtures write HTML source, so S1500's phone layout could only be judged by arithmetic"
+      "body": "S1541 asks for what S1539 (done) already delivers, so it should be closed as a duplicate with no code change adj 1508. Both come from the same tool feedback (adj 1039, run ork-20261207-191702-a540c5c9, item S1500). adj 1057 (`ui.pass-html-width-render`) then chose a text render with a width mode over a headless browser.\n\nS1539 added `pageTextAt(page, px)` in `internal/cli/pagetext_test.go`. It hides the columns the phone rules hide, prints estimated column widths and flags cells that do not fit. It also added the `dashboard-text-400` and `report-text-400` UI-pass fixtures, described in `docs/guide.md` and `docs/design.md`.\n\nOne difference remains. `pageTextAt` takes any width, but the fixtures use only 400 px, and S1539 left a test flag for other widths out of its scope. The S1541 text gives 400 px as its example and shows no need for another width."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1508."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "No implementation. Close S1541 as a duplicate of S1539, citing adj 1057, and start no implementer run for it adj 1508."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the UI pass can already read the dashboard and relay report pages as a 400 px text layout with column widths and fit flags, and S1541 changes no file.\n\n- `go -C DIR test -run TestPageTextAtHidesPhoneColumns ./internal/cli`\n- `go -C DIR test -run TestPageTextAtFlagsWordsWiderThanTheirColumn ./internal/cli`\n- `go -C DIR test -run TestRenderReportFixtures ./internal/cli`\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S1541 -render-fixture dashboard-text-400,report-text-400` exits 0 and writes the two text files, one for each fixture.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

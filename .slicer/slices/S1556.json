@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1504, project ork, item S1504:\n\nThe \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line.\n\nEvidence: S1504 Files line `internal/slicercli/slicercli.go` (`StatusLog` (new)) marks the function, but the brief reported the file as marked (new)."
+      "body": "S1556 asks that a `(new)` mark following a symbol inside the parentheses of a Files line not count as marking the file new. S1512 already does this (commit 4f9fe1616, landed 2026-12-30). A Files line now counts as new only when `(new)` follows the path's closing backtick, with nothing but spaces or tabs between them.\n\nThe evidence in this slice is a symbol marked `(new)` after `internal/slicercli/slicercli.go` in S1504. That shape is covered by the table row \"(new) after a symbol\" in TestNewFilesThatExist, which passes. S1556 therefore needs no code change and should be closed as already fixed by S1512 adj 1513."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1513. These lines show where the behavior already lives.\n\n- `internal/codemap/codemap.go:425-431` (`MarkedNew`), no change\n- `internal/engine/newfilesexist.go:19-39` (`newFilesThatExist`), no change\n- `internal/engine/newfilesexist_test.go:44` (the row for a mark after a symbol), no change"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None adj 1513. No test can fail first, because the behavior is already in place and guarded by these passing tests from S1512:\n\n- TestNewFilesThatExist: a `(new)` after a symbol inside parentheses, following an existing path, gives no finding.\n- TestResolveFilesNewOnlyAfterPath: such a line resolves as an existing file.\n- TestSpecDraftRefusesAFilesPathThatDoesNotExist: a missing path with the mark only after a symbol is still refused.\n- TestTestdataLockNote: a mark only after a symbol gives no note.\n- TestCitedPathsSkipsNewFilesEntry: a missing path with the mark only after a symbol is reported missing."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or document, and add no changelog entry adj 1513.\n2. Close S1556 as already fixed by S1512, without starting an implementer run adj 1513."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Files line with the new-file mark only after a symbol is treated as an existing file, and S1556 is closed with no code change.\n\n- `go -C DIR test -run TestNewFilesThatExist ./internal/engine` passes\n- `go -C DIR test -run TestResolveFilesNewOnlyAfterPath ./internal/codemap` passes\n- `go -C DIR test -run TestSpecDraftRefusesAFilesPathThatDoesNotExist ./internal/engine` passes\n- `go -C DIR test -run TestTestdataLockNote ./internal/engine` passes\n- `go -C DIR test -run TestCitedPathsSkipsNewFilesEntry ./internal/engine` passes\n- `go test ./...` passes\n- `go vet ./...` passes\n- `gofmt -l .` prints nothing\n- `slicer check` passes\n- `adj lint` passes"
     },
     {
       "heading": "Git",

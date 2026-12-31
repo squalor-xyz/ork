@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Filed with ork feedback by Claude, and adj #1043 was decided to file it:\n\nProposal: Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor.\nFiled by: Claude\nSource: outside a run\nProject: ork\nItem: \nEvidence: Jon, role-matrix review 2026-12-07 (this session); matrix applied to ork, slicer, slicer-go as rule u8/u13-u17. Codex sol 14/14 attempts out_of_credits in the last 24 h (dashboard Usage table, 2026-12-07)."
+      "body": "S1545 asks for what S1533 already delivered, so there is nothing left to build adj 1510. Both slices come from adj 1043: codex should stay out for 2 hours after `out_of_credits` instead of the fixed 60 minutes, with the length configurable per vendor. S1533 is done, and its Not in this slice section names S1545 as \"the duplicate S1545 (retire it once this lands)\".\n\nThe checkout has the behavior:\n\n- An automatic mark lasts 120 minutes for codex and 60 for the other vendors (`VendorOutMinutes` and `MarkOut` in internal/engine/vendors.go).\n- `ork settings set --vendor-out-minutes VENDOR=N` changes the length for one vendor, and 0 restores the default.\n- The daemon loads the stored lengths when it starts.\n- CHANGELOG.md already carries the entry."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None. No file changes: S1533 already made them adj 1510."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc, and write no changelog entry. S1533 delivered the behavior and its changelog line adj 1510.\n2. The owner or the outer session retires S1545 as a duplicate of S1533. No implementer run is needed adj 1510."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1545 is retired as a duplicate of S1533, codex is still marked out for 120 minutes by default, and each vendor's length can still be set adj 1510.\n\n- `go -C DIR test -run TestVendorOutLastsPerVendorMinutes ./internal/engine`\n- `go -C DIR test -run TestVendorOutMinutesIsTheRuleOutForUses ./internal/engine`\n- `go -C DIR test -run TestVendorOutMinutesRoundTrips ./internal/registry`\n- `go -C DIR test -run TestSetSettingsVendorOutMinutes ./internal/daemon`\n- `go -C DIR test -run TestDaemonStartLoadsStoredVendorOutMinutes ./internal/daemon`\n- `go -C DIR test -run TestSettingsSetAndShow ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
