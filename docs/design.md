@@ -3456,8 +3456,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
-    of Files that holds a 64-character hex string literal and calls a function
-    or method that file declares, when the slice text does not name the test
+    of Files that holds a 64-character hex string literal and has a call that
+    resolves, by receiver type and package, to a function or method that file
+    declares, when the slice text does not name the test; a call that does not
+    resolve is not counted (S1569, adj 1516)
     (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
     bullet marked read only or reuse is skipped. The list is advisory.
 
@@ -4318,8 +4320,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no
-  daemon. The implementer, lead and part briefs carry a `## Files resolution`
-  section with the same text. An allowed call is one read-log line, `files ID`.
+  daemon. *Proposed* (S1571): a path marked `(new)` that is already a file
+  there prints with its line count, like any other existing file. The
+  implementer, lead and part briefs carry a `## Files resolution` section
+  with the same text. An allowed call is one read-log line, `files ID`.
 
   *Proposed (S924):* the implementer, lead and part briefs also carry a
   `## Implement anchors` section when an Implement step's anchor does not hold

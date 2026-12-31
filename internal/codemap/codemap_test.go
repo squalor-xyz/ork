@@ -412,9 +412,9 @@ func TestOutlineBrokenGoFile(t *testing.T) {
 
 func TestOutlineOtherFile(t *testing.T) {
 	root := t.TempDir()
-	writeFile(t, filepath.Join(root, "a.txt"), "hello\n")
-	got, code := Outline(root, "a.txt", "")
-	if code != 2 || got != "outline reads a .go, .cs, .js, .py or .md file\n" {
+	writeFile(t, filepath.Join(root, "a.html"), "hello\n")
+	got, code := Outline(root, "a.html", "")
+	if code != 2 || got != "outline reads a .go, .cs, .js, .py or .md file; for any other file, use Grep and Read in line ranges\n" {
 		t.Fatalf("code %d, text %q", code, got)
 	}
 }
@@ -1359,14 +1359,25 @@ func TestResolveFilesEmptyHeadingAnchors(t *testing.T) {
 func TestResolveFilesNewMissingOutside(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "fresh.go"), "package p\n")
-	_, got, code := ResolveFiles(root, "S1", "- `fresh.go` (new)\n- `gone.go`\n- `../out.go`\n- `/etc/passwd`\n")
+	docAny, got, code := ResolveFiles(root, "S1", "- `fresh.go` (new)\n- `absent.go` (new)\n- `gone.go`\n- `../out.go`\n- `/etc/passwd`\n")
 	const want = "S1\n" +
-		"fresh.go  (new)\n" +
+		"fresh.go  1 lines\n" +
+		"absent.go  (new)\n" +
 		"gone.go  missing\n" +
 		"../out.go  outside the working directory\n" +
 		"/etc/passwd  outside the working directory\n"
 	if code != 0 || got != want {
 		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	doc, ok := docAny.(filesDoc)
+	if !ok || len(doc.Files) != 5 {
+		t.Fatalf("doc %T %+v", docAny, docAny)
+	}
+	if doc.Files[0].New || doc.Files[0].Lines != 1 {
+		t.Fatalf("fresh.go doc: %+v", doc.Files[0])
+	}
+	if !doc.Files[1].New {
+		t.Fatalf("absent.go doc: %+v", doc.Files[1])
 	}
 }
 
@@ -1383,9 +1394,8 @@ func TestResolveFilesNewOnlyAfterPath(t *testing.T) {
 	if code != 0 || got != "S1\ngone.go  missing\n" {
 		t.Fatalf("missing with symbol (new): code %d\n--- got\n%s", code, got)
 	}
-	writeFile(t, filepath.Join(root, "fresh.go"), "package p\n")
-	_, got, code = ResolveFiles(root, "S1", "- `fresh.go`  (new)\n")
-	if code != 0 || got != "S1\nfresh.go  (new)\n" {
+	_, got, code = ResolveFiles(root, "S1", "- `absent.go`  (new)\n")
+	if code != 0 || got != "S1\nabsent.go  (new)\n" {
 		t.Fatalf("two spaces before (new): code %d\n--- got\n%s", code, got)
 	}
 }

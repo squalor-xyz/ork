@@ -99,12 +99,36 @@ func TestPinnedHashTestFindingsOrder(t *testing.T) {
 	writePinnedFile(t, root, "p/out.go", "package p\ntype T struct{}\nfunc (T) Zebra() {}\nfunc Alpha() {}")
 	writePinnedFile(t, root, "p/next.go", "package p\nfunc Next() {}")
 	hash := strings.Repeat("a", 64)
-	writePinnedFile(t, root, "p/z_test.go", "package p\nfunc TestZ() { x.Zebra(); Alpha(); _ = `"+hash+"`; _ = `"+hash+"` }\nfunc TestA() { x.Zebra(); _ = `"+hash+"` }")
+	writePinnedFile(t, root, "p/z_test.go", "package p\nvar x T\nfunc TestZ() { x.Zebra(); Alpha(); _ = `"+hash+"`; _ = `"+hash+"` }\nfunc TestA() { x.Zebra(); _ = `"+hash+"` }")
 	writePinnedFile(t, root, "p/a_test.go", "package p\nfunc TestFirst() { Alpha(); _ = `"+hash+"` }\nfunc TestNext() { Next(); _ = `"+hash+"` }")
 	writePinnedFile(t, root, "p/bad_test.go", "package p\nfunc TestBad(")
 	want := []string{pinnedFinding("TestNext", "p/a_test.go", "Next", "p/next.go"), pinnedFinding("TestFirst", "p/a_test.go", "Alpha", "p/out.go"), pinnedFinding("TestZ", "p/z_test.go", "Alpha", "p/out.go"), pinnedFinding("TestA", "p/z_test.go", "Zebra", "p/out.go")}
 	raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/next.go`\n- `p/out.go`\n- `p/out.go`"})
 	if got := pinnedHashTestFindings(root, raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestPinnedHashTestFindingsReceiver(t *testing.T) {
+	root := t.TempDir()
+	writePinnedFile(t, root, "p/run.go", "package p\ntype Engine struct{}\nfunc (Engine) Run() {}\nfunc Build() {}\n")
+	writePinnedFile(t, root, "p/other.go", "package p\ntype Other struct{}\nfunc (Other) Run() {}\n")
+	hash := strings.Repeat("a", 64)
+	writePinnedFile(t, root, "p/run_test.go", "package p\nimport (\"testing\"; \"example.com/q\")\nfunc TestEngineRun(t *testing.T) { e := Engine{}; e.Run(); _ = `"+hash+"` }\nfunc TestSubtest(t *testing.T) { t.Run(\"x\", func(t *testing.T) {}); _ = `"+hash+"` }\nfunc TestOtherRun(t *testing.T) { o := Other{}; o.Run(); _ = `"+hash+"` }\nfunc TestImportedBuild(t *testing.T) { q.Build(); _ = `"+hash+"` }\n")
+	want := []string{pinnedFinding("TestEngineRun", "p/run_test.go", "Run", "p/run.go")}
+	if got := pinnedHashTestFindings(root, sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/run.go`"})); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestPinnedHashTestFindingsExternalPackage(t *testing.T) {
+	root := t.TempDir()
+	writePinnedFile(t, root, "go.mod", "module example.com/m\n")
+	writePinnedFile(t, root, "p/run.go", "package p\ntype Engine struct{}\nfunc (Engine) Run() {}\nfunc Build() {}\n")
+	hash := strings.Repeat("a", 64)
+	writePinnedFile(t, root, "p/ext_test.go", "package p_test\nimport (\"testing\"; p \"example.com/m/p\"; q \"example.com/m/q\")\nfunc TestExtBuild(t *testing.T) { p.Build(); _ = `"+hash+"` }\nfunc TestExtRun(t *testing.T) { e := p.Engine{}; e.Run(); _ = `"+hash+"` }\nfunc TestExtOtherBuild(t *testing.T) { q.Build(); _ = `"+hash+"` }\n")
+	want := []string{pinnedFinding("TestExtBuild", "p/ext_test.go", "Build", "p/run.go"), pinnedFinding("TestExtRun", "p/ext_test.go", "Run", "p/run.go")}
+	if got := pinnedHashTestFindings(root, sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/run.go`"})); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }

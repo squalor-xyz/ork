@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 388 · done 1258 · retired 588
+2234 items · — 385 · done 1261 · retired 588
 
 ## v1.6
 
@@ -276,12 +276,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 222 | [S1557](slices/S1557.md) | allow read-only slicer log for reviewers when the slice's code parses its output |  | - |  | discovered from S1504 | — |
 | 223 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing | S | 2 |  | discovered from S1502 | done |
 | 224 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1505 | retired |
-| 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | — |
+| 225 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` | S | 2 |  | discovered from S1552 | done |
 | 226 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method | S | 1 |  | discovered from S1552 | done |
-| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | — |
+| 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | done |
 | 228 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 229 | [S1577](slices/S1577.md) | list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them |  | - |  | duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1567 | retired |
-| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them | S | 1 |  | discovered from S1549 | — |
+| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them | S | 1 |  | discovered from S1549 | done |
 | 231 | [S1581](slices/S1581.md) | keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form |  | - |  | discovered from S1538 | — |
 | 232 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |
 | 233 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |

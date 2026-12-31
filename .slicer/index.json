@@ -76766,7 +76766,7 @@
       "id": "S1569",
       "title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
       "short_title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76776,6 +76776,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:22:22Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "17f25aff-7acd-47f9-9f6c-aa243cc998d9",
+          "kind": "",
+          "text": "**2026-12-31** — pinned-hash findings now resolve calls with go/types by receiver and package, so t.Run and same-named calls on other types or packages are not listed.",
+          "created_at": "2026-12-31T19:22:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76802,7 +76816,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -76880,7 +76894,7 @@
       "id": "S1571",
       "title": "mark a Files entry as existing when the file is already in the worktree, not as new",
       "short_title": "mark a Files entry as existing when the file is already in the worktree, not as new",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76890,6 +76904,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:25:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ac6aab42-9e2d-43ec-a911-14af1939f818",
+          "kind": "",
+          "text": "**2026-12-31** — Files resolution now shows a `(new)`-marked path that is already a regular file in the worktree with its line count, and still shows absent marked paths as `(new)`.",
+          "created_at": "2026-12-31T19:59:06Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76916,7 +76944,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77149,7 +77177,7 @@
       "id": "S1579",
       "title": "let `ork api outline` read .html and .js files, or name the supported types in the error for them",
       "short_title": "let `ork api outline` read .html and .js files, or name the supported types in the error for them",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -77159,6 +77187,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:36:24Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "42650cd1-ef18-4e78-8ee0-c756dea94a10",
+          "kind": "",
+          "text": "**2026-12-31** — `ork api outline` on an unsupported file (e.g. .html) still exits 2 and now names the supported types and says to use Grep and Read in line ranges.",
+          "created_at": "2026-12-31T20:08:08Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -77185,7 +77227,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
