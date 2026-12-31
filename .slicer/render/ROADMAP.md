@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 382 · done 1264 · retired 588
+2234 items · — 381 · done 1265 · retired 588
 
 ## v1.6
 
@@ -298,7 +298,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 244 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 245 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
 | 246 | [S1627](slices/S1627.md) | add go build to the allowed command forms |  | - |  | duplicate of S1242 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes | S | 2 |  | discovered from S1533 | — |
+| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes | S | 2 |  | discovered from S1533 | done |
 | 248 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 249 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
 | 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it | S | 1 |  | discovered from S1533 | done |
@@ -313,7 +313,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 259 | [S1659](slices/S1659.md) | flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label | S | 2 |  | discovered from S1619 | — |
 | 260 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state | S | 1 |  | discovered from S1619 | — |
 | 261 | [S1662](slices/S1662.md) | let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it |  | - |  | discovered from S1620 | — |
-| 262 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones |  | - |  | discovered from S1620 | — |
+| 262 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones | S | 1 |  | discovered from S1620 | — |
 | 263 | [S1665](slices/S1665.md) | Close S1606 as covered once S1620 lands |  | 1 |  | discovered from S1620 | — |
 | 264 | [S1669](slices/S1669.md) | Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory |  | - |  |  | — |
 | 265 | [S1670](slices/S1670.md) | Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing |  | 1 |  | discovered from S1649 | — |

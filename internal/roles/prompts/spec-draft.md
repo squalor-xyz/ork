@@ -108,17 +108,21 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    Put no list marker, step number or backticks around that line. For example:
    Removed phrases: "open question", "design.md section 10". The line names the old
    strings in double quotes, so ork lists the guidance lines that still contain them,
-   and the lines that later commits add.
+   and the lines that later commits add. A changed help string is a rewritten
+   string, so name it here too: ork also lists the test files outside Files
+   that still quote it.
    A step that deletes a Go symbol also gets one line that starts with
    `Deleted symbols:`, with no list marker or step number. The line names each
    symbol in backticks, for example Deleted symbols: `repr`, `Parser.next`. ork
    lists the Go files of the declaring package that still use the symbol and are
    not in Files, so the spec can name them in Files.
-   A step that edits the behaviour of an existing Go function also gets one line
-   that starts with `Edited symbols:`, with no list marker or step number. The line
-   names each function in backticks, for example Edited symbols: `repr`. ork lists
-   the existing test lines that call it, so the step can say which test rows the
-   change flips.
+   A step that changes a constant or edits the behaviour of an existing Go
+   function also gets one line that starts with `Edited symbols:`, with no list
+   marker or step number. The line names each function or constant in backticks,
+   for example Edited symbols: `repr`. ork lists the existing test lines that
+   call a named function, so the step can say which test rows the change flips,
+   and ork also lists test files outside Files, in other packages, that use an
+   exported constant named there.
    A step that adds a role to a brief condition also gets one line that starts
    with `Added roles:`, with no list marker or step number. The line names each
    role constant in backticks, then a double-quoted fragment of the sentence,

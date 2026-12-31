@@ -482,6 +482,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	helperLines := map[string][]string{}
 	editedLines := map[string][]string{}
 	editedConstLines := map[string][]string{}
+	outsideTestLines := map[string][]string{}
 	addedRoleLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
@@ -548,6 +549,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		deletedLines[id] = deletedSymbolFindings(root, string(raw))
 		editedLines[id] = editedSymbolFindings(root, string(raw))
 		editedConstLines[id] = editedConstValueFindings(root, string(raw))
+		outsideTestLines[id] = outsideTestFindings(root, string(raw))
 		addedRoleLines[id] = addedRoleFalseRowFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		changelogLines[id] = changelogOptOutFindings(changelogOn, string(raw))
@@ -676,6 +678,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := editedConstValueSection(editedConstLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := outsideTestSection(outsideTestLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := addedRoleFalseRowSection(addedRoleLines); s != nil {
