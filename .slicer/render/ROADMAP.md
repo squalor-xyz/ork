@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 390 · done 1256 · retired 588
+2234 items · — 389 · done 1257 · retired 588
 
 ## v1.6
 
@@ -267,7 +267,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 213 | [S1535](slices/S1535.md) | A live matrix default (adj 1045) |  | - |  |  | — |
 | 214 | [S1540](slices/S1540.md) | let `ork api outline` read .js files, since specs cite functions in dashboard.js |  | - |  | duplicate of S1340 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1500 | retired |
 | 215 | [S1541](slices/S1541.md) | let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout | S | 1 |  | discovered from S1500 | — |
-| 216 | [S1542](slices/S1542.md) | Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits. | S | 2 |  |  | — |
+| 216 | [S1542](slices/S1542.md) | Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits. | S | 2 |  |  | done |
 | 217 | [S1543](slices/S1543.md) | Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule. |  | - |  | Dropped: all slivers go to local first (adj 1505, replaces adj 1041). | retired |
 | 218 | [S1545](slices/S1545.md) | Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. | S | 1 |  |  | — |
 | 219 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
@@ -293,19 +293,19 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 239 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 240 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 | 241 | [S1613](slices/S1613.md) | have the spec check reject backticked non-commands in a Check section before the run starts |  | - |  | discovered from S1610 | — |
-| 242 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
+| 242 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache | S | 1 |  | discovered from S1610 | — |
 | 243 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 244 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 245 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
 | 246 | [S1627](slices/S1627.md) | add go build to the allowed command forms |  | - |  | duplicate of S1242 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes |  | - |  | discovered from S1533 | — |
+| 247 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes | S | 2 |  | discovered from S1533 | — |
 | 248 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 249 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
-| 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
-| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay |  | - |  |  | — |
+| 250 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it | S | 1 |  | discovered from S1533 | — |
+| 251 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay | S | 1 |  |  | — |
 | 252 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | duplicate of S1360 (hand-found duplicate cluster); Jon 2026-12-19 interactive question · discovered from S1544 | retired |
-| 253 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built |  | - |  | discovered from S1576 | — |
-| 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card |  | - |  | discovered from S1617 | — |
+| 253 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built | S | 1 |  | discovered from S1576 | — |
+| 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card | S | 2 |  | discovered from S1617 | — |
 | 255 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
 | 256 | [S1656](slices/S1656.md) | allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project |  | - |  |  | — |
 | 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns |  | - |  | discovered from S1618 | — |

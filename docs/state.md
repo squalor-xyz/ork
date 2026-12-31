@@ -1206,9 +1206,9 @@ lineup row (decisions 214, 215, 216). A retry at a `rounds` pause and the
 resume of a stopped run set it to the number of role records, in the same
 update that advances `round`. `ork retry RUN --restart-chain` (S252, *proposed*;
 adj 706) sets it at any other retry too. No other retry sets it. The older
-records stay.
+records stay. `gate_from` is the index into `roles[]` from which gate FAILs count toward escalation (omitted when 0, S1542, adj 1074); `--restart-chain`, `--implementer` and a stopped-run resume set it, and a plain retry at a `rounds` pause does not.
 The version stays 1; an older ork refuses a `run.json` with `chain_from`
-because `Store.Open` uses strict keys.
+because `Store.Open` uses strict keys, and an older ork refuses a `run.json` that has `gate_from` for the same reason.
 
 *Proposed (S296):* `stopped_from` is the state a stop left: the state the run
 was in, or for a paused run its `pending.state`. It is omitted until a stop.
