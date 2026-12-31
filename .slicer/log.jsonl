@@ -21457,3 +21457,31 @@
 {"when": "2026-12-31T19:59:26Z", "item": "S1579", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-31T20:08:08Z", "item": "S1579", "action": "note", "from": "", "to": "", "note": "`ork api outline` on an unsupported file (e.g. .html) still ", "by": "Jon Robbins"}
 {"when": "2026-12-31T20:08:09Z", "item": "S1579", "action": "status", "from": "started", "to": "done", "note": "`ork api outline` on an unsupported file (e.g. .html) still exits 2 and now names the supported types and says to use Grep and Read in line ranges.", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:40:46Z", "item": "S1657", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T20:40:46Z", "item": "S1657", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T20:40:47Z", "item": "S1657", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T20:40:47Z", "item": "S1657", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T20:40:48Z", "item": "S1657", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T20:40:49Z", "item": "S1657", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T20:40:50Z", "item": "S1657", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:41:16Z", "item": "S1658", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T20:41:17Z", "item": "S1658", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T20:41:17Z", "item": "S1658", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T20:41:18Z", "item": "S1658", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T20:41:19Z", "item": "S1658", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T20:41:19Z", "item": "S1658", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T20:41:20Z", "item": "S1658", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:42:09Z", "item": "S1659", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T20:42:09Z", "item": "S1659", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T20:42:10Z", "item": "S1659", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T20:42:10Z", "item": "S1659", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T20:42:11Z", "item": "S1659", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T20:42:11Z", "item": "S1659", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T20:42:13Z", "item": "S1659", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T20:42:38Z", "item": "S1661", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T20:42:38Z", "item": "S1661", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T20:42:39Z", "item": "S1661", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T20:42:40Z", "item": "S1661", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T20:42:40Z", "item": "S1661", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T20:42:41Z", "item": "S1661", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-31T20:42:42Z", "item": "S1661", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
