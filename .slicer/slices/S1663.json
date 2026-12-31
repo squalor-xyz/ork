@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go:728-746` (`BuildBrief`: the CLI text renders paragraph)\n- `internal/engine/brief_test.go` (the new test, next to `cliTextRendersSection` and `uiCLIBrief`)\n- `AGENTS.md:122-131` (the \"Render TUI views\" paragraph)\n- `docs/guide.md:1309-1316` (the paragraph with \"Without `-renders` the render test writes nothing\")\n- `docs/design.md:1205-1218` (the UI pass paragraph that names the CLI render command)"
     },
     {
       "heading": "Failing tests",
