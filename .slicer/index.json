@@ -76295,7 +76295,7 @@
       "id": "S1558",
       "title": "before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing",
       "short_title": "before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76305,6 +76305,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:21:14Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b44e354f-c302-47e9-b0de-b023579b5778",
+          "kind": "",
+          "text": "**2026-12-31** — Round check is red when a Files-section `(new)` path does not exist in the worktree; no reviewer starts until the file exists.",
+          "created_at": "2026-12-31T19:07:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76331,7 +76345,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79391,10 +79405,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dd1818f2-411e-4a71-a565-751c42a16b97",
+          "kind": "",
+          "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-31T19:05:35Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -79408,7 +79437,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -79716,11 +79745,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "be70c61d-0e9f-41c4-802c-31604cf17101",
+          "kind": "",
+          "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-31T19:06:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -79734,7 +79777,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -80277,10 +80320,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cbf7d436-0d24-4dbc-b435-c301d3654730",
+          "kind": "",
+          "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-31T19:06:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -80294,7 +80352,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -80362,10 +80420,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5136e871-ae9e-4a69-86e7-fe7addbf5d7a",
+          "kind": "",
+          "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-31T19:07:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -80379,7 +80452,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },

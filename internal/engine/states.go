@@ -1087,26 +1087,43 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	// Failing tests names is declared in no _test.go file of the worktree. The
 	// replay of the round check and the check after a render are asked too, so
 	// neither can pass what the round check failed. The full check, the landing
-	// re-check, a worktree without a go.mod (the slice is not even read) and a
-	// slice that cannot be read are not asked.
-	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) && isGoWorktree(rec.Worktree) {
+	// re-check, and a slice that cannot be read are not asked. The named-test
+	// and Check-path lines below are Go worktrees only; a worktree without a
+	// go.mod is still asked for the missing (new) files of S1558.
+	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) {
 		if root, err := e.slicerRoot(ctx, rec); err == nil {
 			if raw, err := e.d.Slicer.ShowRaw(ctx, root, rec.Item); err == nil {
-				for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
-					line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
-					fmt.Fprintf(&log, "\n%s\n", line)
-					ok = false
-					staleOnly = false
-					if failure == "" {
-						failure = line
+				if isGoWorktree(rec.Worktree) {
+					for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
+						line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
+						fmt.Fprintf(&log, "\n%s\n", line)
+						ok = false
+						staleOnly = false
+						if failure == "" {
+							failure = line
+						}
+					}
+					// S1428, adj 1421: a ./ or ../ package or file argument of a
+					// Check row that the worktree lacks is red too. A folder that cannot be
+					// read is not asked, as for an unreadable slice.
+					if dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree); err == nil {
+						for _, miss := range missingCheckPaths(string(raw), rec.Worktree, dir) {
+							line := fmt.Sprintf("Check path %s does not exist in the worktree (%s).", miss.path, miss.command)
+							fmt.Fprintf(&log, "\n%s\n", line)
+							ok = false
+							staleOnly = false
+							if failure == "" {
+								failure = line
+							}
+						}
 					}
 				}
-				// S1428, adj 1421: a ./ or ../ package or file argument of a
-				// Check row that the worktree lacks is red too. A folder that cannot be
-				// read is not asked, as for an unreadable slice.
+				// S1558: a path the Files section marks (new) that does not
+				// exist in the project folder is red too, with or without a
+				// go.mod. A folder that cannot be read adds no line.
 				if dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree); err == nil {
-					for _, miss := range missingCheckPaths(string(raw), rec.Worktree, dir) {
-						line := fmt.Sprintf("Check path %s does not exist in the worktree (%s).", miss.path, miss.command)
+					for _, path := range missingNewFiles(dir, string(raw)) {
+						line := fmt.Sprintf("Files lists %s as (new), but it does not exist in the worktree.", path)
 						fmt.Fprintf(&log, "\n%s\n", line)
 						ok = false
 						staleOnly = false

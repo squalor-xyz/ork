@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-153658-ab97405d, project ork, item S1617:\n\nflag a CLI render fixture whose line is wider than 80 columns on the approval card\n\nEvidence: auto-status.txt line 1 is 88 columns and nothing in the render step reported it"
+      "body": "In run ork-20261209-153658-ab97405d (S1617), the UI pass wrote an auto-status.txt whose line 1 was 88 columns, and nothing in the render step reported it (tool feedback, deterministic check). ork already keeps the UI pass's renders on the approval card and already warns there about output no render shows (S1831). Checking line width is deterministic, so ork should do it in code and say so on the card. The warning is advisory and pauses nothing."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixtures.go` (new helpers `wideLine` and `webPageFixture`)\n- `internal/engine/clifixtures_test.go`\n- `internal/engine/approval.go` (`buildCard`, new `Engine.wideRendersFor`)\n- `internal/runrec/record.go` (new field `ApprovalCard.WideRenders`, new type `WideRender`)\n- `internal/tui/card.go` (`rendersLine`, `unrenderedLines`)\n- `internal/tui/card_test.go`\n- `internal/tui/render_views_test.go` (new fixture approval-card-wide-render)\n- `docs/tui.md`\n- `docs/state.md`\n- `docs/design.md`\n- `docs/guide.md`\n- `landed-changed/S1652.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestWideLine` in `internal/engine/clifixtures_test.go`, one table:\n  - A line of 80 characters is not flagged.\n  - A line of 81 is flagged with its line number and width.\n  - A long line that starts with a dollar sign and a space (the echoed command) is skipped, and a later wide line is the one reported.\n  - A line of 80 two-byte characters is not flagged, because width counts runes and not bytes.\n- `TestCardNamesWideCLIRenders` in `internal/engine/clifixtures_test.go`, with `cliDiffHarness` and `writeRenders`. The diff changes internal/cli/auto.go and internal/cli/dashboard.go, and the render_test.go diff adds a fixture row named new-view adj 1532. The UI pass writes:\n  - auto-status.txt with an 88-column line 1.\n  - new-view.txt with a wide line 2.\n  - auto-pass.txt with no wide line.\n  - show.txt with a wide line, although show.go is unchanged.\n  - dashboard-text.txt with a wide line.\n  - launch-120x40.txt with a wide line.\n\n  The card's `ApprovalCard.WideRenders` holds exactly auto-status.txt (line 1, width 88) and new-view.txt (line 2, with its width), in the card's render order adj 1532. The run reaches awaiting-approval.\n- `TestCardNamesWideRenders` in `internal/tui/card_test.go`:\n  - A card with two entries shows the line \"Over 80 columns: auto-status.txt line 1 (88), show.txt line 3 (679)\" in the Warn style, after any \"No render shows\" lines.\n  - A card with no entry shows no such line.\n  - With ten entries at width 60 there are at most two wrapped warning lines, then \"+N more; v shows each render\", where N is the number of entries left out."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. In `internal/runrec/record.go`, add `WideRenders []WideRender` (JSON `wide_renders`, omitempty) to `ApprovalCard`, after `Unrendered`. Add the type `WideRender` with `Name string` (`name`), `Line int` (`line`) and `Width int` (`width`). Comment both as S1652, *proposed*, advisory.\n3. In `internal/engine/clifixtures.go`:\n   - Add `wideLine(text string) (line, width int, ok bool)`. It returns the first line, counted from 1, that has more than 80 runes and does not start with a dollar sign and a space.\n   - Add `webPageFixture(name string) bool`. It is true for names that start with report- or dashboard-, except dashboard-help. Those fixtures print web pages, so columns do not apply.\n4. In `internal/engine/approval.go`, add `func (e *Engine) wideRendersFor(ctx, rec, round, renders) []runrec.WideRender`.\n   - Return nil when there are no renders, or `touchesUI` fails or gives no CLI paths.\n   - The fixtures checked are those that `cliFixturesFor` gives for each changed CLI path, plus `cliChange.NewFixtures` from `cliChangeFor` adj 1532. The table is `worktreeCLIFixtureFiles(rec.Worktree)`, or `cliRenderFixtureFiles` when that is nil, as in `internal/engine/states.go`.\n   - Take each kept render, in card order, whose name is NAME.txt with NAME in that set and not a `webPageFixture`. Read it with `ReadRender` and record its first wide line, one entry per file. TUI renders carry a size suffix, so they never match.\n   - A render that cannot be read is skipped.\n5. In `buildCard`, set `card.WideRenders` after `card.Unrendered`. Nothing pauses, and the gate brief does not change.\n6. In `internal/tui/card.go`:\n   - Turn the body of `unrenderedLines` into a helper that takes the head, the items, the width and the text that follows \"+N more; \". `unrenderedLines` keeps its output unchanged.\n   - In `rendersLine`, after the unrendered lines, add the Warn-style lines. The head is \"Over 80 columns: \", each item reads NAME line L (W), and the marker text is \"v shows each render\".\n7. In `internal/tui/render_views_test.go`, add the non-default fixture approval-card-wide-render, built from `rendersCard` with enough entries to overflow two lines at 80 columns.\n8. Docs, all marked *proposed* (S1652). Change lines of existing paragraphs and insert no bare lines:\n   - `docs/tui.md`: the warning, beside the S1831 text of the Renders line.\n   - `docs/state.md`: `wide_renders`, beside `unrendered`, including that an older ork refuses a run.json with it.\n   - `docs/design.md`: the check, which fixtures it covers adj 1532, its two exclusions, and the new fixture name in the TUI fixture list.\n   - `docs/guide.md`: the new fixture name in the TUI fixture list.\n9. Run `slicer changelog add S1652 --text 'The approval card now warns when a CLI render of a changed view has a line over 80 columns.'` adj 1532\n\nEdited symbols: `buildCard`, `rendersLine`, `unrenderedLines`\n\nAdded calls: `git`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the approval card names each CLI render of a changed view that has a line over 80 columns, with the line number and width, and the run still waits for approval as before adj 1532.\n\n- `go -C DIR test -run TestWideLine ./internal/engine`\n- `go -C DIR test -run TestCardNamesWideCLIRenders ./internal/engine`\n- `go -C DIR test -run TestCardNamesWideRenders ./internal/tui`\n- `go -C DIR test -run TestCardUnrenderedCapped ./internal/tui`\n- `go -C DIR test -run TestCardRendersLineNamesUnrendered ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`\n\n- [HUMAN CHECK] In the UI pass's approval-card-wide-render-80x24.txt, the warning reads clearly in at most two lines plus the \"+N more\" line, and no other card line is lost."
     },
     {
       "heading": "Git",

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-123102-19bdc2e6, project slicer-go, item S40:\n\nmark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay\n\nEvidence: the overlay-1 run for ./cmd/slicer passes with common.go reverted, while a probe that passes -overlay to the inner go build prints slicer 0.0.0-dev"
+      "body": "S1636 (done) already delivers most of this title. In the Base overlays section, a changed non-test Go file whose package's tests run go build, go run or go install ends with an \"Inconclusive here\" line (`internal/engine/baseoverlay.go`, `testsBuildThemselves`).\n\nOne part is left. ork's automatic pass run ignores that finding. When the run exits zero, the same entry first says \"no test in the package fails for this change, so no test in this package covers it\", and then says the pass does not show the test misses the change. That is the case in the reported evidence: the run for ./cmd/slicer passed with common.go reverted. This slice removes the coverage claim from such an entry, so the result reads only as inconclusive adj 1530."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/baseoverlay.go`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestBaseOverlayInnerBuildDropsThePassNote (in `internal/engine/baseoverlay_test.go`): a changed file `internal/x/a.go` sits in a package whose test file on disk runs go build, and the overlay test run exits zero. The section holds the Inconclusive line (`overlayInnerBuildWant`). It holds neither \"Passes in full with this file reverted\" nor \"no test in this package covers it\" adj 1530."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/baseoverlay.go`, in `baseOverlaySection`, change the loop over `built` that writes the pass note. When `entry.passed` is true, keep the os.ReadFile note for `entry.diskRead` as it is. Otherwise add the pass note, the importer pointer and the failed-importer sentence only when `entry.inner` is false adj 1530.\n2. Keep the rest as it is. The automatic run still happens, the slow-run sentence still applies to a slow inner-build entry, the importer lines are still listed, and the Inconclusive line stays last in its entry. Add no new string and no new type.\n\nEdited symbols: `baseOverlaySection`\n\n3. In `internal/engine/baseoverlay_test.go`, add TestBaseOverlayInnerBuildDropsThePassNote next to TestBaseOverlayMarksInnerGoBuildInconclusive. Build the harness with `overlayPassHarness` (changed path `internal/x/a.go`, a passing vet reply and a passing test reply). Write `internal/x/a_test.go` under `h.W`, then call `baseOverlaySection` directly, as TestBaseOverlayPassRunUsesTheCheckCount does. Write the fixture's go build call as an interpreted string with escaped quotes, not a raw string. Otherwise the engine package matches the detector and TestTestsBuildThemselves fails.\n4. In `docs/design.md`, extend the S1636 sentence about the Inconclusive line to say that such an entry also gets no \"Passes in full\" note (S1639) adj 1530. Change the existing lines of that paragraph and insert no bare line.\n5. Record the changelog entry with `slicer changelog add S1639 --text 'Base overlays no longer say that no test covers a reverted file when the tests of its package run go build, go run or go install themselves.'`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Base overlays entry for a file whose package tests build the program themselves shows the Inconclusive line and makes no claim that no test covers the file, while other entries read as before.\n\n- `go -C DIR test -run TestBaseOverlayInnerBuildDropsThePassNote ./internal/engine` exits 0.\n- `go -C DIR test -run TestBaseOverlayMarksPackagePassWithFileReverted ./internal/engine` exits 0.\n- `go -C DIR test -run TestBaseOverlayMarksInnerGoBuildInconclusive ./internal/engine` exits 0.\n- `go -C DIR test -run TestTestsBuildThemselves ./internal/engine` exits 0.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer check` passes.\n- `adj lint` passes."
     },
     {
       "heading": "Git",

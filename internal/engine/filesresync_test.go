@@ -122,7 +122,7 @@ func TestResyncFilesCopiesInTheReviewersRound(t *testing.T) {
 	// the Files paths (S1465, one worktree reply of the base Files), then the
 	// reviewer's resync (base), where main's reply has changed, and its own
 	// round (copy).
-	h := filesResyncHarness(t, []string{resyncBase, resyncBase, resyncBase, resyncBase, resyncBase, resyncMain}, []string{resyncBase, resyncBase, resyncBase, resyncMain, resyncMain}, resyncBase)
+	h := filesResyncHarness(t, []string{resyncBase, resyncBase, resyncBase, resyncBase, resyncBase, resyncBase, resyncMain}, []string{resyncBase, resyncBase, resyncBase, resyncMain, resyncMain}, resyncBase)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	if edits := resyncEdits(h); len(edits) != 1 {
 		t.Fatalf("slicer edit calls = %d, want 1: %v", len(edits), edits)
