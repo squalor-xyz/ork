@@ -281,7 +281,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 227 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new | S | 1 |  | discovered from S1553 | — |
 | 228 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 229 | [S1577](slices/S1577.md) | list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them |  | - |  | duplicate of S2064 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1567 | retired |
-| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them |  | - |  | discovered from S1549 | — |
+| 230 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them | S | 1 |  | discovered from S1549 | — |
 | 231 | [S1581](slices/S1581.md) | keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form |  | - |  | discovered from S1538 | — |
 | 232 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |
 | 233 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
