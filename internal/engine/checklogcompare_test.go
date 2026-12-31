@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -186,4 +187,36 @@ func TestCheckLogCompareReachesReviewerAndGateBriefs(t *testing.T) {
 			t.Fatal("no reviewer or gate request")
 		}
 	})
+}
+
+// S1516 (proposed): the comparison filters the slicer check warnings out of
+// both logs before comparing, so shared warning lines are not listed.
+func TestCheckLogCompareLeavesOutSlicerWarnings(t *testing.T) {
+	dir := t.TempDir()
+	var warnings []string
+	for i := 0; i < 2000; i++ {
+		warnings = append(warnings, fmt.Sprintf("S9999: warning text number %d", i))
+	}
+	obj := map[string]any{"ok": false, "problems": []string{"S04: bad"}, "warnings": warnings}
+	raw, err := json.MarshalIndent(obj, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + string(raw) + "\nFailing tests names TestX\n"
+	writeFile(t, filepath.Join(dir, "checks-1.log"), log)
+	writeFile(t, filepath.Join(dir, "checks-2.log"), log)
+	checks := []runrec.CheckRecord{
+		{Round: 1, Command: "go test ./...", Log: "checks-1.log"},
+		{Round: 2, Command: "go test ./...", Log: "checks-2.log"},
+	}
+	section := checkLogCompareSection(dir, checks)
+	if section == nil {
+		t.Fatal("no section; want the shared non-warning lines")
+	}
+	if strings.Contains(section.Body, "warning text number") {
+		t.Errorf("the section holds warning text:\n%.2000s", section.Body)
+	}
+	if !strings.Contains(section.Body, "Failing tests names TestX") {
+		t.Errorf("the section holds the shared trailing line:\n%s", section.Body)
+	}
 }

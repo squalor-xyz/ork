@@ -1077,7 +1077,9 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	}
 	// S1812: the whole red is stale renders, so checks() renders and checks again.
 	staleOnly := state == runrec.StateChecks && cmdOK && !sres.OK && len(sres.StaleRender) > 0 && len(sres.Problems) == 0 && len(sres.StaleSync) == 0 && len(sres.OrphanRender) == 0
-	fmt.Fprintf(&log, "\n$ slicer check --json\n%s\n", tail(sres.Output, 30000))
+	// S1516 (*proposed*): keep the slicer check --json output whole, so
+	// withoutSlicerWarnings can parse it and briefs leave its warnings out.
+	fmt.Fprintf(&log, "\n$ slicer check --json\n%s\n", sres.Output)
 	for _, p := range deferred {
 		fmt.Fprintf(&log, "deferred to land (branch behind %s): %s\n", base, p)
 	}

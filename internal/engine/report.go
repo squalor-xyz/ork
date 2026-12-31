@@ -51,6 +51,13 @@ func readCheckLog(runDir, name string) (string, error) {
 	return readRunFile(runDir, name, maxCheckLogBytes, "8 MiB")
 }
 
+// readCheckLogFull reads a check log whole, with the same name and file rules
+// as ReadReport but no byte cap, so roundCheckSection can filter the complete
+// slicer check JSON before applying the 64 KiB display cut (S1516, *proposed*).
+func readCheckLogFull(runDir, name string) (string, error) {
+	return readRunFile(runDir, name, -1, "")
+}
+
 // reportSuffixes are the name endings readRunFile accepts (S1264 keeps them in
 // one list, so the spec check can name them).
 var reportSuffixes = []string{".md", ".log", "-exit.txt"}
@@ -98,12 +105,17 @@ func readReport(dir string, ent fs.DirEntry, limit int, cutLabel string) (string
 	if err != nil || err2 != nil || !opened.Mode().IsRegular() || !current.Mode().IsRegular() || !os.SameFile(info, opened) || !os.SameFile(current, opened) {
 		return "", false
 	}
-	b, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
+	var b []byte
+	if limit < 0 {
+		b, err = io.ReadAll(f)
+	} else {
+		b, err = io.ReadAll(io.LimitReader(f, int64(limit)+1))
+	}
 	if err != nil {
 		return "", false
 	}
 	text := runrec.PlainText(string(b))
-	if len(b) > limit {
+	if limit >= 0 && len(b) > limit {
 		text = runrec.PlainText(string(b[:limit]))
 		if i := strings.LastIndex(text, "\n"); i >= 0 {
 			text = text[:i]
