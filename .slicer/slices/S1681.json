@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "None: a comment-only slice. The reviewer's question is answered where it is asked, beside the code, instead of in every brief (routine choice: ork's brief does not carry per-function facts)."
+      "body": "No new test: this slice changes only a comment. The reviewer's question is answered beside the code and not in every brief (routine choice: ork's brief does not carry per-function facts).\n\nThese existing tests in internal/daemon/auto_test.go already cover the two paths the comment describes. They keep passing with no edit:\n\n- `TestAutoPassNowRunsNamedProjectEvenWhenOff`: with no loop up, the pass runs inline and the reply holds the status after it.\n- `TestAutoPassNowDoesNotOverlapTheLoop`: with `autoLoop` running, a requested pass waits for the loop's pass and the two never run at once."
     },
     {
       "heading": "Implement",
