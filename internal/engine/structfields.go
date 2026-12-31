@@ -20,6 +20,11 @@ import (
 // structFieldSpan is a backticked span of the form `Type.Field`.
 var structFieldSpan = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)$`)
 
+// methodDecl matches a Go method declaration and captures the receiver type
+// name and the method name, accepting a named or unnamed receiver, with or
+// without `*`, with or without type parameters.
+var methodDecl = regexp.MustCompile(`\bfunc\s*\(\s*(?:[\p{L}_][\p{L}\p{N}_]*\s+)?\*?\s*([\p{L}_][\p{L}\p{N}_]*)(?:\s*\[[^\]]*\])?\s*\)\s*([\p{L}_][\p{L}\p{N}_]*)\s*\(`)
+
 // structFields is what structFieldFindings knows of one struct type: the
 // Files path it was first declared in, its Go field names in declaration
 // order, its json tag names, and whether it has an embedded field.
@@ -32,10 +37,12 @@ type structFields struct {
 
 // structFieldFindings lists each backticked `Type.Field` span in any section
 // of a slice whose Type is a struct declared in a Go path of the slice's Files
-// section and whose Field is not a Go field, json tag name or method of it
-// (S1029; adj 986, `spec.struct-field-names`, dotted). S892's spec named a
-// vendor_out `owner` field that `source.VendorOut` lacks. Prose is never
-// read. A struct with an embedded field is never flagged, since its promoted
+// section and whose Field is not a Go field, json tag name or method of it,
+// counting a method the slice's Implement section declares as a method of it
+// (S1570) (S1029; adj 986, `spec.struct-field-names`, dotted). S892's spec named a
+// vendor_out `owner` field that `source.VendorOut` lacks. Only backticked
+// spans are checked, so prose is never flagged; the Implement text, however,
+// is scanned as a whole for method declarations. A struct with an embedded field is never flagged, since its promoted
 // fields cannot be listed without loading the embedded type. A path that is
 // missing or does not parse is skipped. The list is advisory: a field the
 // slice itself adds is not in the struct yet.
@@ -65,6 +72,12 @@ func structFieldFindings(root, raw string) []string {
 	methods := map[string]map[string]bool{}
 	for dir := range dirs {
 		recordMethods(methods, filepath.Join(root, dir))
+	}
+	for _, m := range methodDecl.FindAllStringSubmatch(sections["Implement"], -1) {
+		if methods[m[1]] == nil {
+			methods[m[1]] = map[string]bool{}
+		}
+		methods[m[1]][m[2]] = true
 	}
 	var findings []string
 	seen := map[string]bool{}

@@ -76809,7 +76809,7 @@
       "id": "S1570",
       "title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
       "short_title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76840,6 +76840,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2315ff1a-938b-446f-add6-930b179a470c",
+          "kind": "",
+          "text": "**2026-12-31** — reviewer findings fixed: `methodDecl` now requires a `func` token and a parameter list after the method name, matches complete Unicode Go identifiers, and allows whitespace before a generic receiver's `[`; new regression cases added with a generic `Box[T]` fixture; doc comment and `docs/design.md` now distinguish backticked-span checking from whole-Implement declaration scanning.",
+          "created_at": "2026-12-31T20:29:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -76859,7 +76873,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

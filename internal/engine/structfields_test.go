@@ -21,6 +21,7 @@ func writeStructFieldFixture(t *testing.T, root string) {
 	writePinnedFile(t, root, "internal/source/source.go", "package source\n\ntype VendorOut struct {\n\tVendor string `json:\"vendor\"`\n\tReason string `json:\"reason,omitempty\"`\n}\n\nfunc (v VendorOut) Label() string { return v.Vendor }\n")
 	writePinnedFile(t, root, "internal/source/extra.go", "package source\n\nfunc (v *VendorOut) Key() string { return v.Reason }\n\ntype Wrap struct {\n\tVendorOut\n\tN int\n}\n\ntype Name string\n")
 	writePinnedFile(t, root, "internal/source/bad.go", "package source\nfunc Broken(\n")
+	writePinnedFile(t, root, "internal/source/generic.go", "package source\n\ntype Box[T any] struct {\n\tA T\n}\n")
 }
 
 func structFieldFinding(span, field string) string {
@@ -91,6 +92,42 @@ func TestStructFieldFindingsGenericReceivers(t *testing.T) {
 	want := []string{"- `G.Two`: struct `G` in `g/g.go` has no field or json name `Two` (fields: A); name an existing field, or say in Implement that this slice adds it."}
 	if got := structFieldFindings(root, raw); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+// TestStructFieldFindingsImplementDeclaresMethod checks that a method
+// declared in Implement counts as a name of its receiver type.
+func TestStructFieldFindingsImplementDeclaresMethod(t *testing.T) {
+	root := t.TempDir()
+	writeStructFieldFixture(t, root)
+	const files = "- `internal/source/source.go`"
+	owner := []string{structFieldFinding("VendorOut.Owner", "Owner")}
+	cases := []struct {
+		name     string
+		sections [][2]string
+		want     []string
+	}{
+		{name: "pointer receiver", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (v *VendorOut) Owner() string`."}}},
+		{name: "value receiver", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (v VendorOut) Owner()`."}}},
+		{name: "unnamed receiver", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (*VendorOut) Owner()`."}}},
+		{name: "generic receiver", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (v *VendorOut[T]) Owner()`."}}},
+		{name: "fenced code block", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner`:\n```go\nfunc (v *VendorOut) Owner() string { return \"\" }\n```"}}},
+		{name: "span in why", sections: [][2]string{{"Files", files}, {"Why", "It names `VendorOut.Owner`."}, {"Implement", "1. add `func (v *VendorOut) Owner() string`."}}},
+		{name: "declaration only in why", sections: [][2]string{{"Files", files}, {"Why", "It names `VendorOut.Owner` via `func (v *VendorOut) Owner() string`."}, {"Implement", "1. set `VendorOut.Owner`."}}, want: owner},
+		{name: "other type", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (w *Wrap) Owner()`."}}, want: owner},
+		{name: "other method", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func (v VendorOut) Owners()`."}}, want: owner},
+		{name: "plain function", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` by adding `func Owner()`."}}, want: owner},
+		{name: "function type", sections: [][2]string{{"Files", files}, {"Implement", "1. set `VendorOut.Owner` via `type Callback func(VendorOut[int]) Owner`."}}, want: owner},
+		{name: "generic receiver on generic struct", sections: [][2]string{{"Files", "- `internal/source/generic.go`"}, {"Implement", "1. set `Box.Owner` by adding `func (v *Box[T]) Owner()`."}}},
+		{name: "generic receiver spaced bracket", sections: [][2]string{{"Files", "- `internal/source/generic.go`"}, {"Implement", "1. set `Box.Owner` by adding `func (v *Box [T]) Owner()`."}}},
+		{name: "unicode method name", sections: [][2]string{{"Files", "- `internal/source/generic.go`"}, {"Implement", "1. set `Box.Owner` by adding `func (v *Box[T]) Owneré() {}`."}}, want: []string{"- `Box.Owner`: struct `Box` in `internal/source/generic.go` has no field or json name `Owner` (fields: A); name an existing field, or say in Implement that this slice adds it."}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := structFieldFindings(root, sectionsSliceJSON(t, "S1", c.sections...)); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %q\nwant %q", got, c.want)
+			}
+		})
 	}
 }
 
