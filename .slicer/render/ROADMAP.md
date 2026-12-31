@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2233 items · — 397 · done 1251 · retired 585
+2233 items · — 394 · done 1251 · retired 588
 
 ## v1.6
 
@@ -256,19 +256,19 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 202 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines | S | 1 |  |  | done |
 | 204 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte | S | 1 |  | Duplicate of S1511, which has the full spec (adj 1497). | retired |
-| 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
+| 205 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | Already in slicer-go as check --summary (slicer-go S124); adj 1499. · discovered from S1499 | retired |
 | 206 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note | S | 1 |  | Already fixed by S1512 (adj 1504). · discovered from S1503 | retired |
 | 207 | [S1524](slices/S1524.md) | make the Held text check match a held marker rather than the ordinary verb | S | 2 |  | discovered from S1503 | done |
 | 208 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. | S | 1 |  |  | done |
 | 209 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | Covered by S1564, adj 1096 (adj 1444) · discovered from S1500 | retired |
 | 210 | [S1529](slices/S1529.md) | allow `-count=1` on the parity command form, or have the harness defeat the Go test cache |  | - |  |  | — |
-| 211 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
+| 211 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  | Dropped: all slivers go to local first (adj 1505, replaces adj 1041). | retired |
 | 212 | [S1534](slices/S1534.md) | A spec-writer role (opus medium) (adj 1044) |  | - |  |  | — |
 | 213 | [S1535](slices/S1535.md) | A live matrix default (adj 1045) |  | - |  |  | — |
 | 214 | [S1540](slices/S1540.md) | let `ork api outline` read .js files, since specs cite functions in dashboard.js |  | - |  | duplicate of S1340 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1500 | retired |
 | 215 | [S1541](slices/S1541.md) | let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout |  | - |  | discovered from S1500 | — |
 | 216 | [S1542](slices/S1542.md) | Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits. |  | - |  |  | — |
-| 217 | [S1543](slices/S1543.md) | Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule. |  | - |  |  | — |
+| 217 | [S1543](slices/S1543.md) | Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule. |  | - |  | Dropped: all slivers go to local first (adj 1505, replaces adj 1041). | retired |
 | 218 | [S1545](slices/S1545.md) | Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. |  | - |  |  | — |
 | 219 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
 | 220 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |

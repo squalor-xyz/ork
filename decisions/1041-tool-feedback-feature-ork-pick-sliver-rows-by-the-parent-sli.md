@@ -2,7 +2,7 @@
 {
   "id": 1041,
   "title": "Tool feedback (feature, ork): Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start o",
-  "status": "decided",
+  "status": "superseded",
   "key": "tool-feedback.ork-17f310e8",
   "decided_by": "Jon",
   "created": "2026-12-07",
@@ -24,6 +24,7 @@
   },
   "decision": "file",
   "rationale": "Jon asked for this in the role-matrix review, relay session 2026-12-07: answers 2-6 and the AskUserQuestion picks (local-first slivers for S/1, S/2, M/1; 'Copy now, file live link'); codex 2h out from 'add a wait time once out... maybe 2 hours'.",
+  "superseded_by": 1505,
   "history": [
     {
       "date": "2026-12-07",
@@ -32,6 +33,11 @@
     {
       "date": "2026-12-07",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-31",
+      "event": "supersede",
+      "note": "by 1505"
     }
   ]
 }
