@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261209-221711-e62858aa, project ork, item S1646:\n\nname only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go\n\nEvidence: the brief maps internal/cli/cli.go to 6 fixtures (help, projects-set-refusals, wait-stop, spec-draft, spec-draft-apply, dashboard-help), but the diff only adds 4 usage lines that show in help"
+      "body": "The UI brief maps each changed `internal/cli` file to every render fixture that lists it in `cliRenderFixtureFiles`. `internal/cli/cli.go` is listed for six fixtures: help, projects-set-refusals, wait-stop, spec-draft, spec-draft-apply and dashboard-help. In S1646 the diff only added four usage lines to `cli.go`, which show in help, yet the brief named all six (tool feedback from the UI pass, run ork-20261209-221711-e62858aa).\n\nThe usage lines live in the `usageTemplate` constant of `cli.go`. `ork help` prints all of it, and a command's own help (the dashboard-help fixture) prints only that command's blocks. When every change to `cli.go` is inside that constant, ork can name just those fixtures adj 1542. The declared table stays as decided in adj 729."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixtures.go`\n- `internal/engine/clifixtures_test.go`\n- `internal/engine/uipass_test.go`\n- `docs/design.md`\n- `landed-changed/S1679.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestUsageChange in `internal/engine/clifixtures_test.go`: a table test of the new `usageChange(src, diff)`. It asserts the returned command words and whether every hunk of the diff lies inside `usageTemplate` adj 1542. The source in the cases has these lines: 1 the package clause, 2 blank, 3 the start of the `usageTemplate` constant, 4 blank, 5 the first line of an `ork auto pass` block, 6 its indented description, 7 the first line of an `ork dashboard` block, 8 its indented description, 9 the closing backtick, 10 blank, 11 a function.\n    - Hunk `@@ -4,0 +5,2 @@` gives true and auto.\n    - Hunk `@@ -7,0 +8 @@` gives true and dashboard.\n    - Hunk `@@ -11 +11 @@` gives false.\n    - Hunks `@@ -5 +5 @@` and `@@ -11 +11 @@` together give false. One hunk outside the constant is enough, and this is the case most likely to be misread.\n    - A pure deletion, hunk `@@ -9 +8,0 @@` with one removed description line, gives true and dashboard.\n    - A deletion of a whole block, hunk `@@ -7,2 +6,0 @@` whose removed lines start with an `ork wait` block line, gives true with auto and wait.\n    - An empty diff gives false.\n    - A source that does not parse, or has no `usageTemplate` constant, gives false.\n- TestUIPassBriefNamesOnlyHelpForUsageText in `internal/engine/uipass_test.go`: it uses `cliDiffHarness`, writes a `cli.go` holding a `usageTemplate` into the worktree and routes its `diff -U0`. It asserts the `cli.go` line of the CLI fixtures section adj 1542.\n    - A hunk inside an `ork auto` block gives a line that ends in `: help`.\n    - A hunk inside an `ork dashboard` block gives a line that ends in `: help,dashboard-help`.\n    - A hunk outside the constant gives the full list: help, projects-set-refusals, wait-stop, spec-draft, spec-draft-apply, dashboard-help.\n    - With `internal/cli/wait.go` also changed, its own line still names wait-block, wait-lines, wait-stop and wait-wake.\n- The existing `TestCLIFixturesSection...` and `TestUIPassBrief...` tests stay unchanged and green. Those that have no worktree `cli.go`, or no readable diff, keep the full list."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the failing tests and watch them fail.\n2. In `internal/engine/clifixtures.go`, add the constant `cliUsagePath` with the value `internal/cli/cli.go`.\n3. In the same file, add `usageChange(src, diff string) (commands []string, ok bool)` adj 1542.\n    - Parse `src` with `go/parser` and find the first and last line of the value of the constant `usageTemplate`.\n    - Read each `@@ -a,b +c,d @@` header of the `-U0` diff; a missing count is 1. With d above 0, every line from c to c+d-1 must lie in that range. With d equal to 0 (a pure deletion), c must be at or after the first line and before the last.\n    - Return false when any hunk fails that test, when there is no hunk, or when the constant cannot be found.\n    - `commands` holds, without duplicates and in order of appearance, the first command word of the usage block of each added line (for a pure deletion, of line c). It also holds the word of each removed line that starts a block with two spaces and `ork`.\n    - Find blocks by the rule of `commandUsage` in `internal/cli/help.go`: a line that starts with two spaces and `ork` opens a block, lines indented 30 columns continue it, and any other line ends it.\n4. Add the fields `cliChange.UsageOnly` and `cliChange.UsageCommands`. In `cliChangeFor`, for `cliUsagePath`, read the worktree file with `clirun.ReadRegularFile` and set both from `usageChange` on the diff it already reads. A file that cannot be read leaves them zero.\n5. In `cliFixturesSection`, when the path is `cliUsagePath` and `UsageOnly` is true, keep from the table's names only `help` and each `WORD-help` whose WORD is in `UsageCommands`, in table order adj 1542. If that leaves no name, keep the full list. Every other path and every other diff stays as it is. Comment the new code as S1679, *proposed*.\n6. In `docs/design.md`, in the paragraph \"CLI render fixtures for the changed output\", rewrap the sentence that says the table lists fixtures per file and add: *Proposed (S1679):* when every changed line of `internal/cli/cli.go` lies in `usageTemplate`, its line names only `help` and the `-help` fixture of each command whose usage block changed (`internal/engine/clifixtures.go`, `usageChange`). Change existing lines; do not insert a bare line.\n7. Changelog: `slicer changelog add S1679 --text 'The UI brief names only the help fixtures for a cli.go diff that changes nothing but usage text.'`\n\nEdited symbols: `cliFixturesSection`, `cliChangeFor`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: for a slice whose cli.go diff changes only usage text, the UI brief's cli.go line names help, plus dashboard-help when the dashboard usage changed; any other cli.go diff names the same fixtures as before.\n\n- `go -C DIR test -run TestUsageChange ./internal/engine`\n- `go -C DIR test -run TestUIPassBriefNamesOnlyHelpForUsageText ./internal/engine`\n- `go -C DIR test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

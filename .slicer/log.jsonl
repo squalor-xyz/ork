@@ -21525,3 +21525,30 @@
 {"when": "2026-12-31T22:36:05Z", "item": "S1657", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-31T23:02:54Z", "item": "S1657", "action": "note", "from": "", "to": "", "note": "Applied both round-2 findings to `internal/daemon/restartsta", "by": "Jon Robbins"}
 {"when": "2026-12-31T23:02:55Z", "item": "S1657", "action": "status", "from": "started", "to": "done", "note": "Applied both round-2 findings to `internal/daemon/restartstandin_test.go`: helper exclusion now requires the enclosing declaration itself to qualify, and the wrapped-restart fixture declares the wrapper first; added a same-method-name-on-another-receiver case. Focused tests pass; the one daemon failure is the pre-existing sandbox `TestClaudeRoundEnvSetsTMPDIR`.", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:46:22Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:46:23Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:46:24Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:46:24Z", "item": "S1676", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:46:25Z", "item": "S1676", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T22:46:26Z", "item": "S1676", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:47:18Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:47:19Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-31T22:47:20Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:47:21Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:47:22Z", "item": "S1679", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:47:23Z", "item": "S1679", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-31T22:47:25Z", "item": "S1679", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:47:32Z", "item": "S2235", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on db5d8ed"}
+{"when": "2026-12-31T22:47:33Z", "item": "S2235", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53049", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:48:44Z", "item": "S1681", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:48:44Z", "item": "S1681", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:48:45Z", "item": "S1681", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-31T22:48:46Z", "item": "S1681", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:50:04Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-31T22:50:05Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-31T22:50:05Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-31T22:50:06Z", "item": "S1695", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-31T22:50:06Z", "item": "S1695", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-31T22:50:07Z", "item": "S1695", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on a9c5e8d"}
+{"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53050", "by": "Jon Robbins"}
