@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2237,
+  "next_id": 2239,
   "preamble": "",
   "passes": [
     {
@@ -103570,6 +103570,92 @@
         "parent": "",
         "cites": [],
         "key": "ci-53050641590",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2237",
+      "title": "CI failed: CI on 8982511",
+      "short_title": "CI failed: CI on 8982511",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "704bdfa5-6f2e-49ae-b9a4-8117f45afee4",
+          "kind": "",
+          "text": "**2026-12-31** — CI run https://github.com/squalor-xyz/ork/actions/runs/53052388507 failed on 8982511635793642a71208719b37992642e72de3.\n\n```\ntest\tRun go test -race -timeout 20m ./...\t﻿2026-12-31T23:01:53.5005887Z ##[group]Run go test -race -timeout 20m ./...\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:01:53.5006454Z ^[[36;1mgo test -race -timeout 20m ./...^[[0m\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:01:53.5049062Z shell: /usr/bin/bash -e {0}\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:01:53.5049359Z ##[endgroup]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:01:56.1929557Z ok  \tgithub.com/squalor-xyz/ork/assets\t1.056s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6720768Z ok  \tgithub.com/squalor-xyz/ork/cmd/ork\t33.550s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6721504Z ok  \tgithub.com/squalor-xyz/ork/internal/adjcli\t2.756s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6722199Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/claude\t7.688s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6722923Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/codex\t2.785s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6723629Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/grok\t1.864s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6724327Z ok  \tgithub.com/squalor-xyz/ork/internal/brand\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:02:56.6724999Z ok  \tgithub.com/squalor-xyz/ork/internal/cache\t3.921s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6249930Z --- FAIL: TestVendorOutUntilSendsTheEndAndListsIt (0.02s)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6260038Z     vendor_test.go:302: out claude --until: exit 0: \"claude is out until 1 Jan 2027 02:04 (since 23:04; marked out by the owner)\\n\"\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6261140Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6261624Z FAIL\tgithub.com/squalor-xyz/ork/internal/cli\t103.315s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6262361Z ok  \tgithub.com/squalor-xyz/ork/internal/clirun\t13.173s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6263023Z ok  \tgithub.com/squalor-xyz/ork/internal/clitest\t4.985s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6263786Z ?   \tgithub.com/squalor-xyz/ork/internal/clitest/fakecli\t[no test files]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:32.6264434Z ok  \tgithub.com/squalor-xyz/ork/internal/codemap\t1.379s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:07:25.6091547Z ok  \tgithub.com/squalor-xyz/ork/internal/daemon\t263.107s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:07:25.6092392Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t7.787s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9442936Z ok  \tgithub.com/squalor-xyz/ork/internal/engine\t606.773s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9443759Z ok  \tgithub.com/squalor-xyz/ork/internal/feedbackinbox\t1.054s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9444477Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.047s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9445186Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.826s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9445851Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.055s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9446561Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9447954Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.277s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9448691Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.148s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9449404Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t7.125s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9450127Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.112s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9450784Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.668s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9453475Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t1.940s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9454144Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t2.704s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9454766Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t1.671s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9455431Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t138.620s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9456123Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:23.9456683Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:13:24.0543804Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-31T23:13:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-53052388507",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2238",
+      "title": "CI failed: CI on ba43623",
+      "short_title": "CI failed: CI on ba43623",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "2b756bb0-2bd2-4287-be8a-895b6f5ffe59",
+          "kind": "",
+          "text": "**2026-12-31** — CI run https://github.com/squalor-xyz/ork/actions/runs/53052595333 failed on ba43623884006fb1e292d12dd0d3a597a91e1fd5.\n\n```\ntest\tRun go test -race -timeout 20m ./...\t﻿2026-12-31T23:03:38.4956817Z ##[group]Run go test -race -timeout 20m ./...\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:03:38.4957179Z ^[[36;1mgo test -race -timeout 20m ./...^[[0m\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:03:38.4995892Z shell: /usr/bin/bash -e {0}\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:03:38.4996148Z ##[endgroup]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:03:40.7083401Z ok  \tgithub.com/squalor-xyz/ork/assets\t1.185s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1585945Z ok  \tgithub.com/squalor-xyz/ork/cmd/ork\t28.803s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1586578Z ok  \tgithub.com/squalor-xyz/ork/internal/adjcli\t3.348s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1587096Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/claude\t7.394s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1587599Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/codex\t2.546s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1588072Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/grok\t1.766s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1588526Z ok  \tgithub.com/squalor-xyz/ork/internal/brand\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:04:31.1588988Z ok  \tgithub.com/squalor-xyz/ork/internal/cache\t3.886s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4000929Z --- FAIL: TestVendorOutUntilSendsTheEndAndListsIt (0.01s)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4006037Z     vendor_test.go:302: out claude --until: exit 0: \"claude is out until 1 Jan 2027 02:06 (since 23:06; marked out by the owner)\\n\"\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4006833Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4007176Z FAIL\tgithub.com/squalor-xyz/ork/internal/cli\t101.465s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4007781Z ok  \tgithub.com/squalor-xyz/ork/internal/clirun\t13.093s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4008291Z ok  \tgithub.com/squalor-xyz/ork/internal/clitest\t4.711s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4008839Z ?   \tgithub.com/squalor-xyz/ork/internal/clitest/fakecli\t[no test files]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:06:04.4009394Z ok  \tgithub.com/squalor-xyz/ork/internal/codemap\t1.322s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:09:24.1767910Z ok  \tgithub.com/squalor-xyz/ork/internal/daemon\t287.657s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:09:24.1768538Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t5.588s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7685403Z ok  \tgithub.com/squalor-xyz/ork/internal/engine\t620.107s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7686077Z ok  \tgithub.com/squalor-xyz/ork/internal/feedbackinbox\t1.039s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7686623Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.032s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7687098Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.785s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7688770Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.038s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7689128Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7689436Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.186s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7690206Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.144s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7690615Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t5.559s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7691043Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.105s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7691675Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.471s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7692201Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t2.212s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7692668Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t2.502s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7698125Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t1.521s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7698715Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t106.105s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7699209Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.7699476Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-31T23:15:09.8775910Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-31T23:15:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-53052595333",
         "pass": "v1.6",
         "group": "",
         "reason": "",

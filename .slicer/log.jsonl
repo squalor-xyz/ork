@@ -21552,3 +21552,7 @@
 {"when": "2026-12-31T22:50:07Z", "item": "S1695", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on a9c5e8d"}
 {"when": "2026-12-31T22:56:17Z", "item": "S2236", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53050", "by": "Jon Robbins"}
+{"when": "2026-12-31T23:13:38Z", "item": "S2237", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 8982511"}
+{"when": "2026-12-31T23:13:38Z", "item": "S2237", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53052", "by": "Jon Robbins"}
+{"when": "2026-12-31T23:15:26Z", "item": "S2238", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on ba43623"}
+{"when": "2026-12-31T23:15:26Z", "item": "S2238", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53052", "by": "Jon Robbins"}
