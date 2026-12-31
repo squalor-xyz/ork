@@ -922,7 +922,10 @@ id, then slice, engine state and wait. The engine detail wraps between cells.
 When the last cell would sit alone, the preceding cell moves down with it if
 the pair fits and leaves the preceding line nonempty. A sliver row also names its parent and,
 in a chain, its position (`parent S1 2 of 4`, *proposed*, S62), in the Overview
-row and in the item cell of the Running row. A committed sliver that is not the
+row and in the item cell of the Running row. A batched mid sliver (*proposed*, S1601) leaves
+the reviewer out of its stage bar, pipeline and queued rows and shows its gate as `in code`; a
+run with a recorded reviewer or UI role, a review-each chain, the last sliver of a chain, and a
+gate that a vendor ran, which reads as a plain `gate`, are drawn as before. A committed sliver that is not the
 last of its chain is not listed under Ready to land: the last sliver lands the
 parent, and its land command names the parent. The run tree nests the sliver's roles under the sliver and the sliver
 under the parent (`chain`, neutral while the chain runs). A sliver node reads

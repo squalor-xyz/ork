@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 386 · done 1260 · retired 588
+2234 items · — 385 · done 1261 · retired 588
 
 ## v1.6
 
@@ -287,7 +287,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 233 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
 | 234 | [S1597](slices/S1597.md) | Make gate-FAIL escalation hold for lineups outside the current matrix |  | 1 |  | discovered from S1530 | — |
 | 235 | [S1600](slices/S1600.md) | an `ork api mutate` that applies one edit, runs one test and always restores the file | S | 1 |  | discovered from S1590 | — |
-| 236 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer | S | 2 |  | discovered from S1590 | — |
+| 236 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer | S | 2 |  | discovered from S1590 | done |
 | 237 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 238 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 239 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |

@@ -1773,6 +1773,44 @@ func TestEngineRunRowCarriesLandFixes(t *testing.T) {
 	}
 }
 
+// The status row carries ReviewEachSliver when the stored sliver record has
+// it, and omits the key when it does not (S1601, *proposed*).
+func TestEngineRunRowCarriesReviewEachSliver(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	for id, each := range map[string]bool{"each": true, "batched": false} {
+		if _, err := store.Create(runrec.Record{ID: id, Item: id, Project: p.Name, State: runrec.StateImplement, Chain: "chain-1", SliverIndex: 2, SliverCount: 3, ReviewEachSliver: each}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := request(t, d, "status", `{"project":"p"}`)
+	var reply struct {
+		Projects []struct {
+			EngineRuns []json.RawMessage `json:"engine_runs"`
+		} `json:"projects"`
+	}
+	if err := json.Unmarshal(b, &reply); err != nil || len(reply.Projects) != 1 {
+		t.Fatalf("status: %s (%v)", b, err)
+	}
+	seen := 0
+	for _, raw := range reply.Projects[0].EngineRuns {
+		var row source.EngineRun
+		if err := json.Unmarshal(raw, &row); err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]bool{"each": true, "batched": false}[row.ID]
+		if row.ReviewEachSliver != want {
+			t.Errorf("%s: ReviewEachSliver %t, want %t", row.ID, row.ReviewEachSliver, want)
+		}
+		if has := strings.Contains(string(raw), "review_each_sliver"); has != want {
+			t.Errorf("%s: review_each_sliver in the JSON = %v: %s", row.ID, has, raw)
+		}
+		seen++
+	}
+	if seen != 2 {
+		t.Fatalf("%d rows, want 2: %s", seen, b)
+	}
+}
+
 // The row names the command of the newest check row, so a status says whether
 // the round command or the full command ran last (S285, *proposed*).
 func TestEngineRunRowCarriesTheNewestCheck(t *testing.T) {

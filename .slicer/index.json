@@ -78158,7 +78158,7 @@
       "id": "S1601",
       "title": "TUI: show that a batched mid sliver runs no reviewer",
       "short_title": "TUI: show that a batched mid sliver runs no reviewer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -78168,6 +78168,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T17:57:43Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34d53023-43af-41b2-b8ce-a91e259e4582",
+          "kind": "",
+          "text": "**2026-12-31** — Fix round verified — gate in code kept while running/waiting, running-cell assertion restored, vendor-gate exception documented.",
+          "created_at": "2026-12-31T21:20:36Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -78194,7 +78208,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

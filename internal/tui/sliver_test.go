@@ -4,11 +4,13 @@ package tui
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -123,12 +125,132 @@ func TestQueuedSliverPaneReadsQueued(t *testing.T) {
 	}
 }
 
+// A batched mid sliver runs implement and the code checks only: its pane has a
+// two-cell bar, a pipeline of implementer then gate in code, and no queued
+// reviewer row (S1601).
+func TestBatchedMidSliverPaneShowsNoReviewer(t *testing.T) {
+	h := sliverHarness(t, "run-b", batchedSliverB)
+	view := treePaneView(h.m, 100, 40)
+	if !hasBarCells(view, 2) || !strings.Contains(view, "[implementer] > gate in code") {
+		t.Fatalf("the pane shows no two-cell bar with gate in code:\n%s", view)
+	}
+	for _, line := range strings.Split(view, "\n") {
+		if strings.Contains(line, ". reviewer") {
+			t.Fatalf("the pane has a queued reviewer row: %q\n%s", line, view)
+		}
+	}
+	gate := sliverLine(view, ". gate")
+	if gate == "" || !strings.HasSuffix(strings.TrimSpace(gate), "in code") || strings.Contains(gate, "codex sol") {
+		t.Fatalf("the queued gate row does not end with in code without the reviewer's model: %q\n%s", gate, view)
+	}
+}
+
+// A batched mid sliver's gate keeps the "in code" name while running or
+// waiting, not only when done or failed (S1601).
+func TestBatchedMidSliverGateInCodeWhileRunningOrWaiting(t *testing.T) {
+	h := sliverHarness(t, "", batchedSliverB)
+	for _, tc := range []struct{ phase, want string }{
+		{"start", "[gate in code]"},
+		{"wait", "gate in code waiting"},
+	} {
+		steps := []runTreeStep{
+			{Step: slicercli.Step{Role: "implementer", Phase: "done"}},
+			{Step: slicercli.Step{Role: "gate", Phase: tc.phase}},
+		}
+		if got := h.m.pipeline(steps, false, true, sliverShape{noReviewer: true, gateInCode: true}); !strings.Contains(got, tc.want) {
+			t.Fatalf("phase %s: pipeline %q, want %q", tc.phase, got, tc.want)
+		}
+	}
+}
+
+// The Running row of a batched mid sliver has a two-cell bar and gate in code,
+// with no reviewer (S1601).
+func TestBatchedMidSliverRowShowsNoReviewer(t *testing.T) {
+	h := sliverHarness(t, "", batchedSliverB)
+	h.m.active = runningEntry
+	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+	row := sliverLine(plainView(h.m), "S1b")
+	if !hasBarCells(row, 2) || !strings.Contains(row, "gate in code") || strings.Contains(row, "reviewer") {
+		t.Fatalf("the Running row keeps the reviewer or a plain gate: %q", row)
+	}
+}
+
+// runShape keeps the reviewer and a plain gate for a review-each chain, the
+// last sliver, a recorded reviewer role, and a gate run by another vendor
+// (S1601).
+func TestSliverShapeKeepsRecordedRoles(t *testing.T) {
+	mid := source.EngineRun{Chain: "chain-1", SliverIndex: 2, SliverCount: 3, Roles: []source.EngineRole{{Role: "implementer", Vendor: "claude"}}}
+	cases := []struct {
+		name     string
+		run      source.EngineRun
+		noReview bool
+		gateCode bool
+		cells    int
+	}{
+		{"batched mid", mid, true, true, 2},
+		{"review-each mid", func() source.EngineRun { r := mid; r.ReviewEachSliver = true; return r }(), false, false, 3},
+		{"last sliver", func() source.EngineRun { r := mid; r.SliverIndex = 3; return r }(), false, false, 3},
+		{"recorded reviewer", func() source.EngineRun {
+			r := mid
+			r.Roles = append(r.Roles, source.EngineRole{Role: "reviewer", Vendor: "codex"})
+			return r
+		}(), false, false, 3},
+		{"recorded ui", func() source.EngineRun {
+			r := mid
+			r.Roles = append(r.Roles, source.EngineRole{Role: "ui", Vendor: "claude"})
+			return r
+		}(), false, false, 3},
+		{"gate by another vendor", func() source.EngineRun {
+			r := mid
+			r.Roles = append(r.Roles, source.EngineRole{Role: "gate", Vendor: "codex"})
+			return r
+		}(), true, false, 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			shape := runShape(tc.run)
+			if shape.noReviewer != tc.noReview || shape.gateInCode != tc.gateCode {
+				t.Fatalf("runShape = %+v, want noReviewer %t gateInCode %t", shape, tc.noReview, tc.gateCode)
+			}
+			roles := pipelineRoles(nil, shape)
+			if len(roles) != tc.cells {
+				t.Fatalf("pipelineRoles = %v, want %d roles", roles, tc.cells)
+			}
+			if tc.noReview && slices.Contains(roles, "reviewer") {
+				t.Fatalf("pipelineRoles keeps the reviewer: %v", roles)
+			}
+		})
+	}
+}
+
 // The pane's stage bar is the run's own, as its row reads, not one made from
-// the parent and sliver nodes.
+// the parent and sliver nodes. A batched mid sliver has two cells (S1601).
 func TestSliverPaneStageBarMatchesTheRow(t *testing.T) {
 	h := sliverHarness(t, "run-b", sliverA, sliverB, sliverC)
 	view := treePaneView(h.m, 100, 40)
-	if !strings.Contains(view, "[~~....]") && !strings.Contains(view, "[~=....]") && !strings.Contains(view, "[==....]") && !strings.Contains(view, "[=~....]") {
-		t.Fatalf("the pane's stage bar shows no implementer stage running:\n%s", view)
+	if !hasBarCells(view, 2) {
+		t.Fatalf("the pane's stage bar is not a two-cell bar with the implementer running:\n%s", view)
 	}
+	for _, want := range []string{"[~~..]", "[~=..]", "[==..]", "[=~..]"} {
+		if strings.Contains(view, want) {
+			return
+		}
+	}
+	t.Fatalf("the pane's stage bar has no running implementer cell:\n%s", view)
+}
+
+// batchedSliverB is sliver B with a reviewer and an implementer in its lineup
+// and only an implementer role recorded.
+const batchedSliverB = `{"id":"run-b","item":"S1b","state":"implement","branch":"S1","parent":"S1","chain":"chain-1","sliver_index":2,"sliver_count":3,"created_at":"2026-10-19T16:40:00Z","lineup":{"implementer":[{"vendor":"claude","model":"haiku","effort":"high"}],"reviewer":[{"vendor":"codex","model":"sol","effort":"medium"}]},"roles":[{"role":"implementer","round":1,"vendor":"claude","model":"haiku","started_at":"2026-10-19T16:40:00Z"}]}`
+
+// hasBarCells reports whether text holds a stage bar of exactly n cells.
+func hasBarCells(text string, n int) bool {
+	for _, line := range strings.Split(text, "\n") {
+		if i := strings.Index(line, "["); i >= 0 && strings.HasPrefix(line[i:], "[") {
+			if j := strings.Index(line[i:], "]"); j == n*2+1 {
+				return true
+			}
+		}
+	}
+	return false
 }
