@@ -123,6 +123,78 @@ func removalCommand(words []shellWord) bool {
 	return git && mv
 }
 
+// noIndexDiffOperands reports a single `git diff --no-index` command (adj 1494),
+// optionally with `-C DIR`, with no shell operators, comment or expansion,
+// with `--no-index` before any `--`. Only such a command may name /dev/null,
+// and only as a diff input operand (not as an option value such as the
+// `--output` destination); it returns the operand word indices, or nil.
+func noIndexDiffOperands(command string) map[int]bool {
+	stages, ops, valid, comment := scanShellStages(command)
+	if !valid || ops != "" || comment || len(stages) != 1 {
+		return nil
+	}
+	words := stages[0]
+	for _, w := range words {
+		if w.expansion {
+			return nil
+		}
+	}
+	i := 0
+	if len(words) == 0 || words[0].text != "git" {
+		return nil
+	}
+	i++
+	if i+1 < len(words) && words[i].text == "-C" {
+		i += 2
+	}
+	if i >= len(words) || words[i].text != "diff" {
+		return nil
+	}
+	operands := make(map[int]bool)
+	found := false
+	afterDashDash := false
+	for j := i + 1; j < len(words); j++ {
+		text := words[j].text
+		if afterDashDash {
+			operands[j] = true
+			continue
+		}
+		if text == "--" {
+			if !found {
+				return nil
+			}
+			afterDashDash = true
+			continue
+		}
+		if text == "--no-index" {
+			found = true
+			continue
+		}
+		if strings.HasPrefix(text, "--") {
+			if _, _, ok := strings.Cut(text, "="); ok {
+				continue
+			}
+			// Options taking a separate value; the value is not an operand.
+			switch text {
+			case "--output", "--src-prefix", "--dst-prefix", "--diff-algorithm", "--ignore-matching-lines":
+				j++
+			}
+			continue
+		}
+		if strings.HasPrefix(text, "-") && len(text) > 1 {
+			if text == "-o" || text == "-S" || text == "-G" {
+				j++
+			}
+			continue
+		}
+		operands[j] = true
+	}
+	if !found {
+		return nil
+	}
+	return operands
+}
+
 func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	var in struct {
 		FilePath string `json:"file_path"`
@@ -197,13 +269,17 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		lsRefs := exact && len(tokens) > 0 && tokens[0].text == "ls"
 		// adj 1268, S1130: the reviewer's own script may name a refs or cited path.
 		tempPy := p.tempPythonRun(tokens, operators)
+		// adj 1494: a single git diff --no-index may name /dev/null, only
+		// as a diff input operand, so the -C directory and option values
+		// such as --output are still path-checked.
+		devNullOperands := noIndexDiffOperands(in.Command)
 		// The grant's command may hold no `..` (adj 1268). The cloud deny rule
 		// refuses one anywhere in the command; the hook refuses one in the script
 		// path, even with no refs or cited argument.
 		if len(tokens) >= 3 && tokens[0].text == "python3" && tokens[1].text == "-I" && strings.Contains(tokens[2].text, "..") && p.hasTempPythonGrant() {
 			return deny("the script path of python3 -I in the temp dir may hold no ..")
 		}
-		for _, word := range tokens {
+		for idx, word := range tokens {
 			expansion = expansion || word.expansion
 			token := word.text
 			// Flags such as --root=/path also name a path. ./... is a Go package
@@ -213,7 +289,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(lsRefs && p.inRefs(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
+				if !(devNullOperands[idx] && token == "/dev/null") && !p.contains(path) && !(apiRead && (p.inRefs(path) || p.inCited(path))) && !(exact && p.inCited(path)) && !(lsRefs && p.inRefs(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
 					reason := fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree)
 					// S1329, adj 1358: a cited path in a command that is not an
 					// exact allowlist entry is told the way through: the Check line.

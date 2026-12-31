@@ -5384,7 +5384,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `mv`) whose paths it cannot check, such as one with a variable, a
   substitution, a tilde or brace form, bad quoting or a second command. The hook, for `claude-local` roles and cloud `claude` write roles, also denies a Grep with no path or with the worktree root as its path, unless its glob is `!**/{.slicer,decisions}/**` (adj 1470, which narrows adj 497) (`internal/agent/claude/pretool.go`, `evaluate`). It
   has no Read cap and no read-only grant for own files and never asks the
-  owner. Every other call is deferred: the hook prints no permission
+  owner. A single `git diff --no-index` command (also with `-C DIR`), with no shell operators, may name `/dev/null`, for `claude-local` and cloud `claude` hooks (`launch.dev-null-argument`, adj 1494) (`internal/agent/claude/pretool.go`, `evaluate`). Every other call is deferred: the hook prints no permission
   decision, ork counts no denial, and the CLI's own allowlist and deny rules
   decide it as they did before the hook. A cloud read-only role runs no hook. A
   failed hook setup stops the role before it launches. When the allowlist includes

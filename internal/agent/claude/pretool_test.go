@@ -1744,3 +1744,71 @@ func TestApprovalDeniesUnscopedGrep(t *testing.T) {
 		}
 	}
 }
+
+func TestEvaluateNoIndexDiffMayNameDevNull(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte("package x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	allowlist := []string{"Bash(git diff*)", "Bash(git -C " + root + " diff*)"}
+	for _, command := range []string{
+		"git diff --no-index /dev/null a.go",
+		"git -C " + root + " diff --no-index /dev/null a.go",
+		"git diff --stat --no-index /dev/null a.go",
+		"git diff --no-index --textconv /dev/null a.go",
+	} {
+		p := ApprovalPolicy{Worktree: root, Allowlist: allowlist}
+		call := ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)}
+		if got := p.Evaluate(call); got.Decision != "allow" || got.Reason != "role allowlist" {
+			t.Fatalf("%s local: %+v, want allow role allowlist", command, got)
+		}
+		p.PathsOnly = true
+		if got := p.Evaluate(call); got.Decision != DecisionDefer {
+			t.Fatalf("%s paths-only: %+v, want %s", command, got, DecisionDefer)
+		}
+	}
+	// The /dev/null exemption does not cover a second operand outside the
+	// worktree: the deny must name /etc/passwd, not the first operand.
+	command := "git diff --no-index /dev/null /etc/passwd"
+	call := ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)}
+	for _, pathsOnly := range []bool{false, true} {
+		p := ApprovalPolicy{Worktree: root, Allowlist: allowlist, PathsOnly: pathsOnly}
+		if got := p.Evaluate(call); got.Decision != "deny" || !strings.Contains(got.Reason, "/etc/passwd") {
+			t.Fatalf("%s pathsOnly=%v: %+v, want deny naming %q", command, pathsOnly, got, "/etc/passwd")
+		}
+	}
+}
+
+// ork:passes-on-base
+func TestEvaluateDevNullStaysDeniedOutsideNoIndexDiff(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte("package x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	allowlist := []string{"Bash(git diff*)", "Bash(git -C " + root + " diff*)", "Bash(cat *)", "Bash(git log*)"}
+	cases := []struct{ command, token string }{
+		{"cat /dev/null", "/dev/null"},
+		{"git diff /dev/null a.go", "/dev/null"},
+		{"git log --no-index /dev/null a.go", "/dev/null"},
+		{"git diff -- --no-index /dev/null a.go", "/dev/null"},
+		{"git diff --no-index /dev/null a.go | head -n 5", "/dev/null"},
+		{"git diff --no-index /dev/null a.go 2>&1", "/dev/null"},
+		{"git diff --no-index /dev/null a.go && echo x", "/dev/null"},
+		{"git diff --no-index a.go b.go > /dev/null", "/dev/null"},
+		{"git diff --no-index /dev/null a.go # note", "/dev/null"},
+		{"git diff --no-index --output=/dev/null a.go b.go", "--output=/dev/null"},
+		{"git diff --no-index --output /dev/null a.go b.go", "/dev/null"},
+		{"git -C /dev/null diff --no-index a.go b.go", "/dev/null"},
+		{"git diff --no-index --ignore-matching-lines /dev/null -- a.go b.go", "/dev/null"},
+	}
+	for _, tc := range cases {
+		for _, pathsOnly := range []bool{false, true} {
+			p := ApprovalPolicy{Worktree: root, Allowlist: allowlist, PathsOnly: pathsOnly}
+			call := ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)}
+			got := p.Evaluate(call)
+			if got.Decision != "deny" || !strings.Contains(got.Reason, tc.token) {
+				t.Fatalf("%s pathsOnly=%v: %+v, want deny naming %q", tc.command, pathsOnly, got, tc.token)
+			}
+		}
+	}
+}
