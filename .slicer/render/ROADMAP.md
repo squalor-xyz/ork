@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2234 items · — 380 · done 1266 · retired 588
+2234 items · — 379 · done 1267 · retired 588
 
 ## v1.6
 
@@ -308,7 +308,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 254 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card | S | 2 |  | discovered from S1617 | — |
 | 255 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
 | 256 | [S1656](slices/S1656.md) | allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project |  | - |  |  | — |
-| 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns | S | 2 |  | discovered from S1618 | — |
+| 257 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns | S | 2 |  | discovered from S1618 | done |
 | 258 | [S1658](slices/S1658.md) | flag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted | S | 2 |  |  | — |
 | 259 | [S1659](slices/S1659.md) | flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label | S | 2 |  | discovered from S1619 | — |
 | 260 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state | S | 1 |  | discovered from S1619 | — |

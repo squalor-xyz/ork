@@ -80714,7 +80714,7 @@
       "id": "S1657",
       "title": "flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns",
       "short_title": "flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -80724,6 +80724,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T20:40:50Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "52f51238-ad53-43a4-b530-1fdf1b74f334",
+          "kind": "",
+          "text": "**2026-12-31** — Applied both round-2 findings to `internal/daemon/restartstandin_test.go`: helper exclusion now requires the enclosing declaration itself to qualify, and the wrapped-restart fixture declares the wrapper first; added a same-method-name-on-another-receiver case. Focused tests pass; the one daemon failure is the pre-existing sandbox `TestClaudeRoundEnvSetsTMPDIR`.",
+          "created_at": "2026-12-31T23:02:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -80750,7 +80764,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
