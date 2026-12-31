@@ -500,9 +500,9 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 	if err != nil {
 		return o.failErr(err)
 	}
-	check := engine.SkipCodeNames(root, func(key string) (string, *adjcli.Record, error) {
+	check := engine.SkipConfigKeys(ctx, slicercli.Client{Bin: a.Tools.Slicer}, root, engine.SkipCodeNames(root, func(key string) (string, *adjcli.Record, error) {
 		return (adjcli.Client{Bin: a.Tools.Adj}).CheckRecord(ctx, runrec.Writer{}, root, key)
-	})
+	}))
 	show := func(n int) (*adjcli.Record, error) {
 		return (adjcli.Client{Bin: a.Tools.Adj}).Show(ctx, root, n)
 	}

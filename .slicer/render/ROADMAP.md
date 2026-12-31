@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2232 items · — 402 · done 1247 · retired 583
+2232 items · — 401 · done 1248 · retired 583
 
 ## v1.6
 
@@ -252,7 +252,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 198 | [S1515](slices/S1515.md) | let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt | S | 1 |  | discovered from S1497 | done |
 | 199 | [S1516](slices/S1516.md) | in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings | S | 2 |  | discovered from S1498 | — |
 | 200 | [S1517](slices/S1517.md) | ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index` | S | 2 |  | discovered from S1497 | — |
-| 201 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log | S | 2 |  |  | — |
+| 201 | [S1518](slices/S1518.md) | do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log | S | 2 |  |  | done |
 | 202 | [S1519](slices/S1519.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 203 | [S1520](slices/S1520.md) | Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines | S | 1 |  |  | done |
 | 204 | [S1521](slices/S1521.md) | add a mutation helper that applies one replacement, runs one test and restores the file byte for byte | S | 1 |  |  | — |

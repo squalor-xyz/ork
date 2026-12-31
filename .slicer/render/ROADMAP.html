@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2232 items · — 402 · done 1247 · retired 583</p>
+<p class="summary">2232 items · — 401 · done 1248 · retired 583</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -252,7 +252,7 @@
 <tr class="done"><td>198</td><td>S1515</td><td>let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt</td><td>S</td><td>1</td><td></td><td>discovered from S1497</td><td class="status">done</td></tr>
 <tr class="open"><td>199</td><td>S1516</td><td>in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings</td><td>S</td><td>2</td><td></td><td>discovered from S1498</td><td class="status">—</td></tr>
 <tr class="open"><td>200</td><td>S1517</td><td>ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`</td><td>S</td><td>2</td><td></td><td>discovered from S1497</td><td class="status">—</td></tr>
-<tr class="open"><td>201</td><td>S1518</td><td>do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>201</td><td>S1518</td><td>do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="retired"><td>202</td><td>S1519</td><td>name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified</td><td></td><td>-</td><td></td><td>Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice.</td><td class="status">retired</td></tr>
 <tr class="done"><td>203</td><td>S1520</td><td>Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>204</td><td>S1521</td><td>add a mutation helper that applies one replacement, runs one test and restores the file byte for byte</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
