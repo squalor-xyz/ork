@@ -313,7 +313,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 259 | [S1659](slices/S1659.md) | flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label | S | 2 |  | discovered from S1619 | — |
 | 260 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state | S | 1 |  | discovered from S1619 | — |
 | 261 | [S1662](slices/S1662.md) | let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it |  | - |  | discovered from S1620 | — |
-| 262 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones |  | - |  | discovered from S1620 | — |
+| 262 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones | S | 1 |  | discovered from S1620 | — |
 | 263 | [S1665](slices/S1665.md) | Close S1606 as covered once S1620 lands |  | 1 |  | discovered from S1620 | — |
 | 264 | [S1669](slices/S1669.md) | Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory |  | - |  |  | — |
 | 265 | [S1670](slices/S1670.md) | Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing |  | 1 |  | discovered from S1649 | — |
