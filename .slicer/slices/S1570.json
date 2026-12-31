@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1552, project ork, item S1552:\n\nskip a `Type.name` span in the struct field check when the slice's Implement declares it as a method\n\nEvidence: the brief flagged Engine.cleanFirstRound and Engine.passGateInCode, which Implement step 3 declares as `func (e *Engine)` methods"
+      "body": "The spec check of S1552 reported this as friction tool feedback. Its brief flagged `Engine.cleanFirstRound` and `Engine.passGateInCode` under Struct field names, although Implement step 3 of that slice declared both as `func (e *Engine)` methods.\n\n`structFieldFindings` (`internal/engine/structfields.go`) counts a name as part of a struct only when it is a Go field, a json tag name, or a method already in the source of a Files directory. A method the slice is about to add is in none of these, so each mention of it costs the spec check a line to read and dismiss. When the slice's Implement section writes the method's Go declaration, the span is not a mistake and should be skipped."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "In `internal/engine/structfields_test.go`:\n\n- TestStructFieldFindingsImplementDeclaresMethod: table driven over `structFieldFindings` with the fixture of `writeStructFieldFixture`, Files listing `internal/source/source.go`, and each case's sections naming `VendorOut.Owner`.\n  - No finding when Implement holds the backticked declaration `func (v *VendorOut) Owner() string`.\n  - No finding for the value receiver form `func (v VendorOut) Owner()`.\n  - No finding for the unnamed receiver form `func (*VendorOut) Owner()`.\n  - No finding for a generic receiver form `func (v *VendorOut[T]) Owner()`.\n  - No finding when the declaration is a line of a fenced code block in Implement.\n  - No finding when the span is in Why and the declaration is in Implement.\n  - The `VendorOut.Owner` finding stays when the declaration is only in Why.\n  - The finding stays when Implement declares `Owner` on another type, `func (w *Wrap) Owner()`.\n  - The finding stays when Implement declares another method, `func (v VendorOut) Owners()`.\n  - The finding stays when Implement declares a plain function, `func Owner()`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the failing test and watch its no-finding cases fail.\n2. In `internal/engine/structfields.go`, add a package regexp `methodDecl` next to `structFieldSpan`. It matches a Go method declaration and captures the receiver type name and the method name. It accepts a named or unnamed receiver, with or without `*`, with or without type parameters.\n3. In `structFieldFindings`, after the `recordMethods` loop, add every `methodDecl` match of `sections[\"Implement\"]` to the `methods` map under its receiver type. Match the whole section text, so both backticked spans and fenced code count. Read no other section for declarations. Update the function's doc comment to say that a method declared in Implement counts (S1570).\n4. In `docs/design.md`, in the paragraph that starts \"(S1029, adj 986\", change the existing lines to say that a method the slice's Implement declares as `func (r Type) name` also counts as a method of Type (*proposed*, S1570). Cite it as (`internal/engine/structfields.go`, `methodDecl`). Change and rewrap existing lines only; insert no bare line into the paragraph.\n5. Add the changelog entry: `slicer changelog add S1570 --text 'The spec check no longer lists a Type.name span as an unknown struct field when the slice declares it as a method in Implement (S1570).'`\n\nEdited symbols: `structFieldFindings`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check of a slice whose Implement section declares a new method on a struct no longer lists that method under Struct field names, while unknown names that Implement does not declare as methods of that type are still listed.\n\n- `go -C DIR test -run TestStructFieldFindingsImplementDeclaresMethod ./internal/engine` exits 0.\n- `go -C DIR test -run TestStructFieldFindings ./internal/engine` exits 0.\n- `go -C DIR test -run TestSpecCheckBriefListsStructFieldNames ./internal/engine` exits 0.\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./internal/docscheck` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
