@@ -3456,8 +3456,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
-    of Files that holds a 64-character hex string literal and calls a function
-    or method that file declares, when the slice text does not name the test
+    of Files that holds a 64-character hex string literal and has a call that
+    resolves, by receiver type and package, to a function or method that file
+    declares, when the slice text does not name the test; a call that does not
+    resolve is not counted (S1569, adj 1516)
     (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
     bullet marked read only or reuse is skipped. The list is advisory.
 
