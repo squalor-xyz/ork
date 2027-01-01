@@ -89847,7 +89847,7 @@
       "id": "S1838",
       "title": "In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block",
       "short_title": "In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -89857,6 +89857,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T09:14:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d8fc01d5-e95c-46b5-aad0-22f528834784",
+          "kind": "",
+          "text": "**2027-01-01** — worktreeLine takes a rune limit; changedNote quotes the one changed line to 200 runes, first-line quote stays at 80; two new TestChangedNote rows pass.",
+          "created_at": "2027-01-01T11:24:29Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -89883,7 +89897,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

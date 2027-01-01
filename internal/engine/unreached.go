@@ -469,7 +469,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 			label += fmt.Sprintf("-%d", en.r.to)
 		}
 		var parts []string
-		if text := worktreeLine(rec.Worktree, en.file, en.r.from); text != "" {
+		if text := worktreeLine(rec.Worktree, en.file, en.r.from, 80); text != "" {
 			parts = append(parts, "first line `"+text+"`")
 		}
 		if en.reindented {
@@ -675,9 +675,9 @@ func goModulePath(worktree string) string {
 	return ""
 }
 
-// worktreeLine returns line n of the worktree file, trimmed, cut to 80 runes,
-// with backticks replaced by ', or "" when it cannot be read (S965).
-func worktreeLine(worktree, file string, n int) string {
+// worktreeLine returns line n of the worktree file, trimmed, cut to limit
+// runes, with backticks replaced by ', or "" when it cannot be read (S965).
+func worktreeLine(worktree, file string, n, limit int) string {
 	data, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
 	if err != nil {
 		return ""
@@ -687,23 +687,24 @@ func worktreeLine(worktree, file string, n int) string {
 		return ""
 	}
 	text := strings.TrimSpace(lines[n-1])
-	if runes := []rune(text); len(runes) > 80 {
-		text = string(runes[:80])
+	if runes := []rune(text); len(runes) > limit {
+		text = string(runes[:limit])
 	}
 	return strings.ReplaceAll(text, "`", "'")
 }
 
 // changedNote names the changed lines inside a range wider than them (S1828).
 // It returns "" when every line of the range changed. One changed line is named
-// with its text when the worktree file has it; more are listed, five at most,
-// then a count of the rest.
+// with its text when the worktree file has it; the quote is cut to 200 runes,
+// longer than the first line's 80, so a late call argument shows (S1838). More
+// are listed, five at most, then a count of the rest.
 func changedNote(worktree, file string, r lineRange, changed []int) string {
 	if len(changed) == r.to-r.from+1 {
 		return ""
 	}
 	if len(changed) == 1 {
 		note := fmt.Sprintf("changed line %d", changed[0])
-		if text := worktreeLine(worktree, file, changed[0]); text != "" {
+		if text := worktreeLine(worktree, file, changed[0], 200); text != "" {
 			note += " `" + text + "`"
 		}
 		return note

@@ -471,6 +471,12 @@ func TestChangedNote(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "x.go"), []byte(product.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	longLine1 := `var s = append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered, r, entry.Vendor)...), sections...)`
+	longLine2 := `var w = "` + strings.Repeat("a", 300) + `"`
+	long := longLine1 + "\n" + longLine2 + "\nvar z = 1\n"
+	if err := os.WriteFile(filepath.Join(dir, "long.go"), []byte(long), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
 		name    string
 		file    string
@@ -484,6 +490,8 @@ func TestChangedNote(t *testing.T) {
 		{"two lines", "x.go", lineRange{1, 12}, []int{2, 3}, "changed lines 2, 3"},
 		{"five lines listed whole", "x.go", lineRange{1, 12}, []int{1, 2, 3, 4, 5}, "changed lines 1, 2, 3, 4, 5"},
 		{"more than five cut", "x.go", lineRange{1, 12}, []int{1, 2, 3, 4, 5, 6, 7}, "changed lines 1, 2, 3, 4, 5 and 2 more"},
+		{"argument past 80 runes is quoted", "long.go", lineRange{1, 3}, []int{1}, "changed line 1 `" + longLine1 + "`"},
+		{"quote cut at 200 runes", "long.go", lineRange{1, 3}, []int{2}, "changed line 2 `var w = \"" + strings.Repeat("a", 191) + "`"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := changedNote(dir, tc.file, tc.r, tc.changed); got != tc.want {

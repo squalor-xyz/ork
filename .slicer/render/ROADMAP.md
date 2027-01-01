@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 369 · done 1287 · retired 588
+2244 items · — 368 · done 1288 · retired 588
 
 ## v1.6
 
@@ -368,7 +368,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 314 | [S1834](slices/S1834.md) | list whether each queued run holds a cap slot in ork api sym output for frontierSlotsLocked callers, or add an ork api refs mode that shows the guards around a call | S | 1 |  | discovered from S1617 | — |
 | 315 | [S1835](slices/S1835.md) | the CLI render fixture list should get a fixture for each new output state a slice adds (here the api spec no-decision-log state), so the UI pass can render it without changing the tree | S | 1 |  | discovered from S1629 | — |
 | 316 | [S1837](slices/S1837.md) | when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover | S | 1 |  | discovered from S1666 | — |
-| 317 | [S1838](slices/S1838.md) | In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block | S | 1 |  | discovered from S1733 | — |
+| 317 | [S1838](slices/S1838.md) | In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block | S | 1 |  | discovered from S1733 | done |
 | 318 | [S1839](slices/S1839.md) | say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified | S | 2 |  | discovered from S1203 | — |
 | 319 | [S1840](slices/S1840.md) | when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped | S | 1 |  | discovered from S1203 | — |
 | 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | — |
