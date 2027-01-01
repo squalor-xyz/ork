@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-192413-8b6ada5c, project ork, item S1187:\n\nwhen a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates\n\nEvidence: pyinspect venv.__main__ created a directory in the working dir in my probe"
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-192413-8b6ada5c, project ork, item S1187:\n\n> when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates\n\nEvidence: pyinspect venv.__main__ created a directory in the working dir in my probe.\n\nThe modules in that case are now refused by `ork api pyinspect` (the program in `internal/cli/apipy.go` names `__main__` parts, `antigravity` and `idlelib.idle`). A later slice that runs its own fixed program under `python3 -I` can have the same gap. Nothing in the brief tells the role that probes it to try such a name. The brief should list these names as probe candidates, and say how to probe them without writing into the worktree."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestBriefSideEffectProbeCandidates (`internal/engine/brief_test.go`): a table over vendor, role, process temp dir and slice JSON. It asserts whether the brief holds the text \"Modules whose import runs a program are probe candidates\". In the present rows it also asserts that the brief names `venv.__main__`, `antigravity`, `idlelib.idle` and `cwd=`. adj 1557\n  - claude reviewer, temp dir set, slice text holds python3 -I: present\n  - claude-local gate, temp dir set, slice text holds python3 -I: present\n  - claude reviewer, temp dir set, slice text holds only python3 -m unittest: absent\n  - claude spec check, temp dir set, slice text holds python3 -I: absent adj 1557\n  - claude architect, temp dir set, slice text holds python3 -I: absent\n  - claude reviewer, no process temp dir, slice text holds python3 -I: absent\n  - codex reviewer, temp dir set, slice text holds python3 -I: absent"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `BuildBrief` in `internal/engine/brief.go`, inside the `writesTMP` block and after the sentence about running your own Python script, add one more condition. The role is `RoleReviewer` or `RoleGate`, and `in.SliceJSON` contains the text `python3 -I`. adj 1557 Being inside that block means only a claude or claude-local role with a process temp dir gets the text, which is the same set that may run the script.\n2. When the condition holds, write this text, with a leading space, as part of the same paragraph: \"This slice names `python3 -I`. Modules whose import runs a program are probe candidates for a program that imports a name it is given: a `__main__` submodule (for example `venv.__main__`), `antigravity` and `idlelib.idle`. Importing one can write to the working directory or open a window, so probe it from your own script and set the child process's working directory to your temp directory (`cwd=`).\" The text must not hold two dots in a row, because the sentence before it says the command may hold none.\n3. Keep the list as fixed text in the brief. Do not change the program or the refusals in `internal/cli/apipy.go`.\n4. In `docs/design.md`, extend the paragraph that begins \"A claude or claude-local reviewer, gate, spec check or spec draft may also run its own Python script\". Change one of its existing lines or rewrap the paragraph, and do not insert a bare line. Say that when the slice text names `python3 -I`, the reviewer and gate briefs also list the modules whose import runs a program as probe candidates (*proposed*, S1770). adj 1557\n5. Run `slicer changelog add S1770 --text 'A claude or claude-local reviewer and gate brief lists Python modules whose import runs a program as probe candidates when the slice names python3 -I.'` adj 1557\n\nEdited symbols: `BuildBrief`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: for a slice whose text names isolated Python, a Claude reviewer or gate brief lists the modules whose import runs a program as probe candidates and says to probe them with the temp directory as the working directory; other briefs are unchanged.\n\n- `go -C DIR test -run TestBriefSideEffectProbeCandidates ./internal/engine`\n- `go -C DIR test -run TestBriefTempPythonSentence ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
