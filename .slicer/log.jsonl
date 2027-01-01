@@ -21954,3 +21954,15 @@
 {"when": "2027-01-01T10:58:35Z", "item": "S1847", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-01T10:58:36Z", "item": "S1847", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2027-01-01T10:58:37Z", "item": "S1847", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T11:22:24Z", "item": "S1846", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T11:22:25Z", "item": "S1846", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T11:22:25Z", "item": "S1846", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T11:22:26Z", "item": "S1846", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T11:22:27Z", "item": "S1846", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2027-01-01T11:22:28Z", "item": "S1846", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T11:23:01Z", "item": "S1848", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T11:23:01Z", "item": "S1848", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T11:23:02Z", "item": "S1848", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T11:23:02Z", "item": "S1848", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T11:23:03Z", "item": "S1848", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2027-01-01T11:23:05Z", "item": "S1848", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
