@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1859, project ork, item S1859:\n\nwhen a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table\n\nEvidence: `internal/engine/brief_test.go` lines 2364 and 2441 pin the built-in fixture list, and S1859 Files omits that file"
+      "body": "The slice's premise no longer holds, so there is nothing to report in code adj 1640. It came from the spec check of S1859, when `internal/engine/brief_test.go` spelled out every built-in CLI render fixture name, and S1859 had to edit that file although its Files left it out (commit 34b4881f2).\n\nS1886 (commit debd5c7c7, later the same day, 2026-12-14) removed both literal lists. `TestUIPassBriefNamesRenderFixtures` no longer lists fixture names, and `TestUIPassBriefFallsBackToBuiltInFixtureNames` builds its expected sentence from `defaultRenderFixtureNames`. Adding a CLI render fixture therefore needs no edit to `internal/engine/brief_test.go`, and a finding that asked for one would be false. `TestUIPassBriefListsEveryRenderFixture` in `internal/cli/render_test.go` still checks that the brief lists every fixture."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None. No file changes, because S1886 already removed the cause adj 1640."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc, and add no changelog entry. Retire S1938 as fixed by S1886 adj 1640."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1938 is retired as already fixed by S1886, no file changes, and the two UI brief tests pass without a hand-written list of fixture names.\n\n- `go -C DIR test -run TestUIPassBriefNamesRenderFixtures ./internal/engine`\n- `go -C DIR test -run TestUIPassBriefFallsBackToBuiltInFixtureNames ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
