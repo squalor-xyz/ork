@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-053258-111daa27, project ork, item S1433:\n\nwhen the brief lists a \"Likely duplicates\" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands\n\nEvidence: S1446 and S1433 both come from adj 1018 (key tool-feedback.ork-5e122cbd vs tool-feedback-ork-5e122cbd)"
+      "body": "A role reported this as tool feedback from S1433. S1446 and S1433 both came from adj 1018. S1446 held the slice key `tool-feedback-ork-5e122cbd` and S1433 held `tool-feedback.ork-5e122cbd`, which are two spellings of one filing. S1446 was later retired as a duplicate (adj 1431).\n\nThe Direction section of the reviewer's and architect's brief lists likely duplicates by text alone: the Why text and title similarity (adj 562, adj 920). It does not say when a listed item carries this slice's adj key, so nobody is told outright that the item should be closed when the slice lands. The brief should say so on that item's line. Only tool-feedback keys count, in either spelling, because those are the slice keys that name an adj key."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestDirectionDigestNamesASharedAdjKey: an open item with this slice's tool-feedback key, in either spelling, is listed once under Likely duplicates and its line says so. It fails before the change because no line says it. In every case this slice is S383 and the marker is the suffix given in Implement step 3.\n  - Slice key `tool-feedback.ork-5e122cbd`, open S1446 with key `tool-feedback-ork-5e122cbd` and a near-matching title: the S1446 line ends `(shares this slice's adj key tool-feedback.ork-5e122cbd: name it in your report so the orchestrator can close it when this slice lands)`.\n  - Slice key `tool-feedback-ork-5e122cbd`, item key `tool-feedback.ork-5e122cbd`: the same suffix, with the dot spelling of the key.\n  - The same keys with an unrelated title: the item is still listed under Likely duplicates with the suffix, not under Other open items adj 1570.\n  - A near-matching title with key `tool-feedback-ork-aaaaaaaa`: the item is listed under Likely duplicates with no suffix.\n  - A done item and a retired item with the same key: neither appears in the section.\n- TestDirectionDigestIgnoresOtherSharedKeys: shared text that is not a tool-feedback key adds no suffix and does not move an item. It guards against a false instruction to close an item, and it may already pass before the change.\n  - Neither this slice nor an item with an unrelated title has a key: the item stays under Other open items with no suffix.\n  - Both have the key `local-key`, with unrelated titles: the item stays under Other open items with no suffix."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, add a small helper that turns a slice key into its adj key. It accepts `tool-feedback-SLUG-HASH` or `tool-feedback.SLUG-HASH`, checks the hyphen form against `toolFeedbackKeyPattern`, and returns the `tool-feedback.SLUG-HASH` form and true. Any other key, including an empty one, returns false. Do not call `ToolFeedbackAskKey` on the raw key, because it adds a second prefix to a key already in the dot form.\n2. In `directionDigest`, read this slice's key from the same `slicer list` row that gives `selfTitle` (`it.Fields.Key`). Add the new field `directionEntry.sharedKey`, a string. Set it on an open item when both keys convert and the results are equal. Done and retired items stay excluded as now.\n3. In `formatDirection`, when `directionEntry.sharedKey` is set, end that item's line with ` (shares this slice's adj key KEY: name it in your report so the orchestrator can close it when this slice lands)`, where KEY is the field adj 1570. The byte budget and the omission count work as now.\n4. In `directionDigest`, put an item with `directionEntry.sharedKey` set into the likely duplicates even when neither its title nor the Why text matches. Change the group heading in `formatDirection` to `Likely duplicates (at least 60% of title content words in this slice's Why, a title like this slice's, or this slice's adj key):` adj 1570.\n5. In `internal/engine/brief_test.go`, add the field `key` to `directionItem` and write it as `fields.key` in the list rows of `directionFixture`. Add the two tests from Failing tests.\n6. In `docs/design.md`, extend the Direction section paragraph by changing its existing lines, next to the likely duplicates rules. Mark the text *proposed (S1795)*. Say that an open item with this slice's tool-feedback key, in either spelling, is listed as a likely duplicate adj 1570, and that its line asks the role to name it in its report so that it is closed when the slice lands adj 1570.\n7. Changelog: `slicer changelog add S1795 --text 'The Direction section now says when an open item shares the adj key of the slice, so it can be closed when the slice lands.'`\n\nRemoved phrases: \"or a title like this slice's\"\n\nEdited symbols: `directionDigest`, `formatDirection`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a reviewer or architect brief says outright, on the item's own line, that an open item shares this slice's adj key and should be closed when the slice lands.\n\n- `go -C DIR test -run TestDirectionDigestNamesASharedAdjKey ./internal/engine`\n- `go -C DIR test -run TestDirectionDigestIgnoresOtherSharedKeys ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
