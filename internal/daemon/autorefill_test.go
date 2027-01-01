@@ -322,6 +322,37 @@ func TestAutoRefillFilesASpecQuestionAndSkips(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
+func TestAutoAskSpecQuestionFilesNothingForAKeyAdjHolds(t *testing.T) {
+	const key = "cli.example-key"
+	cases := []struct {
+		name  string
+		check string
+	}{
+		{name: "decided", check: `{"decided":[{"id":42,"key":"` + key + `","status":"decided"}]}`},
+		{name: "closed", check: `{"closed":[{"id":42,"key":"` + key + `","status":"rejected"}]}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := clitest.Install(t, refillAdjRoutes(tc.check)...)
+			deps := engine.Deps{Adj: adjcli.Client{Bin: fake.Bin("adj")}}
+			proj := registry.Project{Path: t.TempDir()}
+			q := engine.SpecQuestion{Text: "Which store holds the index?", Key: key}
+
+			id, filed, err := autoAskSpecQuestion(context.Background(), deps, proj, "S1", 0, q)
+
+			if id != 42 || filed || err != nil {
+				t.Fatalf("autoAskSpecQuestion = %d, %v, %v; want 42, false, nil", id, filed, err)
+			}
+			for _, call := range fake.Calls() {
+				if len(call.Args) > 0 && call.Args[0] == "ask" {
+					t.Errorf("adj ask called for %s held as %s: %v", key, tc.name, call.Args)
+				}
+			}
+		})
+	}
+}
+
 func TestAutoRefillKeysAnUnkeyedQuestion(t *testing.T) {
 	if got := autoQuestionKey("S1", 0); got != "autopilot.s1-q1" {
 		t.Fatalf("autoQuestionKey(S1, 0) = %q, want autopilot.s1-q1", got)
