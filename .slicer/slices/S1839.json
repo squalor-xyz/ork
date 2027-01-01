@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1142 was decided to file it:\n\nProposal: say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified\nRole: reviewer\nRun: ork-20261211-135537-4b1b1217\nProject: ork\nItem: S1203\nEvidence: TestDashboardTimesUseBrowserZone skips without node in the role sandbox and the round-check log only shows \"ok internal/relayreport 0.301s\""
+      "body": "A Go test that needs node skips when node is not on the PATH, and `go test` without `-v` still prints only `ok` for its package. On run ork-20261211-135537-4b1b1217 (S1203), TestDashboardTimesUseBrowserZone skipped without node in the role sandbox. The round-check log showed only `ok internal/relayreport`, so a reader could not tell whether the JavaScript behaviour was tested. adj 1142 filed this as a slice.\n\nS1829 already puts ROOT/.tools/node/bin first on the check PATH when that directory exists (`internal/engine/toolspath.go`, `ToolsPathEnv`). Nothing yet says in the check log whether node was there. ork now looks up node on the check PATH and names the node-gated tests in the log adj 1578. The log is the \"Ork round check result\" section of the reviewer and gate briefs, so those roles see it. The line is information only and never turns a round red."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/nodetests.go` (new)\n- `internal/engine/nodetests_test.go` (new)\n- `internal/engine/states.go:1155-1223`\n- `docs/design.md:1132`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All are in `internal/engine/nodetests_test.go`. Write the fixture sources as interpreted Go string literals, not raw strings. A raw string would put the literal lookup text into this test file, and ork's own round check would then list the file as node-gated.\n\n- `TestNodeGatedTests`: the scanner returns one entry, `NAME (FILE)`, for each function in a `_test.go` file whose body holds the text `exec.LookPath(\"node\")`. FILE is relative to the worktree and uses forward slashes. Entries are in walk order, then source order.\n  - a_test.go with TestA holding the lookup, then TestB without it: one entry, TestA (a_test.go).\n  - pkg/b_test.go with two lookups in TestC: one entry, TestC (pkg/b_test.go).\n  - a helper func needNode(t *testing.T) in c_test.go holding the lookup: one entry, needNode (c_test.go). The helper is named, not its callers.\n  - the same lookup in main.go, testdata/d_test.go or vendor/e_test.go: no entry.\n- `TestRoundCheckSaysWhetherNodeGatedTestsSkip`: a table over a Go worktree. In each case the run reaches awaiting-approval with one green check row. The log of round 1 holds the exact line, and the reviewer brief holds it too. The fake check runner answers `command -v node` with the case's output.\n  - lookup OK with output /x/node and a newline: \"node is on the check PATH (/x/node), so these node-gated tests do not skip for lack of node: TestA (a_test.go).\"\n  - lookup exits 1, or exits 127 with MissingTool set: \"node is not on the check PATH, so these node-gated tests skip and are not verified: TestA (a_test.go).\" The run does not pause.\n  - lookup times out: \"could not run: command -v node: timed out\". The log holds neither of the two lines above.\n  - no node-gated test in the worktree: `command -v node` is never run, and the log has no node line.\n- `TestFullCheckLogSaysWhetherNodeGatedTestsSkip`: with a round check command that differs from the check command (`roundCheckHarness`), both checks-1.log and checks-full-1.log hold the node line. The briefs show the newest log, which is the full one."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/nodetests.go` (new, with the SPDX header), add `nodeGatedTests(worktree string) []string`.\n   - Walk the worktree as `missingNamedTests` does, skipping vendor, testdata, .git and .worktrees, and read only `_test.go` files.\n   - Track the name of the last line that starts with `func `. For a method, take the name after the receiver.\n   - When a line holds `exec.LookPath(\"node\")` and is not a `//` comment line, add `NAME (FILE)` once for that function.\n   - Ignore unreadable files, as `missingNamedTests` does.\n2. In the same file, add an `Engine` method that takes ctx, the worktree, the check func and the timeout, and returns the log line, or \"\" when `nodeGatedTests` is empty adj 1578.\n   - Only when the list is not empty, run `command -v node` through the check func in the worktree. This gives it the same PATH as the project's check command.\n   - If the call returns an error, the line is `could not run: command -v node: ERROR`.\n   - If the result is `TimedOut`, the line is `could not run: command -v node: timed out`.\n   - If the result is OK, the line is `node is on the check PATH (PATH), so these node-gated tests do not skip for lack of node: LIST.` PATH is the trimmed output.\n   - Otherwise the line is `node is not on the check PATH, so these node-gated tests skip and are not verified: LIST.` Ignore `MissingTool` here: dash exits 127 for a failed `command -v`.\n   - LIST joins the entries with \", \".\n   - The wording does not claim the tests ran, because the project's command may not include their packages.\n3. In `runChecks` in `internal/engine/states.go`, after the cross-OS vet block and before the `slicer_check_command` block, write the line to the log when `state == runrec.StateChecks`, `cmd != \"\"` and `isGoWorktree(rec.Worktree)`. Do not filter on `prefix`, so the round, replay, render and full checks all get it. Do not change `ok`, `failure` or `staleOnly`, and never pause.\n4. In `docs/design.md`, extend the round-check paragraph that describes the S1561 and S1388 log lines. Change one of its lines and insert no bare line. Say that in a Go worktree with node-gated tests, each check log of the checks state says whether node is on the check PATH and names those tests. Say it never turns a round red, mark it *proposed* except for what adj 1578 decides, and cite (`internal/engine/nodetests.go`, `nodeGatedTests`).\n5. Run `slicer changelog add S1839 --text 'The check log now says whether node is on the check PATH and names the Go tests that skip without it.'`\n\nEdited symbols: `runChecks`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a Go project has tests that look up node, the round-check result names them and says whether node was on the check PATH, and a missing node does not turn the round red.\n\n- `go -C DIR test -run TestNodeGatedTests ./internal/engine` passes\n- `go -C DIR test -run TestRoundCheckSaysWhetherNodeGatedTestsSkip ./internal/engine` passes\n- `go -C DIR test -run TestFullCheckLogSaysWhetherNodeGatedTestsSkip ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
