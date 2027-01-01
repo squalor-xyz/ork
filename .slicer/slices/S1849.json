@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S101, project slicer-go, item S101:\n\nallow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run\n\nEvidence: `slicer --version` was denied with \"This command requires approval\", while `slicer find` and `slicer goals` ran"
+      "body": "A spec check of slicer-go S101 reported that `slicer --version` was denied while `slicer find` and `slicer goals` ran, so the checker could not tell which slicer build the Check commands would run.\n\nS2176 has since fixed this (`launch.spec-role-tracker-reads`, adj 1427). `specTrackerReads` in `internal/engine/perm.go` holds the exact entry for `slicer --version`. `ResolvePermission` gives that list to the spec check and the spec draft, and the claude runner in `internal/daemon/runner.go` appends it for both roles. Nothing is left to build, so S1849 is closed as already done adj 1587."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go`: read only, no change; holds `specTrackerReads`.\n- `internal/engine/perm_test.go`: read only, no change; holds the test of the entry.\n- `internal/daemon/runner_test.go`: read only, no change; holds the test of the claude runner's list."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "No new test fails first, because the behavior is already in the tree adj 1587. These existing tests must still pass:\n\n- `TestSpecRolesGetTheTrackerReads`: the spec check and the spec draft admit each tracker read, and no write command is admitted.\n    - input `slicer --version`, spec check or spec draft: admitted\n    - input `slicer set S1 --size S`, spec check or spec draft: denied\n- `TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList`: a cloud claude spec check and spec draft are launched with the tracker reads on their allowlist."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc, and add no changelog entry. S2176 delivered the entry and its documentation adj 1587.\n2. Run the Check commands to confirm that the behavior is still there."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check and a spec draft can run the slicer version command, and the slice changes no file.\n\n- `go -C DIR test -run TestSpecRolesGetTheTrackerReads -v ./internal/engine`\n- `go -C DIR test -run TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList -v ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
