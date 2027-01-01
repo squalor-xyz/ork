@@ -520,12 +520,13 @@ func aloneHeadingAt(s string) int {
 // failedCheckHead is the "Failed checks:" section that opens a check body
 // (S1412): each line of log that names a sub-check the brief must show first,
 // a gofmt file, a test name no _test.go file declares, a Check path the
-// worktree lacks (S1428), or a (new) Files path the worktree lacks (S1558).
+// worktree lacks (S1428), a (new) Files path the worktree lacks (S1558), or
+// a Check section naming the slice as a parent with no child filed (S1757).
 // It is "" when log has no such line.
 func failedCheckHead(log string) string {
 	var lines []string
 	for _, line := range strings.Split(log, "\n") {
-		if strings.HasPrefix(line, "gofmt -l lists ") || strings.HasPrefix(line, "Failing tests names ") || strings.HasPrefix(line, "Check path ") || strings.HasPrefix(line, "Files lists ") {
+		if strings.HasPrefix(line, "gofmt -l lists ") || strings.HasPrefix(line, "Failing tests names ") || strings.HasPrefix(line, "Check path ") || strings.HasPrefix(line, "Files lists ") || strings.HasPrefix(line, "Check requires child items ") {
 			lines = append(lines, line)
 		}
 	}

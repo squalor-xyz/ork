@@ -1132,6 +1132,22 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 						}
 					}
 				}
+				// S1757 (*proposed*): a Check section naming this slice as
+				// a parent is red when slicer lists no child under it, with
+				// or without a go.mod. A failed list is logged, never red.
+				if requiresChildItems(string(raw), rec.Item) {
+					if children, err := e.d.Slicer.ListAllChildren(ctx, root, rec.Item); err != nil {
+						fmt.Fprintf(&log, "\ncould not run: slicer list --parent %s: %s\n", rec.Item, err)
+					} else if len(children) == 0 {
+						line := fmt.Sprintf("Check requires child items with parent %s, but slicer list shows none; file them in the worktree with slicer add --parent %s.", rec.Item, rec.Item)
+						fmt.Fprintf(&log, "\n%s\n", line)
+						ok = false
+						staleOnly = false
+						if failure == "" {
+							failure = line
+						}
+					}
+				}
 			}
 		}
 	}

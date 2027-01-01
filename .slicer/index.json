@@ -85213,7 +85213,7 @@
       "id": "S1757",
       "title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
       "short_title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -85223,6 +85223,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T02:29:46Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "73e97123-8590-4257-a7c2-171fb94b005a",
+          "kind": "",
+          "text": "**2027-01-01** — Fix round 1 applied — child-items list fixtures now match the exact `--root W` argument, so a non-worktree root no longer gets the fake replies; all three slice tests pass and the full suite matches the round-1 baseline.",
+          "created_at": "2027-01-01T04:58:03Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -85249,7 +85263,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
