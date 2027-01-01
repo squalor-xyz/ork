@@ -139,6 +139,63 @@ func TestUnreachedChangesSectionListsTheGuard(t *testing.T) {
 	}
 }
 
+// TestUnreachedChangesSectionSaysReindentedLinesAreNotNew: when a second
+// `git diff -b` adds no line inside an unreached range, its line says the
+// changed lines were only re-indented or re-spaced, not new (S1700). A `-b`
+// diff that adds a line inside the range, or that fails, leaves the line as
+// before and adds no Check incomplete line.
+func TestUnreachedChangesSectionSaysReindentedLinesAreNotNew(t *testing.T) {
+	plain := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	noted := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`; changed lines only re-indented or re-spaced, not new): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)."
+	cases := []struct {
+		name  string
+		bDiff string
+		bExit int
+		want  string
+	}{
+		{name: "empty -b diff", bDiff: "", bExit: 0, want: noted},
+		{name: "-b diff adds only a line outside the range", bDiff: "@@ -3,0 +4 @@\n+if x {\n", bExit: 0, want: noted},
+		{name: "-b diff adds a line inside the range", bDiff: "@@ -5,0 +7 @@\n+return 2\n", bExit: 0, want: plain},
+		{name: "-b diff fails", bDiff: "", bExit: 128, want: plain},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					return []clitest.Route{
+						baseOverlayShow(W, "internal/x/x_test.go", unreachedBaseTest),
+						{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "base", "--", "internal/x/x.go"},
+							Stdout: "diff --git a/internal/x/x.go b/internal/x/x.go\n@@ -5,0 +6,3 @@\n+a\n+b\n+c\n", Exit: 0},
+						{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "-b", "base", "--", "internal/x/x.go"},
+							Stdout: tc.bDiff, Exit: tc.bExit},
+						{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(TestNew)$", "-covermode=set",
+							"-coverprofile=" + filepath.Join(tmp, "unreached-1.out"), "./internal/x"}, Exit: 0},
+					}
+				}
+			})
+			ucsWrite(t, h, map[string]string{
+				"go.mod":               "module example.com/m\n\ngo 1.27\n",
+				"internal/x/x.go":      unreachedProduct,
+				"internal/x/x_test.go": unreachedTest,
+			})
+			if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:6.2,8.3 1 0\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			section := unreachedSection(t, h, tmp, "", "internal/x/x.go", "internal/x/x_test.go")
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if strings.Contains(section.Body, "Check incomplete") {
+				t.Errorf("body has a Check incomplete line:\n%s", section.Body)
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{tc.want}) {
+				t.Errorf("lines = %q, want %q", lines, tc.want)
+			}
+		})
+	}
+}
+
 // TestUnreachedChangesSectionCountsAChangedTest: a test the slice changed
 // (same name, new body) and none it added still runs with coverage (S1416).
 func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {

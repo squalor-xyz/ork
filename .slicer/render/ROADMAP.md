@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2239 items · — 381 · done 1270 · retired 588
+2239 items · — 380 · done 1271 · retired 588
 
 ## v1.6
 
@@ -323,7 +323,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 269 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | 1 |  | discovered from S1646 | done |
 | 270 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered | S | 1 |  | discovered from S1690 | — |
 | 271 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
-| 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new | S | 2 |  | discovered from S1684 | — |
+| 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new | S | 2 |  | discovered from S1684 | done |
 | 273 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it | S | 2 |  | discovered from S1687 | — |
 | 274 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list | S | 1 |  | discovered from S1707 | — |
 | 275 | [S1721](slices/S1721.md) | have the report check accept a Tests line with a trailing note, or say so in the prompt | S | 1 |  | discovered from S1718 | — |

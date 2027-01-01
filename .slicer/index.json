@@ -82667,7 +82667,7 @@
       "id": "S1700",
       "title": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new",
       "short_title": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82677,6 +82677,20 @@
           "text": "**2026-12-31** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-31T23:27:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "122a9e20-3263-4933-a8f5-2f3c94593c31",
+          "kind": "",
+          "text": "**2027-01-01** — Unreached changes now says `changed lines only re-indented or re-spaced, not new` for a listed range when a `git diff -b` read adds no line inside it, and reads as before otherwise.",
+          "created_at": "2027-01-01T01:54:26Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82703,7 +82717,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

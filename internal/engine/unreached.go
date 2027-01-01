@@ -261,6 +261,10 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		file, pkg string
 		r         lineRange
 		changed   []int
+		// reindented reports that a `git diff -b` read without error added
+		// no line inside r, so the changed lines were only re-indented or
+		// re-spaced, not new (S1700).
+		reindented bool
 	}
 	var entries []entry
 	var incomplete []string
@@ -300,14 +304,30 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 				}
 				added = allLineNumbers(string(b))
 			}
-			for _, r := range unreachedRanges(blocks[file], added) {
+			ranges := unreachedRanges(blocks[file], added)
+			var bAdded []int
+			bOK := false
+			if strings.TrimSpace(diff) != "" && len(ranges) > 0 {
+				if bDiff, err := e.gitRead(ctx, rec.Worktree, "diff", "-U0", "--no-renames", "-b", mergeBase, "--", file); err == nil {
+					bAdded = addedNewLines(bDiff)
+					bOK = true
+				}
+			}
+			for _, r := range ranges {
 				var changed []int
 				for _, n := range added {
 					if r.from <= n && n <= r.to {
 						changed = append(changed, n)
 					}
 				}
-				entries = append(entries, entry{file, pkg, r, changed})
+				reindented := bOK
+				for _, n := range bAdded {
+					if r.from <= n && n <= r.to {
+						reindented = false
+						break
+					}
+				}
+				entries = append(entries, entry{file, pkg, r, changed, reindented})
 			}
 		}
 	}
@@ -334,7 +354,9 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		if text := worktreeLine(rec.Worktree, en.file, en.r.from); text != "" {
 			parts = append(parts, "first line `"+text+"`")
 		}
-		if note := changedNote(rec.Worktree, en.file, en.r, en.changed); note != "" {
+		if en.reindented {
+			parts = append(parts, "changed lines only re-indented or re-spaced, not new")
+		} else if note := changedNote(rec.Worktree, en.file, en.r, en.changed); note != "" {
 			parts = append(parts, note)
 		}
 		for _, tok := range specNamesInRange(rec.Worktree, en.file, en.r, tokens) {
