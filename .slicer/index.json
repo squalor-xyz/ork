@@ -86610,7 +86610,7 @@
       "id": "S1785",
       "title": "let a slice whose Check says it changes no source file pass the empty-round check instead of failing it",
       "short_title": "let a slice whose Check says it changes no source file pass the empty-round check instead of failing it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -86627,12 +86627,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1ebeca33-16eb-437d-adbf-f5bf50faf27b",
+          "kind": "",
+          "text": "**2027-01-01** — Added the missing landed-changed/S1785.md changelog entry; no code, test or doc change, per adj 1565 and gate round 2.",
+          "created_at": "2027-01-01T08:44:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "tracking-only"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",

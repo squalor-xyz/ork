@@ -21857,3 +21857,6 @@
 {"when": "2027-01-01T07:55:06Z", "item": "S1779", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2027-01-01T08:07:02Z", "item": "S1779", "action": "note", "from": "", "to": "", "note": "Fixed the round-check failure by de-backticking the fixture-", "by": "Jon Robbins"}
 {"when": "2027-01-01T08:07:02Z", "item": "S1779", "action": "status", "from": "started", "to": "done", "note": "Fixed the round-check failure by de-backticking the fixture-only names TestNew, TestImports and TestOld in S1779's Failing tests section (they are fixture data, not declared tests); implementation from the prior round passes its named tests.", "by": "Jon Robbins"}
+{"when": "2027-01-01T08:31:33Z", "item": "S1785", "action": "set", "from": "", "to": "", "note": "flags -→tracking-only"}
+{"when": "2027-01-01T08:44:16Z", "item": "S1785", "action": "note", "from": "", "to": "", "note": "Added the missing landed-changed/S1785.md changelog entry; n", "by": "Jon Robbins"}
+{"when": "2027-01-01T08:44:16Z", "item": "S1785", "action": "status", "from": "open", "to": "done", "note": "Added the missing landed-changed/S1785.md changelog entry; no code, test or doc change, per adj 1565 and gate round 2.", "by": "Jon Robbins"}
