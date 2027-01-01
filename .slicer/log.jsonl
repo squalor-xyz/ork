@@ -21676,3 +21676,26 @@
 {"when": "2027-01-01T02:43:42Z", "item": "S1722", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T02:59:54Z", "item": "S1722", "action": "note", "from": "", "to": "", "note": "Base overlays entry for internal/clitest/clitest.go now ends", "by": "Jon Robbins"}
 {"when": "2027-01-01T02:59:54Z", "item": "S1722", "action": "status", "from": "started", "to": "done", "note": "Base overlays entry for internal/clitest/clitest.go now ends with the fakecli Inconclusive line and gets no \"Passes in full\" note; both new tests pass.", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:07:48Z", "item": "S1762", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T03:07:48Z", "item": "S1762", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T03:07:49Z", "item": "S1762", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T03:07:49Z", "item": "S1762", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T03:07:50Z", "item": "S1762", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T03:07:50Z", "item": "S1762", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T03:07:51Z", "item": "S1762", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:08:17Z", "item": "S1767", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T03:08:18Z", "item": "S1767", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T03:08:18Z", "item": "S1767", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T03:08:19Z", "item": "S1767", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T03:08:19Z", "item": "S1767", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T03:08:20Z", "item": "S1767", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T03:08:21Z", "item": "S1767", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:11:43Z", "item": "S1771", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T03:11:44Z", "item": "S1771", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T03:11:44Z", "item": "S1771", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T03:11:45Z", "item": "S1771", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T03:11:45Z", "item": "S1771", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T03:11:46Z", "item": "S1771", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T03:11:47Z", "item": "S1771", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:12:54Z", "item": "S2240", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 2ec0474"}
+{"when": "2027-01-01T03:12:54Z", "item": "S2240", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53079", "by": "Jon Robbins"}
