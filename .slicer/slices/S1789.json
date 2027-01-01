@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261212-013003-e1c0c8f9, project ork, item S1786:\n\nlet a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1\n\nEvidence: TestTrackingOnlyFailedShowKeepsEmptyRound paused at implementer brief building, before checks-1.log was written; the test had to become a unit test"
+      "body": "The S1786 implementer reported this as tool feedback (friction) on ork, in ork run ork-20261212-013003-e1c0c8f9: \"let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1\". The evidence was that TestTrackingOnlyFailedShowKeepsEmptyRound paused while the implementer brief was being built, before checks-1.log was written, so the test had to become a unit test.\n\nThe harness can already answer one call of a repeated command: `Route.Seq` in `internal/clitest/clitest.go` gives the n-th matching call its own reply. What is missing is guidance on using it to fail a single call, and on what a route that fails every call does. So this slice documents both on `Route` and adds no harness mechanism.\n\nA probe of the engine harness confirmed the behaviour. A worktree `slicer show` route that always fails pauses the run in round 1, before any role starts. A `Seq` of two good replies, one failing reply and one good reply, on the tracking-only fixture, fails the read of the flag in round 1 and gives an empty round there without pausing."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/clitest/clitest.go:31-37`\n- `landed-changed/S1789.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. The slice changes a doc comment and a changelog entry, so no behaviour changes and no new test is needed. `Route.Seq` is already covered by the tests in `internal/clitest/clitest_test.go`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/clitest/clitest.go`, extend the doc comment on `Route`, after the sentence about `Seq` and before the sentence that starts \"The first route that matches wins\", with this text, wrapped like the rest of the comment: \"To fail one call of a repeated command, set Seq to a good reply for each earlier call, then the failing reply, then a good reply for the calls after it; {good, good, {Exit: 1}, good} fails only the third. A route that fails every call fails the earlier calls too: in the engine harness, a worktree slicer show route that always fails pauses the run in round 1 before any role starts.\"\n2. Change no code, no test and no field of `Route`.\n3. Write the changelog entry: `slicer changelog add S1789 --text 'The test harness documents how to fail one call of a repeated command with Route.Seq, and that a slicer show route that always fails pauses an engine run before any role starts.'`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the doc comment on the harness Route type says how to fail only one call of a repeated command, and that an always-failing worktree slicer show pauses the run in round 1 before any role starts.\n\n- `go -C DIR doc ./internal/clitest Route` prints a comment that holds both new sentences.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

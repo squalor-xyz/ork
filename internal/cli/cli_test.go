@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"os/exec"
@@ -2324,19 +2325,49 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 		}
 	})
 
-	for _, tc := range []struct{ name, flag string }{
-		{"TestProjectsSetNeedsAtLeastOneFlagNamesMute", "--mute"},
-		{"TestProjectsSetNeedsAtLeastOneFlagNamesBell", "--bell"},
-		{"TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand", "--auto-land"},
-		{"TestProjectsSetNeedsAtLeastOneFlagNamesFeedbackFor", "--feedback-for"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
-			// ",--" is a flag list that lost a space (S1204).
-			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) || strings.Contains(stderr, ",--") {
-				t.Fatalf("exit %d: %q", code, stderr)
-			}
-		})
+}
+
+// ork:passes-on-base
+// TestProjectsSetNoFieldFlagUsageListsEveryFlag guards that every field flag
+// projectsSet defines appears, as an exact item, in the parenthesised list
+// of the no-field-flag usage error.
+func TestProjectsSetNoFieldFlagUsageListsEveryFlag(t *testing.T) {
+	fs := flag.NewFlagSet("projects set", flag.ContinueOnError)
+	var stdout, stderr bytes.Buffer
+	o := &output{stdout: &stdout, stderr: &stderr}
+	code := usageOnlyApp(t).projectsSet(context.Background(), o, fs, []string{"p"})
+	if code != ExitUsage {
+		t.Fatalf("exit %d, want %d\nstderr: %q", code, ExitUsage, stderr.String())
+	}
+	msg := "needs at least one field flag"
+	idx := strings.Index(stderr.String(), msg)
+	if idx < 0 {
+		t.Fatalf("stderr %q lacks %q", stderr.String(), msg)
+	}
+	after := stderr.String()[idx+len(msg):]
+	open := strings.Index(after, "(")
+	if open < 0 {
+		t.Fatalf("stderr %q lacks the parenthesised list after %q", stderr.String(), msg)
+	}
+	close := strings.Index(after[open+1:], ")")
+	if close < 0 {
+		t.Fatalf("stderr %q lacks the closing parenthesis of the list after %q", stderr.String(), msg)
+	}
+	listed := strings.Split(after[open+1:open+1+close], ", ")
+	// --no-verify, --dry-run and --replace-allow change how a call runs and
+	// set no field, so they are not field flags.
+	skip := map[string]bool{"no-verify": true, "dry-run": true, "replace-allow": true}
+	var missing []string
+	fs.VisitAll(func(f *flag.Flag) {
+		if skip[f.Name] {
+			return
+		}
+		if !slices.Contains(listed, "--"+f.Name) {
+			missing = append(missing, "--"+f.Name)
+		}
+	})
+	if len(missing) > 0 {
+		t.Fatalf("usage list missing field flags: %s", strings.Join(missing, ", "))
 	}
 }
 

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2240 items · — 372 · done 1280 · retired 588
+2240 items · — 371 · done 1281 · retired 588
 
 ## v1.6
 
@@ -349,14 +349,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 295 | [S1773](slices/S1773.md) | when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief | S | 2 |  | discovered from S1760 | — |
 | 296 | [S1774](slices/S1774.md) | For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure | M | 2 |  |  | — |
 | 297 | [S1776](slices/S1776.md) | in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them | S | 2 |  |  | — |
-| 298 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing | S | 1 |  | discovered from S1763 | — |
+| 298 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing | S | 1 |  | discovered from S1763 | done |
 | 299 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines | S | 2 |  | discovered from S1763 | — |
 | 300 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does | S | 2 |  | discovered from S1764 | — |
 | 301 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | duplicate of S1912 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1764 | retired |
-| 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
-| 303 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |
-| 304 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
-| 305 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
+| 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches | S | 2 |  |  | — |
+| 303 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it | S | 1 |  |  | — |
+| 304 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes | S | 1 |  | discovered from S1775 | — |
+| 305 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 | S | 1 |  | discovered from S1786 | — |
 | 306 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |
 | 307 | [S1793](slices/S1793.md) | flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base |  | - |  | discovered from S1224 | — |
 | 308 | S1794 | After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's "Bash(cp /w/* /t)" was refused for /t on 2026-12-12; extend the literal skip to that form |  | - |  |  | — |
