@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-144800-dd26fcba, project ork, item S1811:\n\nwhen a slice adds text to a brief section, list the grok plan-mode strip phrases in the Files resolution so the spec does not reintroduce a stripped phrase\n\nEvidence: brief.go:640-642 strips apiChangedDiffBase for grok plan mode; the S1811 sentence named ork api changed again and TestGrokPlanModeBriefNamesNoOrkAPI went red in the full suite, not in the targeted run"
+      "body": "In ork run ork-20261213-144800-dd26fcba (S1811), the spec added a sentence to a round section that named `ork api changed`. Grok plan mode must not see an `ork api` command (S1080, adj 486), so `TestGrokPlanModeBriefNamesNoOrkAPI` failed in the full suite and not in the targeted run. `BuildBrief` in `internal/engine/brief.go` removes only a few exact strings for Grok plan mode, and nothing tells the role that writes the new text which strings those are.\n\nThe Files resolution section of the implementer, lead, finish and part briefs lists those exact strings, and names the test that guards them, when the slice's Files can add text to a brief adj 1623."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/grokstrip.go` (new)\n- `internal/engine/grokstrip_test.go` (new)\n- `internal/engine/brief.go:398-403`\n- `internal/engine/brief.go:671-691`\n- `internal/engine/brief.go:869-875`\n- `docs/design.md:4408-4419`\n- `docs/guide.md:2047-2052`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBriefFilesResolutionListsGrokStripPhrases` in `internal/engine/grokstrip_test.go`: builds briefs against a temp worktree and asserts when the `## Files resolution` section holds a paragraph that starts `Grok strip phrases:`. In the fixture, `internal/engine/brief.go` declares `apiChangedSentence`, `internal/engine/round.go` and `internal/engine/round_test.go` contain `BriefSection`, and `internal/engine/other.go` does not adj 1623. Where the paragraph is present, it holds each of the three strip strings in Go quoted form (`%q`) and the name `TestGrokPlanModeBriefNamesNoOrkAPI`.\n  - Implementer, Files `internal/engine/round.go`: present adj 1623.\n  - Part, Files `internal/engine/round.go:1-3`: present adj 1623.\n  - Implementer, Files `internal/roles/prompts/gate.md`: present adj 1623.\n  - Implementer, Files `internal/engine/other.go`: absent adj 1623.\n  - Implementer, Files `internal/engine/round_test.go`: absent, although the file contains `BriefSection` adj 1623.\n  - Implementer, Files `internal/engine/round.go`, in a worktree whose `internal/engine/brief.go` does not declare `apiChangedSentence` (another project): absent.\n  - Reviewer, Files `internal/engine/round.go`: absent, because a reviewer brief has no Files resolution section."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In the new file `internal/engine/grokstrip.go`, declare `grokStripPhrases`, a slice that holds `apiChangedSentence`, `apiChangedDiffBase` and `apiChangedUntracked`, in that order.\n2. In the same file, add `grokStripNote(root, filesBody string) string`. It returns \"\" unless the file `internal/engine/brief.go` under `root` can be read and contains `apiChangedSentence`. It then reads the Files paths with `filesLine` and strips anchors with `lineAnchor`. A path counts when it is a `.md` file under `internal/roles/prompts/`, or a `.go` file directly in `internal/engine/` that does not end in `_test.go`, can be read under `root` and contains `BriefSection` adj 1623. It returns \"\" when no path counts.\n3. The paragraph starts `Grok strip phrases:`. It says that a Grok plan-mode brief must name no `ork api` command, that `BuildBrief` removes only the listed exact strings from a round section (and only the first of them from a role prompt), and that new brief text must not name `ork api` outside these strings unless the slice also adds its string to `grokStripPhrases`. It lists each string on its own line, formatted with `%q` so leading and trailing spaces show. It ends by saying to run `go test ./internal/engine -run TestGrokPlanModeBriefNamesNoOrkAPI`.\n4. In `BuildBrief` in `internal/engine/brief.go`, write the note inside the `wantsFilesResolution` block, after the `specSymbolNote` paragraph, with `briefProjectDir(in)` as the root.\n5. In the same function, replace the three `strings.ReplaceAll` calls on a round section's `body` with one loop over `grokStripPhrases`. Leave the role prompt replacement of `apiChangedSentence` as it is. The text of existing briefs does not change.\n6. In `docs/design.md`, extend the paragraph that ends with \"draws none (adj 1327).\" to describe the Grok strip phrases paragraph and when it appears, marked *proposed* (S1911). Change an existing line of the paragraph; insert no bare line.\n7. In `docs/guide.md`, do the same for the paragraph about the Files resolution section, after the Spec symbol case sentence. Say that `ork api files` does not print this note.\n8. Record the changelog entry with `slicer changelog add S1911 --text 'The implementer and part briefs list the exact strings that Grok plan mode strips, when the slice Files can add brief text.'`.\n\nEdited symbols: `BuildBrief`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice's Files can add text to a brief, the implementer and part briefs list under Files resolution the exact strings that Grok plan mode strips and the test that guards them; other briefs are unchanged.\n\n- `go -C DIR test -v -run TestBriefFilesResolutionListsGrokStripPhrases ./internal/engine` passes and prints a PASS line for the test.\n- `go -C DIR test -v -run TestGrokPlanModeBriefNamesNoOrkAPI ./internal/engine` passes and prints a PASS line for the test.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer check` passes.\n- `adj lint` passes."
     },
     {
       "heading": "Git",
