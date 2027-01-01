@@ -951,7 +951,7 @@ func TestAPISpecLeavesOutCodeNames(t *testing.T) {
 		"id": "S10", "title": "Spec view", "has_slice": true,
 		"slice": map[string]any{
 			"id": "S10", "title": "Spec view",
-			"sections": []map[string]string{{"heading": "Why", "body": "Call `watch.touch`. Missing `storage.missing-key`. Config `id.prefix`."}},
+			"sections": []map[string]string{{"heading": "Why", "body": "Call `watch.touch`. Missing `storage.missing-key`. Config `id.prefix`. Also `json.dumps`."}},
 		},
 	})
 	if err != nil {
@@ -963,8 +963,11 @@ func TestAPISpecLeavesOutCodeNames(t *testing.T) {
 		clitest.Route{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", root}, Stdout: notFound},
 		clitest.Route{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", root}, Stdout: notFound},
 		clitest.Route{Tool: "adj", Args: []string{"check", "id.prefix", "--json", "--root", root}, Stdout: notFound},
+		clitest.Route{Tool: "adj", Args: []string{"check", "json.dumps", "--json", "--root", root}, Stdout: notFound},
+		clitest.Route{Tool: "adj", Args: []string{"list", "--json", "--root", root}, Stdout: `{"records":[{"id":1,"key":"storage.engine","status":"decided"}]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"config", "id.prefix", "--json", "--root", root}, Stdout: `{"value":"S"}`},
 		clitest.Route{Tool: "slicer", Args: []string{"config", "storage.missing-key", "--json", "--root", root}, Exit: 2, Stderr: "no such key"},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "json.dumps", "--json", "--root", root}, Exit: 2, Stderr: "no such key"},
 	)
 	app := &App{
 		Getwd: func() (string, error) { return root, nil },
@@ -991,6 +994,9 @@ func TestAPISpecLeavesOutCodeNames(t *testing.T) {
 	}
 	if strings.Contains(cited, "id.prefix") {
 		t.Fatalf("Cited decisions lists the config key id.prefix:\n%s", stdout)
+	}
+	if strings.Contains(cited, "json.dumps") {
+		t.Fatalf("Cited decisions lists the code name json.dumps:\n%s", stdout)
 	}
 }
 

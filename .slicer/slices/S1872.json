@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-004455-5bd01930, project slicer-go, item S83:\n\nin the Unreached changes section, name which of the listed ranges are error-only defensive branches\n\nEvidence: both listed ranges (advice.go:521-522, vcs.go:427-429) were error-skip branches that needed reading to dismiss"
+      "body": "The Unreached changes section lists each changed line range that no test of the slice reaches. Some of these ranges are the body of an `if err != nil` that only skips: it continues, breaks or returns empty values. The reviewer has to open the file to see that, and then dismisses the range. The evidence is from ork run ork-20261213-004455-5bd01930, project slicer-go, item S83: advice.go:521-522 and vcs.go:427-429 were both error-skip branches.\n\nS1776 labels the error checks that pass the error on (adj 1561). This slice builds on it and lands after it. It labels the checks that drop the error and only skip adj 1604, so the range's own line names both kinds of error-only branch. The label only informs: the range is still listed, in the same order and under the same cap."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/unreached.go`\n- `internal/engine/unreached_test.go`\n- `docs/design.md:4006`\n- `landed-changed/S1872.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestErrorSkipOnly (in `internal/engine/unreached_test.go`): a table over `errorSkipOnly`. Each row writes a Go file to a temp directory and gives a line range. Here \"body\" means the lines from the opening brace of the `if` to its closing brace. Unless a row says otherwise, the condition is `err != nil` and the range equals the body adj 1604.\n  - The body is `continue`: true. The body is `break`: true.\n  - The body is a bare `return`: true. The body is `return nil`: true.\n  - The body is `return \"\", false, 0, []string{}`: true.\n  - The body is `continue` and the range holds only that line: true.\n  - The most likely misread: the body is `return nil, errBad`, which hands back a different error: false.\n  - The body is `return err`: false, since S1776 labels it. The body is `return nil, fmt.Errorf(\"read: %w\", err)`: false.\n  - The body is `return true`: false. The body is `return []string{\"a\"}`: false.\n  - The body appends a notice and then runs `continue` (two statements): false.\n  - The condition is `!ok` and the body is `continue`: false.\n  - The range ends one line or more after the closing brace, because a following unreached block was merged into it: false.\n  - The file does not exist, or does not parse: false.\n- TestUnreachedChangesSectionLabelsAnErrorSkipBranch: uses `unreachedHarness`, then replaces internal/x/x.go with a file whose lines 6-8 are `if err != nil {`, `return 0` and `}` adj 1604.\n  - Input: the harness profile, which leaves lines 6-8 unreached. Expected line: \"- `internal/x/x.go:6-8` (first line `if err != nil {`; error-skip branch only): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted).\""
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Start from the code S1776 leaves in `internal/engine/unreached.go`. It has `errorReturnOnly(worktree, file string, r lineRange) bool`, which parses the file and finds an `if X != nil` whose body holds the range.\n2. Move the shared part of `errorReturnOnly` into one helper that both functions call: the local-path check, the read and parse, the condition `X != nil` with `X` starting with `err` or ending with `Err`, a body of exactly one statement, and `r.from` and `r.to` both between the body's brace lines. `errorReturnOnly` keeps its behaviour.\n3. Add `errorSkipOnly(worktree, file string, r lineRange) bool`. It is true when that one statement is one of these adj 1604:\n   - a `continue` or `break`, with or without a label;\n   - a `return` with no results;\n   - a `return` whose every result is an empty value: `nil`, `false`, the literal `0`, the literal `\"\"`, or a composite literal with no elements.\n4. In `unreachedChangesSection`, when `errorSkipOnly` is true, append the part `error-skip branch only` to `parts`, at the same place as S1776's `error-return branch only`. The two never both apply. The range stays listed and keeps its place.\n5. Add one sentence to `unreachedIntro`, after S1776's sentence: \"A range marked error-skip branch only is the body of an error check that drops the error and only continues, breaks or returns empty values.\" Keep the rest of the intro as it is.\n6. In `docs/design.md`, extend an existing line of the S965 Unreached changes paragraph with one *proposed* sentence for S1872. It says which ranges get the label and cites (`internal/engine/unreached.go`, `errorSkipOnly`). Do not insert a new line into the paragraph.\n7. Write the changelog entry with `slicer changelog add S1872 --text '...'`.\n\nEdited symbols: `unreachedIntro`, `unreachedChangesSection`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: in the reviewer brief, a listed Unreached changes range that only skips on an error is marked as an error-skip branch, and other ranges read as before.\n\n- `go -C DIR test -run TestErrorSkipOnly ./internal/engine`\n- `go -C DIR test -run TestUnreachedChangesSectionLabelsAnErrorSkipBranch ./internal/engine`\n- `go -C DIR test -run TestErrorReturnOnly ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

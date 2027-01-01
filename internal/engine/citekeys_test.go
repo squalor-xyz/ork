@@ -577,6 +577,87 @@ func TestSkipConfigKeysDropsAnUnrecordedConfigKey(t *testing.T) {
 	}
 }
 
+// TestSkipUnknownAreasDropsAnUnknownArea guards that a cited name adj does
+// not find is dropped when no recorded adj key shares its first part, while
+// a missing key in a known area stays listed (S1852, adj 1590).
+func TestSkipUnknownAreasDropsAnUnknownArea(t *testing.T) {
+	root := t.TempDir()
+	bin := filepath.Join(t.TempDir(), "adj")
+	logFile := filepath.Join(t.TempDir(), "list-calls.log")
+	script := "#!/bin/sh\necho \"$1\" >> '" + logFile + "'\nif [ \"$1\" = list ]; then echo '{\"records\":[{\"id\":1,\"key\":\"storage.engine\",\"status\":\"decided\"},{\"id\":2,\"key\":\"cli.json\",\"status\":\"open\"},{\"id\":3,\"status\":\"open\"}]}'; exit 0; fi\nexit 2\n"
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ac := adjcli.Client{Bin: bin}
+	listCalls := func() int {
+		data, err := os.ReadFile(logFile)
+		if errors.Is(err, os.ErrNotExist) {
+			return 0
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(string(data), "\n")
+	}
+	inner := func(string) (string, *adjcli.Record, error) { return "not found", nil, nil }
+	check := SkipUnknownAreas(context.Background(), ac, root, inner)
+	for _, key := range []string{"json.dumps", "big.name", "broken.name", "dumps.storage"} {
+		if _, record, err := check(key); !errors.Is(err, ErrCodeName) || record != nil {
+			t.Errorf("%s = %v, %v, want ErrCodeName", key, record, err)
+		}
+	}
+	for _, key := range []string{"storage.missing-key", "cli.missing"} {
+		if state, record, err := check(key); state != "not found" || record != nil || err != nil {
+			t.Errorf("%s = %q, %v, %v, want not found", key, state, record, err)
+		}
+	}
+	if got := listCalls(); got != 1 {
+		t.Errorf("several names made %d adj list call(s), want 1", got)
+	}
+	// Found record and adj error pass through without an adj list call.
+	want := &adjcli.Record{ID: 7, Key: "storage.engine", Status: "decided", Title: "Found"}
+	found := func(string) (string, *adjcli.Record, error) { return "decided", want, nil }
+	before := listCalls()
+	if state, record, err := SkipUnknownAreas(context.Background(), ac, root, found)("storage.engine"); state != "decided" || record != want || err != nil {
+		t.Errorf("found record = %q, %v, %v, want the decided record", state, record, err)
+	}
+	if got := listCalls(); got != before {
+		t.Errorf("found record made %d adj list call(s), want 0", got-before)
+	}
+	down := errors.New("adj: down")
+	failing := func(string) (string, *adjcli.Record, error) { return "", nil, down }
+	before = listCalls()
+	if _, _, err := SkipUnknownAreas(context.Background(), ac, root, failing)("storage.engine"); err != down {
+		t.Errorf("adj error = %v, want %v", err, down)
+	}
+	if got := listCalls(); got != before {
+		t.Errorf("adj error made %d adj list call(s), want 0", got-before)
+	}
+}
+
+// TestSkipUnknownAreasKeepsNamesWithoutAreas guards that when adj list fails
+// or no record has a key, a name adj does not find stays listed (S1852).
+func TestSkipUnknownAreasKeepsNamesWithoutAreas(t *testing.T) {
+	root := t.TempDir()
+	inner := func(string) (string, *adjcli.Record, error) { return "not found", nil, nil }
+	bin := filepath.Join(t.TempDir(), "adj-failing")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\nexit 2\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	check := SkipUnknownAreas(context.Background(), adjcli.Client{Bin: bin}, root, inner)
+	if state, record, err := check("json.dumps"); state != "not found" || record != nil || err != nil {
+		t.Errorf("failing adj list: json.dumps = %q, %v, %v, want not found", state, record, err)
+	}
+	bin = filepath.Join(t.TempDir(), "adj-empty")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\necho '{\"records\":[{\"id\":1,\"status\":\"open\"}]}'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	check = SkipUnknownAreas(context.Background(), adjcli.Client{Bin: bin}, root, inner)
+	if state, record, err := check("json.dumps"); state != "not found" || record != nil || err != nil {
+		t.Errorf("no keyed record: json.dumps = %q, %v, %v, want not found", state, record, err)
+	}
+}
+
 func TestSpecCitedDecisionsLeavesOutCodeNames(t *testing.T) {
 	root := codeNameRoot(t)
 	found := &adjcli.Record{ID: 12, Key: "roles.helper-bound", Status: "decided", Title: "How is helper output bounded?"}
