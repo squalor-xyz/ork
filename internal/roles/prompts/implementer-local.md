@@ -75,14 +75,14 @@ With no open question, write "none".
 
 ## Self-check
 
-Report each check or `n/a`: handles released, docs in the diff, mutation evidence.
+Report each check or `n/a`: handles released, docs, mutation evidence.
 
 ## Report
 
-Write one `Outcome:` line with the verified outcome; it becomes the closing note.
+Write one `Outcome:` line starting with `Outcome:`, text on same line, never a heading, with the verified outcome.
 When you finish, write your final report to {{report_path}} and exit. If you cannot
 write that file, put the whole report in your final message instead. Keep it
-concise, as Markdown, with these parts in order:
+concise, Markdown, in order:
 
 1. Diff stat.
 2. Each slice item as done, or skipped with the reason.

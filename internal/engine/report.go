@@ -176,14 +176,49 @@ func badDecisionKey(key string) string {
 	return fmt.Sprintf("Decision key %q is not a lowercase dotted key: use %s", key, decisionKeyRule)
 }
 
-var testsLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: (\d+) passed, (\d+) failed\r?$`)
+var testsLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: (\d+) passed, (\d+) failed(?:[ \t]+(\(.*\)))?\r?$`)
+
+// testsLineMatches returns the Tests lines in text whose optional note is
+// one balanced parenthesized group: the note's opening parenthesis first
+// balances at the end of the line, nested parentheses included, so prose
+// between two groups (adj 1546) does not count as a note.
+func testsLineMatches(text string) [][]string {
+	var out [][]string
+	for _, m := range testsLine.FindAllStringSubmatch(text, -1) {
+		if len(m) > 3 && m[3] != "" && (len(m[3]) < 3 || !balancedParens(m[3][1:len(m[3])-1])) {
+			continue
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+func balancedParens(s string) bool {
+	depth := 0
+	for _, r := range s {
+		switch r {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth < 0 {
+				return false
+			}
+		}
+	}
+	return depth == 0
+}
+
+func hasTestsLine(text string) bool {
+	return len(testsLineMatches(text)) > 0
+}
 
 // adj 635 and adj 636 allow a gate's reliance line, including a list marker.
 var relianceLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: relied on ork round results\r?$`)
 
 // adj 658 lets a gate report a base-overlay revert run that fails by design on
 // its own line, apart from the Tests line. Same list marker form and strict
-// whole-line match as testsLine (adj 636).
+// whole-line match, but unlike testsLine it takes no trailing note (adj 636).
 var intendedRedLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Intended red: (\d+) failed\r?$`)
 
 var outcomeLine = regexp.MustCompile(`(?m)^Outcome:([^\r\n]*)\r?$`)
@@ -310,7 +345,7 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	}
 
 	if ((role == RoleImplementer || role == RolePart) && !finish) || role == RoleGate {
-		matches := testsLine.FindAllStringSubmatch(text, -1)
+		matches := testsLineMatches(text)
 		if role == RoleGate && relianceLine.MatchString(text) {
 			rep.RelianceOnRound = true
 			rep.HasTests = true
@@ -621,7 +656,7 @@ func ownerBody(text string) (body string, found bool) {
 	for _, sectionBody := range bodies {
 		var lines []string
 		for _, line := range strings.Split(sectionBody, "\n") {
-			if testsLine.MatchString(line) || relianceLine.MatchString(line) || intendedRedLine.MatchString(line) || outcomeLine.MatchString(line) || fenceLine.MatchString(strings.TrimSpace(line)) {
+			if hasTestsLine(line) || relianceLine.MatchString(line) || intendedRedLine.MatchString(line) || outcomeLine.MatchString(line) || fenceLine.MatchString(strings.TrimSpace(line)) {
 				continue
 			}
 			lines = append(lines, line)

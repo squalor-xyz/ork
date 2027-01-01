@@ -205,7 +205,7 @@ func TestCheckReportTestsLineAcceptsListMarker(t *testing.T) {
 				}
 			})
 		}
-		for _, line := range []string{"  - Tests: 1 passed, 0 failed", "- see Tests: 1 passed, 0 failed", "- Tests: 1 passed, 0 failed (race)", "-\n Tests: 1 passed, 0 failed"} {
+		for _, line := range []string{"  - Tests: 1 passed, 0 failed", "- see Tests: 1 passed, 0 failed", "-\n Tests: 1 passed, 0 failed"} {
 			t.Run(role+line, func(t *testing.T) {
 				_, err := CheckReport(role, false, "VERDICT: PASS\n"+line+"\n"+ownerNone)
 				if err == nil {
@@ -516,7 +516,7 @@ func TestCheckReportTestsLine(t *testing.T) {
 		"wrong words":     "Tests: ten passed, 0 failed",
 		"indented":        "  Tests: 1 passed, 0 failed",
 		"inline":          "see Tests: 1 passed, 0 failed",
-		"trailing text":   "Tests: 1 passed, 0 failed (race)",
+		"trailing text":   "Tests: 1 passed, 0 failed, race",
 	} {
 		if _, err := CheckReport(RoleImplementer, false, line+"\n"+ownerNone); err == nil {
 			t.Errorf("%s: %q was accepted", name, line)
@@ -530,6 +530,42 @@ func TestCheckReportTestsLine(t *testing.T) {
 	if _, err := CheckReport(RoleImplementer, true, "Closed.\n"+ownerNone); err != nil {
 		t.Errorf("finish step: %v", err)
 	}
+}
+
+func TestCheckReportTestsLineTrailingNote(t *testing.T) {
+	for _, tc := range []struct {
+		name, line string
+		crlf       bool
+	}{
+		{"note", "Tests: 3 passed, 0 failed (race)", false},
+		{"list marker and nested note", "- Tests: 3 passed, 0 failed (2 skipped (sandbox))", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			line := tc.line
+			if tc.crlf {
+				line += "\r"
+			}
+			r, err := CheckReport(RoleImplementer, false, line+"\n"+ownerNone)
+			if err != nil || !r.HasTests || r.Passed != 3 || r.Failed != 0 {
+				t.Fatalf("counts: %+v, %v", r, err)
+			}
+		})
+	}
+	for _, line := range []string{"Tests: 3 passed, 0 failed, 2 skipped", "Tests: 3 passed, 0 failed(race)", "Tests: 3 passed, 0 failed (race) and more", "Tests: 3 passed, 0 failed (race) and more (sandbox)"} {
+		t.Run("refused "+line, func(t *testing.T) {
+			_, err := CheckReport(RoleImplementer, false, line+"\n"+ownerNone)
+			if err == nil {
+				t.Fatal("accepted trailing text")
+			}
+			mustMention(t, shapeProblems(t, err), "Tests:")
+		})
+	}
+	t.Run("gate PASS with failed tests and note", func(t *testing.T) {
+		_, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: 3 passed, 1 failed (sandbox)\n"+ownerNone)
+		if err == nil || !strings.Contains(err.Error(), "PASS reports failed tests") {
+			t.Fatalf("err %v, want PASS reports failed tests", err)
+		}
+	})
 }
 
 // A plain v13 implementer report carries exactly one non-empty Outcome line;

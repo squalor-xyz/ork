@@ -2238,7 +2238,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 - **Report checks.** `CheckReport` refuses a gate report whose first line is
   not exactly `VERDICT: PASS` or `VERDICT: FAIL`, an implementer or gate
   report with no `Tests: N passed, M failed` line (the finish step needs
-  none). A gate report may instead carry
+  none), though a Tests line may end in a parenthesized note after the counts;
+  the reliance and `Intended red` lines may not. A gate report may instead carry
   `Tests: relied on ork round results` when it ran no tests and relied on
   ork's round check (adj 635, 638). Any report with no `## Owner needed`
   section is refused. All problems are listed. A gate PASS with a nonzero
