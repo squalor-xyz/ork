@@ -374,10 +374,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | — |
 | 321 | [S1842](slices/S1842.md) | add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card | S | 1 |  | discovered from S1765 | — |
 | 322 | [S1843](slices/S1843.md) | add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders |  | - |  | discovered from S1777 | — |
-| 323 | [S1844](slices/S1844.md) | when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning |  | - |  | discovered from S1780 | — |
-| 324 | [S1845](slices/S1845.md) | when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them |  | - |  | discovered from S1121 | — |
+| 323 | [S1844](slices/S1844.md) | when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning | S | 1 |  | discovered from S1780 | — |
+| 324 | [S1845](slices/S1845.md) | when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them | M | 2 |  | discovered from S1121 | — |
 | 325 | [S1846](slices/S1846.md) | leave made-up test-input paths out of the brief's "Reference paths not found" list, for example spans in an Implement step that describes a test table |  | - |  | discovered from S1264 | — |
-| 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n |  | - |  | discovered from S1327 | — |
+| 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n | S | 2 |  | discovered from S1327 | — |
 | 327 | [S1848](slices/S1848.md) | when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits |  | - |  | discovered from S1272 | — |
 | 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run |  | - |  |  | — |
 | 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run |  | - |  |  | — |
