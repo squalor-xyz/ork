@@ -379,9 +379,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 325 | [S1846](slices/S1846.md) | leave made-up test-input paths out of the brief's "Reference paths not found" list, for example spans in an Implement step that describes a test table | S | 2 |  | discovered from S1264 | — |
 | 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n | S | 2 |  | discovered from S1327 | — |
 | 327 | [S1848](slices/S1848.md) | when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits | S | 2 |  | discovered from S1272 | — |
-| 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run |  | - |  |  | — |
-| 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run |  | - |  |  | — |
-| 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips |  | - |  |  | — |
+| 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run | S | 1 |  |  | — |
+| 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run | S | 1 |  |  | — |
+| 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips | S | 2 |  |  | — |
 | 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section |  | - |  | discovered from S1830 | — |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
 | 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ |  | - |  | discovered from S1830 | — |
