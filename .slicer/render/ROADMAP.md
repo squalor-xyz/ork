@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 363 · done 1293 · retired 588
+2244 items · — 362 · done 1294 · retired 588
 
 ## v1.6
 
@@ -385,7 +385,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section | S | 2 |  | discovered from S1830 | done |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
 | 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ | S | 1 |  | discovered from S1830 | — |
-| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | — |
+| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | done |
 | 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared | S | 1 |  | discovered from S1204 | — |
 | 336 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
@@ -396,7 +396,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) | S | 2 |  | discovered from S1824 | — |
 | 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files | S | 2 |  | discovered from S1827 | — |
 | 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache | S | 1 |  |  | — |
-| 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches |  | - |  |  | — |
+| 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches | S | 2 |  |  | — |
 | 346 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing | S | 1 |  | discovered from S1825 | — |
 | 347 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache | S | 1 |  |  | — |
 | 348 | [S1875](slices/S1875.md) | edit: keep trailing spaces in new_string |  | - |  | duplicate of S1960 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
