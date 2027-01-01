@@ -343,11 +343,11 @@ func TestCheckReportMissingLinesSaySo(t *testing.T) {
 		finish bool
 		want   []string
 	}{
-		{"implementer outside finish", RoleImplementer, false, []string{testsProblem, ownerProblem}},
+		{"implementer outside finish", RoleImplementer, false, []string{`no report found: the text ork read (non-blank lines: 1, first: "Done.") has none of the required lines: "Tests: N passed, M failed", "## Owner needed"`}},
 		{"implementer in finish", RoleImplementer, true, []string{ownerProblem}},
-		{"part", RolePart, false, []string{testsProblem, ownerProblem}},
+		{"part", RolePart, false, []string{`no report found: the text ork read (non-blank lines: 1, first: "Done.") has none of the required lines: "Tests: N passed, M failed", "## Owner needed"`}},
 		{"reviewer", RoleReviewer, false, []string{ownerProblem}},
-		{"gate", RoleGate, false, []string{verdictProblem, testsProblem, ownerProblem}},
+		{"gate", RoleGate, false, []string{`no report found: the text ork read (non-blank lines: 1, first: "Done.") has none of the required lines: "VERDICT: PASS" or "VERDICT: FAIL", "Tests: N passed, M failed", "## Owner needed"`}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -665,16 +665,47 @@ func TestCheckReportNeedsAnOwnerNeededSection(t *testing.T) {
 }
 
 func TestCheckReportListsEveryProblem(t *testing.T) {
-	_, err := CheckReport(RoleGate, false, "nothing useful")
+	_, err := CheckReport(RoleGate, false, "nothing useful\nTests: 1 passed, 0 failed")
 	problems := shapeProblems(t, err)
 	mustMention(t, problems, "VERDICT")
-	mustMention(t, problems, "Tests:")
 	mustMention(t, problems, "## Owner needed")
-	if len(problems) != 3 {
+	if len(problems) != 2 {
 		t.Errorf("problems: %q", problems)
 	}
 	if msg := err.Error(); !strings.Contains(msg, "VERDICT") || !strings.Contains(msg, "Owner needed") {
 		t.Errorf("the error text must show the owner every problem: %q", msg)
+	}
+}
+
+func TestCheckReportNamesAReportWithNoRequiredLine(t *testing.T) {
+	cases := []struct {
+		name         string
+		role         string
+		text         string
+		needsOutcome bool
+		want         string
+	}{
+		{"implementer", RoleImplementer, "Done.", false, `report shape: no report found: the text ork read (non-blank lines: 1, first: "Done.") has none of the required lines: "Tests: N passed, M failed", "## Owner needed"`},
+		{"part empty", RolePart, "", false, `report shape: no report found: the text ork read is empty, so it has none of the required lines: "Tests: N passed, M failed", "## Owner needed"`},
+		{"gate", RoleGate, "\nWaiting for the tests.\nStill running.", false, `report shape: no report found: the text ork read (non-blank lines: 2, first: "Waiting for the tests.") has none of the required lines: "VERDICT: PASS" or "VERDICT: FAIL", "Tests: N passed, M failed", "## Owner needed"`},
+		{"implementer needs outcome", RoleImplementer, "Done.", true, `report shape: no report found: the text ork read (non-blank lines: 1, first: "Done.") has none of the required lines: "Outcome: ...", "Tests: N passed, M failed", "## Owner needed"`},
+		{"implementer with owner section", RoleImplementer, "Done.\n\n## Owner needed\n\nnone\n", false, `report shape: missing the required "Tests: N passed, M failed" line`},
+		{"reviewer", RoleReviewer, "Done.", false, `report shape: missing the required "## Owner needed" section`},
+		{"gate verdict alone", RoleGate, "VERDICT: PASS", false, `report shape: missing the required "Tests: N passed, M failed" line; missing the required "## Owner needed" section`},
+		{"gate reliance alone", RoleGate, "Tests: relied on ork round results", false, `report shape: the first line must be exactly "VERDICT: PASS" or "VERDICT: FAIL"; missing the required "## Owner needed" section`},
+		{"implementer outcome alone", RoleImplementer, "Outcome: Done.", true, `report shape: missing the required "Tests: N passed, M failed" line; missing the required "## Owner needed" section`},
+		{"implementer refuted only", RoleImplementer, "Refuted:", false, `report shape: no report found: the text ork read (non-blank lines: 1, first: "Refuted:") has none of the required lines: "Tests: N passed, M failed", "## Owner needed"; need at most one non-empty Refuted: line`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := CheckReport(tc.role, false, tc.text, tc.needsOutcome)
+			if err == nil {
+				t.Fatal("accepted a report with no required lines")
+			}
+			if err.Error() != tc.want {
+				t.Fatalf("error = %q, want %q", err.Error(), tc.want)
+			}
+		})
 	}
 }
 

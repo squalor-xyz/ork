@@ -4219,7 +4219,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   (S256, *proposed*). ork validates the shape: the gate's first line, the
   test counts. The prompts ask for one line `Tests: N passed, M failed`
   in the implementer's and the gate's report, and for a final `## Owner
-  needed` section in every report (`role.report-shape`). The gate alone may
+  needed` section in every report (`role.report-shape`); a report from a
+  round that requires a Tests line (the implementer and part outside finish,
+  and the gate) with none of its required lines has its missing-line
+  problems combined into one diagnostic that says no report was found and
+  quotes its first non-blank line, or says the text is empty; other shape
+  problems can still follow it. The gate alone may
   instead report `Tests: relied on ork round results` when it ran no tests and
   relied on ork's round check; the approval card prints that line in place of
   counts (adj 635, 638). Either Tests form may start with a list marker (adj 636).

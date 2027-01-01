@@ -290,6 +290,53 @@ func splitToolFeedback(role, text string) (string, []ToolFeedback) {
 	return strings.Join(kept, "\n"), found
 }
 
+// noReportProblem returns the single problem for a Tests-needing role whose
+// text holds none of its required lines, or ok false when at least one is
+// present. The list names only what the role requires, in verdict, outcome,
+// Tests, Owner needed order.
+func noReportProblem(role string, finish bool, text string, needsOutcome bool) (string, bool) {
+	if !(((role == RoleImplementer || role == RolePart) && !finish) || role == RoleGate) {
+		return "", false
+	}
+	var required []string
+	hasRequired := false
+	if role == RoleGate {
+		required = append(required, `"VERDICT: PASS" or "VERDICT: FAIL"`)
+		first, _, _ := strings.Cut(text, "\n")
+		if first = strings.TrimSuffix(first, "\r"); first == "VERDICT: PASS" || first == "VERDICT: FAIL" {
+			hasRequired = true
+		}
+	}
+	if role == RoleImplementer && !finish && needsOutcome {
+		required = append(required, `"Outcome: ..."`)
+		if len(outcomeLine.FindAllStringSubmatch(text, -1)) > 0 {
+			hasRequired = true
+		}
+	}
+	required = append(required, `"Tests: N passed, M failed"`)
+	if len(testsLineMatches(text)) > 0 || (role == RoleGate && relianceLine.MatchString(text)) {
+		hasRequired = true
+	}
+	required = append(required, `"## Owner needed"`)
+	if _, found := ownerBody(text); found {
+		hasRequired = true
+	}
+	if hasRequired {
+		return "", false
+	}
+	list := strings.Join(required, ", ")
+	var nonBlank []string
+	for _, line := range strings.Split(text, "\n") {
+		if strings.TrimSpace(line) != "" {
+			nonBlank = append(nonBlank, strings.TrimSpace(line))
+		}
+	}
+	if len(nonBlank) == 0 {
+		return "no report found: the text ork read is empty, so it has none of the required lines: " + list, true
+	}
+	return fmt.Sprintf("no report found: the text ork read (non-blank lines: %d, first: %s) has none of the required lines: %s", len(nonBlank), quoteLine(nonBlank[0]), list), true
+}
+
 // CheckReport checks a role's report against the shape the prompts ask for:
 // the gate's first line, a Tests line from the implementer and the gate, and
 // a final Owner needed section from every role. finish is the implementer's
@@ -311,6 +358,12 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	var rep Report
 	var problems []string
 	text, rep.ToolFeedback = splitToolFeedback(role, text)
+	noReport, isNoReport := "", false
+	if len(needsOutcome) > 0 {
+		noReport, isNoReport = noReportProblem(role, finish, text, needsOutcome[0])
+	} else {
+		noReport, isNoReport = noReportProblem(role, finish, text, false)
+	}
 	if role == RoleImplementer || role == RoleReviewer {
 		count := 0
 		for _, line := range strings.Split(text, "\n") {
@@ -326,7 +379,9 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	if role == RoleImplementer && !finish && len(needsOutcome) > 0 && needsOutcome[0] {
 		matches := outcomeLine.FindAllStringSubmatch(text, -1)
 		if len(matches) != 1 || strings.TrimSpace(matches[0][1]) == "" {
-			problems = append(problems, "need exactly one non-empty Outcome: line")
+			if !isNoReport {
+				problems = append(problems, "need exactly one non-empty Outcome: line")
+			}
 		} else {
 			rep.Outcome = strings.TrimSpace(matches[0][1])
 		}
@@ -340,7 +395,9 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 		case "VERDICT: FAIL":
 			rep.Verdict = "FAIL"
 		default:
-			problems = append(problems, `the first line must be exactly "VERDICT: PASS" or "VERDICT: FAIL"`)
+			if !isNoReport {
+				problems = append(problems, `the first line must be exactly "VERDICT: PASS" or "VERDICT: FAIL"`)
+			}
 		}
 	}
 
@@ -350,7 +407,7 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 			rep.RelianceOnRound = true
 			rep.HasTests = true
 		}
-		if len(matches) == 0 && !rep.HasTests {
+		if len(matches) == 0 && !rep.HasTests && !isNoReport {
 			problems = append(problems, `missing the required "Tests: N passed, M failed" line`)
 		}
 		for _, m := range matches {
@@ -373,7 +430,9 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 		problems = append(problems, "PASS reports failed tests")
 	}
 	if body, ok := ownerBody(text); !ok {
-		problems = append(problems, fmt.Sprintf("missing the required %q section", ownerHeading))
+		if !isNoReport {
+			problems = append(problems, fmt.Sprintf("missing the required %q section", ownerHeading))
+		}
 	} else if body != "" {
 		rep.Question = strings.TrimSpace(body)
 		ask, leading, context, err := parseOwnerBlock(body)
@@ -405,6 +464,9 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 		}
 	}
 
+	if isNoReport {
+		problems = append([]string{noReport}, problems...)
+	}
 	if len(problems) > 0 {
 		return nil, &ShapeError{Problems: problems}
 	}
