@@ -22228,3 +22228,34 @@
 {"when": "2027-01-01T18:53:22Z", "item": "S1907", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T19:33:57Z", "item": "S1907", "action": "note", "from": "", "to": "", "note": "Fixed the review finding — the two full-environment diagnost", "by": "Jon Robbins"}
 {"when": "2027-01-01T19:33:58Z", "item": "S1907", "action": "status", "from": "started", "to": "done", "note": "Fixed the review finding — the two full-environment diagnostics in TestCodexRoundEnvSetsGOCACHEAndTMPDIR and TestClaudeRoundEnvSetsTMPDIR now report mismatch counts and first-differing indices only, keeping the full DeepEqual comparison; the prior S1907 implementation remains in the diff.", "by": "Jon Robbins"}
+{"when": "2027-01-01T18:31:03Z", "item": "S1905", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:25:41Z", "item": "S1905", "action": "note", "from": "", "to": "", "note": "Round-3 fix applied: the helper-only distinct-mutations test", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:25:42Z", "item": "S1905", "action": "status", "from": "started", "to": "done", "note": "Round-3 fix applied: the helper-only distinct-mutations test now exercises the reviewer brief via reportedSection, mutation-checked against both prior regressions, and the full suite matches the round-2 baseline.", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:03:52Z", "item": "S1915", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T19:03:52Z", "item": "S1915", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T19:03:53Z", "item": "S1915", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T19:03:53Z", "item": "S1915", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T19:03:54Z", "item": "S1915", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T19:03:54Z", "item": "S1915", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T19:03:56Z", "item": "S1915", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:05:16Z", "item": "S1916", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T19:05:16Z", "item": "S1916", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T19:05:17Z", "item": "S1916", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T19:05:17Z", "item": "S1916", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T19:05:18Z", "item": "S1916", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T19:05:18Z", "item": "S1916", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T19:05:20Z", "item": "S1916", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:06:52Z", "item": "S1917", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T19:06:53Z", "item": "S1917", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T19:06:54Z", "item": "S1917", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T19:06:54Z", "item": "S1917", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T19:06:55Z", "item": "S1917", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T19:06:55Z", "item": "S1917", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T19:06:58Z", "item": "S1917", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T19:08:31Z", "item": "S1918", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T19:08:31Z", "item": "S1918", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T19:08:32Z", "item": "S1918", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T19:08:33Z", "item": "S1918", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T19:08:33Z", "item": "S1918", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T19:08:34Z", "item": "S1918", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T19:08:36Z", "item": "S1918", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}

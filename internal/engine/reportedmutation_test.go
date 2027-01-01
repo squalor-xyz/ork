@@ -71,6 +71,33 @@ func TestParseReportedMutationsStopsAtTheLimit(t *testing.T) {
 	}
 }
 
+func TestDistinctReportedMutationsKeepsDistinctDeletions(t *testing.T) {
+	const product = "package x\n\nfunc A() {}\nfunc B() {}\nfunc C() {}\nfunc D() {}\nfunc E() {}\nfunc F() {}\nfunc G() {}\nfunc H() {}\nfunc I() {}\nfunc J() {}\nfunc K() {}\n"
+	const testFile = "package x\n\nimport \"testing\"\n\nfunc TestNewA(t *testing.T) {}\n\nfunc TestNewB(t *testing.T) {}\n\nfunc TestNewC(t *testing.T) {}\n"
+	h := mutationHarness(t, map[string]string{"internal/x/x.go": product, "internal/x/x_test.go": testFile}, 0, "internal/x/x_test.go")
+	var report strings.Builder
+	for i := 1; i <= 10; i++ {
+		fmt.Fprintf(&report, "Mutation: TestNewA | internal/x/x.go:%d deleted | red\nMutation: TestNewB | internal/x/x.go:%d deleted | red\n", i+2, i+2)
+	}
+	fmt.Fprintf(&report, "Mutation: TestNewC | internal/x/x.go:13 deleted | red\n")
+	_, body := reportedSection(t, h, "run-distinct", "", []roleReport{{RoleImplementer, report.String()}}, "internal/x/x_test.go")
+	lines := implementerMutationLines(body)
+	if len(lines) != 11 {
+		t.Fatalf("implementer mutation lines = %d %q, want 11 distinct deletions", len(lines), lines)
+	}
+	if !strings.Contains(lines[10], "`TestNewC`") || !strings.Contains(lines[10], "`internal/x/x.go:13`") {
+		t.Errorf("eleventh rerun = %q, want TestNewC internal/x/x.go:13", lines[10])
+	}
+	wantFocused := []string{
+		focusedWant(h, "TestNewA") + " Named in the implementer's mutation table: `internal/x/x.go:3` deleted.",
+		focusedWant(h, "TestNewB") + " Named in the implementer's mutation table: `internal/x/x.go:3` deleted.",
+		focusedWant(h, "TestNewC") + " Named in the implementer's mutation table: `internal/x/x.go:13` deleted.",
+	}
+	if got := focusedTestLines(body); !reflect.DeepEqual(got, wantFocused) {
+		t.Errorf("focused lines = %q, want %q", got, wantFocused)
+	}
+}
+
 // reportedTestFile is a changed test file that adds TestNewA and TestNewB.
 const reportedTestFile = "package x\n\nimport \"testing\"\n\nfunc TestNewA(t *testing.T) {}\n\nfunc TestNewB(t *testing.T) {}\n"
 

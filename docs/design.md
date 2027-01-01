@@ -3913,7 +3913,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     mutation table names.
 
     (S949, adj 904): the implementer, lead and part prompts ask for one line
-    per mutation, `Mutation: TEST | PATH:N-M deleted | red`, or
+    per mutation and test, `Mutation: TEST | PATH:N-M deleted | red`, or
     `PATH:N-M,N-M deleted` when several ranges go together. In the test-only
     case ork reads the newest implementer report (else the lead's), marks
     each Focused test line the table names with the deleted range, and lists
@@ -4118,6 +4118,19 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     incomplete check does not yield that finding. The reviewer does not decide
     whether a memory-only wait is a timed event. Both sections are advisory
     and never block or pause the run. The gate and the architect get neither;
+
+  - before the reviewer starts, a `## Possible duplicate tests` section
+    (S1905, adj 1116, adj 1617, `internal/engine/duplicatetests.go`,
+    `duplicateTestSection`)
+    flags a new test whose every red mutation in the newest implementer
+    (else lead) report's mutation table also reddens another new test of
+    the slice, naming the first such covering test. The first eligible
+    cover must have a strict superset of the candidate's mutations or
+    precede the candidate in file and source order, so with identical
+    mutation sets only the later test is flagged. The section says ork
+    did not run the tests or check that the table is complete, and is
+    advisory: the reviewer reads both tests and reports a `[fix]` to drop
+    or merge one only when it repeats the other.
 
   - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when

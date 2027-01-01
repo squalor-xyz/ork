@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-173032-0e2a2b9f, project slicer-go, item S132:\n\nstate in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip\n\nEvidence: TestParity/check skipped with \"Python slicer source not found: .../.worktrees/slicer/src\""
+      "body": "The implementer reported this as tool feedback (friction) in ork run ork-20261213-173032-0e2a2b9f, project slicer-go, item S132. The request was to say in the brief when `TestParity` will skip, so the implementer does not spend a check on a skip. The evidence was a skip with \"Python slicer source not found\", because the default Python source path did not resolve from a worktree.\n\nNo ork change is proposed, and the slice closes as moot adj 1627, for two reasons.\n\n- **The one reported target is recorded as deleted.** adj 1365 and adj 1359 record that slicer-go `parity/` is deleted (slicer-go adj 7). adj 1588 and adj 1607 closed the related S1850 and S1882 as moot.\n- **A cited path already works for Claude roles.** S1356 (adj 1368) pins that a Claude role can run a Check line prefixed with `SLICER_PY_SRC` when it names a granted path. This does not cover Codex or Grok roles, or a Check line that names no path.\n\nork also has nothing in the brief inputs reported here that would tell it in advance that a named test will call `t.Skip`."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1627. The existing behaviour cited in Why is in `internal/engine/citedpaths.go`, and is tested in `internal/engine/citedpaths_test.go` and `internal/agent/claude/pretool_test.go`. None of the three is edited."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. The slice changes no behaviour adj 1627. The existing tests `TestCitedPathsAdmitsSlicerPySrcCheckLine` and `TestApprovalSlicerPySrcCheckLineAllowed` already cover the admitted Check line and the hook decision."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc file, and write no changelog entry adj 1627.\n2. Close S1915 as moot, citing adj 1365, adj 1359 and adj 1588. This is a tracking step for the orchestrator or owner, not for an implementer."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1915 is closed as moot with no code change, and the existing tests show that a Claude role can run a Check line prefixed with SLICER_PY_SRC when it names a cited path.\n\n- `go -C DIR test -v -run TestCitedPathsAdmitsSlicerPySrcCheckLine ./internal/engine` passes and prints the line SLICER_PY_SRC check line admitted.\n- `go -C DIR test -v -run TestApprovalSlicerPySrcCheckLineAllowed ./internal/agent/claude` passes and prints the line SLICER_PY_SRC check line allowed.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

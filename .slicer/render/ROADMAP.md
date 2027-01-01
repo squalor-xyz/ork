@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 356 · done 1300 · retired 588
+2244 items · — 355 · done 1301 · retired 588
 
 ## v1.6
 
@@ -415,7 +415,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 361 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` | S | 1 |  |  | done |
 | 362 | [S1902](slices/S1902.md) | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
 | 363 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base | S | 1 |  | discovered from S1881 | — |
-| 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate | S | 2 |  | discovered from S1829 | — |
+| 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate | S | 2 |  | discovered from S1829 | done |
 | 365 | [S1906](slices/S1906.md) | bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both |  | - |  |  | — |
 | 366 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs | S | 1 |  |  | done |
 | 367 | [S1908](slices/S1908.md) | add rg to the implementer allowlist, or name the Grep tool for regex line checks | S | 1 |  | discovered from S1894 | — |
@@ -425,10 +425,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 371 | [S1912](slices/S1912.md) | flag a new top-level func inserted between an existing doc comment and the func it documents | S | 2 |  |  | — |
 | 372 | [S1913](slices/S1913.md) | allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices |  | - |  |  | — |
 | 373 | [S1914](slices/S1914.md) | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use | S | 1 |  |  | — |
-| 374 | [S1915](slices/S1915.md) | state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip |  | - |  |  | — |
-| 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping |  | - |  |  | — |
-| 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary |  | - |  | discovered from S1643 | — |
-| 377 | [S1918](slices/S1918.md) | let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check |  | - |  |  | — |
+| 374 | [S1915](slices/S1915.md) | state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip | S | 1 |  |  | — |
+| 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping | S | 1 |  |  | — |
+| 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | — |
+| 377 | [S1918](slices/S1918.md) | let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check | S | 1 |  |  | — |
 | 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file |  | - |  | discovered from S1806 | — |
 | 379 | S1920 | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |
 | 380 | S1921 | Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round |  | - |  |  | — |
