@@ -1249,7 +1249,10 @@ slice.
     the rebuild), `status-rebuild-released` (S1400, *proposed*; `ork status` after
     the hold limit released role starts), `api` (`ork api outline`, `sym`,
     `files` and `spec` on one sample file and slice, then *proposed (S1375)*
-    `ork api config` printing a string, a list, `--json` and a refused key),
+    `ork api config` printing a string, a list, `--json` and a refused key,
+    then `ork api refs`, `changed`, `moved`, `run-split` and `worktree`; a
+    test requires every `ork api` subcommand to be shown by an `api` or
+    `api-*` fixture),
     `api-tests` (S1011, *proposed*; `ork api tests` passing with a skipped
     count, with a failed test and a failed package, exiting with no failure
     with and without a stderr tail, and the JSON form), `feedback`
@@ -4359,6 +4362,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   there prints with its line count, like any other existing file. The
   implementer, lead and part briefs carry a `## Files resolution` section
   with the same text. An allowed call is one read-log line, `files ID`.
+
+  *Proposed (S1802):* in a monorepo the brief's Files resolution, Implement
+  anchors and Files anchors moved read slice paths from the project folder
+  in the worktree, not the repository root, so a same-named file at the root
+  no longer causes a false stale-anchor report. The project folder is the
+  brief's check directory when it lies inside the worktree; when it is empty
+  or outside the worktree (for example the main-checkout fallback), resolution
+  falls back to the worktree root, so slice paths are never resolved against
+  the main checkout. `ork api files` still reads the working directory. See
+  (`internal/engine/brief.go`, `briefProjectDir`).
 
   *Proposed (S924):* the implementer, lead and part briefs also carry a
   `## Implement anchors` section when an Implement step's anchor does not hold

@@ -1307,7 +1307,8 @@ func renderHandoffSave(t *testing.T) string {
 // slicer output, with a label-only boundary and an empty Git section (S834).
 // Then ork api config (S983, adj 983; S1375) prints a string, a list, the
 // --json form and a key slicer refuses, on the routes of TestAPIConfigText and
-// TestAPIConfigSlicerFails.
+// TestAPIConfigSlicerFails. Then ork api refs, changed, moved, run-split and
+// worktree (S1841), so every apiSubcommand has a rendered step (adj 1580).
 func renderAPI(t *testing.T) string {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample), 0o644); err != nil {
@@ -1351,7 +1352,7 @@ func renderAPI(t *testing.T) string {
 			return nil
 		},
 	}
-	return renderSteps(t,
+	first := renderSteps(t,
 		renderStep{app, []string{"api", "outline", "sample.go"}},
 		renderStep{app, []string{"api", "sym", "Draw"}},
 		renderStep{app, []string{"api", "files", "S1"}},
@@ -1361,6 +1362,24 @@ func renderAPI(t *testing.T) string {
 		renderStep{app, []string{"api", "config", "changelog_categories", "--json"}},
 		renderStep{app, []string{"api", "config", "nosuch"}},
 		renderStep{app, []string{"api", "spec", "S10", "--root", "/outside"}},
+	)
+	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample+"\nfunc Use() {\n\t(&Widget{}).Draw()\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	changedApp, wt := apiChangedWorktree(t)
+	apiMovedCut(t, wt)
+	writeAPIMovedFile(t, filepath.Join(wt, "draw.go"), "package sample\n\nfunc Draw() {}\n\n")
+	splitApp := runSplitApp(t, "Bash(echo *)")
+	worktreeApp := apiFixture(t)
+	goBin, _, _ := fakeGoBuild(t, 1, "sample: build failed\n")
+	worktreeApp.Tools.Go = goBin
+	return first + "\n" + renderSteps(t,
+		renderStep{app, []string{"api", "refs", "Draw"}},
+		renderStep{changedApp, []string{"api", "changed"}},
+		renderStep{changedApp, []string{"api", "moved"}},
+		renderStep{splitApp, []string{"api", "run-split", "echo", "hi"}},
+		renderStep{splitApp, []string{"api", "run-split", "touch", "made.txt"}},
+		renderStep{worktreeApp, []string{"api", "worktree", "outline", "sample.go"}},
 	)
 }
 
@@ -1938,13 +1957,15 @@ func TestRenderCLIViews(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range renderSelected(t, *renderFixture) {
-		text := renderViewText(t, name)
-		if err := os.MkdirAll(outDir, 0o700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(outDir, name+".txt"), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
-		}
+		t.Run(name, func(t *testing.T) {
+			text := renderViewText(t, name)
+			if err := os.MkdirAll(outDir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(outDir, name+".txt"), []byte(text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 
@@ -2589,11 +2610,12 @@ func TestRenderStatsUsageFixture(t *testing.T) {
 // of a real-shaped slice. Then ork api config (S983, adj 983; S1375) prints a
 // string, a list, the --json form and a key slicer refuses.
 func TestRenderAPIFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api", 9)
+	steps := renderStepTexts(t, "api", 15)
 	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10",
 		"api config done_dir", "api config changelog_categories",
 		"api config changelog_categories --json", "api config nosuch (exit 1)",
-		"api spec S10 --root /outside (exit 2)"}
+		"api spec S10 --root /outside (exit 2)", "api refs Draw", "api changed", "api moved",
+		"api run-split echo hi", "api run-split touch made.txt (exit 1)", "api worktree outline sample.go (exit 1)"}
 	bodies := make([]string, len(steps))
 	for i, step := range steps {
 		header, body, _ := strings.Cut(step, "\n")
@@ -2628,6 +2650,51 @@ func TestRenderAPIFixture(t *testing.T) {
 		t.Errorf("config nosuch step does not start with ork:\n%s", bodies[7])
 	}
 	requireRender(t, "config nosuch step", bodies[7], false, "is not a config key")
+	requireRender(t, "refs step", bodies[9], false, "sample.go")
+	requireRender(t, "changed step", bodies[10], false, "sample.go")
+	requireRender(t, "moved step", bodies[11], false, "order kept")
+	if want := "stdout:\nhi\nstderr:\nexit: 0\n"; bodies[12] != want {
+		t.Errorf("run-split echo step prints %q, want %q", bodies[12], want)
+	}
+	if !strings.HasPrefix(bodies[13], "not run:") {
+		t.Errorf("run-split touch step does not start with not run:;\n%s", bodies[13])
+	}
+	requireRender(t, "worktree step", bodies[14], false, "go build exited 1", "sample: build failed")
+}
+
+// Every entry of apiSubcommands is shown by the api fixture or an api-* fixture,
+// in a step that is not a usage error. The failure names each missing
+// subcommand and says to add a step to renderAPI or add an api-* fixture (S1841,
+// adj 1580).
+func TestRenderAPIFixturesShowEverySubcommand(t *testing.T) {
+	covered := map[string]bool{}
+	for _, view := range renderViews() {
+		if view.name != "api" && !strings.HasPrefix(view.name, "api-") {
+			continue
+		}
+		t.Run(view.name, func(t *testing.T) {
+			text := renderViewText(t, view.name)
+			for _, step := range strings.Split("\n"+text, "\n$ ork ")[1:] {
+				header, _, _ := strings.Cut(step, "\n")
+				if strings.HasSuffix(header, "(exit 2)") {
+					continue
+				}
+				fields := strings.Fields(header)
+				if len(fields) >= 2 {
+					covered[fields[1]] = true
+				}
+			}
+		})
+	}
+	var missing []string
+	for _, sub := range apiSubcommands {
+		if !covered[sub] {
+			missing = append(missing, sub)
+		}
+	}
+	if len(missing) > 0 {
+		t.Errorf("no api fixture renders a non-usage step for ork api subcommand(s) %s; add a step to renderAPI or add an api-* fixture", strings.Join(missing, ", "))
+	}
 }
 
 // ork api tests passing with a skipped count, with a failed test and a failed

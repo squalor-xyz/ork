@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 367 · done 1289 · retired 588
+2244 items · — 365 · done 1291 · retired 588
 
 ## v1.6
 
@@ -362,7 +362,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 308 | [S1794](slices/S1794.md) | After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's "Bash(cp /w/* /t)" was refused for /t on 2026-12-12; extend the literal skip to that form | S | 2 |  |  | — |
 | 309 | [S1795](slices/S1795.md) | when the brief lists a "Likely duplicates" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands | S | 1 |  | discovered from S1433 | — |
 | 310 | [S1796](slices/S1796.md) | flag a slice lead or step text that says "resume"/"same session" when the lineup vendor is claude-local, since adj 960 makes local retries fresh | S | 1 |  | discovered from S1464 | done |
-| 311 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root | S | 2 |  |  | — |
+| 311 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root | S | 2 |  |  | done |
 | 312 | [S1832](slices/S1832.md) | add a settings-show CLI render fixture so the settings views render from code instead of by hand |  | - |  | discovered from S1533 | — |
 | 313 | [S1833](slices/S1833.md) | list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one | S | 1 |  | discovered from S1640 | — |
 | 314 | [S1834](slices/S1834.md) | list whether each queued run holds a cap slot in ork api sym output for frontierSlotsLocked callers, or add an ork api refs mode that shows the guards around a call | S | 1 |  | discovered from S1617 | — |
@@ -371,7 +371,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 317 | [S1838](slices/S1838.md) | In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block | S | 1 |  | discovered from S1733 | done |
 | 318 | [S1839](slices/S1839.md) | say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified | S | 2 |  | discovered from S1203 | done |
 | 319 | [S1840](slices/S1840.md) | when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped | S | 1 |  | discovered from S1203 | — |
-| 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | — |
+| 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | done |
 | 321 | [S1842](slices/S1842.md) | add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card | S | 1 |  | discovered from S1765 | — |
 | 322 | [S1843](slices/S1843.md) | add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders |  | - |  | discovered from S1777 | — |
 | 323 | [S1844](slices/S1844.md) | when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning | S | 1 |  | discovered from S1780 | — |
@@ -382,20 +382,20 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run | S | 1 |  |  | — |
 | 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run | S | 1 |  |  | — |
 | 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips | S | 2 |  |  | — |
-| 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section |  | - |  | discovered from S1830 | — |
+| 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section | S | 2 |  | discovered from S1830 | — |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
-| 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ |  | - |  | discovered from S1830 | — |
-| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string |  | - |  | discovered from S1204 | — |
-| 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared |  | - |  | discovered from S1204 | — |
+| 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ | S | 1 |  | discovered from S1830 | — |
+| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | — |
+| 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared | S | 1 |  | discovered from S1204 | — |
 | 336 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
-| 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline |  | - |  |  | — |
+| 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline | S | 1 |  |  | — |
 | 339 | [S1866](slices/S1866.md) | let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket |  | - |  |  | — |
-| 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) |  | - |  |  | — |
-| 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines |  | - |  | discovered from S1228 | — |
-| 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) |  | - |  | discovered from S1824 | — |
+| 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) | S | 1 |  |  | — |
+| 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines | S | 1 |  | discovered from S1228 | — |
+| 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) | S | 2 |  | discovered from S1824 | — |
 | 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files |  | - |  | discovered from S1827 | — |
-| 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache |  | - |  |  | — |
+| 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache | S | 1 |  |  | — |
 | 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches |  | - |  |  | — |
 | 346 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing |  | - |  | discovered from S1825 | — |
 | 347 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache |  | - |  |  | — |

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1830, project ork, item S1830:\n\ndo not treat backticked dotted code names as adj keys in the Cited decisions section\n\nEvidence: S1830's brief lists json.dumps, big.name and broken.name as \"not found\" keys; they are a Python name and fixture inputs in the Implement text"
+      "body": "The spec check of S1830 reported this as tool feedback (friction): S1830's brief listed `json.dumps`, `big.name` and `broken.name` as \"not found\" keys under Cited decisions. They are a Python name and two fixture inputs in the Implement text, not adj keys.\n\nThe existing filters do not catch them. `SkipCodeNames` looks for a Go or Python symbol in the project, or a member access in a `.js` file. `SkipConfigKeys` asks slicer config. A standard library name and an invented fixture input pass all of these. adj 1333 left the Python names for this slice to settle.\n\nThe fix (adj 1590): a cited name that adj does not find is listed only when its first dot-separated part is also the first part of some recorded adj key. `json`, `big` and `broken` are not such areas. A mistyped key in a real area, such as `storage.missing-key` beside `storage.engine`, is still listed. A key in an area that no record uses yet is no longer listed."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citekeys.go`\n- `internal/engine/citekeys_test.go`\n- `internal/engine/speccheck.go`\n- `internal/engine/speccheck_test.go`\n- `internal/engine/specdraft.go`\n- `internal/engine/specdraft_test.go`\n- `internal/cli/api.go`\n- `internal/cli/api_test.go`\n- `docs/design.md`\n- `landed-changed/S1852.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSkipUnknownAreasDropsAnUnknownArea (new, `internal/engine/citekeys_test.go`): the fake `adj list` returns records with the keys `storage.engine` and `cli.json` and one record with no key. The inner check finds nothing. A name in an unknown area returns `ErrCodeName`, and a name in a known area stays \"not found\". A record the inner check finds, and an inner error, pass through with no `adj list` call. Several names through one wrapper make one `adj list` call (adj 1590).\n  - `json.dumps` returns `ErrCodeName`, although `json` is the last part of the key `cli.json`.\n  - `big.name` returns `ErrCodeName`.\n  - `broken.name` returns `ErrCodeName`.\n  - `dumps.storage` returns `ErrCodeName`, because only the first part is the area.\n  - `storage.missing-key` is \"not found\" with no error.\n  - `cli.missing` is \"not found\" with no error.\n- TestSkipUnknownAreasKeepsNamesWithoutAreas (new, same file): when `adj list` fails, or no record has a key, every name the inner check does not find stays \"not found\" with no error.\n  - A failing `adj list` with `json.dumps` gives \"not found\".\n  - An empty record list with `json.dumps` gives \"not found\".\n- TestAPISpecLeavesOutCodeNames (extended, `internal/cli/api_test.go`): the Why also cites `json.dumps`. With routes for its adj check, its failing slicer config call and `adj list` (one record keyed `storage.engine`), Cited decisions lists `storage.missing-key` as not found and does not list `json.dumps`.\n- TestSpecCheckBriefLeavesOutCodeNames (extended, `internal/engine/speccheck_test.go`): the same added name and routes, with the same two assertions on the spec check brief.\n- TestSpecDraftBriefLeavesOutCodeNames (extended, `internal/engine/specdraft_test.go`): the same added name and routes, with the same two assertions on the spec draft brief."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citekeys.go`, add `SkipUnknownAreas(ctx context.Context, ac adjcli.Client, root string, check)`, with the same check signature and return type as `SkipConfigKeys` (adj 1590). It calls `check` first. A found record or an error passes through untouched. For a name adj did not find, it reads `ac.List(ctx, root, \"\")` once per wrapper, on the first such name, and collects the first dot-separated part of every non-empty `Record.Key`, whatever the record's status. When the set is not empty and does not hold the first part of the name, it returns `ErrCodeName`. When the list call fails or the set is empty, the check's own answer is returned. Update the `ErrCodeName` comment to name `SkipUnknownAreas`.\n2. Wrap the existing `SkipConfigKeys` result in `SkipUnknownAreas` at the three places that build the check: `apiSpec` in `internal/cli/api.go`, `runSpecCheckOnce` in `internal/engine/speccheck.go` and `runSpecDraftOnce` in `internal/engine/specdraft.go`. It is the outermost wrapper, so `adj list` runs only for a name that would otherwise be listed as not found. `specTextNoLog`, `citedDecisions` and the `Decision keys not found` section do not change.\n3. Write the tests listed under Failing tests. The other existing tests have no route for the unfiltered `adj list`, so the call fails and they keep their names listed.\n4. In `docs/design.md`, extend the last line of the paragraph that ends \"knows it as a config key, such as `id.prefix`.\" with: (S1852, adj 1590, `spec.cited-unknown-area`): a cited name adj does not find is also left out when no recorded adj key starts with its first dot-separated part, such as `json.dumps`; if `adj list` fails or no record has a key, the name stays listed. Change the line; do not insert a bare line.\n5. Run `slicer changelog add S1852 --text 'The Cited decisions section no longer lists a dotted name as a missing adj key when no recorded key shares its first part, such as json.dumps.'`\n\nEdited symbols: `apiSpec`, `runSpecCheckOnce`, `runSpecDraftOnce`\n\nAdded calls: `adj list`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec check brief, the spec draft brief and the api spec output no longer list a Python name or an invented fixture input as a missing key, and still list a missing key whose area has recorded keys.\n\n- `go -C DIR test -run TestSkipUnknownAreasDropsAnUnknownArea ./internal/engine`\n- `go -C DIR test -run TestSkipUnknownAreasKeepsNamesWithoutAreas ./internal/engine`\n- `go -C DIR test -run TestAPISpecLeavesOutCodeNames ./internal/cli`\n- `go -C DIR test -run TestSpecCheckBriefLeavesOutCodeNames ./internal/engine`\n- `go -C DIR test -run TestSpecDraftBriefLeavesOutCodeNames ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

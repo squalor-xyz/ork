@@ -5,6 +5,7 @@ package engine
 import (
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -21,9 +22,47 @@ func uncommittedPaths(status string) []string {
 		if _, after, ok := strings.Cut(path, " -> "); ok {
 			path = after
 		}
-		paths = append(paths, path)
+		paths = append(paths, unquoteGitPath(path))
 	}
 	return paths
+}
+
+// unquoteGitPath decodes a C-style quoted Git path (e.g. one with a non-ASCII
+// byte, quoted by `git status --porcelain`); unquoted paths pass through.
+func unquoteGitPath(p string) string {
+	if len(p) >= 2 && p[0] == '"' && p[len(p)-1] == '"' {
+		if decoded, err := strconv.Unquote(p); err == nil {
+			return decoded
+		}
+	}
+	return p
+}
+
+// projectDirtyPaths rebases DirtyPaths, which git names from the repository
+// root, onto the project folder: when briefProjectDir(in) is below
+// in.Worktree it keeps only paths under that folder and strips its slash-form
+// prefix; at the root it returns the list unchanged (S1802).
+func projectDirtyPaths(in BriefInput) []string {
+	proj := briefProjectDir(in)
+	if proj == "" || proj == in.Worktree {
+		return in.DirtyPaths
+	}
+	rel, err := filepath.Rel(in.Worktree, proj)
+	if err != nil || !filepath.IsLocal(rel) || rel == "." {
+		return in.DirtyPaths
+	}
+	prefix := filepath.ToSlash(rel) + "/"
+	var kept []string
+	for _, p := range in.DirtyPaths {
+		// DirtyPaths already come decoded from uncommittedPaths; decoding
+		// again would strip quotes that are part of the path itself.
+		// DirtyPaths already come decoded from uncommittedPaths; decoding
+		// again would strip quotes that are part of the path itself.
+		if rest, ok := strings.CutPrefix(p, prefix); ok {
+			kept = append(kept, rest)
+		}
+	}
+	return kept
 }
 
 // filesDirtyNote is the Files resolution paragraph that names each Files path

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261212-204148-6566f0b4, project ork, item S1830:\n\nthe UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ\n\nEvidence: implementer-2-attempt-2 reported that the settings render failed on connect: operation not permitted, but the same fixture rendered in this pass with exit 0"
+      "body": "The UI pass of S1830 reported this as tool feedback (friction) in ork run ork-20261212-204148-6566f0b4: the report implementer-2-attempt-2 said the settings render failed with `connect: operation not permitted`, but the same fixture rendered in the UI pass with exit 0.\n\nA UI pass with a fresh session gets the implementer's reports under Earlier reports, but nothing in its brief says that such a failure belongs to the implementer's sandbox, or that its own render may differ. The UI brief will say both in a short fixed section, without ork reading the reports for failures adj 1592."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestUIPassBriefWarnsAboutImplementerRenderFailures (`internal/engine/brief_test.go`): a table over `BuildBrief` inputs. Where the section is expected, the brief holds the heading \"## Implementer render failures\" once, and its body says \"sandbox\", \"your render may differ\" and \"your own result\". Where it is not expected, the brief holds no such heading. It fails today because no brief has the section.\n  Cases, input then expected output:\n    - role UI, CLI and TUI render tests present: section present.\n    - role UI, neither render test present (the fallback Renders section): section present.\n    - role UI, web dashboard only section: section present, since the pass still runs the CLI render.\n    - role UI, section \"No renders expected\": section absent.\n    - role UI, section \"No renders expected for CLI tests and docs\": section absent.\n    - role UI, section \"No renders expected for tests and docs\": section absent.\n    - role reviewer: section absent."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, beside `uiNoRendersTitle` and the other UI section constants, add a title constant \"Implementer render failures\" and a body constant. Mark the comment *proposed* (S1854). The body is: \"An implementer report under Earlier reports may say that a view or fixture could not render in its sandbox, for example `connect: operation not permitted`. That is a result from the implementer's sandbox. Your sandbox may not be the same, so your render may differ. Run the render for that view yourself and judge it from your own result. If your render fails too, say so in your report with the error.\"\n2. In `BuildBrief`, inside the `in.Role == RoleUI` block, after the fallback `## Renders` section and before `## Test run patterns`, write that section. Write it unless `in.Sections` holds a section titled `uiNoRendersTitle`, `uiNoRendersCLITitle` or `uiNoRendersTestsTitle`, because those briefs tell the pass to render nothing. Do not gate it on the text of any report, and add no report line adj 1592.\n3. The body must not contain `-renders`, `TestRenderCLIViews` or `TestRenderTUIViews`: `TestUIPassBriefFallbackRendersSection` refuses them in a brief for a worktree without render tests.\n4. In `docs/design.md`, add a new paragraph, with a blank line before and after it, ahead of the paragraph that begins \"The UI brief also tells the pass that a `go test -run` pattern holds no unquoted pipe\": *Proposed (S1854):* the UI brief has an \"Implementer render failures\" section, which says that a render failure in an implementer report comes from the implementer's sandbox, that the pass's render may differ, and that the pass runs the render and judges from its own result. A brief that expects no renders has no such section (`internal/engine/brief.go`, `BuildBrief`).\n5. In `docs/guide.md`, add the same behaviour in one or two sentences as its own paragraph, with a blank line before and after it, next to the paragraph that begins \"The UI pass brief also says that a `go test -run` pattern must not contain\". Mark it *Proposed (S1854)*.\n6. Changelog: `slicer changelog add S1854 --text 'The UI brief now says that a render failure in an implementer report comes from the implementer sandbox, that the UI pass render may differ, and that the pass judges from its own render.'`\n\nEdited symbols: `BuildBrief`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- A UI pass that expects renders is told that an implementer's render failure comes from the implementer's sandbox, that its own render may differ, and that it judges from its own result.\n\n- `go -C DIR test -run TestUIPassBriefWarnsAboutImplementerRenderFailures ./internal/engine`\n- `go -C DIR test -run TestUIPassBriefFallbackRendersSection ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
