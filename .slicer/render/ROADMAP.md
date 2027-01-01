@@ -404,8 +404,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 350 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture | S | 1 |  | discovered from S1857 | — |
 | 351 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks | S | 1 |  |  | — |
 | 352 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths | S | 1 |  | discovered from S1857 | — |
-| 353 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count |  | - |  | discovered from S1857 | — |
-| 354 | [S1885](slices/S1885.md) | let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends |  | - |  |  | — |
+| 353 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count | S | 2 |  | discovered from S1857 | — |
+| 354 | [S1885](slices/S1885.md) | let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends | S | 1 |  |  | — |
 | 355 | [S1887](slices/S1887.md) | classify the backticked commands listed under "Run:" in a slice's Check, or say in the brief why none were classified |  | - |  |  | — |
 | 356 | [S1888](slices/S1888.md) | let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 357 | [S1889](slices/S1889.md) | allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |

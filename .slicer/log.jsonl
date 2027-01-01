@@ -22124,3 +22124,17 @@
 {"when": "2027-01-01T15:03:17Z", "item": "S1870", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T15:15:59Z", "item": "S1870", "action": "note", "from": "", "to": "", "note": "Pinned-hash advisory now covers role-prompt Files entries vi", "by": "Jon Robbins"}
 {"when": "2027-01-01T15:16:00Z", "item": "S1870", "action": "status", "from": "started", "to": "done", "note": "Pinned-hash advisory now covers role-prompt Files entries via BuildBrief-only brief hash findings, with docs and changelog updated.", "by": "Jon Robbins"}
+{"when": "2027-01-01T15:25:11Z", "item": "S1884", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T15:25:11Z", "item": "S1884", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T15:25:12Z", "item": "S1884", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T15:25:12Z", "item": "S1884", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T15:25:13Z", "item": "S1884", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T15:25:13Z", "item": "S1884", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2027-01-01T15:25:15Z", "item": "S1884", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T15:26:13Z", "item": "S1885", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T15:26:14Z", "item": "S1885", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T15:26:15Z", "item": "S1885", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T15:26:15Z", "item": "S1885", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T15:26:16Z", "item": "S1885", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T15:26:16Z", "item": "S1885", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T15:26:18Z", "item": "S1885", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
