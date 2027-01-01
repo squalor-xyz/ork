@@ -21702,3 +21702,16 @@
 {"when": "2027-01-01T03:23:30Z", "item": "S1730", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T03:45:29Z", "item": "S1730", "action": "note", "from": "", "to": "", "note": "Applied the round-1 reviewer finding by adding an example-pr", "by": "Jon Robbins"}
 {"when": "2027-01-01T03:45:29Z", "item": "S1730", "action": "status", "from": "started", "to": "done", "note": "Applied the round-1 reviewer finding by adding an example-prefix assertion to TestBriefTempDirGrantSentences for every row, keeping the exact-command check for eligible rows; all targeted tests pass and the full suite matches the round-1 baseline.", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:46:49Z", "item": "S1768", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T03:46:50Z", "item": "S1768", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T03:46:51Z", "item": "S1768", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T03:46:51Z", "item": "S1768", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T03:46:52Z", "item": "S1768", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T03:46:52Z", "item": "S1768", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2027-01-01T03:46:54Z", "item": "S1768", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:47:39Z", "item": "S1770", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T03:47:39Z", "item": "S1770", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T03:47:40Z", "item": "S1770", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T03:47:40Z", "item": "S1770", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T03:47:41Z", "item": "S1770", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T03:47:42Z", "item": "S1770", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
