@@ -85903,7 +85903,7 @@
       "id": "S1771",
       "title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
       "short_title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -85913,6 +85913,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T03:11:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d2d2288b-6abd-41e7-88f2-429454215526",
+          "kind": "",
+          "text": "**2027-01-01** — Tightened TestRenderAITickSkillFixture to exact tick-step and install-header assertions per the reviewer finding; full suite matches the prior baseline.",
+          "created_at": "2027-01-01T06:37:44Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -85939,7 +85953,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

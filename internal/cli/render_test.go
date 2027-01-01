@@ -171,7 +171,31 @@ func renderViews() []renderView {
 		{name: "api-color", text: renderAPIColor},
 		// ork handoff save (S1585): the three paths one save prints (adj 1061).
 		{name: "handoff-save", text: renderHandoffSave},
+		{name: "ai-tick-skill", text: renderAITickSkill},
 	}
+}
+
+func renderAITickSkill(t *testing.T) string {
+	t.Helper()
+	first := t.TempDir()
+	second := t.TempDir()
+	app := &App{Getwd: func() (string, error) { return first, nil }}
+	other := &App{Getwd: func() (string, error) { return second, nil }}
+	path := filepath.Join(second, ".claude", "skills", "ork", "SKILL.md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("other text\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	text := renderSteps(t,
+		renderStep{app: app, args: []string{"ai", "tick"}},
+		renderStep{app: app, args: []string{"ai", "skill", "--install"}},
+		renderStep{app: app, args: []string{"ai", "skill", "--install"}},
+		renderStep{app: other, args: []string{"ai", "skill", "--install"}},
+	)
+	text = strings.ReplaceAll(text, first, "/projects/ork")
+	return strings.ReplaceAll(text, second, "/projects/ork")
 }
 
 func renderSettings(t *testing.T) string {
@@ -1926,7 +1950,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -2688,6 +2712,62 @@ func TestRenderWaitLinesFixture(t *testing.T) {
 	text := renderViewText(t, "wait-lines")
 	if !strings.Contains(text, "(exit 3)\n") {
 		t.Errorf("wait-lines has no step that exits 3:\n%s", text)
+	}
+}
+
+func TestRenderAITickSkillFixture(t *testing.T) {
+	text := renderViewText(t, "ai-tick-skill")
+	steps := strings.Split(text, "\n$ ork ")
+	if len(steps) != 4 {
+		t.Fatalf("ai-tick-skill has %d steps, want 4:\n%s", len(steps), text)
+	}
+	if steps[0] != "$ ork ai tick\n"+aiTick {
+		t.Errorf("ai-tick-skill step 1 is not exactly the tick guide:\n%s", steps[0])
+	}
+	var want []string
+	for _, dir := range []string{".claude", ".agents", ".grok"} {
+		want = append(want, "/projects/ork/"+dir+"/skills/ork/SKILL.md", "/projects/ork/"+dir+"/skills/ork-tick/SKILL.md")
+	}
+	for i, step := range []string{steps[1], steps[2]} {
+		lines := strings.Split(strings.TrimSuffix(step, "\n"), "\n")
+		if len(lines) != 7 {
+			t.Fatalf("ai-tick-skill step %d has %d lines, want header plus six paths:\n%s", i+2, len(lines), step)
+		}
+		if lines[0] != "ai skill --install" {
+			t.Errorf("ai-tick-skill step %d header = %q, want %q", i+2, lines[0], "ai skill --install")
+		}
+		for j, path := range want {
+			suffix := ""
+			if i == 1 {
+				suffix = " (unchanged)"
+			}
+			if lines[j+1] != path+suffix {
+				t.Errorf("ai-tick-skill step %d line %d = %q, want %q", i+2, j+1, lines[j+1], path+suffix)
+			}
+		}
+	}
+	if !strings.HasPrefix(steps[3], "ai skill --install (exit 1)\n") || strings.SplitN(steps[3], "\n", 2)[0] != "ai skill --install (exit 1)" {
+		t.Errorf("ai-tick-skill step 4 header is not exactly ai skill --install (exit 1):\n%s", steps[3])
+	}
+	if !strings.Contains(steps[3], ".claude/skills/ork/SKILL.md holds different text; --force replaces it") {
+		t.Errorf("ai-tick-skill step 4 lacks the refusal:\n%s", steps[3])
+	}
+	for _, dir := range []string{".agents", ".grok"} {
+		if strings.Contains(steps[3], "/"+dir+"/") {
+			t.Errorf("ai-tick-skill step 4 names %s, but a refusal writes nothing:\n%s", dir, steps[3])
+		}
+	}
+	var mapped []string
+	for _, entry := range engine.CLIRenderFixtureFiles() {
+		if entry.Fixture == "ai-tick-skill" {
+			mapped = entry.Files
+		}
+	}
+	if !reflect.DeepEqual(mapped, []string{"internal/cli/ai.go"}) {
+		t.Errorf("ai-tick-skill files = %v, want [internal/cli/ai.go]", mapped)
+	}
+	if got := renderViewText(t, "ai-tick-skill"); got != text {
+		t.Errorf("second render of ai-tick-skill differs:\n%s\n---\n%s", text, got)
 	}
 }
 
