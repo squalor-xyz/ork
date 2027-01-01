@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-045433-7228a459, project slicer-go, item S86:\n\nset GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache\n\nEvidence: the run printed \"go: downloading charm.land/bubbles/v2 v2.2.2\" and 17 more modules"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-045433-7228a459, project slicer-go, item S86:\n\nset GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache\n\nEvidence: the run printed \"go: downloading charm.land/bubbles/v2 v2.2.2\" and 17 more modules\n\nS1635 has since made this change (commit e3281a861, dated 2026-12-13 15:04 -05:00; the reporting run's id is stamped earlier that day). A Claude role's environment now names GOMODCACHE and GOCACHE, so the HOME prefix no longer moves them (`internal/daemon/runner.go`, `goCacheEnv` and `claudeEnv`). This slice therefore changes no code. It confirms the fix with the existing test and closes as already done, as adj 1524 decided: that record names S1874 among the items to close the same way as S1614."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runner.go` (read only: `goCacheEnv`, `claudeEnv`)\n- `internal/daemon/runner_test.go` (read only: `TestClaudeEnvPinsGoCaches`)\n- `docs/design.md` (read only: the sentence on S1635 about the go run entry)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None new (adj 1524). The existing `TestClaudeEnvPinsGoCaches` already guards the behavior and passes today. It asserts these things about a Claude role's environment:\n\n- It names GOMODCACHE and GOCACHE, derived from the real HOME or GOPATH.\n- It keeps values that are already set.\n- It adds neither when there is no HOME.\n\nA second test would repeat it."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no file (adj 1524). Add no changelog entry, because S1635 already has one.\n2. Run the Check commands. If they pass, hand off S1874 with a note that S1635 (commit e3281a861) fixed it.\n3. Add no recursive rm permission and no temp-directory cleanup."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Claude role keeps the normal Go module and build caches when the allowed go run form moves HOME, the existing test for this passes, and the slice changes no source file.\n\n- `go -C DIR test -run TestClaudeEnvPinsGoCaches -v ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
