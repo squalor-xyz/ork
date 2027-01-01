@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1145 was decided to file it:\n\nProposal: add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card\nRole: ui\nRun: ork-20261211-194405-0d332c90\nProject: ork\nItem: S1765\nEvidence: brief lists no daemon-status fixture; internal/cli/daemonstatus.go:144-153 prints roles and main lines that this diff changes for held runs"
+      "body": "S1830 (commit `f25d0e93d`, 2026-12-12) already delivered what this slice asks for, after the run behind the feedback (dated 2026-12-11 in its run ID). adj 1145 decided to file the feedback, and this slice stays consistent with it. The slice is to be closed as already done, with no change to the tree adj 1581.\n\nWhat is in the checkout now:\n\n- The CLI render fixture `daemon-status` prints `ork daemon status` twice: once with roles idle, and once with roles running and the self-host project behind main (`internal/cli/render_test.go:220-225`).\n- The UI brief's table maps `internal/cli/daemonstatus.go` to that fixture (`internal/engine/clifixtures.go:97`), so a change to that file names it for the UI pass.\n\nOne limit was seen while drafting. Under a long temp directory path, the render test skips at `internal/cli/render_test.go:221` and writes no file."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go:220-225` (read only, holds the fixture; no edit)\n- `internal/engine/clifixtures.go:97` (read only, maps the source file to the fixture; no edit)\n- `internal/cli/daemonstatus.go:144-155` (read only, prints the roles and main lines; no edit)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Make no change to the tree adj 1581.\n2. Confirm that the `daemon-status` fixture and its table entry are present, run the Check items, and report that S1830 delivered the slice."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the owner sees that the daemon status render fixture already shows roles idle and roles running, and that the slice adds no change.\n\n- `go -C DIR test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli -v` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`\n\n- [HUMAN CHECK] From a shell with a short temp directory path, run `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders DIR/.scratch/renders -render-fixture daemon-status -v` and open daemon-status.txt in that renders directory. The test passes and is not skipped. The first block shows \"roles: idle\" and \"main: current\". The second shows \"roles: running (ork daemon restart is refused; --force cancels them)\" and \"main: behind (restart waits for the roles, or use --force)\"."
     },
     {
       "heading": "Git",
