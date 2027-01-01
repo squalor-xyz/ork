@@ -444,7 +444,8 @@ func cliFixturesSection(paths []string, change cliChange, table []CLIFixtureSour
 				mapped = "Fixtures mapped by file in ork's table: " + strings.Join(names, ",") + "; none is known to print them."
 				beside = ", beside " + strings.Join(names, ",")
 			}
-			candidate := "Candidate fixture case: a new `{name: ...}` row in `renderViews` in `" + cliRenderTestPath + "`" + beside + " that prints these strings, so the approval card shows them; the pass names it as a [later] finding, and writes no render for it."
+			suggested := suggestedFixtureName(path, table)
+			candidate := "Candidate fixture case: a new `{name: \"" + suggested + "\", ...}` row in `renderViews` in `" + cliRenderTestPath + "`" + beside + " that prints these strings, so the approval card shows them; the pass names it, with the suggested fixture name `" + suggested + "`, as a [later] finding, and writes no render for it."
 			b.WriteString("none. The diff adds the output strings " + strings.Join(quoted, ", ") + ". It adds no render fixture and does not change `" + cliRenderTestPath + "`, so no fixture is known to print them. " + mapped + " The pass renders the mapped fixtures, searches each text for each string, and names every string no render shows in its report. " + candidate)
 			continue
 		}
@@ -467,6 +468,19 @@ func unrenderedSection(missing []string) BriefSection {
 	}
 	b.WriteString("\n\nCheck them through the tests, and name any that is not verified in your report. This warning is advisory: the gate's criteria do not change.")
 	return BriefSection{Title: "CLI output no render shows", Body: b.String()}
+}
+
+// suggestedFixtureName builds a fixture name from file (S1772): its base
+// name without .go, lower case, underscores turned into hyphens, with
+// -output appended, then -2, -3, ... while a fixture in table has it.
+func suggestedFixtureName(file string, table []CLIFixtureSource) string {
+	base := strings.TrimSuffix(path.Base(file), ".go")
+	base = strings.ReplaceAll(strings.ToLower(base), "_", "-")
+	candidate := base + "-output"
+	for n := 2; tableListsAll(table, []string{candidate}); n++ {
+		candidate = base + "-output-" + strconv.Itoa(n)
+	}
+	return candidate
 }
 
 // tableListsAll reports whether every name is a fixture of table.

@@ -1360,7 +1360,9 @@ slice.
     fixtures the table maps to the file only as "mapped by file" and not known
     to print them, and names a candidate fixture case (*proposed*, S1372): a new
     row in `renderViews` that prints the quoted fragments, beside the mapped
-    fixtures when there are any, which the pass reports as a `[later]` finding.
+    fixtures when there are any, which the pass reports as a `[later]` finding,
+    and the section suggests a name for the row (*proposed*, S1772), from the
+    file name, that no fixture in the table has.
     When the diff adds fixtures to `renderViews`, the section
     names them, says the table does not list them (or, *proposed (S1047)*,
     that the worktree's table maps them, when it lists every one), and tells

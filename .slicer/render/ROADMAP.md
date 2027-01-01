@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2240 items · — 371 · done 1281 · retired 588
+2240 items · — 370 · done 1282 · retired 588
 
 ## v1.6
 
@@ -345,7 +345,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 291 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff | S | 2 |  | discovered from S1761 | — |
 | 292 | [S1770](slices/S1770.md) | when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates | S | 1 |  | discovered from S1187 | — |
 | 293 | [S1771](slices/S1771.md) | add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output | S | 1 |  | discovered from S1759 | done |
-| 294 | [S1772](slices/S1772.md) | when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add | S | 1 |  | discovered from S1760 | — |
+| 294 | [S1772](slices/S1772.md) | when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add | S | 1 |  | discovered from S1760 | done |
 | 295 | [S1773](slices/S1773.md) | when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief | S | 2 |  | discovered from S1760 | — |
 | 296 | [S1774](slices/S1774.md) | For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure | M | 2 |  |  | — |
 | 297 | [S1776](slices/S1776.md) | in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them | S | 2 |  |  | — |

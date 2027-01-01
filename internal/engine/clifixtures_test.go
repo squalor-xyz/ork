@@ -317,6 +317,33 @@ func TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows(t *testing.T) {
 	}
 }
 
+func TestCLIFixturesSectionSuggestsFixtureName(t *testing.T) {
+	cases := []struct {
+		name  string
+		path  string
+		table []CLIFixtureSource
+		want  string
+	}{
+		{name: "unmapped file", path: "internal/cli/ai.go", table: nil, want: "ai-output"},
+		{name: "underscore to hyphen", path: "internal/cli/status_summary.go", table: cliRenderFixtureFiles, want: "status-summary-output"},
+		{name: "taken by another file", path: "internal/cli/ai.go", table: []CLIFixtureSource{{Fixture: "ai-output", Files: []string{"internal/cli/other.go"}}}, want: "ai-output-2"},
+		{name: "taken twice", path: "internal/cli/ai.go", table: []CLIFixtureSource{{Fixture: "ai-output", Files: []string{"internal/cli/other.go"}}, {Fixture: "ai-output-2", Files: []string{"internal/cli/other.go"}}}, want: "ai-output-3"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			change := cliChange{Added: map[string][]string{tc.path: {"a new output string"}}}
+			line := pathLine(cliFixturesSection([]string{tc.path}, change, tc.table).Body, tc.path)
+			row := "a new `{name: \"" + tc.want + "\", ...}` row"
+			if !strings.Contains(line, row) {
+				t.Errorf("candidate row lacks %q: %s", row, line)
+			}
+			if !strings.Contains(line, "the pass names it, with the suggested fixture name `"+tc.want+"`, as a [later] finding") {
+				t.Errorf("later sentence lacks suggested fixture name %q: %s", tc.want, line)
+			}
+		})
+	}
+}
+
 // A path with a new fixture gets no candidate fixture case (S1372).
 // ork:passes-on-base
 func TestCLIFixturesSectionNamesNewFixtures(t *testing.T) {
