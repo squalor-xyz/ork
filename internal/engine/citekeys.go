@@ -13,9 +13,10 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// ErrCodeName is what a SkipCodeNames or SkipConfigKeys check returns for a
-// cited name adj does not find that codeName finds in the project's code
-// (S993, S1294) or that slicer config knows as a config key (S1518, adj 1495).
+// ErrCodeName is what a SkipCodeNames, SkipConfigKeys or SkipUnknownAreas
+// check returns for a cited name adj does not find that codeName finds in
+// the project's code (S993, S1294), that slicer config knows as a config key
+// (S1518, adj 1495), or whose first part no recorded adj key shares (S1852).
 var ErrCodeName = errors.New("a code name, not an adj key")
 
 // codeIdentifier is the shape of a Go or Python identifier.
@@ -62,6 +63,38 @@ func SkipConfigKeys(ctx context.Context, sc slicercli.Client, root string, check
 		state, record, err := check(key)
 		if err == nil && record == nil {
 			if _, cerr := sc.ConfigValue(ctx, root, key); cerr == nil {
+				return "", nil, ErrCodeName
+			}
+		}
+		return state, record, err
+	}
+}
+
+// SkipUnknownAreas wraps an adj key check so that a cited name adj does not
+// find returns ErrCodeName when no recorded adj key shares its first
+// dot-separated part, such as json.dumps. A found record or an error from
+// check is passed through untouched, and adj list is read once per wrapper,
+// on the first name adj did not find, whatever the records' statuses; a
+// failed adj list call or no keyed record leaves the check's answer listed
+// (S1852, adj 1590).
+func SkipUnknownAreas(ctx context.Context, ac adjcli.Client, root string, check func(string) (string, *adjcli.Record, error)) func(string) (string, *adjcli.Record, error) {
+	var areas map[string]bool
+	loaded := false
+	return func(key string) (string, *adjcli.Record, error) {
+		state, record, err := check(key)
+		if err == nil && record == nil {
+			if !loaded {
+				loaded = true
+				if records, lerr := ac.List(ctx, root, ""); lerr == nil {
+					areas = make(map[string]bool)
+					for _, rec := range records {
+						if rec.Key != "" {
+							areas[strings.SplitN(rec.Key, ".", 2)[0]] = true
+						}
+					}
+				}
+			}
+			if len(areas) > 0 && !areas[strings.SplitN(key, ".", 2)[0]] {
 				return "", nil, ErrCodeName
 			}
 		}
