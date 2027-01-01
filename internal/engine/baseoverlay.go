@@ -1388,6 +1388,7 @@ func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, ov
 	_, err := clirun.Run(ctx, clirun.Call{
 		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=" + strconv.Itoa(count), pkg},
 		Timeout: baseOverlayTestTimeout,
+		Env:     NoEditorEnv(nil),
 	})
 	return err == nil, e.d.now().Sub(start)
 }

@@ -246,7 +246,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	callCtx, endStream := context.WithCancel(ctx)
 	defer endStream()
 	streamed, capped := 0, false
-	env := claudeEnv(engine.ToolsPathEnv(r.root, r.env), processTemp, req.Vendor)
+	env := claudeEnv(engine.NoEditorEnv(engine.ToolsPathEnv(r.root, r.env)), processTemp, req.Vendor)
 	if haiku {
 		env = roleEnv(env, map[string]string{"CLAUDE_CODE_AUTO_COMPACT_WINDOW": haikuCompactWindow})
 	}
@@ -569,7 +569,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	live := newLiveRedactor(r.env, req.OnLive)
 	// streamed holds the agent messages of the round, for the exit tail (S1732).
 	var streamed strings.Builder
-	env := codexEnv(engine.ToolsPathEnv(r.root, r.env), req.TempDir)
+	env := codexEnv(engine.NoEditorEnv(engine.ToolsPathEnv(r.root, r.env)), req.TempDir)
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
@@ -648,7 +648,7 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 		call = grok.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: engine.ToolsPathEnv(r.root, r.env), Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
+	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: engine.NoEditorEnv(engine.ToolsPathEnv(r.root, r.env)), Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
 		if text, ok := ev.TextDelta(); ok {
 			live.send(text, 0, false)
 		}

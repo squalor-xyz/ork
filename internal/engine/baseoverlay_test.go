@@ -1184,6 +1184,28 @@ func TestBaseOverlayPassNoteNeedsAnExitZeroTestRun(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayPassRunSetsNoEditor(t *testing.T) {
+	serial(t)
+	t.Setenv("EDITOR", "vi")
+	t.Setenv("VISUAL", "vi")
+	h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	bin := filepath.Join(t.TempDir(), "go")
+	script := "#!/bin/sh\nif [ \"$3\" = vet ]; then exit 0; fi\nif [ \"$3\" = test ]; then if [ \"$EDITOR\" = false ] && [ \"$VISUAL\" = false ]; then exit 0; fi; exit 1; fi\nexit 0\n"
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	h.deps.GoBin = bin
+	e := &Engine{d: h.deps, proj: h.proj}
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "", nil)
+	entries := baseOverlayEntries(section.Body)
+	if len(entries) != 1 {
+		t.Fatalf("entries = %q", entries)
+	}
+	if !strings.HasSuffix(entries[0], "`. "+overlayPassWant) {
+		t.Errorf("entry = %q, want pass note suffix", entries[0])
+	}
+}
+
 func TestBaseOverlayPassNoteOnNewFile(t *testing.T) {
 	h := overlayPassHarness(t, "internal/x/new.go\x00", true, clitest.Reply{}, clitest.Reply{})
 	req, _, entries := overlayVetResult(t, h)

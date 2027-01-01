@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 357 · done 1299 · retired 588
+2244 items · — 356 · done 1300 · retired 588
 
 ## v1.6
 
@@ -417,7 +417,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 363 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base | S | 1 |  | discovered from S1881 | — |
 | 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate | S | 2 |  | discovered from S1829 | — |
 | 365 | [S1906](slices/S1906.md) | bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both |  | - |  |  | — |
-| 366 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs | S | 1 |  |  | — |
+| 366 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs | S | 1 |  |  | done |
 | 367 | [S1908](slices/S1908.md) | add rg to the implementer allowlist, or name the Grep tool for regex line checks | S | 1 |  | discovered from S1894 | — |
 | 368 | [S1909](slices/S1909.md) | list `git show` (read-only) in the implementer allowed forms, or name `git diff <rev>^ <rev>` as the form to use |  | - |  |  | — |
 | 369 | [S1910](slices/S1910.md) | when a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue | S | 2 |  | discovered from S1894 | — |

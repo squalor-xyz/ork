@@ -5638,16 +5638,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   session", claude 2.1.x). When the role has a temp directory, the process
   environment (the daemon's, plus the project's `vendor_env` for `claude`)
   sets `TMPDIR` to the assigned process directory (S271; S437, adj 491),
-  replacing any inherited or
-  `vendor_env` value, so the role needs no `env TMPDIR=DIR` prefix and no
-  `mkdir`; the engine makes the directory before the role starts
-  (`internal/engine/round.go`, `runRound`; `internal/engine/speccheck.go`, `runSpecCheckOnce`). A slice-run
-  role's process TMPDIR is
-  separate from the run asset directory. Write rounds and the cloud UI
-  pass get an additional `--add-dir TMPDIR`; existing allowlist and hook
-  rules still apply. The brief names the process directory for scratch
-  work and keeps UI renders at their existing run-relative path.
-  Whether the Claude CLI's own tool shell keeps `TMPDIR` is *unverified*.
+  replacing any inherited or `vendor_env` value, so the role needs no
+  `env TMPDIR=DIR` prefix and no `mkdir`; the engine makes the directory
+  before the role starts (`internal/engine/round.go`, `runRound`;
+  `internal/engine/speccheck.go`, `runSpecCheckOnce`). A slice-run role's
+  process TMPDIR is separate from the run asset directory. Write rounds and
+  the cloud UI pass get an additional `--add-dir TMPDIR`; existing
+  allowlist and hook rules still apply. The brief names the process
+  directory for scratch work and keeps UI renders at their existing
+  run-relative path. Whether the Claude CLI's own tool shell keeps
+  `TMPDIR` is *unverified*. Every vendor's role process and ork's overlay
+  pass run get `EDITOR=false` and `VISUAL=false`
+  (`internal/engine/noeditor.go`, `NoEditorEnv`; adj 1619), so a program
+  that honors either variable and would open an editor fails instead
+  of hanging.
   The process runs in its own process group, using
   `internal/clirun`'s helpers (`code.process-groups`). `stream_event` text
   deltas reach the output tail as they arrive. Session id, final text,

@@ -1980,13 +1980,97 @@ func TestRunPlanAcceptsGrokOverride(t *testing.T) {
 		t.Fatalf("%+v", plan.Lineup)
 	}
 }
+func TestRoleRunnersSetNoEditor(t *testing.T) {
+	check := func(t *testing.T, env []string) {
+		t.Helper()
+		var editorCount, visualCount, editorOK, visualOK, marker int
+		for _, e := range env {
+			switch {
+			case strings.HasPrefix(e, "EDITOR="):
+				editorCount++
+				if e == "EDITOR=false" {
+					editorOK++
+				}
+			case strings.HasPrefix(e, "VISUAL="):
+				visualCount++
+				if e == "VISUAL=false" {
+					visualOK++
+				}
+			case e == "KEY=value":
+				marker++
+			}
+		}
+		if editorCount != 1 || visualCount != 1 || editorOK != 1 || visualOK != 1 || marker != 1 {
+			t.Errorf("editor count %d ok %d, visual count %d ok %d, KEY=value present %v", editorCount, editorOK, visualCount, visualOK, marker == 1)
+		}
+	}
+	for _, tc := range []struct {
+		name string
+		env  []string
+	}{
+		{"replace", []string{"KEY=value", "EDITOR=vi", "VISUAL=vim"}},
+		{"add", []string{"KEY=value"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cr := claudeRunner{env: tc.env, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+				check(t, s.Env)
+				return claude.Round{Class: claude.ClassOK}, nil
+			}}
+			if _, err := cr.Run(context.Background(), engine.Request{Vendor: "claude"}); err != nil {
+				t.Fatal(err)
+			}
+			xr := codexRunner{env: tc.env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+				check(t, s.Env)
+				return codex.Round{Exit: codex.ExitOK}, nil
+			}}
+			if _, err := xr.Run(context.Background(), engine.Request{Vendor: "codex"}); err != nil {
+				t.Fatal(err)
+			}
+			gr := grokRunner{env: tc.env, round: func(_ context.Context, s grok.Spec) (grok.Round, error) {
+				check(t, s.Env)
+				return grok.Round{Exit: grok.ExitOK}, nil
+			}}
+			if _, err := gr.Run(context.Background(), engine.Request{Vendor: "grok"}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	t.Run("nil base", func(t *testing.T) {
+		t.Setenv("EDITOR", "vi")
+		// Ensure KEY present in process env for check; use a distinct marker via env? KEY check would fail.
+		// Instead check counts only here by clearing expectation: set KEY in process env.
+		t.Setenv("KEY", "value")
+		cr := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+			check(t, s.Env)
+			return claude.Round{Class: claude.ClassOK}, nil
+		}}
+		if _, err := cr.Run(context.Background(), engine.Request{Vendor: "claude"}); err != nil {
+			t.Fatal(err)
+		}
+		xr := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+			check(t, s.Env)
+			return codex.Round{Exit: codex.ExitOK}, nil
+		}}
+		if _, err := xr.Run(context.Background(), engine.Request{Vendor: "codex"}); err != nil {
+			t.Fatal(err)
+		}
+		gr := grokRunner{round: func(_ context.Context, s grok.Spec) (grok.Round, error) {
+			check(t, s.Env)
+			return grok.Round{Exit: grok.ExitOK}, nil
+		}}
+		if _, err := gr.Run(context.Background(), engine.Request{Vendor: "grok"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 func TestGrokRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []grok.Exit{grok.ExitOK, grok.ExitOutOfCredits, grok.ExitUnclassified, grok.ExitError} {
 		started := 0
 		req := engine.Request{Vendor: "grok", Worktree: "/work", TempDir: "/temp", Brief: "brief", Model: "latest", Effort: "high", Resume: "sid", ReportPath: "/report", ReadOnly: true, OnStart: func(pid int) { started = pid }}
 		sentinel := errors.New("round error")
 		r := grokRunner{fixtureDir: "/state/fixtures/grok", env: []string{"KEY=value"}, round: func(_ context.Context, s grok.Spec) (grok.Round, error) {
-			if s.Dir != req.Worktree || s.Prompt != req.Brief || s.Model != req.Model || s.Effort != req.Effort || s.Resume != req.Resume || s.ReportFile != req.ReportPath || s.FixtureDir != "/state/fixtures/grok" || !s.ReadOnly || !reflect.DeepEqual(s.Env, []string{"KEY=value"}) {
+			if s.Dir != req.Worktree || s.Prompt != req.Brief || s.Model != req.Model || s.Effort != req.Effort || s.Resume != req.Resume || s.ReportFile != req.ReportPath || s.FixtureDir != "/state/fixtures/grok" || !s.ReadOnly || !reflect.DeepEqual(s.Env, []string{"KEY=value", "EDITOR=false", "VISUAL=false"}) {
 				t.Fatalf("spec %+v", s)
 			}
 			s.OnStart(123)
@@ -2340,7 +2424,7 @@ func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 		req := engine.Request{Vendor: "codex", Worktree: "/work", Brief: "brief", Model: "model", Effort: "high", Resume: "thread", ReportPath: "/report", ReadOnly: true, OnStart: func(pid int) { started = pid }}
 		sentinel := errors.New("round error")
 		r := codexRunner{fixtureDir: "/state/fixtures/codex", env: []string{"KEY=value"}, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
-			if s.Dir != req.Worktree || s.Prompt != req.Brief || s.Model != req.Model || s.Effort != req.Effort || s.Resume != req.Resume || s.ReportFile != req.ReportPath || s.FixtureDir != "/state/fixtures/codex" || !s.ReadOnly || !reflect.DeepEqual(s.Env, []string{"KEY=value"}) {
+			if s.Dir != req.Worktree || s.Prompt != req.Brief || s.Model != req.Model || s.Effort != req.Effort || s.Resume != req.Resume || s.ReportFile != req.ReportPath || s.FixtureDir != "/state/fixtures/codex" || !s.ReadOnly || !reflect.DeepEqual(s.Env, []string{"KEY=value", "EDITOR=false", "VISUAL=false"}) {
 				t.Fatalf("spec %+v", s)
 			}
 			if s.OnStart == nil {
@@ -2545,14 +2629,17 @@ func TestCodexRoundEnvSetsGOCACHEAndTMPDIR(t *testing.T) {
 				base = os.Environ()
 			}
 			var want []string
-			if tc.temp == "" {
-				want = tc.env
-			} else {
-				for _, entry := range base {
-					if !strings.HasPrefix(entry, "GOCACHE=") && !strings.HasPrefix(entry, "TMPDIR=") {
-						want = append(want, entry)
-					}
+			for _, entry := range base {
+				if strings.HasPrefix(entry, "EDITOR=") || strings.HasPrefix(entry, "VISUAL=") {
+					continue
 				}
+				if tc.temp != "" && (strings.HasPrefix(entry, "GOCACHE=") || strings.HasPrefix(entry, "TMPDIR=")) {
+					continue
+				}
+				want = append(want, entry)
+			}
+			want = append(want, "EDITOR=false", "VISUAL=false")
+			if tc.temp != "" {
 				want = append(want, "GOCACHE="+filepath.Join(tc.temp, "gocache"), "TMPDIR="+tc.temp)
 			}
 			called := false
@@ -2562,7 +2649,16 @@ func TestCodexRoundEnvSetsGOCACHEAndTMPDIR(t *testing.T) {
 					t.Errorf("AddDir %q, want %q", s.AddDir, tc.temp)
 				}
 				if !reflect.DeepEqual(s.Env, want) {
-					t.Errorf("environment %v, want inherited entries with GOCACHE and TMPDIR replaced: %v", s.Env, want)
+					mismatches, first := 0, -1
+					for i := 0; i < len(s.Env) || i < len(want); i++ {
+						if i >= len(s.Env) || i >= len(want) || s.Env[i] != want[i] {
+							mismatches++
+							if first < 0 {
+								first = i
+							}
+						}
+					}
+					t.Errorf("environment mismatch: %d differing entries, first at index %d (got %d entries, want %d)", mismatches, first, len(s.Env), len(want))
 				}
 				if len(s.Env) > 0 {
 					s.Env[0] = "MUTATED=value"
@@ -2595,10 +2691,10 @@ func TestClaudeLocalEnvCapsBashOutput(t *testing.T) {
 		vendor, temp string
 		want         []string
 	}{
-		{"claude-local", "/temp", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000", "TMPDIR=/temp"}},
-		{"claude-local", "", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000"}},
-		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=5", "TMPDIR=/temp"}},
-		{"claude", "", base},
+		{"claude-local", "/temp", []string{"KEY=value", "EDITOR=false", "VISUAL=false", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000", "TMPDIR=/temp"}},
+		{"claude-local", "", []string{"KEY=value", "EDITOR=false", "VISUAL=false", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000"}},
+		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=5", "EDITOR=false", "VISUAL=false", "TMPDIR=/temp"}},
+		{"claude", "", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=5", "EDITOR=false", "VISUAL=false"}},
 	} {
 		t.Run(tc.vendor+"/"+tc.temp, func(t *testing.T) {
 			// A claude-local round writes its system prompt into the temp
@@ -2848,21 +2944,34 @@ func TestClaudeRoundEnvSetsTMPDIR(t *testing.T) {
 			if base == nil {
 				base = os.Environ()
 			}
-			want := tc.env
-			if tc.temp != "" {
-				want = nil
-				for _, entry := range base {
-					if !strings.HasPrefix(entry, "TMPDIR=") {
-						want = append(want, entry)
-					}
+			var want []string
+			for _, entry := range base {
+				if strings.HasPrefix(entry, "EDITOR=") || strings.HasPrefix(entry, "VISUAL=") || strings.HasPrefix(entry, "ORK_ALLOWLIST=") {
+					continue
 				}
+				if tc.temp != "" && strings.HasPrefix(entry, "TMPDIR=") {
+					continue
+				}
+				want = append(want, entry)
+			}
+			want = append(want, "EDITOR=false", "VISUAL=false")
+			if tc.temp != "" {
 				want = append(want, "TMPDIR="+tc.temp)
 			}
 			called := false
 			runner := claudeRunner{env: tc.env, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				called = true
 				if !reflect.DeepEqual(s.Env, want) {
-					t.Errorf("environment %v, want %v", s.Env, want)
+					mismatches, first := 0, -1
+					for i := 0; i < len(s.Env) || i < len(want); i++ {
+						if i >= len(s.Env) || i >= len(want) || s.Env[i] != want[i] {
+							mismatches++
+							if first < 0 {
+								first = i
+							}
+						}
+					}
+					t.Errorf("environment mismatch: %d differing entries, first at index %d (got %d entries, want %d)", mismatches, first, len(s.Env), len(want))
 				}
 				for _, entry := range s.Env {
 					if strings.HasPrefix(entry, "GOCACHE=") && !slices.Contains(base, entry) {
