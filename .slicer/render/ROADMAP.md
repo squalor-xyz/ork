@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 367 · done 1289 · retired 588
+2244 items · — 366 · done 1290 · retired 588
 
 ## v1.6
 
@@ -371,7 +371,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 317 | [S1838](slices/S1838.md) | In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block | S | 1 |  | discovered from S1733 | done |
 | 318 | [S1839](slices/S1839.md) | say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified | S | 2 |  | discovered from S1203 | — |
 | 319 | [S1840](slices/S1840.md) | when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped | S | 1 |  | discovered from S1203 | — |
-| 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | — |
+| 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | done |
 | 321 | [S1842](slices/S1842.md) | add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card | S | 1 |  | discovered from S1765 | — |
 | 322 | [S1843](slices/S1843.md) | add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders |  | - |  | discovered from S1777 | — |
 | 323 | [S1844](slices/S1844.md) | when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning | S | 1 |  | discovered from S1780 | — |

@@ -66,7 +66,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"status-rebuild-building", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"status-rebuild-queued", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"status-rebuild-released", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
-	{"api", []string{"internal/cli/api.go"}},
+	{"api", []string{"internal/cli/api.go", "internal/cli/apimoved.go", "internal/cli/apirunsplit.go", "internal/cli/apiworktree.go"}},
 	{"api-tests", []string{"internal/cli/apitests.go"}},
 	{"feedback", []string{"internal/cli/feedback.go"}},
 	{"stats-score", []string{"internal/cli/stats.go"}},
