@@ -92890,7 +92890,7 @@
       "title": "Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue",
       "short_title": "Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
