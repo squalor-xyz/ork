@@ -391,11 +391,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
 | 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline | S | 1 |  |  | — |
 | 339 | [S1866](slices/S1866.md) | let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket |  | - |  |  | — |
-| 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) |  | - |  |  | — |
-| 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines |  | - |  | discovered from S1228 | — |
-| 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) |  | - |  | discovered from S1824 | — |
+| 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) | S | 1 |  |  | — |
+| 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines | S | 1 |  | discovered from S1228 | — |
+| 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) | S | 2 |  | discovered from S1824 | — |
 | 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files |  | - |  | discovered from S1827 | — |
-| 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache |  | - |  |  | — |
+| 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache | S | 1 |  |  | — |
 | 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches |  | - |  |  | — |
 | 346 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing |  | - |  | discovered from S1825 | — |
 | 347 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache |  | - |  |  | — |
