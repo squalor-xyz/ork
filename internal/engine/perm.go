@@ -589,7 +589,7 @@ func (e *Engine) rolePermission(rec runrec.Record, role string) (Permission, err
 }
 
 func readOnlyRole(role string) bool {
-	return role == RoleReviewer || role == RoleGate || role == RoleArchitect || role == RoleUI || role == RoleSpecCheck || role == RoleSpecDraft
+	return role == RoleReviewer || role == RoleGate || role == RoleArchitect || role == RoleUI || role == RoleSpecCheck || role == RoleSpecDraft || role == RoleHelp
 }
 
 // specTrackerReads are the slicer and adj commands a spec check and a spec

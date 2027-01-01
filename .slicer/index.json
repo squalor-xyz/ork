@@ -93836,7 +93836,7 @@
       "id": "S1921",
       "title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
       "short_title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -93867,6 +93867,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "6239ee80-278b-4ad1-9d39-a8284ec456ab",
+          "kind": "",
+          "text": "**2027-01-01** — S1921 implemented. A local implementer or part can stop with one question, claude haiku answers it, and ork starts the local role again in the same round. A hung helper no longer leaves a pause that retries a bad report shape with no limit.",
+          "created_at": "2027-01-01T22:21:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -93886,7 +93900,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

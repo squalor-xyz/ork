@@ -523,6 +523,8 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 	// implementers, a part's step under the lead's (S61, *proposed*).
 	ledgerRoles[RoleLead] = ledgerRoles[RoleImplementer]
 	ledgerRoles[RolePart] = ledgerRoles[RoleImplementer]
+	// Nor a helper: it is part of the implementer's round (S1921).
+	ledgerRoles[RoleHelp] = ledgerRoles[RoleImplementer]
 	copied := map[string][]runrec.LineupEntry{}
 	for role, entries := range cfg.Lineup {
 		copied[role] = append([]runrec.LineupEntry(nil), entries...)

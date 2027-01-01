@@ -803,7 +803,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	// A retry of a budget pause grants this round. Its pending context is
 	// cleared when the round ends, so the next round checks the limits again.
-	if pend == nil || pend.Kind != runrec.PendingBudget {
+	// A helper belongs to the local round that already passed the check (S1921).
+	if r.role != RoleHelp && (pend == nil || pend.Kind != runrec.PendingBudget) {
 		if why, over := e.overBudget(rec); over {
 			return outcome{}, e.pause(runrec.Pending{Kind: runrec.PendingBudget, State: r.state, Role: r.role, Round: r.n, Reason: why})
 		}
@@ -813,6 +814,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		entries = gateEntries(rec, r.n)
 	}
 	entryIndex := currentEntry(rec, r.role, r.n)
+	if r.role == RoleHelp {
+		entries, entryIndex = []runrec.LineupEntry{helpEntry}, 0
+	}
 	if entryIndex >= len(entries) {
 		return outcome{}, e.stop(ctx, fallbackReasons(rec, r.role))
 	}
@@ -1356,6 +1360,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	in.Resumed = session != ""
 	// One git call serves the resumed section and the read-only fingerprint.
 	var before string
+	var helpSince time.Time // a sibling part that ran after it may have changed the tree (S1921)
+	if r.role == RoleHelp {
+		helpSince = e.d.now()
+	}
 	if perm.ReadOnly || in.Resumed {
 		if before, err = e.treeStatus(ctx, rec.Worktree); err != nil {
 			if perm.ReadOnly {
@@ -1410,6 +1418,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		} else if status, err := e.treeStatus(ctx, rec.Worktree); err == nil {
 			in.DirtyPaths = uncommittedPaths(status)
 		}
+	}
+	if takesHelp(r, entry.Vendor) {
+		in.Sections = append(in.Sections, e.helpSection(rec, r))
 	}
 	// S2142; adj 1410: with the routine setting, the role may mark its questions routine.
 	if e.proj.AutoAnswerRoutine {
@@ -1743,7 +1754,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if perm.ReadOnly {
 		var after string
 		if after, statusErr = e.treeStatus(ctx, rec.Worktree); statusErr == nil {
-			changed = after != before
+			changed = after != before && !(r.role == RoleHelp && siblingPartRan(e.run.Snapshot(), r.part, helpSince))
 		}
 	}
 
@@ -1788,6 +1799,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				runErr = fmt.Errorf("%s (vendor %s, model %s, %ds, session %s)", LocalNoOutputReason, entry.Vendor, entry.Model, secs, session)
 			}
 		}
+		// A request for help that ork cannot serve is an error exit, so the next
+		// row takes the round (S1921, adj 1630).
+		if class == ExitOK && takesHelp(r, entry.Vendor) && helpQuestion(text) != "" {
+			switch {
+			case helpCount(e.run.Snapshot(), r) >= helpLimit:
+				class, runErr = ExitError, errors.New("local role asked for help again")
+			case e.d.Vendors.IsOut(helpEntry.Vendor):
+				class, runErr = ExitError, errors.New("local role asked for help and claude is out")
+			}
+		}
 	}
 	// An implementer or part round that did not exit ok keeps its runner's exit
 	// tail in an exit log beside its report (S1218, *proposed*). A failed write
@@ -1810,7 +1831,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	err = e.run.Update(func(rr *runrec.Record) {
 		// A sibling round of the same state may have paused the slice already;
 		// its pause context is not this round's to clear.
-		if !fallingBack && rr.State == r.state && (rr.Pending == nil || rr.Pending.Role == "" || rr.Pending.Role == r.role) {
+		// A helper's pause is the context of the local round it served, which
+		// ends it (S1921).
+		if !fallingBack && rr.State == r.state && (rr.Pending == nil || rr.Pending.Role == "" || rr.Pending.Role == r.role || rr.Pending.Role == RoleHelp) {
 			rr.Pending = nil
 		}
 		role := &rr.Roles[idx]
@@ -1846,6 +1869,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		return outcome{}, err
 	}
 	endActivity()
+
+	// A helper that did not exit ok fails only its own step: the local round
+	// goes on without an answer (S1921).
+	if r.role == RoleHelp && class != ExitOK && !changed && statusErr == nil {
+		stop()
+		e.stepFail(ctx, rec, stepID, class, res.Reason, runErr)
+		return outcome{}, nil
+	}
 
 	if resumeConnection {
 		stop()
@@ -1920,6 +1951,19 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	if statusErr != nil {
 		return fail("read-only fingerprint", statusErr)
+	}
+
+	// The helper's answer has no report shape and asks no one (S1921).
+	if r.role == RoleHelp {
+		return outcome{ok: true, text: text, file: file}, nil
+	}
+	// A local round that asks for help is not judged for shape: the helper runs,
+	// then the local role again.
+	if takesHelp(r, entry.Vendor) {
+		if question := helpQuestion(text); question != "" {
+			endWork() // the local round is over before the helper starts
+			return e.askForHelp(ctx, r, question, pend)
+		}
 	}
 
 	// The report.

@@ -34,6 +34,7 @@ func TestPromptGoldens(t *testing.T) {
 	}
 	loaded := map[string]string{
 		"carve":             CarvePrompt(),
+		"help":              HelpPrompt(),
 		"implementer-local": local,
 		"local-system":      LocalSystemPrompt(),
 	}
@@ -44,8 +45,8 @@ func TestPromptGoldens(t *testing.T) {
 		}
 		loaded[name] = p
 	}
-	if len(loaded) != 12 {
-		t.Fatalf("%d prompts loaded, want 12", len(loaded))
+	if len(loaded) != 13 {
+		t.Fatalf("%d prompts loaded, want 13", len(loaded))
 	}
 	dir := filepath.Join("testdata", "golden")
 	if *update {
@@ -198,8 +199,8 @@ func TestCarvePromptCutsASliceIntoSliversReadOnly(t *testing.T) {
 }
 
 // The embedded prompts are exactly the named roles, one file each, plus the
-// local system prompt, the carve prompt, and the local implementer prompt (S1245,
-// *proposed*).
+// local system prompt, the carve prompt, the help prompt (S1921), and the local
+// implementer prompt (S1245, *proposed*).
 func TestEmbeddedFilesMatchNames(t *testing.T) {
 	entries, err := promptFS.ReadDir("prompts")
 	if err != nil {
@@ -209,7 +210,7 @@ func TestEmbeddedFilesMatchNames(t *testing.T) {
 	for _, e := range entries {
 		got = append(got, strings.TrimSuffix(e.Name(), ".md"))
 	}
-	want := append(append(append([]string(nil), Names()...), "local-system", "carve"), "implementer-local")
+	want := append(append(append([]string(nil), Names()...), "local-system", "carve", "help"), "implementer-local")
 	sort.Strings(got)
 	sort.Strings(want)
 	if !reflect.DeepEqual(got, want) {

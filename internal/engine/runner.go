@@ -33,6 +33,10 @@ const (
 	// for the owner to approve (S179, scope.spec-drafting). It runs on the spec
 	// check row, outside any run, and the contract has no ledger role for it.
 	RoleSpecDraft = "spec-draft"
+	// RoleHelp is the read-only role that answers the one question of a local
+	// implementer or part round (S1921, adj 1630). The ledger records it as the
+	// implementer, as the contract has no help role.
+	RoleHelp = "help"
 )
 
 // LineupGateFix is the lineup key of the gate's chain after a fix round (adj

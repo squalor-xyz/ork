@@ -52,6 +52,15 @@ var carve string
 // CarvePrompt returns the carve prompt, with its placeholders unfilled.
 func CarvePrompt() string { return carve }
 
+// help is the prompt of the read-only role that answers a local role's one
+// question (S1921). Like carve, it is not in names.
+//
+//go:embed prompts/help.md
+var help string
+
+// HelpPrompt returns the help prompt, with its placeholders unfilled.
+func HelpPrompt() string { return help }
+
 // ContractVersion is the version of slicer's relay contract that the prompts
 // are written against. It matches each prompt's first line. ork accepts the
 // versions in AcceptedContracts, which include this one.

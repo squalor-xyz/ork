@@ -429,8 +429,11 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Lead && in.Role == RoleImplementer {
 		promptName = RoleLead // the implementer's slot in a split run, with the lead's prompt (S61)
 	}
-	prompt, err := roles.Prompt(promptName)
-	if err != nil {
+	var prompt string
+	var err error
+	if in.Role == RoleHelp {
+		prompt = roles.HelpPrompt() // no role of roles.Names, like the carve prompt (S1921)
+	} else if prompt, err = roles.Prompt(promptName); err != nil {
 		return "", err
 	}
 	if in.Carve {

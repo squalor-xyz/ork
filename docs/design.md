@@ -4970,7 +4970,31 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   error exit, not a shape refusal: it falls back to the next row, or stops on
   the last row, with the reason `local stall: exited ok with no report and no
   worktree change (vendor V, model M, Ns, session S)` and no shape retry (S1797,
-  Jon 2026-12-15; (`internal/engine/round.go`, `LocalNoOutputReason`)).
+  Jon 2026-12-15; (`internal/engine/round.go`, `LocalNoOutputReason`)). A local
+  implementer or part that cannot go on may also ask for help (S1921; adj 1630,
+  `engine.local-help-ask`, `roles.local-help-model`, `engine.local-help-limit`;
+  (`internal/engine/help.go`, `helpSection`)). Its brief has a `Help` section: it
+  writes a `## Help needed` section with one question, and `## Owner needed` with
+  none; a report that also asks the owner is an owner question and gets no help.
+  A read-only claude haiku session at effort high answers it (role `help`, ledger
+  role implementer), and ork starts the local role again in the same round, in a
+  fresh session with a `Help answer` section (`internal/engine/help.go`,
+  `askForHelp`). Each implementer or part round gets one help; a second request
+  is an error exit (`local role asked for help again`), so the next lineup row
+  takes the round, or the run stops on the last row. *Proposed (S1921):* when
+  claude is marked out no helper starts, and the request is the same kind of
+  error exit (`local role asked for help and claude is out`). A helper that ends
+  with an error, sign-in, limit, connection or unclassified exit, or writes
+  nothing, does not stop or pause the run: the local role is told that no answer
+  is available. A helper that hangs, dies twice or is lost to a daemon restart
+  pauses the run as lost, like any other role; after `ork retry` the local role
+  runs again and is told that no answer is available, and the end of that round
+  clears the helper's pause (`internal/engine/round.go`, `runRound`). A helper
+  that changes the tree stops the
+  run, as any read-only role does, except while a sibling part of a split run
+  works, because the change then cannot be told apart
+  (`internal/engine/help.go`, `siblingPartRan`). The helper skips the budget
+  check of the round it belongs to, and the finish step gets no help.
 
   *Proposed (S695; adj 738 `retry.merge-main`, adj 739
   `retry.merge-main-failure`, adj 740 `retry.merge-main-checks-first`):* `ork
