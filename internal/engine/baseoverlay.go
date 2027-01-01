@@ -981,7 +981,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		// The implementer's (else the lead's) Mutation lines mark the Focused
 		// tests they name and get their own overlays (S949, adj 904).
-		reported, unparsed := parseReportedMutations(e.mutationReport(rec))
+		reported, unparsed := parseReportedMutationsUncapped(e.mutationReport(rec))
 		var focused []string
 		focusedLeftOut := 0
 		for _, f := range testFiles {
@@ -1017,8 +1017,8 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				fmt.Fprintf(&body, "\n%d more focused test %s left out (ork lists at most %d).\n", focusedLeftOut, noun, baseOverlayLimit)
 			}
 		}
-		if len(reported) > 0 {
-			body.WriteString("\n" + implementerMutationIntro + "\n\n" + strings.Join(e.implementerMutationEntries(ctx, rec, tmpDir, len(deletions)+1, reported), "\n") + "\n")
+		if distinct := distinctReportedMutations(reported); len(distinct) > 0 {
+			body.WriteString("\n" + implementerMutationIntro + "\n\n" + strings.Join(e.implementerMutationEntries(ctx, rec, tmpDir, len(deletions)+1, distinct), "\n") + "\n")
 		}
 		if len(unparsed) > 0 {
 			body.WriteString("\n" + implementerMutationUnparsedIntro + "\n\n")

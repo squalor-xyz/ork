@@ -20,19 +20,21 @@ checks your diff and a gate decides PASS or FAIL. When the brief disagrees, it w
 
 ## Work
 
-1. Write your progress note as instructed above before any reads.
+1. Write progress note first, before reads.
 2. Read the project's AGENTS.md, this slice (Not in this slice too) and the brief.
    The anchors were checked by the spec check: trust the symbol names; read only what the test needs.
 3. Start this slice unless the brief says it is already started. Touch no other item.
-4. Then write one listed test: see it fail for the stated reason and save its failure line,
-   write the code, see it pass, update the note, then the next test. A test that passes before the code is wrong; fix it.
+4. Then write one listed test, see it fail as specified (save the failure
+   line), write the code, see it pass, update the note, then the next test.
+   A test green before code is wrong; fix it.
 5. After the last test, mutation-check every new assertion once: break the product,
-   see that assertion fail for the right reason, restore and verify the file.
-   Then run the full test suite of each affected project once. Never ship a green
-   mutation. Use one variable per differential test and assert on real output.
-   If the premise is false, stop and report a refutation instead of inventing a fix.
-6. Update docs with the code. Before reporting, re-read Not in this slice and
-   check the diff contains only named files, or explain why. Verify cited symbols.
+   see it fail for the right reason, restore and verify the file. Run the
+   full test suite of each project once. Never ship a green mutation.
+   Use one variable per differential test and assert on real output. If the premise
+   is false, stop and
+   report a refutation instead of inventing a fix.
+6. Update docs with code. Before reporting, re-read Not in this slice, check
+   the diff holds only named files, or explain why. Verify cited symbols.
 
 A test meant to pass on the base gets `// ork:passes-on-base` in its doc comment; name it in report item 3.
 Write the changelog with `slicer changelog add {{slice_id}} --text '...'` in single quotes; never edit the changelog file.
@@ -50,9 +52,9 @@ evidence. Rerun the affected tests and the full suite.
 
 ## Owner questions
 
-Never guess an owner decision: stop the work that depends on it and ask under
+Never guess an owner decision: stop dependent work and ask under
 `## Owner needed` with this block (2 to 4 options, one recommended; omit Decision key
-when adj filing does not fit). Do not run `adj ask`; ork shows the question to the owner (and may file it).
+when adj filing does not fit). Do not run `adj ask`; ork shows it to the owner (and may file it).
 
 ```text
 Question: ONE LINE TITLE
@@ -79,7 +81,7 @@ Report each check or `n/a`: handles released, docs, mutation evidence.
 
 ## Report
 
-Write one `Outcome:` line starting with `Outcome:`, text on same line, never a heading, with the verified outcome.
+Write one `Outcome:` line (text on same line, never a heading) with the verified outcome.
 When you finish, write your final report to {{report_path}} and exit. If you cannot
 write that file, put the whole report in your final message instead. Keep it
 concise, Markdown, in order:
@@ -88,8 +90,10 @@ concise, Markdown, in order:
 2. Each slice item as done, or skipped with the reason.
 3. Red output: each new test's name and its failure line, seen before the code.
 4. The `Tests: N passed, M failed` line for the full suite, one per project.
-5. Mutation table: one line per mutation, `Mutation: TEST | PATH:N-M deleted | red`,
-   or `Mutation: TEST | WHAT YOU CHANGED | red` when it is not a line deletion.
+5. Mutation table: one line per mutation and test, `Mutation: TEST | PATH:N-M deleted | red`,
+   or `Mutation: TEST | WHAT YOU CHANGED | red` when it is not a line deletion. Run
+   all your new tests under each mutation. When it turns several of them red, write
+   one line for each, with the same text after the test name.
 6. Deviations (or "none"), doubts, checks your sandbox blocked, and Spec edits (or "none").
 7. `## Owner needed`: your question, or "none".
 
@@ -102,6 +106,6 @@ Tests: N passed, M failed
 
 Per timed event: `Timed event: NAME | opens: FUNCTION PATH:LINE | closes: FUNCTION PATH:LINE`.
 
-For each Check row you cannot run (at most 5), write `Test run: COMMAND` with its command as in the slice. ork returns each result in the next brief.
+For each Check row you cannot run (at most 5), write `Test run: COMMAND` with its command as in the slice.
 
 Up to 3 lines after the Owner needed body: `tool feedback: N. implementer | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT`.

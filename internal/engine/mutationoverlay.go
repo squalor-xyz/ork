@@ -129,6 +129,14 @@ var (
 // unparsed. The `PATH:` part may list several ranges, as parseLineRanges reads
 // them.
 func parseReportedMutations(report string) (muts []reportedMutation, unparsed []string) {
+	return parseReportedMutationsLimit(report, baseOverlayLimit)
+}
+
+func parseReportedMutationsUncapped(report string) (muts []reportedMutation, unparsed []string) {
+	return parseReportedMutationsLimit(report, -1)
+}
+
+func parseReportedMutationsLimit(report string, limit int) (muts []reportedMutation, unparsed []string) {
 	seen := make(map[string]bool)
 	for _, line := range strings.Split(report, "\n") {
 		line = strings.TrimSuffix(line, "\r")
@@ -142,13 +150,30 @@ func parseReportedMutations(report string) (muts []reportedMutation, unparsed []
 			continue
 		}
 		key := mut.Test + "\x00" + lineDeletion{path: mut.Path, ranges: mut.Ranges}.label()
-		if seen[key] || len(muts) == baseOverlayLimit {
+		if seen[key] || (limit >= 0 && len(muts) == limit) {
 			continue
 		}
 		seen[key] = true
 		muts = append(muts, mut)
 	}
 	return muts, unparsed
+}
+
+// distinctReportedMutations collapses pairs sharing one deletion (path and
+// ranges) to the first pair naming it, keeping at most baseOverlayLimit
+// distinct deletions, so per-test rows do not crowd distinct edits out.
+func distinctReportedMutations(muts []reportedMutation) []reportedMutation {
+	seen := make(map[string]bool)
+	var out []reportedMutation
+	for _, m := range muts {
+		key := lineDeletion{path: m.Path, ranges: m.Ranges}.label()
+		if seen[key] || len(out) == baseOverlayLimit {
+			continue
+		}
+		seen[key] = true
+		out = append(out, m)
+	}
+	return out
 }
 
 func parseReportedMutationFields(rest string) (reportedMutation, bool) {

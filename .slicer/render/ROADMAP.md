@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 358 · done 1298 · retired 588
+2244 items · — 357 · done 1299 · retired 588
 
 ## v1.6
 
@@ -415,7 +415,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 361 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` | S | 1 |  |  | — |
 | 362 | [S1902](slices/S1902.md) | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
 | 363 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base | S | 1 |  | discovered from S1881 | — |
-| 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate | S | 2 |  | discovered from S1829 | — |
+| 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate | S | 2 |  | discovered from S1829 | done |
 | 365 | [S1906](slices/S1906.md) | bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both |  | - |  |  | — |
 | 366 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs | S | 1 |  |  | — |
 | 367 | [S1908](slices/S1908.md) | add rg to the implementer allowlist, or name the Grep tool for regex line checks | S | 1 |  | discovered from S1894 | — |

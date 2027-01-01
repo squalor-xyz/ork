@@ -93066,7 +93066,7 @@
       "id": "S1905",
       "title": "flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate",
       "short_title": "flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -93076,6 +93076,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T17:08:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "003ca9c6-0aad-408e-9a26-60df2b8a11f8",
+          "kind": "",
+          "text": "**2027-01-01** — Round-3 fix applied: the helper-only distinct-mutations test now exercises the reviewer brief via reportedSection, mutation-checked against both prior regressions, and the full suite matches the round-2 baseline.",
+          "created_at": "2027-01-01T19:25:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -93102,7 +93116,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

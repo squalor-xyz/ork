@@ -211,12 +211,13 @@ concise, as Markdown, with these parts in order:
    code existed.
 4. One line `Tests: N passed, M failed` with the final counts of the full suite. When
    the slice touches more than one project, one such line per project.
-5. Mutation table: one line per mutation, each on its own line:
+5. Mutation table: one line per mutation and test, each on its own line:
    `Mutation: TEST | PATH:N-M deleted | red` when you deleted lines N-M (or one line,
    `PATH:N`) of a product file, `PATH:N-M,N-M deleted` when you deleted several
    ranges together, else `Mutation: TEST | WHAT YOU CHANGED | red`. Use
    no `|` inside a value. ork reads these lines and gives the reviewer a command that
-   reruns each deletion.
+   reruns each deletion. Run all your new tests under each mutation. When it turns
+   several of them red, write one line for each, with the same text after the test name.
 6. Deviations from the slice or the brief (or "none"), and anything you were unsure
    about. Include checks you could not run because of your sandbox.
    Spec edits: list the re-anchored Files and Failing tests, or "none".

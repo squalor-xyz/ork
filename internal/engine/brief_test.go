@@ -849,19 +849,20 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S1808 adds the Test run report paragraph and points the sandbox sentence at it.
 			// S1308 adds the several-range form of the Mutation line to the mutation table.
 			// S1721 says the Outcome line is never a heading in the implementer prompt.
+			// S1905 asks for one Mutation line per mutation and test in report part 5.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
 				// S1443: the claude write brief's -run anchor sentence changed.
 				// S1873: the -run sentences gain the verbose-form sentence.
-				want = "6bb474a97d0289f923f3663430d01a42bc6a6ebb06dcf7ec82989d43de79f6c9"
+				want = "74b6f4444aaf666da3927719594ff584d4bc2c186e4fa50d8ff5f1c3c187f4bf"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "1d432db4a6e3a39d0af49334bd921175866fa9c332413641416ea3496fd8283b"
+				want = "da662478c6c330ad4f6acaf075eb4608ae7303247af612c144fa559f95776932"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "ea2b8bc32672d772b414b9324ac14fc4497ac24402bba5da8de80cfc39ef76ca"
+				want = "b13ecd2e40f7b6492ca549e1fd8022348c5491dc6f3d8fe665a5b72465b6b539"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}
