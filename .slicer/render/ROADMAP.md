@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 361 · done 1295 · retired 588
+2244 items · — 360 · done 1296 · retired 588
 
 ## v1.6
 
@@ -394,7 +394,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) | S | 1 |  |  | — |
 | 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines | S | 1 |  | discovered from S1228 | — |
 | 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) | S | 2 |  | discovered from S1824 | — |
-| 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files | S | 2 |  | discovered from S1827 | — |
+| 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files | S | 2 |  | discovered from S1827 | done |
 | 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache | S | 1 |  |  | — |
 | 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches | S | 2 |  |  | — |
 | 346 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing | S | 1 |  | discovered from S1825 | — |

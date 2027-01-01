@@ -21,7 +21,8 @@ import (
 var pinnedHashLiteral = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // pinnedHashTestFindings lists tests that pin output from a changed Files
-// path (S1073). Findings keep Files, test file and test declaration order;
+// path (S1073), or a brief that can embed a role prompt named in Files
+// (S1870). Findings keep Files, test file and test declaration order;
 // each test is listed once, unless the slice already names it. A call counts
 // only when it resolves, by receiver type and package, to a function or
 // method the changed file declares (S1569).
@@ -35,11 +36,22 @@ func pinnedHashTestFindings(root, raw string) []string {
 		}
 		path := lineAnchor.ReplaceAllString(m[1], "")
 		note := strings.ToLower(m[2])
-		if !filepath.IsLocal(path) || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") || strings.Contains(note, "read only") || strings.Contains(note, "reuse") {
+		if !filepath.IsLocal(path) || strings.Contains(note, "read only") || strings.Contains(note, "reuse") {
 			continue
 		}
-		for _, f := range pinnedHashFindingsForFile(root, path, raw, seen) {
-			findings = append(findings, f)
+		if strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go") {
+			for _, f := range pinnedHashFindingsForFile(root, path, raw, seen, "") {
+				findings = append(findings, f)
+			}
+			continue
+		}
+		if strings.HasSuffix(path, ".md") && filepath.Dir(filepath.ToSlash(path)) == "internal/roles/prompts" && filepath.Base(path) != "local-system.md" {
+			if info, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err != nil || !info.Mode().IsRegular() {
+				continue
+			}
+			for _, f := range pinnedHashFindingsForFile(root, "internal/engine/brief.go", raw, seen, filepath.ToSlash(path)) {
+				findings = append(findings, f)
+			}
 		}
 	}
 	return findings
@@ -50,7 +62,7 @@ type pinnedHashParsed struct {
 	file *ast.File
 }
 
-func pinnedHashFindingsForFile(root, path, raw string, seen map[string]bool) []string {
+func pinnedHashFindingsForFile(root, path, raw string, seen map[string]bool, prompt string) []string {
 	fset := token.NewFileSet()
 	changedPath := filepath.Join(root, path)
 	changed, err := parser.ParseFile(fset, changedPath, nil, 0)
@@ -87,7 +99,7 @@ func pinnedHashFindingsForFile(root, path, raw string, seen map[string]bool) []s
 	}
 	declared := map[token.Pos]bool{}
 	for _, decl := range changed.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok {
+		if fn, ok := decl.(*ast.FuncDecl); ok && (prompt == "" || (fn.Recv == nil && fn.Name.Name == "BuildBrief")) {
 			declared[fn.Name.Pos()] = true
 		}
 	}
@@ -173,7 +185,11 @@ func pinnedHashFindingsForFile(root, path, raw string, seen map[string]bool) []s
 			}
 			slices.Sort(matchedNames)
 			rel, _ := filepath.Rel(root, testPath)
-			findings = append(findings, fmt.Sprintf("- `%s` (`%s`) compares a sha256 of what `%s` (`%s`) returns; if this slice changes that output, list the test file in Files and say in Implement that its hash is updated.", fn.Name.Name, rel, matchedNames[0], path))
+			if prompt != "" {
+				findings = append(findings, fmt.Sprintf("- `%s` (`%s`) compares a sha256 of what `BuildBrief` (`%s`) returns, and that brief can embed `%s`; if this slice changes that output, list the test file in Files and say in Implement that its hash is updated.", fn.Name.Name, rel, path, prompt))
+			} else {
+				findings = append(findings, fmt.Sprintf("- `%s` (`%s`) compares a sha256 of what `%s` (`%s`) returns; if this slice changes that output, list the test file in Files and say in Implement that its hash is updated.", fn.Name.Name, rel, matchedNames[0], path))
+			}
 			seen[key] = true
 		}
 	}
@@ -237,6 +253,6 @@ func pinnedHashSection(findings map[string][]string) *BriefSection {
 			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
 		}
 	}
-	b.WriteString("\nThese tests pin a sha256 of output from a function that a Files path declares, so a slice that changes that output turns them red until the hash is updated. For each line above where the slice changes the output, write a Finding: line after the slice's Ready: add the test file to Files and an Implement step that updates the hash. This list is advisory.")
+	b.WriteString("\nThese tests pin a sha256 of output from a function that a Files path declares, or of a brief that can embed a role prompt in Files, so a slice that changes that output turns them red until the hash is updated. For each line above where the slice changes the output, write a Finding: line after the slice's Ready: add the test file to Files and an Implement step that updates the hash. This list is advisory.")
 	return &BriefSection{Title: "Pinned output hashes", Body: b.String()}
 }

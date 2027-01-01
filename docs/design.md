@@ -3491,7 +3491,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     declares, when the slice text does not name the test; a call that does not
     resolve is not counted (S1569, adj 1516)
     (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
-    bullet marked read only or reuse is skipped. The list is advisory.
+    bullet marked read only or reuse is skipped. The list also covers
+    *proposed* (S1870): a Files path that is an existing role prompt `.md`
+    file directly in `internal/roles/prompts`, other than `local-system.md`,
+    lists each engine test that calls `BuildBrief` directly and holds a
+    64-character hex string literal, regardless of the prompt's role or
+    vendor. The list is advisory.
 
     (S1079, adj 915, *proposed*): when a slice's Implement text names `ork api`, the
     spec check brief lists under `## Role prompts that name ork api` each

@@ -13,7 +13,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 )
 
-const pinnedHashAdvice = "These tests pin a sha256 of output from a function that a Files path declares, so a slice that changes that output turns them red until the hash is updated. For each line above where the slice changes the output, write a Finding: line after the slice's Ready: add the test file to Files and an Implement step that updates the hash. This list is advisory."
+const pinnedHashAdvice = "These tests pin a sha256 of output from a function that a Files path declares, or of a brief that can embed a role prompt in Files, so a slice that changes that output turns them red until the hash is updated. For each line above where the slice changes the output, write a Finding: line after the slice's Ready: add the test file to Files and an Implement step that updates the hash. This list is advisory."
 
 func writePinnedFixture(t *testing.T, root string) {
 	t.Helper()
@@ -130,6 +130,42 @@ func TestPinnedHashTestFindingsExternalPackage(t *testing.T) {
 	want := []string{pinnedFinding("TestExtBuild", "p/ext_test.go", "Build", "p/run.go"), pinnedFinding("TestExtRun", "p/ext_test.go", "Run", "p/run.go")}
 	if got := pinnedHashTestFindings(root, sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/run.go`"})); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func pinnedPromptFinding(test, prompt string) string {
+	return "- `" + test + "` (`internal/engine/brief_test.go`) compares a sha256 of what `BuildBrief` (`internal/engine/brief.go`) returns, and that brief can embed `" + prompt + "`; if this slice changes that output, list the test file in Files and say in Implement that its hash is updated."
+}
+
+func TestPinnedHashTestFindingsRolePrompt(t *testing.T) {
+	root := t.TempDir()
+	writePinnedFile(t, root, "internal/engine/brief.go", "package engine\nfunc BuildBrief() string { return \"b\" }\nfunc Other() string { return \"o\" }\n")
+	hash := strings.Repeat("a", 64)
+	writePinnedFile(t, root, "internal/engine/brief_test.go", "package engine\nimport \"testing\"\nfunc TestPinnedBrief(t *testing.T) { _ = `"+hash+"`; _ = BuildBrief() }\nfunc TestPinnedOther(t *testing.T) { _ = `"+hash+"`; _ = Other() }\nfunc TestPlainBrief(t *testing.T) { _ = BuildBrief() }\n")
+	for _, p := range []string{"implementer", "reviewer", "carve", "local-system"} {
+		writePinnedFile(t, root, "internal/roles/prompts/"+p+".md", "# "+p+"\n")
+	}
+	writePinnedFile(t, root, "docs/x.md", "# x\n")
+	for _, c := range []struct {
+		name, files, implement string
+		want                   []string
+	}{
+		{"implementer", "- `internal/roles/prompts/implementer.md`", "", []string{pinnedPromptFinding("TestPinnedBrief", "internal/roles/prompts/implementer.md")}},
+		{"anchored", "- `internal/roles/prompts/carve.md:3`", "", []string{pinnedPromptFinding("TestPinnedBrief", "internal/roles/prompts/carve.md")}},
+		{"two prompts", "- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`", "", []string{pinnedPromptFinding("TestPinnedBrief", "internal/roles/prompts/implementer.md")}},
+		{"local system", "- `internal/roles/prompts/local-system.md`", "", nil},
+		{"read only", "- `internal/roles/prompts/implementer.md` (`x`; READ ONLY)", "", nil},
+		{"reuse", "- `internal/roles/prompts/implementer.md` (`x`; Reuse)", "", nil},
+		{"missing", "- `internal/roles/prompts/missing.md`", "", nil},
+		{"outside prompts", "- `docs/x.md`", "", nil},
+		{"already named", "- `internal/roles/prompts/implementer.md`", "Update TestPinnedBrief", nil},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", c.files}, [2]string{"Implement", c.implement})
+			if got := pinnedHashTestFindings(root, raw); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %q, want %q", got, c.want)
+			}
+		})
 	}
 }
 

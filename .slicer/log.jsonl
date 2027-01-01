@@ -22121,3 +22121,6 @@
 {"when": "2027-01-01T14:59:19Z", "item": "S1883", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-01T14:59:19Z", "item": "S1883", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2027-01-01T14:59:21Z", "item": "S1883", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T15:03:17Z", "item": "S1870", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-01T15:15:59Z", "item": "S1870", "action": "note", "from": "", "to": "", "note": "Pinned-hash advisory now covers role-prompt Files entries vi", "by": "Jon Robbins"}
+{"when": "2027-01-01T15:16:00Z", "item": "S1870", "action": "status", "from": "started", "to": "done", "note": "Pinned-hash advisory now covers role-prompt Files entries via BuildBrief-only brief hash findings, with docs and changelog updated.", "by": "Jon Robbins"}
