@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-125104-55d691c6, project ork, item S1761:\n\nwhen a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it\n\nEvidence: brief says wavetick.go adds output strings with no fixture, so the UI pass had to write the wave-tick renders by hand from the test's expected string"
+      "body": "The request came from the UI pass of S1761 (run `ork-20261211-125104-55d691c6`). The brief said `wavetick.go` added output strings with no fixture, and the UI pass had to write the wave-tick renders by hand.\n\nWork that landed after that run already gives the flag this slice asks for, so this slice changes no code and is to be retired as covered adj 1555.\n\n- S1372: when a diff adds output strings to an `internal/cli` file, adds no render fixture and leaves `internal/cli/render_test.go` unchanged, the UI brief's line for that file names a candidate fixture case. That case is a new `renderViews` row, which the pass reports as a `[later]` finding (`internal/engine/clifixtures.go`, `cliFixturesSection`).\n- S1831: at the gate, output strings that no UI-pass render shows are listed in the gate brief and on the approval card (`unrenderedFragments`).\n\nThe flag reaches the UI pass after the implementer has finished, and that pass writes no render for the candidate case. An earlier flag to the implementer or the spec check would be new behavior adj 1555."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None. No file changes, because the behavior is already in `internal/engine/clifixtures.go` and its tests adj 1555."
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. The slice changes no behavior adj 1555. Two existing tests already cover the case, and both passed in the main checkout during this draft:\n\n- TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows: a path with added output strings and no new fixture gets a line with the quoted strings and \"Candidate fixture case\".\n- TestUIPassBriefCountsEveryFragmentOfANewCLIFile: a new, untracked CLI file, which is the shape of S1761, is flagged `none` with its output strings in the UI brief."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no file and start no implementer. The owner or orchestrator retires S1767 as covered by S1372 and S1831 adj 1555."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the UI brief already flags a new CLI file whose output no render fixture prints, and S1767 is retired with no code change.\n\n- `go -C DIR test -run TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows -v ./internal/engine` passes and prints PASS for the test.\n- `go -C DIR test -run TestUIPassBriefCountsEveryFragmentOfANewCLIFile -v ./internal/engine` passes and prints PASS for the test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
