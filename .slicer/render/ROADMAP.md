@@ -382,11 +382,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run | S | 1 |  |  | — |
 | 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run | S | 1 |  |  | — |
 | 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips | S | 2 |  |  | — |
-| 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section |  | - |  | discovered from S1830 | — |
+| 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section | S | 2 |  | discovered from S1830 | — |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
-| 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ |  | - |  | discovered from S1830 | — |
-| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string |  | - |  | discovered from S1204 | — |
-| 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared |  | - |  | discovered from S1204 | — |
+| 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ | S | 1 |  | discovered from S1830 | — |
+| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | — |
+| 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared | S | 1 |  | discovered from S1204 | — |
 | 336 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
 | 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline |  | - |  |  | — |

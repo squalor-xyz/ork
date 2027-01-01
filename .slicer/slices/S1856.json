@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261212-222524-c2eb1040, project ork, item S1204:\n\nkeep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared\n\nEvidence: the renders directory held 14 files after round 1 and was empty at the start of round 2"
+      "body": "The UI pass of run ork-20261212-222524-c2eb1040 (item S1204) reported that its renders directory held 14 files after round 1 and was empty at the start of round 2. It asked ork to keep or restore the directory, or to say in the brief that it was cleared.\n\nork empties the directory on purpose. `runRound` in `internal/engine/round.go` removes it and makes it again before every UI attempt, so an earlier attempt's files are not shown as this attempt's views (S581). That covers a report-shape retry, an answered question, a connection retry and an owner retry, some of which resume the role's session. A later round uses a new `tmp/ui-N` directory, which also starts empty. The brief says neither. A role that remembers its files can report renders that are not there, and the approval card then lists none.\n\nork keeps clearing the directory and says so in the brief of every UI pass after the first in a run adj 1594."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/round.go:925-935`\n- `internal/engine/renders_test.go:286-331`\n- `docs/design.md:1197-1204`\n- `landed-changed/S1856.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestUIPassBriefSaysRendersDirectoryStartsEmpty` in `internal/engine/renders_test.go`: uses `uiHarness` with the UI replies of `TestUIPassStartsWithAnEmptyRendersDirectory` (two reports with no sections, a pause, then a retry), and gives each reply the session id ui-session. It asserts which UI briefs hold the heading \"## Empty renders directory\", and that the section tells the role to write the renders again. It fails before the change because no brief has the heading.\n  - Input: the first UI attempt of the run. Expected: the brief has no such heading.\n  - Input: the automatic report-shape retry, which resumes ui-session (the request's resume id is ui-session). Expected: the brief has the heading once. This is the case most easily misread: the role is asked to fix its report, and it must still write the renders again.\n  - Input: the attempt after the owner's retry. Expected: the brief has the heading once."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/round.go`, in `runRound`, in the later `r.role == RoleUI` block that sets `in.RenderCLI` and `in.RenderTUI`, check whether `rec.Roles` already holds a record whose role is `RoleUI`. Use `slices.ContainsFunc`. `rec` there is the snapshot taken before this attempt's role record is added, so the first UI pass of a run does not match. Any earlier UI record counts, of this round or an earlier one, whether or not its session is resumed adj 1594.\n2. When it matches, append a `BriefSection` to `in.Sections` with the title \"Empty renders directory\" and this body: \"ork started this pass with an empty renders directory. Files that an earlier UI pass of this run wrote are not in it, and the approval card lists only the files this pass leaves there. Before you report, write again every render this pass needs, also when you were asked only to fix your report.\"\n3. Leave the `os.RemoveAll` and `os.MkdirAll` calls on the renders directory as they are adj 1594.\n4. In `docs/design.md`, in the Renders paragraph that says ork makes the directory empty before each UI pass (S581), add by changing its lines: every UI pass after the first in a run is told in its brief that the directory started empty and that it must write its renders again (*proposed*, S1856).\n5. Run `slicer changelog add S1856 --text 'A UI pass that runs again in a run is now told that its renders directory started empty, so it writes its renders again.'`\n\nEdited symbols: `runRound`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a UI pass that runs again in the same run reads in its brief that the renders directory started empty and that it must write the renders again, and the first UI pass of a run reads no such note.\n\n- `go -C DIR test -run TestUIPassBriefSaysRendersDirectoryStartsEmpty ./internal/engine`\n- `go -C DIR test -run TestUIPassStartsWithAnEmptyRendersDirectory ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

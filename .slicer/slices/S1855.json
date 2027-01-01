@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-222524-c2eb1040, project ork, item S1204:\n\nflag a diff that removes a space after a comma inside an unchanged list in a CLI string\n\nEvidence: daemoncmds.go:852 changed \"--notify, --auto-land\" to \"--notify,--auto-land\" while adding --mute"
+      "body": "A change to `projects set` in S1204 turned \"--notify, --auto-land\" into \"--notify,--auto-land\" inside a usage string while adding a flag, and the ui pass reported it.\n\nS1817 has since added the advisory Whitespace drift section (`internal/engine/wsdrift.go`, adj 1185). It already flags that edit when the hunk removes and adds the same number of lines. It skips any hunk whose counts differ, so the same lost space goes unreported when the list is rewrapped onto another line or a line is added beside it. A probe of `whitespaceDriftLines` on 2027-01-01 confirmed both results. This slice closes that gap with a narrow rule for commas only (adj 1593)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/wsdrift.go:86-125`\n- `internal/engine/wsdrift_test.go:16-38`\n- `docs/design.md:4038-4042`\n- `landed-changed/S1855.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestWhitespaceDriftLines, new row rewrapped-list: a list rewrapped from one line onto two, losing a space after a comma, gives one finding that names the added line holding the tight comma. It fails today because the line counts differ.\n  - Removed `u(\"(--bell, --notify, --auto-land)\")`; added `u(\"(--bell, --mute, \" +` and `\"--notify,--auto-land)\")`. Expected: one finding, `a.go: \"--notify,--auto-land)\")`.\n- TestWhitespaceDriftLines, new row added-line-beside: a one-line list that loses the space while a comment line is added in the same hunk gives one finding. It fails today.\n  - Removed `u(\"(--notify, --auto-land)\")`; added `// flags` and `u(\"(--notify,--auto-land)\")`. Expected: one finding, `a.go: u(\"(--notify,--auto-land)\")`.\n- TestWhitespaceDriftLines, new row tight-before: a comma that already had no space is not reported in an unequal hunk.\n  - Removed `u(\"a,b\")`; added `// c` and `u(\"a,b\")`. Expected: none.\n- TestWhitespaceDriftLines, new row other-items: a tight comma between items that were not a spaced pair in the removed lines is not reported. This holds the rule to lists that were already there.\n  - Removed `u(\"a, b\")`; added `// c` and `u(\"a, b, c,d\")`. Expected: none."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/wsdrift.go`, add a helper that tells whether an added line has lost a space after a comma, compared with the removed lines of its hunk (adj 1593):\n   - An item is a maximal run of letters, digits, `_` and `-`, so a flag such as `--auto-land` is one item.\n   - A spaced pair is an item, a comma, one or more spaces or tabs, and an item, all on one line. A tight pair is the same with nothing between the comma and the second item.\n   - An added line is a finding when it holds a tight pair whose two items form a spaced pair in some removed line of the hunk, and form a tight pair in no removed line of that hunk.\n2. In `whitespaceDriftLines`, keep the current token comparison for hunks whose removed and added counts match. When the counts differ, apply the helper to each added line instead. Keep the `skipDecisionKeyPath` skip, the `PATH: TEXT` form, input order and the limit of 20 findings for both branches. A line is listed at most once. `whitespaceDriftSection` and `internal/engine/round.go` do not change.\n3. Add the four rows to `TestWhitespaceDriftLines`. The test's diff template prefixes only the first removed and added line, so a row with more lines carries the `-` or `+` prefix on each later line, as the row named unequal does.\n4. In `docs/design.md`, extend the Whitespace drift paragraph by changing one of its lines, without inserting a bare line: in a hunk whose removed and added line counts differ, only a space lost after a comma between the same two items is flagged (S1855, *proposed*).\n5. Run `slicer changelog add S1855 --text 'The Whitespace drift section of reviewer and gate briefs also flags a space lost after a comma when a list is rewrapped or lines are added beside it.'`\n\nEdited symbols: `whitespaceDriftLines`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the reviewer and gate briefs list an added line that lost a space after a comma in an existing list, also when the change rewraps the list or adds lines beside it. A comma that already had no space is not listed. The check stays advisory.\n\n- `go -C DIR test -run TestWhitespaceDriftLines -v ./internal/engine` exits 0, and the output shows the four new rows passing.\n- `go -C DIR test -run TestWhitespaceDriftReviewerAndGateBriefs -v ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
