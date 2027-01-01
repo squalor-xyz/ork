@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-195415-2751416a, project ork, item S1760:\n\nwhen a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add\n\nEvidence: brief listed \"holds a different ork hook\", \"(unchanged)\" with \"no fixture is known to print them\"; the UI pass cannot add one read-only"
+      "body": "A UI pass reported this as tool feedback (deterministic-check) in ork run `ork-20261211-195415-2751416a`, item S1760. The brief listed the added strings \"holds a different ork hook\" and \"(unchanged)\" with \"no fixture is known to print them\". The pass is read-only, so it could not add a fixture.\n\nThe flagged line in the UI brief's CLI fixtures section already names a \"Candidate fixture case\" (S1372, `cliFixturesSection`), but it gives no name for the new row. ork should suggest one, built by code from the changed file's name, so that whoever adds the fixture has a name to use adj 1558. The suggestion stays in the UI brief, and the pass carries it into its `[later]` finding adj 1558. The flag stays advisory and static."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixtures.go:410-457`\n- `internal/engine/clifixtures_test.go:284-318`\n- `docs/design.md:1351-1363`\n- `landed-changed/S1772.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCLIFixturesSectionSuggestsFixtureName in `internal/engine/clifixtures_test.go` (new table test): each case calls `cliFixturesSection` with one path that has added output strings, no new fixture and an unchanged render test. It asserts the name in the path's flagged line, both in the candidate row and in the sentence about the `[later]` finding adj 1558.\n  - Path `internal/cli/ai.go`, which ork's table does not map. Expected name: `ai-output`.\n  - Path `internal/cli/status_summary.go`. Expected name: `status-summary-output`, with the underscore turned into a hyphen.\n  - Path `internal/cli/ai.go`, and the table has a fixture `ai-output` that maps another file. Expected name: `ai-output-2`. A name is taken if any fixture in the table has it, not only a fixture of this file.\n  - Path `internal/cli/ai.go`, and the table has `ai-output` and `ai-output-2`. Expected name: `ai-output-3`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/clifixtures.go`, add `suggestedFixtureName(file string, table []CLIFixtureSource) string` adj 1558. It takes the base name of `file` without `.go`, in lower case, turns each `_` into `-` and appends `-output`. While a fixture in `table` has that name, it tries the suffix `-2`, then `-3`, and so on. `tableListsAll` can do the lookup. Name the parameter `file`, because the caller's loop variable `path` hides the `path` package.\n2. In the same file, in the flagged branch of `cliFixturesSection`, call it with the path and the table the section was given. Write the candidate sentence as: \"Candidate fixture case: a new `{name: \"ai-output\", ...}` row in `renderViews` in `internal/cli/render_test.go` that prints these strings, so the approval card shows them; the pass names it, with the suggested fixture name `ai-output`, as a [later] finding, and writes no render for it.\" Here `ai-output` stands for the suggested name. Keep the \"beside\" clause where it is when the table maps fixtures to the file.\n3. Change nothing in the unflagged branches, and add nothing to the reviewer, gate or implementer briefs or to the approval card adj 1558.\n4. In `docs/design.md`, in the S737 paragraph, change the existing lines about the candidate fixture case so they also say that the section suggests a name for the row, from the file name, that no fixture in the table has (*proposed*, S1772). Rewrap the paragraph and insert no bare line.\n5. Add the changelog entry: `slicer changelog add S1772 --text 'The UI pass brief now suggests a fixture name for CLI output that no render fixture prints.'`\n\nEdited symbols: `cliFixturesSection`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice adds CLI output that no render fixture is known to print, the UI brief's line for that file suggests a fixture name that no existing fixture has.\n\n- `go -C DIR test -run TestCLIFixturesSectionSuggestsFixtureName -v ./internal/engine` passes and prints PASS for the test.\n- `go -C DIR test -run TestCLIFixturesSectionFlagsAddedOutputNoFixtureShows -v ./internal/engine` passes.\n- `go -C DIR test -run TestCLIFixturesSectionNamesNewFixtures -v ./internal/engine` passes.\n- `go -C DIR test -run TestCLIFixturesSectionDoesNotFlagWhenRenderTestChanged -v ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
