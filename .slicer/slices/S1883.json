@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on Bash in ork run ork-20261213-051408-982e713b, project ork, item S1857:\n\nstate why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths\n\nEvidence: `rg -n \"defaultRenderFixtureNames|...\" <four absolute worktree paths>` returned \"requires approval\" and was denied; the Grep tool ran the same search"
+      "body": "S1883 reports the same friction that S1847 already specifies. An implementer's read-only `rg` search over four absolute worktree paths returned only \"requires approval\", and the refusal gave no reason and no other way to search (tool feedback from S1857, run ork-20261213-051408-982e713b).\n\nThe title offers two fixes. Allowing `rg` is already decided against, because `rg --pre` runs a program (adj 457, adj 520). The other fix, stating why the call is refused, is S1847: its approval hook rule denies any ungranted `rg` call with a reason that names the Grep tool. By reading the code, the reported multi-path command falls under that rule: its paths are inside the worktree, and its first word is `rg`, however many paths follow. S1883 therefore changes no code and is closed as a duplicate of S1847 adj 1608.\n\nS1847 is still open. Whether its denial also reaches cloud Claude write roles is the open question adj 1598 (`roles.rg-deny-scope`), which S1883 does not reopen."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go` (read only; S1847 changes it)\n- `internal/agent/claude/pretool_test.go` (read only; S1847 adds the covering test)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. S1883 adds no behavior adj 1608. The test S1847 adds, TestEvaluateRgDenialNamesGrepTool, covers an ungranted `rg` call, and a case with more paths would repeat it (adj 1116)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc, and add no changelog entry adj 1608.\n2. Close S1883 as a duplicate of S1847 adj 1608. If it is kept open until S1847 lands, run the Check below on a tree that holds S1847.\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the reported multi-path search is refused with a reason that names the Grep tool through the work of S1847, and S1883 itself changes no code.\n\n- `go -C DIR test -run TestEvaluateRgDenialNamesGrepTool -v ./internal/agent/claude` exits 0 and prints a PASS line for that test, not a \"no tests to run\" warning. It needs S1847 to have landed.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
