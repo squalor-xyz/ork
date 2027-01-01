@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1104 was decided to file it:\n\nProposal: list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one\nRole: reviewer\nRun: ork-20261209-151944-37191b19\nProject: ork\nItem: S1640\nEvidence: the oldJSON exclusion in step 6 was only stated in the implementer report's Deviations and left the reported prism symptom unfixed"
+      "body": "S1833 repeats the proposal already built as S1824. Both come from the same tool feedback (adj 1104, item S1640), and the adj 1104 rationale says it was \"Filed as S1824\". S1824 is done, and S1880 widened its parser. The reviewer brief now has an Implementer deviations section. It holds the report's Deviations part and tells the reviewer to check each deviation against the spec step it departs from (`internal/engine/deviations.go`, `deviationsSection`).\n\nThe one difference is that S1833's title asks for the deviations to be listed next to the spec steps. S1824 left that matching out (\"default taken 2026-12-12: copy only\"). S1833 records no new evidence for adding it, so it is closed as covered by S1824 and S1880 adj 1573."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/deviations.go` (read only, no edit: `deviationsSection`)\n- `internal/engine/deviations_test.go` (read only, no edit: the existing tests)\n- `internal/engine/states.go` (read only, no edit: `review`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. No behaviour changes adj 1573. These existing tests already guard the behaviour, and each passed on the main checkout when this draft was written:\n\n- `TestDeviationsSection`: a Deviations part written as a heading, a numbered item or a bold label becomes the section, and \"none\" gives no section.\n- `TestReviewerBriefHasImplementerDeviations`: the reviewer brief holds the implementer's stated deviation under the instruction to check it against the spec step.\n- `TestReviewerBriefHasNoImplementerDeviationsSectionWhenNone`: a report with no deviations adds no section."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Make no code, test or doc change, and write no changelog entry adj 1573.\n2. The owner closes S1833 as covered by S1824 and S1880 adj 1573. No implementer round is needed."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the reviewer brief still lists the implementer's stated deviations for the reviewer to check, and no source file changes for S1833.\n\n- `go -C DIR test -count=1 -run TestDeviationsSection ./internal/engine` exits 0.\n- `go -C DIR test -count=1 -run TestReviewerBriefHasImplementerDeviations ./internal/engine` exits 0.\n- `go -C DIR test -count=1 -run TestReviewerBriefHasNoImplementerDeviationsSectionWhenNone ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
