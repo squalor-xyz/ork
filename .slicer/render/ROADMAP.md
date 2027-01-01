@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 364 · done 1292 · retired 588
+2244 items · — 363 · done 1293 · retired 588
 
 ## v1.6
 
@@ -377,7 +377,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 323 | [S1844](slices/S1844.md) | when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning | S | 1 |  | discovered from S1780 | — |
 | 324 | [S1845](slices/S1845.md) | when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them | M | 2 |  | discovered from S1121 | — |
 | 325 | [S1846](slices/S1846.md) | leave made-up test-input paths out of the brief's "Reference paths not found" list, for example spans in an Implement step that describes a test table | S | 2 |  | discovered from S1264 | — |
-| 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n | S | 2 |  | discovered from S1327 | — |
+| 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n | S | 2 |  | discovered from S1327 | done |
 | 327 | [S1848](slices/S1848.md) | when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits | S | 2 |  | discovered from S1272 | — |
 | 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run | S | 1 |  |  | — |
 | 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run | S | 1 |  |  | — |

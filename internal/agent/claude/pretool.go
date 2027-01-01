@@ -40,7 +40,8 @@ type ApprovalPolicy struct {
 	// PathsOnly is the cloud write role's policy (owner answers
 	// launch.cloud-hook-scope and launch.cloud-hook-passthrough). The hook
 	// denies a path outside the worktree, a recursive rm, a removal or move
-	// whose paths it cannot check, and an unscoped Grep (adj 1470). It never
+	// whose paths it cannot check, an unscoped Grep (adj 1470) and an rg call
+	// that the allowlist does not grant (S1847, adj 457). It never
 	// asks the owner, applies no Read cap and adds no read-only grant. Every
 	// other call gets DecisionDefer, so the CLI's own allowlist and deny rules
 	// decide it, as before the hook.
@@ -403,7 +404,29 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			return deny(reason)
 		}
 	}
+	if call.ToolName == "Bash" {
+		if reason := p.rgReason(in.Command); reason != "" {
+			return deny(reason)
+		}
+	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
+}
+
+// rgReason is the S1847 (adj 457) denial of a shell rg call that no wildcard
+// allowlist entry grants: rg --pre runs a program, so the presets leave rg
+// out, and the role is told to use the Grep tool instead.
+func (p ApprovalPolicy) rgReason(command string) string {
+	for _, rule := range p.Allowlist {
+		if strings.HasPrefix(rule, "Bash(rg") && strings.Contains(rule, "*") {
+			return ""
+		}
+	}
+	for _, words := range scanSimpleCommands(command).commands {
+		if len(words) > 0 && !words[0].quoted && words[0].text == "rg" {
+			return "rg is denied in the shell because rg --pre runs a program: search file contents with the Grep tool"
+		}
+	}
+	return ""
 }
 
 // homeReason is the S1364 (adj 998) denial of a home-directory read.

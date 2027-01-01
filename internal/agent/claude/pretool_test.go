@@ -974,6 +974,65 @@ func TestEvaluateUnboundedReadIsDenied(t *testing.T) {
 	}
 }
 
+// S1847, adj 457: an rg call no allowlist entry grants is denied with a
+// reason naming the Grep tool, on claude-local and PathsOnly alike.
+func TestEvaluateRgDenialNamesGrepTool(t *testing.T) {
+	p, _ := pipePolicy(t)
+	denyRg := func(got Approval) bool {
+		return got.Decision == "deny" && strings.Contains(got.Reason, "Grep tool") && strings.Contains(got.Reason, "rg --pre")
+	}
+	for _, command := range []string{"rg -n -o x a.go", "cat a.go | rg x", "go test ./... && rg x"} {
+		if got := p.Evaluate(bashCall(command)); !denyRg(got) {
+			t.Errorf("claude-local %q = %+v, want deny naming Grep tool", command, got)
+		}
+		pathsOnly := p
+		pathsOnly.PathsOnly = true
+		if got := pathsOnly.Evaluate(bashCall(command)); !denyRg(got) {
+			t.Errorf("PathsOnly %q = %+v, want deny naming Grep tool", command, got)
+		}
+	}
+	if got := p.Evaluate(bashCall("grep -rn x internal")); got.Decision != "deny" || !strings.Contains(got.Reason, "through head -n N") || strings.Contains(got.Reason, "rg --pre") {
+		t.Errorf("grep = %+v, want S1327 head -n N denial, not rg denial", got)
+	}
+	if got := p.Evaluate(bashCall("ork api outline a.go --match rg")); got != (Approval{"allow", "role allowlist"}) {
+		t.Errorf("ork api with rg argument = %+v, want allow with role allowlist", got)
+	}
+	// rg as an argument, not a command: with PathsOnly and no ork api grant,
+	// the call defers, so rgReason must not match rg anywhere in the command.
+	noOrkGrant := p
+	noOrkGrant.Allowlist = make([]string, 0, len(p.Allowlist))
+	for _, entry := range p.Allowlist {
+		if entry != "Bash(ork api *)" {
+			noOrkGrant.Allowlist = append(noOrkGrant.Allowlist, entry)
+		}
+	}
+	noOrkGrant.PathsOnly = true
+	if got := noOrkGrant.Evaluate(bashCall("ork api outline a.go --match rg")); got.Decision != DecisionDefer {
+		t.Errorf("ork api with rg argument PathsOnly no grant = %+v, want %s", got, DecisionDefer)
+	}
+	granted := p
+	granted.Allowlist = append(append([]string{}, p.Allowlist...), "Bash(rg *)")
+	if got := granted.Evaluate(bashCall("rg x a.go")); got != (Approval{"allow", "role allowlist"}) {
+		t.Errorf("granted rg = %+v, want allow with role allowlist", got)
+	}
+	grantedPathsOnly := granted
+	grantedPathsOnly.PathsOnly = true
+	if got := grantedPathsOnly.Evaluate(bashCall("rg x a.go")); got.Decision != DecisionDefer {
+		t.Errorf("granted rg PathsOnly = %+v, want %s", got, DecisionDefer)
+	}
+	if got := grantedPathsOnly.Evaluate(bashCall("rg x a.go | head -5")); got.Decision != DecisionDefer {
+		t.Errorf("granted rg pipe PathsOnly = %+v, want %s", got, DecisionDefer)
+	}
+	exact := p
+	exact.Allowlist = append(append([]string{}, p.Allowlist...), "Bash(rg -n x docs)")
+	if got := exact.Evaluate(bashCall("rg -n x docs")); got != (Approval{"allow", "role allowlist"}) {
+		t.Errorf("exact rg = %+v, want allow with role allowlist", got)
+	}
+	if got := exact.Evaluate(bashCall("rg -n y docs")); !denyRg(got) {
+		t.Errorf("exact-grant other rg = %+v, want deny naming Grep tool", got)
+	}
+}
+
 // S1354: a pipe with a stage that is not read-only, a write or follow flag, or
 // any other shell operator still asks the owner; since S1364 a pipe that
 // writes a file from the shell or reads $HOME is denied instead.
