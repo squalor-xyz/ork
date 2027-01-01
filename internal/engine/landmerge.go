@@ -117,7 +117,7 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 	if err != nil {
 		return pauseWith("git diff: " + err.Error())
 	}
-	prefix, perr := projectPrefix(ctx, e.proj.Path)
+	prefix, perr := projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path)
 	if !afterOwner {
 		var kept []string
 		for _, f := range files {

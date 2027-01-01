@@ -478,7 +478,7 @@ func TestProjectPrefix(t *testing.T) {
 		{h.proj.Path, "b/"},
 	} {
 		t.Run(tc.want, func(t *testing.T) {
-			got, err := projectPrefix(context.Background(), tc.dir)
+			got, err := projectPrefixWith(context.Background(), "git", tc.dir)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -497,7 +497,7 @@ func TestProjectPrefix(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Setenv("GIT_CEILING_DIRECTORIES", outer)
-		if _, err := projectPrefix(context.Background(), plain); err == nil {
+		if _, err := projectPrefixWith(context.Background(), "git", plain); err == nil {
 			t.Fatal("project prefix outside a repository succeeded")
 		}
 	})

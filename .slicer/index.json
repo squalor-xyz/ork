@@ -93636,7 +93636,7 @@
       "id": "S1917",
       "title": "route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary",
       "short_title": "route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -93646,6 +93646,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T19:06:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ed0a7126-1741-4b44-a099-2a55b1be9264",
+          "kind": "",
+          "text": "**2027-01-01** — settleMerge reads the project prefix through Deps.GitBin, projectPrefix is deleted, and the clitest Route comment requires configured git binaries; new route test passes.",
+          "created_at": "2027-01-01T20:10:38Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -93672,7 +93686,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

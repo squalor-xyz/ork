@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 355 · done 1301 · retired 588
+2244 items · — 354 · done 1302 · retired 588
 
 ## v1.6
 
@@ -427,7 +427,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 373 | [S1914](slices/S1914.md) | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use | S | 1 |  |  | — |
 | 374 | [S1915](slices/S1915.md) | state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip | S | 1 |  |  | — |
 | 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping | S | 1 |  |  | — |
-| 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | — |
+| 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | done |
 | 377 | [S1918](slices/S1918.md) | let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check | S | 1 |  |  | — |
 | 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file |  | - |  | discovered from S1806 | — |
 | 379 | S1920 | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |

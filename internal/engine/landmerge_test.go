@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -1284,5 +1285,34 @@ func TestHasConflictMarkers(t *testing.T) {
 	}
 	if hasConflictMarkers(filepath.Join(dir, "missing")) {
 		t.Error("a missing file has markers")
+	}
+}
+
+func TestSettleMergeReadsThePrefixThroughDepsGit(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "sub/\n"},
+				{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "--diff-filter=U", "-z"}, Stdout: "sub/.slicer/slices/S05.json\x00"},
+			}
+		}
+	})
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := e.run.Snapshot()
+	done, err := e.settleMerge(context.Background(), rec, "main", false)
+	if done {
+		t.Fatal("settleMerge done, want a pause")
+	}
+	_ = err
+	if calls := h.calls("git", "-C", h.P, "rev-parse", "--show-prefix"); len(calls) == 0 {
+		t.Fatal("fake git never logged the rev-parse --show-prefix call for the project path")
+	}
+	files := []string{"sub/.slicer/slices/S05.json"}
+	want := oneLine(trackingConflictReason("main", rec.Branch, h.W, rec.ID, files))
+	if got := e.run.Snapshot().Reason; got != want {
+		t.Fatalf("pause reason = %q, want %q", got, want)
 	}
 }

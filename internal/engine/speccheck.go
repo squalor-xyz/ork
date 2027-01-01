@@ -134,7 +134,7 @@ func withoutTrackingLines(status string, tracking []string) string {
 }
 
 // trackingPrefixes is the project's tracking folders relative to the
-// repository root: prefix (projectPrefix) + ".slicer/", and the adj store
+// repository root: prefix (projectPrefixWith) + ".slicer/", and the adj store
 // folder that P's .adjudicate.json names, when it names one.
 func trackingPrefixes(P, prefix string) ([]string, error) {
 	prefixes := []string{prefix + ".slicer/"}

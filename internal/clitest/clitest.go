@@ -41,6 +41,11 @@ const (
 // role starts.
 // The first route that matches wins, so a specific route goes before a
 // prefix route. An element of Args equal to AnyArg matches any argument.
+//
+// A git route answers only a call made with the fake's path (Fake.Bin). The
+// engine takes that path from Deps.GitBin and the CLI from Tools.Git. A new
+// git read must use that binary, never the literal name git, or no route
+// can answer it.
 type Route struct {
 	Tool   string
 	Args   []string
