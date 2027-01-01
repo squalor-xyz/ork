@@ -401,7 +401,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 347 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache | S | 1 |  |  | — |
 | 348 | [S1875](slices/S1875.md) | edit: keep trailing spaces in new_string |  | - |  | duplicate of S1960 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 349 | [S1877](slices/S1877.md) | substitute the main checkout path for the ROOT placeholder in slice Check commands before running them |  | - |  | discovered from S1831 | — |
-| 350 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture |  | - |  | discovered from S1857 | — |
+| 350 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture | S | 1 |  | discovered from S1857 | — |
 | 351 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks |  | - |  |  | — |
 | 352 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths |  | - |  | discovered from S1857 | — |
 | 353 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count |  | - |  | discovered from S1857 | — |
