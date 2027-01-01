@@ -87019,7 +87019,7 @@
       "title": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form",
       "short_title": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
