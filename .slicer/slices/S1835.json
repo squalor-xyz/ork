@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1109 was decided to file it:\n\nProposal: the CLI render fixture list should get a fixture for each new output state a slice adds (here the api spec no-decision-log state), so the UI pass can render it without changing the tree\nRole: ui\nRun: ork-20261209-205726-ade80a5a\nProject: ork\nItem: S1629\nEvidence: the api fixture (render_test.go renderAPI) writes .adjudicate.json, so the new S1629 output has no fixture and could only be checked through test assertions"
+      "body": "adj 1109 filed this as tool feedback from the S1629 UI pass. The new no-decision-log line of `ork api spec` had no CLI render fixture, so the pass could check it only through test assertions. That example is already fixed: S1830 (commit f25d0e93d) added the api-spec-no-decision-log fixture.\n\nWhat is left is the general request, a fixture for each new output state a slice adds. `AGENTS.md` asks this of TUI views only. For CLI output, the UI pass brief flags added output strings only when the diff adds no fixture and leaves `internal/cli/render_test.go` unchanged (`cliFixturesSection` in `internal/engine/clifixtures.go`). By then the implementer has finished, and the pass writes no render. One written rule asks the implementer to add the fixture with the change (adj adj 1575)."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- No new test. The slice adds one guidance sentence and changes no behaviour. The fixture table, the UI brief list and the docs lists are already guarded by TestCLIRenderFixtureFilesCoverEveryFixture, TestUIPassBriefListsEveryRenderFixture and TestRenderFixtureDocsListEveryFixture in `internal/cli/render_test.go`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `AGENTS.md`, in the \"Render TUI views\" entry under Project Commands, add these sentences after the last one, which ends \"with no `-render-size` or `-render-print`.\": \"A slice that adds a CLI output state that no fixture prints (a new line, refusal or mode) adds it to `renderViews` in `internal/cli/render_test.go`, as a step of the fixture for that command or as a new fixture (adj adj 1575). A new fixture also goes in the table and name lists that the render fixture tests check.\"\n2. Change nothing else. The api-spec-no-decision-log fixture already exists (S1830).\n3. Changelog: `slicer changelog add S1835 --text 'AGENTS.md asks a slice that adds a CLI output state to add a render fixture or fixture step for it.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the project guidance tells a slice that adds a CLI output state to add a render fixture or fixture step for it, and the existing no-decision-log fixture still renders.\n\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S1835 -render-fixture api-spec-no-decision-log` exits 0, and the file api-spec-no-decision-log.txt in that directory ends with the line saying the project has no decision log.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`\n\n- [HUMAN CHECK] In the Project Commands part of AGENTS.md, the render entry states the CLI fixture rule next to the TUI one and cites the adj record of the owner's answer."
     },
     {
       "heading": "Git",
