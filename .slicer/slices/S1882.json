@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-052330-c314b389, project slicer-go, item S92:\n\nrun the parity tests with SLICER_PY_SRC set as one of the gate checks\n\nEvidence: in the S92 worktree TestParity skips, so a change to the unknown-key listing passes go test ./... locally"
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-052330-c314b389, project slicer-go, item S92. The evidence was that TestParity skipped in the S92 worktree, so a change to the unknown-key listing passed `go test ./...` locally.\n\nNo ork change is proposed, and the slice closes as moot adj 1607.\n\n- **The target is gone.** adj 1365 and adj 1359 record that slicer-go `parity/` is deleted (slicer-go adj 7). adj 1588 closed the matching role-sandbox request (S1850) as moot.\n- **One limit stays.** Claude roles can run a cited, env-prefixed Check line (adj 1029). ork's own Check runner still records a `go test` row as not run when an env value points outside the worktree (`internal/engine/brief.go`, `checkStage`). The exception there covers only `go run` over cited paths (adj 1309). This slice does not change that adj 1607."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1607. The existing behaviour is in `internal/engine/brief.go` and `internal/engine/citedpaths.go`, and its tests are in `internal/engine/citedpaths_test.go` and `internal/agent/claude/pretool_test.go`. None of these is edited."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc file, and write no changelog entry adj 1607.\n2. Close S1882 as moot, citing adj 1365, adj 1359 and adj 1588. This is a tracking step for the orchestrator or owner, not for an implementer adj 1607."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1882 is closed as moot with no code change, and the existing tests show that a Claude role can run a cited Check line that sets the Python source path.\n\n- `go -C DIR test -v -run TestCitedPathsAdmitsSlicerPySrcCheckLine ./internal/engine` passes and prints the line SLICER_PY_SRC check line admitted.\n- `go -C DIR test -v -run TestApprovalSlicerPySrcCheckLineAllowed ./internal/agent/claude` passes and prints the line SLICER_PY_SRC check line allowed.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
