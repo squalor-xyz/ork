@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "**2026-12-13** — From slicer-go S115 (retired by Jon, 2026-12-13 wave session). The hook denied HOME=/home/jon as outside the worktree when running go run ./cmd/slicer check. S1635 sets GOMODCACHE/GOCACHE so a worktree HOME reuses caches; this slice makes the denial message point at that form."
+      "body": "**2026-12-13**, from slicer-go S115 (retired by Jon in the 2026-12-13 wave session): the hook denied `HOME=/home/jon` as outside the worktree when a role ran `go run ./cmd/slicer check`.\n\nThe denial says only that the token is outside the worktree and its permitted directories. It does not say that the role may run the worktree CLI with HOME set to its own temp dir (`ImplementerGoRun`, adj 1010; `ReviewerTempCLIRun`, adj 1357). It also does not say that GOMODCACHE and GOCACHE already point at the real caches (S1635), so the role has no reason to keep the real HOME. This slice makes the denial name the allowed form from the role's own allowlist. What the hook allows and denies does not change."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go:283-302`\n- `internal/agent/claude/pretool_test.go:32-60`\n- `docs/design.md:5499-5508`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestApprovalGoRunHomeDenialNamesTheAllowedForm (in `internal/agent/claude/pretool_test.go`): a denied `go run` with a HOME outside the permitted directories gets a reason that keeps the current outside-worktree text and adds the allowed form and the cache advice. The decision stays deny. W is the worktree and T is the temp dir. The base reason is the current text for the denied token. E is the allowlist entry without its `Bash(` wrapper. The hint is exactly: `; to run the worktree CLI, set HOME as this allowed form does, with * replaced by the program and its arguments; set no GOMODCACHE or GOCACHE, your environment already names the real caches: ` followed by E.\n  - Implementer entry, command `HOME=/nonexistent/home go run ./cmd/slicer check`: deny, base reason plus hint, with E equal to `HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*`.\n  - Reviewer entry (E ends in `--root T`), command `HOME=/nonexistent/home go -C W run ./cmd/slicer check`: deny, base reason plus hint with that E.\n  - The same implementer case with `PathsOnly` set (the cloud write role): deny, base reason plus hint.\n  - Edge case, command `HOME=/nonexistent/home go test ./...`: deny, base reason only, because it is not a go run.\n  - Command `ls /nonexistent/home` with the implementer entry: deny, base reason only, because no HOME is set.\n  - Allowlist with no go run form (only `Bash(go test *)`), command `HOME=/nonexistent/home go run ./cmd/slicer check`: deny, base reason only.\n- TestApprovalAllowsTheGoRunForm (existing): the row named HOME outside now expects the base reason for `HOME=/elsewhere` plus the hint with the test's allowlist entry. The other rows do not change."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool.go`, add a method on `ApprovalPolicy` named `goRunHomeHint` that takes the denied token and the scanned words, and returns the hint or an empty string.\n2. It returns empty unless all of these hold:\n   - The token starts with `HOME=`.\n   - The words hold a `go` word followed by `run`, optionally with `-C` and its directory between them.\n   - `p.Allowlist` holds an entry that starts with `Bash(HOME=` and contains ` run ./cmd/*`. These are the entries that `ImplementerGoRun` and `ReviewerTempCLIRun` build.\n3. The hint is the text given under Failing tests, followed by the first such entry without `Bash(` and the closing parenthesis. Take the entry from the allowlist. Do not rebuild it from the policy's directories.\n4. In `evaluate`, in the Bash token loop, append the hint to `reason` just before `return deny(reason)`, after the cited-path hint. Change no allow or deny condition.\n5. Add TestApprovalGoRunHomeDenialNamesTheAllowedForm and update the HOME outside row of TestApprovalAllowsTheGoRunForm in `internal/agent/claude/pretool_test.go`.\n6. In `docs/design.md`, in the `temp-home` paragraph (S1417, adj 1010), extend the sentence that ends \"so the HOME prefix does not move them.\" with one sentence: when the hook denies a go run that sets HOME outside the permitted directories, the reason names the allowed form and says to set no cache variable (S1914). Change or rewrap existing lines and insert no bare line.\n\nEdited symbols: `ApprovalPolicy.evaluate`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a role whose go run is denied for setting HOME outside its permitted directories is told the allowed go run form with its temp-dir HOME, and that the Go caches are already set. Every command is allowed or denied as before.\n\n- `go -C DIR test -v -run TestApprovalGoRunHomeDenialNamesTheAllowedForm ./internal/agent/claude` passes and prints the test name with PASS.\n- `go -C DIR test -v -run TestApprovalAllowsTheGoRunForm ./internal/agent/claude` passes and prints the test name with PASS.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
