@@ -429,9 +429,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping | S | 1 |  |  | — |
 | 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | done |
 | 377 | [S1918](slices/S1918.md) | let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check | S | 1 |  |  | — |
-| 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file |  | - |  | discovered from S1806 | — |
-| 379 | S1920 | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |
-| 380 | S1921 | Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round |  | - |  |  | — |
+| 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file | S | 2 |  | discovered from S1806 | — |
+| 379 | [S1920](slices/S1920.md) | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |
+| 380 | [S1921](slices/S1921.md) | Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round |  | - |  |  | — |
 | 381 | [S1924](slices/S1924.md) | the report-shape refusal text says no Tests line and no Owner needed section, which conflicts with the prompt's required shape; the refusal should name the real problem |  | - |  | discovered from S1635 | — |
 | 382 | [S1925](slices/S1925.md) | Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172) | S | - |  | discovered from S1544 | — |
 | 383 | [S1926](slices/S1926.md) | Vendor-out default 120 minutes for every vendor, not codex 120 and others 60 (adj 1173) | S | - |  | discovered from S1533 | — |
