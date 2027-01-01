@@ -80,6 +80,10 @@ const baseOverlayFastPassNote = "A test that starts a fake subprocess yet passes
 // package's tests run go build themselves (S1636, see testsBuildThemselves).
 const baseOverlayInnerBuildLine = "\n  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change."
 
+// baseOverlayFakecliLine ends the entry of a changed internal/clitest/clitest.go
+// (S1722): the fakecli binary is built at runtime without -overlay.
+const baseOverlayFakecliLine = "\n  - Inconclusive for fake calls: the fakecli binary that clitest's fakes run is built at runtime without -overlay, so no overlay of this file, importer lines included, changes what a fake call does. A pass does not show that a test misses a change to that code."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -356,6 +360,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		took                      time.Duration
 	}
 	var built []builtOverlay
+	clitestIndex := -1
 	type apiCandidate struct {
 		file     string
 		n, index int
@@ -455,6 +460,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), built: !failed})
 		}
 		if failed {
+			if p == "internal/clitest/clitest.go" {
+				clitestIndex = len(entries)
+			}
 			entries = append(entries, line+": does not build: "+vetMessage(output)+". Trace its base version with `git -C "+ShellWord(rec.Worktree)+" show "+ShellWord(mergeBase+":"+p)+"` instead.")
 			continue
 		}
@@ -551,6 +559,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
+		if p == "internal/clitest/clitest.go" {
+			clitestIndex = len(entries)
+		}
 		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), count: count, passed: passed, diskRead: diskRead, inner: innerBuildOf(path.Dir(p)), took: took})
 		entries = append(entries, head+entry)
 		commands++
@@ -604,7 +615,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if entry.passed {
 			if entry.diskRead {
 				note = ". " + baseOverlayDiskReadEntryNote
-			} else if !entry.inner {
+			} else if !entry.inner && entry.file != "internal/clitest/clitest.go" {
 				note = ". " + baseOverlayPassNote
 				if entry.count > 1 {
 					_, rest, _ := strings.Cut(baseOverlayPassNote, ":")
@@ -713,6 +724,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if entry.inner {
 			entries[entry.index] += baseOverlayInnerBuildLine
 		}
+	}
+	if clitestIndex >= 0 {
+		entries[clitestIndex] += baseOverlayFakecliLine
 	}
 	var body strings.Builder
 	if len(goFiles) > 0 && e.d.behind(ctx, e.proj) {

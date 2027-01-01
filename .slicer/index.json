@@ -83650,7 +83650,7 @@
       "id": "S1722",
       "title": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay",
       "short_title": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83660,6 +83660,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T00:38:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cac39495-74f7-444d-9144-6be83dc5c6dd",
+          "kind": "",
+          "text": "**2027-01-01** — Base overlays entry for internal/clitest/clitest.go now ends with the fakecli Inconclusive line and gets no \"Passes in full\" note; both new tests pass.",
+          "created_at": "2027-01-01T02:59:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83686,7 +83700,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -3162,6 +3162,54 @@ func TestBaseOverlayInnerBuildLineEndsTheEntry(t *testing.T) {
 	}
 }
 
+// overlayFakecliWant is the fakecli line a changed internal/clitest/clitest.go
+// entry gets (S1722).
+const overlayFakecliWant = "  - Inconclusive for fake calls: the fakecli binary that clitest's fakes run is built at runtime without -overlay, so no overlay of this file, importer lines included, changes what a fake call does. A pass does not show that a test misses a change to that code."
+
+// TestBaseOverlayMarksClitestOverlayUnreached: a passing clitest.go entry gets
+// the fakecli line and no pass note, while another file's entry keeps its note
+// (S1722).
+func TestBaseOverlayMarksClitestOverlayUnreached(t *testing.T) {
+	h := overlayPassHarness(t, "internal/clitest/clitest.go\x00internal/y/b.go\x00", false, clitest.Reply{}, clitest.Reply{}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if n := strings.Count(body, overlayFakecliWant); n != 1 {
+		t.Fatalf("fakecli lines = %d, want 1: %s", n, body)
+	}
+	if n := strings.Count(body, overlayPassWant); n != 1 {
+		t.Fatalf("Passes in full notes = %d, want 1: %s", n, body)
+	}
+	clitestEntry := strings.Index(body, "- `internal/clitest/clitest.go`")
+	yEntry := strings.Index(body, "- `internal/y/b.go`")
+	at := strings.Index(body, overlayFakecliWant)
+	if clitestEntry < 0 || yEntry < 0 || at <= clitestEntry || at >= yEntry {
+		t.Fatalf("fakecli line is not in the clitest.go entry (entries at %d and %d, line at %d): %s", clitestEntry, yEntry, at, body)
+	}
+	if strings.Contains(body[clitestEntry:yEntry], overlayPassWant) {
+		t.Fatalf("clitest.go entry holds a pass-note claim: %s", body)
+	}
+	if !strings.Contains(body[yEntry:], overlayPassWant) {
+		t.Fatalf("internal/y/b.go entry lost its pass note: %s", body)
+	}
+}
+
+// TestBaseOverlayClitestLineFollowsTheAPIKeptLine: when the plain revert of
+// clitest.go does not build but the API-kept overlay does, the entry still gets
+// the fakecli line after the API-kept line, with no sub-line after it (S1722).
+func TestBaseOverlayClitestLineFollowsTheAPIKeptLine(t *testing.T) {
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/clitest/clitest.go": apiBranch900}, map[string]string{"internal/clitest/clitest.go": apiBase900}, "internal/clitest/clitest.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/clitest/clitest.go:1:1: undefined: helper"}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	broken := strings.Index(body, "- `internal/clitest/clitest.go`: does not build")
+	api := strings.Index(body, "  - Base bodies, this slice's API kept (")
+	at := strings.Index(body, overlayFakecliWant)
+	if broken < 0 || api < 0 || at < 0 || at < api || api < broken {
+		t.Fatalf("does-not-build at %d, API-kept at %d, fakecli at %d, want that order: %s", broken, api, at, body)
+	}
+	next, _, _ := strings.Cut(strings.TrimPrefix(body[at+len(overlayFakecliWant):], "\n"), "\n")
+	if strings.HasPrefix(next, "  ") {
+		t.Fatalf("a sub-line of the entry follows the fakecli line: %q", next)
+	}
+}
+
 // overlayHelperLines returns the section's helper lines (S675).
 func overlayHelperLines(body string) []string {
 	var lines []string
