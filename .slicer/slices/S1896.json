@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S75, project slicer-go, item S75:\n\ntell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`\n\nEvidence: `go -C /home/jon/code/squalor-xyz/slicer-go run ./cmd/slicer check` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; it was only for current warning output, and the warning formats were read from `internal/check` instead"
+      "body": "A spec check of slicer-go's S75 tried `go -C DIR run ./cmd/slicer check` to see the current warnings. The shell denied it, and the check read the warning formats from `internal/check` instead.\n\nThe read-only half of the title is already in place. `LocalReadOnlyAllowlist` admits `slicer check` for the read-only Claude roles, the spec check included (adj 504). What is missing is that the spec check brief does not say so, or that running slicer from source is denied. A later note on this slice reports the related case of `slicer-go list` being denied while `slicer list` ranadj 1614.\n\nThis slice adds one brief sentence and widens no allowlist."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go`\n- `internal/engine/brief_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSpecCheckDoneWhenNamesTheInstalledSlicer` in `internal/engine/brief_test.go`: a table test over `BuildBrief`. The Done when section of a `claude` or `claude-local` spec check, carve included, holds the new item exactly once. Other roles and other vendors do not get it.\n  - vendor claude, role spec check: the item is present once.\n  - vendor claude-local, role spec check with carve set: present once.\n  - vendor claude, role spec draft: absent, although it runs on the same read-only list.\n  - vendor claude, role reviewer: absent.\n  - vendor codex, role spec check: absent.\n  - The item says that the shell allowlist does not admit running slicer from source with `go run`, names `slicer check` as the command to run, and says to use `slicer` where guidance spells it `slicer-go`adj 1614.\n- `TestClaudeAndCodexReadOnlyDoneWhen` in `internal/engine/brief_test.go` (existing, updated): the expected checklist of the `claude` spec check gains the new item directly after the Grep scope item. The `codex` checklist and the other roles stay as they are."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, add the constant `specCheckSlicerLine` next to `grepScopeLine`. Its doc comment names this slice (S1896) and adj 504. Its text is: \"Your shell allowlist does not admit running slicer from source with `go run`. Run the installed `slicer` command, for example `slicer check`, even where the project's guidance spells it `slicer-go`adj 1614.\"\n2. In `doneWhen`, inside the existing `claude` and `claude-local` branch, add `specCheckSlicerLine` after `grepScopeLine` when `in.Role` is `RoleSpecCheck`. The carve runs as the spec check, so it gets the item too.\n3. Change no allowlist in `internal/engine/perm.go` or `internal/daemon/runner.go`.\n4. In `docs/design.md`, extend the existing paragraph on the Done when checklist, after the sentence \"It goes to the same roles as the Grep tool item.\" Say that a `claude` or `claude-local` spec check also gets the item about the installed `slicer`. Mark it *proposed* with S1896. Change an existing line of the paragraph and insert no bare line.\n5. Record the changelog entry with `slicer changelog add`.\n\nEdited symbols: `doneWhen`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Claude spec check or carve is told in its brief to run the installed slicer rather than running it from source, and no role's allowlist changes.\n\n- `go -C DIR test -run TestSpecCheckDoneWhenNamesTheInstalledSlicer ./internal/engine` exits 0\n- `go -C DIR test -run TestClaudeAndCodexReadOnlyDoneWhen ./internal/engine` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
     },
     {
       "heading": "Git",
