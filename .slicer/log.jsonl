@@ -21820,3 +21820,4 @@
 {"when": "2027-01-01T07:06:36Z", "item": "S1790", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-01T07:06:37Z", "item": "S1790", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2027-01-01T07:06:38Z", "item": "S1790", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T07:08:44Z", "item": "S1794", "action": "promote", "from": "", "to": "", "note": ""}
