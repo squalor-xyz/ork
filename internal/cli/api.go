@@ -5,10 +5,13 @@ package cli
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -83,8 +86,10 @@ func (m *matchFlags) Set(s string) error {
 // adj 1379, adj 1381) runs CMD in the worktree with no shell, only when the role's
 // allowlist in ORK_ALLOWLIST admits the same command, and prints its stdout,
 // stderr and exit code apart; it adds no allowlist entry and does not dial the daemon.
-// All but tests and run-split are read-only; tests runs `go test` and run-split
-// runs CMD, so neither is read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
+// All but tests and run-split are read-only apart from the stale-codemap
+// note, which writes a marker file in TMPDIR to print once per checkout
+// and build (S1919, *proposed*); tests runs `go test` and run-split runs
+// CMD, so neither is read-only. Its --symlink-tmpdir (S2073, adj 1299) runs go test
 // with TMPDIR set to a symlink that it makes and removes. Outline, sym, refs,
 // files, changed, moved and tests print at most 150 lines. Spec prints the whole slice. Outline and refs accept --match
 // to filter item names and enclosing names, respectively (S1076). Outline takes
@@ -92,7 +97,9 @@ func (m *matchFlags) Set(s string) error {
 // texts; refs takes it once (S1348, *proposed*). Sym takes no --match and is
 // narrowed by its PATH arguments (S1633). Outline, sym, refs and files
 // first print codemapStaleNote, if any, to stdout, or to stderr with --json; it
-// does not count against the 150-line cap (S1045, *proposed*).
+// does not count against the 150-line cap (S1045, *proposed*). The note prints
+// once per checkout and build in each TMPDIR, and on every call when no marker
+// can be written (S1919, *proposed*).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -325,6 +332,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		}
 		doc, text, code = codemap.ResolveFiles(root, pos[0], filesBody(raw))
 	}
+	if note != "" && !claimCodemapNote(getenv("TMPDIR"), root, note) {
+		note = ""
+	}
 	if o.json {
 		fmt.Fprint(o.stderr, note)
 	} else {
@@ -474,6 +484,24 @@ func (a *App) codemapStaleNote(ctx context.Context, root string) string {
 		short = short[:12]
 	}
 	return "Note: this ork was built at " + short + ", and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them.\n"
+}
+
+// claimCodemapNote reports whether this call should print note. It creates a
+// marker in tmp keyed by root and note, so the note prints once per checkout
+// and build in each temp directory (adj 1628). A non-absolute tmp, or any
+// error other than the marker already existing, reports true, so the note
+// never hides when no marker can be recorded.
+func claimCodemapNote(tmp, root, note string) bool {
+	if !filepath.IsAbs(tmp) {
+		return true
+	}
+	sum := sha256.Sum256([]byte(root + "\x00" + note))
+	f, err := os.OpenFile(filepath.Join(tmp, "ork-codemap-note-"+hex.EncodeToString(sum[:])[:16]), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return !errors.Is(err, fs.ErrExist)
+	}
+	_ = f.Close()
+	return true
 }
 
 // filesBody is the Files section of `slicer show --json --lean`, matched

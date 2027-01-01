@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 350 · done 1306 · retired 588
+2244 items · — 349 · done 1307 · retired 588
 
 ## v1.6
 
@@ -429,7 +429,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping | S | 1 |  |  | — |
 | 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | done |
 | 377 | [S1918](slices/S1918.md) | let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check | S | 1 |  |  | — |
-| 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file | S | 2 |  | discovered from S1806 | — |
+| 378 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file | S | 2 |  | discovered from S1806 | done |
 | 379 | [S1920](slices/S1920.md) | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |
 | 380 | [S1921](slices/S1921.md) | Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round | M | 3 |  |  | done |
 | 381 | [S1924](slices/S1924.md) | the report-shape refusal text says no Tests line and no Owner needed section, which conflicts with the prompt's required shape; the refusal should name the real problem | S | 1 |  | discovered from S1635 | done |
@@ -440,8 +440,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 386 | [S1930](slices/S1930.md) | flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages | S | 2 |  | discovered from S1898 | — |
 | 387 | [S1931](slices/S1931.md) | refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests | S | 2 |  | discovered from S1802 | — |
 | 388 | [S1934](slices/S1934.md) | skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round` | S | 1 |  | discovered from S1817 | — |
-| 389 | [S1935](slices/S1935.md) | Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check) | S | - |  |  | — |
-| 390 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed |  | - |  |  | — |
+| 389 | [S1935](slices/S1935.md) | Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check) | S | 2 |  |  | — |
+| 390 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed | S | 2 |  |  | — |
 | 391 | [S1937](slices/S1937.md) | do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example |  | - |  |  | — |
 | 392 | [S1938](slices/S1938.md) | when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table |  | - |  | discovered from S1859 | — |
 | 393 | [S1939](slices/S1939.md) | when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief's Files |  | - |  | discovered from S1859 | — |

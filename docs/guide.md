@@ -2086,7 +2086,11 @@ outline`, `sym`, `refs` and `files` first print a note when that directory
 differs from the commit the running ork was built at, uncommitted changes
 included, since their output then comes from older codemap code. With
 `--json` the note goes to stderr. A binary with no build commit, or a commit
-the checkout lacks, prints no note.
+the checkout lacks, prints no note. *Proposed (S1919):* the note prints once
+per checkout and build in each temp directory (`TMPDIR`), so once in each Claude
+or Codex role round. A Grok round gets no temp directory of its own, so it can
+miss a note an earlier round claimed. With no absolute, writable `TMPDIR` it
+prints on every call.
 
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no

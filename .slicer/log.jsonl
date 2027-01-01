@@ -22318,6 +22318,9 @@
 {"when": "2027-01-01T21:27:02Z", "item": "S1934", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-01T21:27:03Z", "item": "S1934", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2027-01-01T21:27:06Z", "item": "S1934", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T22:44:23Z", "item": "S1919", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-01T23:14:55Z", "item": "S1919", "action": "note", "from": "", "to": "", "note": "Fixed all three round-2 reviewer findings; full suite green.", "by": "Jon Robbins"}
+{"when": "2027-01-01T23:14:55Z", "item": "S1919", "action": "status", "from": "started", "to": "done", "note": "Fixed all three round-2 reviewer findings; full suite green.", "by": "Jon Robbins"}
 {"when": "2027-01-01T22:44:32Z", "item": "S1914", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T22:54:24Z", "item": "S1914", "action": "note", "from": "", "to": "", "note": "Hook denies for a go run with HOME outside the permitted dir", "by": "Jon Robbins"}
 {"when": "2027-01-01T22:54:24Z", "item": "S1914", "action": "status", "from": "started", "to": "done", "note": "Hook denies for a go run with HOME outside the permitted directories now append the allowed go run form from the role allowlist and cache advice; allow/deny conditions unchanged.", "by": "Jon Robbins"}
@@ -22338,3 +22341,17 @@
 {"when": "2027-01-01T23:01:21Z", "item": "S1924", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T23:39:05Z", "item": "S1924", "action": "note", "from": "", "to": "", "note": "Fix round 2 applied both reviewer findings; report-shape beh", "by": "Jon Robbins"}
 {"when": "2027-01-01T23:39:05Z", "item": "S1924", "action": "status", "from": "started", "to": "done", "note": "Fix round 2 applied both reviewer findings; report-shape behaviour unchanged, targeted and full suites pass.", "by": "Jon Robbins"}
+{"when": "2027-01-01T23:11:49Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T23:11:50Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T23:11:50Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T23:11:51Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T23:11:51Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T23:11:52Z", "item": "S1935", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2027-01-01T23:11:54Z", "item": "S1935", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-01T23:12:52Z", "item": "S1936", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T23:12:52Z", "item": "S1936", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T23:12:53Z", "item": "S1936", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T23:12:53Z", "item": "S1936", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T23:12:54Z", "item": "S1936", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T23:12:54Z", "item": "S1936", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2027-01-01T23:12:56Z", "item": "S1936", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
