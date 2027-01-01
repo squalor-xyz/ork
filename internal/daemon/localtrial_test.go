@@ -324,7 +324,7 @@ func TestStatsTrialReport(t *testing.T) {
 		{ID: "h3", Project: "p", Item: "S5", State: runrec.StatePaused, Round: 1, Roles: []runrec.RoleRecord{trialImpl("claude", "haiku", 3, 100, 0, 0)}},
 	}
 	for i, r := range records {
-		putUsageRun(t, store, r, fmt.Sprintf("2027-01-0%dT09:00:00Z", i+1))
+		putUsageRun(t, store, r, time.Now().Add(time.Duration(i+1)*time.Hour).UTC().Format(time.RFC3339))
 	}
 	v, err := d.handle(context.Background(), MethodStatsTrial, json.RawMessage(`{"project":"p"}`))
 	if err != nil {

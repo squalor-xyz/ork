@@ -456,6 +456,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	var raws []string
 	var citedRaws [][]byte
 	vendorLines := map[string][]string{}
+	resumeLines := map[string][]string{}
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
 	renderLines := map[string][]string{}
@@ -515,6 +516,9 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		raws = append(raws, strings.TrimSpace(string(raw)))
 		citedRaws = append(citedRaws, raw)
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
+		if slices.Contains(cfg.LocalItems, id) {
+			resumeLines[id] = resumeWordingLines(raw)
+		}
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
 		renderLines[id] = renderTestFlagFindings(string(raw))
@@ -594,6 +598,9 @@ entries:
 			sections = append(sections, BriefSection{Title: "Notes recorded after the spec", Body: noteBody.String()})
 		}
 		if s := vendorStepsSection(vendorLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := resumeWordingSection(resumeLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := citationAnchorsSection(anchorLines); s != nil {

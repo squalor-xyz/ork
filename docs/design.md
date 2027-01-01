@@ -3346,6 +3346,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     when a step must run one, and the orchestrator runs it outside the role
     and saves the output (adj 851). The implementer allowlist is unchanged.
 
+    (S1796, *proposed*): for an item whose planned implementer is local, the
+    spec check brief lists under `## Resume wording` each lead or Implement
+    line that says resume or same session (`internal/engine/resumewording.go`,
+    `resumeWordingLines`); the list is advisory, and local roles never resume
+    (adj 960).
+
     (S867, *proposed*): the spec check brief lists under `## Citation anchors`
     each Implement step that replaces or changes a backticked text at a
     backticked `path:N` or `path:N-M` anchor whose lines do not hold that text,
