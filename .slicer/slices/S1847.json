@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261212-174622-5b0f2bc2, project ork, item S1327:\n\nlet read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n\n\nEvidence: an rg -n -o search inside the worktree was denied with \"This command requires approval\" because the implementer allowlist has no rg entry and the brief's checks only use Grep and Read"
+      "body": "An implementer ran a read-only `rg -n -o` search inside its worktree and got only \"This command requires approval\", which does not say what to use instead (tool feedback from S1327, run ork-20261212-174622-5b0f2bc2).\n\nThe title offers two fixes. Letting `rg` through is already decided against: `rg --pre` runs a program, so the presets leave `rg` out (`launch.allowlist-rg`, adj 457; adj 520 for read-only roles). This slice takes the other fix. The approval hook denies an uncovered `rg` call with a reason that points to the Grep tool, much as S1327 names `head -n` for an unbounded read. The allowlists do not change."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/pretool.go`\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md`\n- `docs/guide.md`\n- `docs/state.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestEvaluateRgDenialNamesGrepTool (in `internal/agent/claude/pretool_test.go`, on `pipePolicy`): an `rg` call that no allowlist entry covers is denied with a reason that contains \"Grep tool\" and \"rg --pre\", on claude-local and with `PathsOnly` set. Today the first gets ask and the second defer. Cases, as input then expected result:\n  - `rg -n -o x a.go`: deny on both policies.\n  - `cat a.go | rg x`: deny on both policies, because `rg` starts a later command.\n  - `go test ./... && rg x`: deny on both policies, although an entry covers the first command.\n  - `grep -rn x internal` on claude-local: deny with the S1327 \"through head -n N\" reason, not the `rg` reason.\n  - `ork api outline a.go --match rg` on claude-local: allow with \"role allowlist\", because `rg` is an argument and not a command.\n  - With the entry `Bash(rg *)` added, `rg x a.go`: allow on claude-local and defer with `PathsOnly`.\n  - With the entry `Bash(rg *)` added, `rg x a.go | head -5` with `PathsOnly`: defer, so the CLI still decides for a project that granted `rg`.\n  - With only the exact entry `Bash(rg -n x docs)` added: `rg -n x docs` is allowed on claude-local, and `rg -n y docs` is denied with the Grep reason."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/agent/claude/pretool.go`, add `func (p ApprovalPolicy) rgReason(command string) string`, with one comment that names S1847 and adj 457. It returns \"\" when any `Allowlist` entry starts with `Bash(rg` and holds `*`: the project granted `rg`, so the existing rules decide. An exact entry with no `*`, such as an admitted Check line, does not count.\n2. Otherwise `rgReason` walks `scanSimpleCommands(command).commands`. If any command has an unquoted first word equal to `rg`, it returns \"rg is denied in the shell because rg --pre runs a program: search file contents with the Grep tool\". Else it returns \"\".\n3. In `ApprovalPolicy.evaluate`, call `rgReason` for a Bash call and deny when it is not \"\". Put the call after the allowlist loop, the read-only pipe allow and the `!p.PathsOnly` block, just before the final ask. This keeps allowed calls allowed and keeps the path, shell-write and home denials first. It applies with and without `PathsOnly`, to every role the hook serves. On cloud, this deny holds whatever the CLI would have decided for the call.\n4. In the same file, extend the `ApprovalPolicy.PathsOnly` comment so its list of denials includes an `rg` call that the allowlist does not grant.\n5. In `internal/agent/claude/pretool_test.go`, add `TestEvaluateRgDenialNamesGrepTool` with the cases under Failing tests.\n6. In `docs/design.md`, change the existing line of the paragraph on cloud Claude write roles that lists the hook's denials. Add a sentence: a hooked role's `rg` call that no allowlist entry grants is denied with a reason that names the Grep tool (S1847, adj 457) (`internal/agent/claude/pretool.go`, `rgReason`). Do not insert a bare line into the paragraph.\n7. In `docs/guide.md` and `docs/state.md`, make the same short addition by changing the line that lists what the cloud hook denies.\n8. Run `slicer changelog add S1847 --text 'A shell rg call that the role allowlist does not grant is now denied by the approval hook with a reason that says to search with the Grep tool.'`\n\nEdited symbols: `evaluate`, `Evaluate`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Claude role that runs an ungranted rg command is told to search with the Grep tool, on claude-local and on a cloud write role, and no allowlist gains an rg entry.\n\n- `go -C DIR test -run TestEvaluateRgDenialNamesGrepTool ./internal/agent/claude` exits 0.\n- `go -C DIR test -run TestApprovalPathsOnlyKeepsCloudBehaviour ./internal/agent/claude` exits 0.\n- `go -C DIR test -run TestEvaluateUnboundedReadIsDenied ./internal/agent/claude` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
