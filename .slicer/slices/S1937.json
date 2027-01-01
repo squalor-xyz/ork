@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S56, project adjudicate, item S56:\n\ndo not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example\n\nEvidence: the brief says \"Check incomplete: adj 462 could not be read\", and S56's Why cites 462 as the record seen in ork"
+      "body": "A spec can cite another project's adj record as an example, such as `ork adj 1116` in an adjudicate slice. ork looks that number up in the slice project's own decision log, where it does not exist. The brief then says \"Check incomplete: adj 1116 could not be read.\" The spec check reads that as a failed check, but the read worked and adj answered that there is no such record. The same report came from adjudicate S56 (adj 462).\n\nadj answers a missing id with the error code `not_found`. ork treats that answer as a result, not a failed read. The two Cited decisions sections list the number as not found in this project's decision log. The two diff checks that also read records by number leave it out. Any other failed read still adds the Check incomplete notice adj 1639."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citeddecisions.go`\n- `internal/engine/decisionpaths.go`\n- `internal/engine/proposeddecided.go`\n- `internal/engine/citeddecisions_test.go`\n- `internal/engine/citekeys_test.go`\n- `internal/engine/decisionpaths_test.go`\n- `internal/engine/proposeddecided_test.go`\n- `internal/engine/decisionkeys_test.go`\n- `docs/design.md`\n- `landed-changed/S1937.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "In each test, \"adj not found\" means a fake `adj show N --json` that exits 1 and prints `{\"error\":{\"code\":\"not_found\",\"message\":\"record not found: id N\",\"command\":\"show\"}}`. A `show` func fake returns a `*clirun.ExitError` whose `Tool.Code` is `not_found`.\n\n- `TestCitedDecisionsBriefAbsentRecord` in `internal/engine/citeddecisions_test.go`: the implementer, reviewer and gate briefs list the absent number as not found and hold no Check incomplete line for it adj 1639.\n  - Why `Because (adj 12).` with adj not found for 12 (example): the section has the line `- adj 12: not found in this project's decision log` and the advisory line, and no `Check incomplete`.\n- `TestSpecCitedDecisionsAbsentRecord` in `internal/engine/citekeys_test.go`: the spec section lists an absent number as not found, and still reports any other read error as incomplete adj 1639.\n  - Why `Seen as ork adj 1116.` with adj not found for 1116 (example): the body has `- adj 1116: not found` and no `Check incomplete`.\n  - Why `See adj 1116.` where `show` returns a plain error whose text is `not found` (example): the body has `Check incomplete: adj 1116 could not be read.` and no `- adj 1116: not found`. The error code decides, not the message text.\n- `TestDecisionPathsReviewerBrief` in `internal/engine/decisionpaths_test.go`, new row `adj record absent`: with source `number` and adj not found for 12, no role's brief has a `## Decision changelog paths` section. The row needs its own expectation, because the other reviewer rows require the section. The existing `adj unavailable` row stays as it is.\n- `TestProposedDecidedSectionSkipsAbsentRecord` in `internal/engine/proposeddecided_test.go`: an added proposed line that cites an absent record gives no `Proposed text cites a decided record` section. `decisionKeysHarness` in `internal/engine/decisionkeys_test.go` gets a not-found route for id 49.\n  - Diff line `+(*proposed*, adj 49)` in `docs/x.md` with adj not found for 49 (example): no section.\n\nThe existing rows that exit 1 with no error object stay unchanged and still expect `could not be read`: `TestCitedDecisionsBriefUnreadable`, the `adj` row of `TestProposedDecidedSectionAdvisory`, and the `adj unavailable` row above."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citeddecisions.go` add `adjRecordNotFound(err error) bool`. It uses `errors.As` to find a `*clirun.ToolError` and returns true only when its `Code` is `not_found`. `Client.Show` already keeps that error in the chain, because it runs `adj show` with `--json`. Do not match on message text adj 1639.\n2. In `(*Engine) citedDecisions`, when `Show` fails with `adjRecordNotFound`, collect the id instead of adding to `unavailable`. After the record entries, add one line for each collected id, in id order: `- adj N: not found in this project's decision log`. Return the section when these lines are its only content.\n3. In `resolveSpecCites`, when `show` fails with `adjRecordNotFound`, append `adj N` to `specResolved.missing` instead of `unreadable`. The existing `specResolved.lines` then prints `- adj N: not found`, in the spec briefs and in `ork api spec`. `SpecView.Missing` holds the same string. Keep the key entries in `missing` as they are, and keep a `nil` record with no error as unreadable.\n4. In `(*Engine) decisionPathsSection` in `internal/engine/decisionpaths.go`, add no `unavailable` entry for an id that `adjRecordNotFound` matches.\n5. In `(*Engine) proposedDecidedSection` in `internal/engine/proposeddecided.go`, add no notice for such an id. It still adds no hit for it and still reads each id once.\n6. Add the tests above.\n7. In `docs/design.md`, extend the Cited decisions paragraph that says \"A failed read adds an incomplete-check notice\": a number that adj reports as not_found is not a failed read, the section lists it as not found, and the Decision changelog paths and proposed-text checks leave it out. Change the existing line or rewrap the paragraph; do not insert a bare line. Mark the sentence with S1937 and the adj record of this choice.\n8. Run `slicer changelog add S1937 --text '...'` with one sentence: an adj number from another project's decision log is listed as not found and no longer marks the check incomplete.\n\nEdited symbols: `Engine.citedDecisions`, `resolveSpecCites`, `Engine.decisionPathsSection`, `Engine.proposedDecidedSection`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a brief for a slice that cites an adj number missing from the project's decision log lists it as not found and has no Check incomplete line for it, while a real read failure still shows one.\n\n- `go -C DIR test -v -run TestCitedDecisionsBriefAbsentRecord ./internal/engine` passes\n- `go -C DIR test -v -run TestSpecCitedDecisionsAbsentRecord ./internal/engine` passes\n- `go -C DIR test -v -run TestDecisionPathsReviewerBrief ./internal/engine` passes, including the adj record absent row\n- `go -C DIR test -v -run TestProposedDecidedSectionSkipsAbsentRecord ./internal/engine` passes\n- `go -C DIR test -v -run TestCitedDecisionsBriefUnreadable ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
