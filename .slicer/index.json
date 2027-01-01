@@ -87591,7 +87591,7 @@
       "id": "S1802",
       "title": "resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root",
       "short_title": "resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -87650,6 +87650,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0d232d93-07cb-4350-a76f-b9a879c6ffe7",
+          "kind": "",
+          "text": "**2027-01-01** — Fixed the reviewer's double-decode finding in projectDirtyPaths; the slice's other work from prior rounds is intact and the three named tests pass.",
+          "created_at": "2027-01-01T11:50:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -87669,7 +87683,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -21934,3 +21934,6 @@
 {"when": "2027-01-01T10:37:46Z", "item": "S1796", "action": "status", "from": "started", "to": "done", "note": "S1796 resume-wording flag implemented and TestStatsTrialReport fixed with now-relative CreatedAt dates; full suite green except one pre-existing sandbox-limited TMPDIR test.", "by": "Jon Robbins"}
 {"when": "2027-01-01T10:22:47Z", "item": "S2244", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 9374226"}
 {"when": "2027-01-01T10:22:48Z", "item": "S2244", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53123", "by": "Jon Robbins"}
+{"when": "2027-01-01T10:44:22Z", "item": "S1802", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-01T11:50:47Z", "item": "S1802", "action": "note", "from": "", "to": "", "note": "Fixed the reviewer's double-decode finding in projectDirtyPa", "by": "Jon Robbins"}
+{"when": "2027-01-01T11:50:48Z", "item": "S1802", "action": "status", "from": "started", "to": "done", "note": "Fixed the reviewer's double-decode finding in projectDirtyPaths; the slice's other work from prior rounds is intact and the three named tests pass.", "by": "Jon Robbins"}

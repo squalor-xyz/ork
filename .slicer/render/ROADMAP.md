@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 369 · done 1287 · retired 588
+2244 items · — 368 · done 1288 · retired 588
 
 ## v1.6
 
@@ -362,7 +362,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 308 | [S1794](slices/S1794.md) | After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's "Bash(cp /w/* /t)" was refused for /t on 2026-12-12; extend the literal skip to that form | S | 2 |  |  | — |
 | 309 | [S1795](slices/S1795.md) | when the brief lists a "Likely duplicates" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands | S | 1 |  | discovered from S1433 | — |
 | 310 | [S1796](slices/S1796.md) | flag a slice lead or step text that says "resume"/"same session" when the lineup vendor is claude-local, since adj 960 makes local retries fresh | S | 1 |  | discovered from S1464 | done |
-| 311 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root | S | 2 |  |  | — |
+| 311 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root | S | 2 |  |  | done |
 | 312 | [S1832](slices/S1832.md) | add a settings-show CLI render fixture so the settings views render from code instead of by hand |  | - |  | discovered from S1533 | — |
 | 313 | [S1833](slices/S1833.md) | list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one | S | 1 |  | discovered from S1640 | — |
 | 314 | [S1834](slices/S1834.md) | list whether each queued run holds a cap slot in ork api sym output for frontierSlotsLocked callers, or add an ork api refs mode that shows the guards around a call | S | 1 |  | discovered from S1617 | — |

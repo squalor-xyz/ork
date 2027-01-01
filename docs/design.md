@@ -4360,6 +4360,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   implementer, lead and part briefs carry a `## Files resolution` section
   with the same text. An allowed call is one read-log line, `files ID`.
 
+  *Proposed (S1802):* in a monorepo the brief's Files resolution, Implement
+  anchors and Files anchors moved read slice paths from the project folder
+  in the worktree, not the repository root, so a same-named file at the root
+  no longer causes a false stale-anchor report. The project folder is the
+  brief's check directory when it lies inside the worktree; when it is empty
+  or outside the worktree (for example the main-checkout fallback), resolution
+  falls back to the worktree root, so slice paths are never resolved against
+  the main checkout. `ork api files` still reads the working directory. See
+  (`internal/engine/brief.go`, `briefProjectDir`).
+
   *Proposed (S924):* the implementer, lead and part briefs also carry a
   `## Implement anchors` section when an Implement step's anchor does not hold
   the text it quotes or names, with the line where that text is now in the

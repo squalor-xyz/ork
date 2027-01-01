@@ -445,3 +445,27 @@ func TestImplementerBriefListsMovedFilesAnchors(t *testing.T) {
 		t.Fatalf("implementer drift section = %q", body)
 	}
 }
+
+func TestImplementerBriefListsMovedFilesAnchorsInAMonorepo(t *testing.T) {
+	h := monorepoHarnessRoutes(t, true, func(P, W string) []clitest.Route {
+		cd := subfolderOf(W)
+		return append(driftRoutes(t, cd, item, "base1", driftDiff, 0),
+			clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
+			clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+			clitest.Route{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},
+			clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}},
+			clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", cd}, Stdout: sectionsSliceJSON(t, item, [2]string{"Files", "- `internal/x.go:579-582`"})})
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var brief string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			brief = req.Brief
+			break
+		}
+	}
+	body, has := section(brief, "## Files anchors moved")
+	if !has || !strings.Contains(body, driftLine) {
+		t.Fatalf("implementer drift section = %q", body)
+	}
+}

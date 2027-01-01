@@ -191,6 +191,20 @@ func (in BriefInput) checkDir() string {
 	return in.CheckDir
 }
 
+// briefProjectDir is the folder slice paths resolve against: CheckDir when
+// it lies inside the worktree (a project subfolder in a monorepo), else
+// Worktree, so a brief never resolves against the main checkout (S1802).
+func briefProjectDir(in BriefInput) string {
+	if in.CheckDir == "" || in.Worktree == "" {
+		return in.Worktree
+	}
+	rel, err := filepath.Rel(in.Worktree, in.CheckDir)
+	if err != nil || !filepath.IsLocal(rel) {
+		return in.Worktree
+	}
+	return in.CheckDir
+}
+
 // BriefInput is what a brief is built from (docs/design.md, Roles).
 type BriefInput struct {
 	RenderCLI          bool // the worktree has TestRenderCLIViews
@@ -656,23 +670,23 @@ func BuildBrief(in BriefInput) (string, error) {
 	// each Files path in in.DirtyPaths: its ranges are read from the changed file.
 	if wantsFilesResolution(in) {
 		filesBody := filesBodyFromSlice(in.SliceJSON)
-		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
+		_, text, _ := codemap.ResolveFiles(briefProjectDir(in), in.SliceID, filesBody)
 		b.WriteString("## Files resolution\n\n")
 		b.WriteString(text)
 		if !strings.HasSuffix(text, "\n") {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
-		if note := filesDirtyNote(filesBody, in.DirtyPaths); note != "" {
+		if note := filesDirtyNote(filesBody, projectDirtyPaths(in)); note != "" {
 			b.WriteString(note + "\n\n")
 		}
 		if note := filesLineCountNote(filesBody); note != "" {
 			b.WriteString(note + "\n\n")
 		}
-		if note := testdataLockNote(in.Worktree, filesBody); note != "" {
+		if note := testdataLockNote(briefProjectDir(in), filesBody); note != "" {
 			b.WriteString(note + "\n\n")
 		}
-		if note := specSymbolNote(in.Worktree, in.SliceJSON); note != "" {
+		if note := specSymbolNote(briefProjectDir(in), in.SliceJSON); note != "" {
 			b.WriteString(note + "\n\n")
 		}
 		if len(in.AnchorDrift) > 0 {
@@ -685,7 +699,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	if wantsFilesResolution(in) || (!in.Carve && (in.Role == RoleReviewer || in.Role == RoleGate)) {
 		filesBody := filesBodyFromSlice(in.SliceJSON)
-		findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody)
+		findings := anchorQuoteFindings(briefProjectDir(in), ImplementBody(in.SliceJSON), filesBody)
 		findings = append(findings, implementFilesMismatches(ImplementBody(in.SliceJSON), filesBody)...)
 		if len(findings) > 0 {
 			b.WriteString("## Implement anchors\n\n")
