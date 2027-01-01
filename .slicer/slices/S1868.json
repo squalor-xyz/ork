@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1160 was decided to file it:\n\nProposal: add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines\nRole: ui\nRun: ork-20261212-213956-1a8fe0dc\nProject: ork\nItem: S1228\nEvidence: the brief lists no fixture for apicolor.go and Grep of the 4 renders finds no \":1 against\" or \"bad HEX\" line"
+      "body": "adj 1160 (key `tool-feedback.ork-01836a72`, decided: file) asked for an api-color CLI render fixture with text, gray and --against cases, so that the approval card shows the output of `ork api color`.\n\nS1859 already delivered it, in commit 34b4881f2, from the same adj 1160 finding. A render of the fixture in the current checkout shows a hue line, a \"hue none (gray)\" line, two \"against #ffffff\" contrast lines and the bad HEX usage with exit 2. S1868 therefore duplicates S1859 and is closed with no code change adj 1601."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None to change adj 1601. The delivered fixture is in these files, listed for reference:\n\n- `internal/cli/render_test.go` (`renderAPIColor`, `renderViews`, `renderFixtureNames`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles`, `defaultRenderFixtureNames`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Make no code, doc or changelog change. Close S1868 as a duplicate of S1859 adj 1601.\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the api-color render already shows a hue line, a gray line, the contrast lines against white and the bad HEX usage with exit 2, and the slice is closed as a duplicate of S1859 with no code change.\n\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S1868 -render-fixture api-color` exits 0 and writes api-color.txt under the renders directory, holding those lines.\n- `go -C DIR test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli` exits 0.\n- `go -C DIR test -run TestUIPassBriefListsEveryRenderFixture ./internal/cli` exits 0.\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
