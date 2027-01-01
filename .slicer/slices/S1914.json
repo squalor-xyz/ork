@@ -1,0 +1,39 @@
+{
+  "id": "S1914",
+  "title": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "**2026-12-13** — From slicer-go S115 (retired by Jon, 2026-12-13 wave session). The hook denied HOME=/home/jon as outside the worktree when running go run ./cmd/slicer check. S1635 sets GOMODCACHE/GOCACHE so a worktree HOME reuses caches; this slice makes the denial message point at that form."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

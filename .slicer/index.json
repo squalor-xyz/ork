@@ -93452,7 +93452,7 @@
       "title": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use",
       "short_title": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
