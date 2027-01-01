@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261211-121324-cba6d6d6, project ork, item S1733:\n\nthe report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both\n\nEvidence: the refusal quoted for this attempt listed \"no Tests line\" and \"no Owner needed section\", which the prompt's report shape requires an implementer to write"
+      "body": "`CheckReport` in `internal/engine/report.go` already names only the lines the role must have. It asks for a Tests line only from the gate and from an implementer or part outside the finish step, and for the Owner needed section from every role. So the lines named in the reported refusal are required ones.\n\nThe likely fault is the wording. The two problems start with the word no, followed by the name of the line or section, which can be read as a rule that the report must have neither. This reading is inferred from the feedback here and in S1924, which reports the same thing. Each of the two problems will say that a required line or section is missing adj 1554. Which lines each role needs does not change."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/report.go`\n- `internal/engine/report_test.go`\n- `internal/engine/round_test.go`\n- `landed-changed/S1762.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestCheckReportMissingLinesSaySo in `internal/engine/report_test.go`: a table over roles. Each case checks the report text Done. and compares the whole list in `ShapeError.Problems`, so a line the role does not need is never named adj 1554. In the cases below, T is the text: missing the required \"Tests: N passed, M failed\" line. O is the text: missing the required \"X\" section, where X is the value of ownerHeading. V is the unchanged VERDICT problem.\n    implementer outside the finish step: T, O\n    implementer in the finish step: O only\n    part: T, O\n    reviewer: O only, since CheckReport does not check the reviewer's lettered sections\n    gate: V, T, O\n- The assertions in `internal/engine/round_test.go` that look for the old Tests problem in a retry brief or pause reason expect T instead."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/report.go`, in `CheckReport`, change the Tests problem to: missing the required \"Tests: N passed, M failed\" line adj 1554.\n2. In the same function, change the owner section problem to the format string `missing the required %q section`, still formatted with `ownerHeading` adj 1554. Leave the conditions and the other problems as they are. Leave the similar texts in `internal/engine/speccheck.go` and `internal/engine/specdraft.go` as they are.\n3. Add the test TestCheckReportMissingLinesSaySo to `internal/engine/report_test.go`.\n4. In `internal/engine/round_test.go`, change every quoted copy of the old Tests problem to the new text, including the reason constant in TestShapeRetryBriefSaysKeepTheQuestion.\n5. Run `slicer changelog add S1762 --text 'A refused report now says which required line or section is missing.'`\n\nEdited symbols: `CheckReport`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a report that lacks a required line is refused with text that says the required line or section is missing, and no role is told about a line it does not need.\n\n- `go -C DIR test -run TestCheckReportMissingLinesSaySo ./internal/engine`\n- `go -C DIR test -run TestShapeRetryBriefSaysKeepTheQuestion ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
