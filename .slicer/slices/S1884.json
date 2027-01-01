@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-051408-982e713b, project ork, item S1857:\n\nthe render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count\n\nEvidence: I found the 87-column warning line in retry-local-chain.txt line 2 only by counting by hand"
+      "body": "In run ork-20261213-051408-982e713b (S1857), the UI pass found an 87-column warning line, line 2 of retry-local-chain.txt, only by counting by hand (tool feedback, deterministic check). Counting line width is deterministic, so the CLI render test should do it and list each line over 80 columns where the UI pass can read it before it writes its report.\n\nS1652 covers a different reader. It warns the owner on the approval card, after the UI pass has ended, and only for changed views. S1884 reports to the role that runs the render test, for every text render in the renders directory adj 1609. The list is a file in that directory and never fails the test adj 1609. It uses the same width rule as S1652: runes over 80, skipping echoed command lines and web page fixtures."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go` (new helper `writeWideLines`, `TestRenderCLIViews`, the two render flag tests that compare file lists, new `TestCLIRenderWideLinesReport`)\n- `internal/engine/clifixtures.go` (new exported `WideLines` and type `LineWidth`; `webPageFixture` becomes `WebPageFixture`)\n- `internal/engine/approval.go` (the caller of the renamed `WebPageFixture`, added by S1652)\n- `internal/engine/brief.go` (one sentence in the CLI text renders section)\n- `internal/engine/brief_test.go`\n- `docs/design.md`\n- `docs/guide.md`\n- `landed-changed/S1884.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCLIRenderWideLinesReport` in `internal/cli/render_test.go`: calls `writeWideLines` on a temp directory of hand-written renders and asserts the whole text of wide-lines.log. adj 1609\n  - Input retry-local-chain.txt: line 1 is a 100-column line starting with a dollar sign and a space, and line 2 has 87 columns.\n  - Input show.txt: lines 2 and 4 have 81 and 87 columns, and the others are short.\n  - Input status.txt: one line of exactly 80 columns.\n  - Input dashboard-text.txt (a web page fixture): one line of 90 columns.\n  - Input launch-120x40.txt (a TUI render): one line of 100 columns.\n  - Expected log, three lines in file name order, then line order: \"retry-local-chain.txt line 2 (87)\", \"show.txt line 2 (81)\", \"show.txt line 4 (87)\".\n  - Then retry-local-chain.txt and show.txt are rewritten with short lines and the helper runs again. Expected: wide-lines.log no longer exists.\n- `TestCLIRenderFlagWritesFiles` in `internal/cli/render_test.go`: the run with `-render-fixture show` also writes wide-lines.log, and the log names show.txt. Every other case still writes exactly the text files it lists; wide-lines.log is left out of that comparison.\n- `TestUIBriefNamesWideLinesLog` in `internal/engine/brief_test.go`: a UI brief with `BriefInput.RenderCLI` set names wide-lines.log and says to report the lines it lists. A brief without it does not name the file."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "S1652 must be landed first, because this slice reuses its `wideLine` and `webPageFixture` adj 1609. If main has neither, stop and report it.\n\n1. Write the Failing tests and watch them fail.\n2. In `internal/engine/clifixtures.go`:\n   - Add the type `LineWidth` with `Line int` and `Width int`.\n   - Add `WideLines(text string) []LineWidth`. It returns every line, counted from 1, that has more than 80 runes and does not start with a dollar sign and a space.\n   - Make `wideLine` return the first entry of `WideLines`, so the card and the render test share one rule.\n   - Rename `webPageFixture` to `WebPageFixture`, and update its caller in `internal/engine/approval.go`.\n3. In `internal/cli/render_test.go`, add `writeWideLines(dir string) error` adj 1609:\n   - Read each NAME.txt in dir whose NAME is a fixture of `renderViews` and for which `engine.WebPageFixture` is false. This includes files from an earlier run into the same directory, so a second run with `-render-fixture` keeps the first run's lines. TUI renders carry a size suffix, so they never match.\n   - Write dir/wide-lines.log with mode 0600, one line for each wide line, in the form \"NAME.txt line L (W)\", ordered by file name and then line.\n   - With no wide line, remove a wide-lines.log left by an earlier run, and write nothing.\n4. In `TestRenderCLIViews`, call `writeWideLines` once, after the loop over the fixtures. A wide line never fails the test.\n5. In `TestCLIRenderFlagWritesFiles` and `TestCLIRenderFlagCreatesRendersDir`, leave wide-lines.log out of the file list comparison, and assert it for the `show` case.\n6. In `internal/engine/brief.go`, after the sentence \"To read a CLI view, open its NAME.txt file.\", say that the test also writes wide-lines.log in the renders directory when a text render has a line over 80 columns, and that the UI pass reads it and reports the lines that belong to the views the slice changes adj 1609. The card lists only `.txt` files, so the log takes none of the 24 places.\n7. In `docs/design.md` and `docs/guide.md`, beside the sentence on the five files the test writes, describe wide-lines.log and its two exclusions, marked *proposed* (S1884). Change lines of existing paragraphs and insert no bare lines.\n8. Run `slicer changelog add S1884 --text 'The CLI render test now lists each rendered line over 80 columns in wide-lines.log, and the UI pass is told to read it.'`\n\nDeleted symbols: `webPageFixture`\n\nEdited symbols: `wideLine`, `TestRenderCLIViews`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: after a CLI render run, the renders directory holds a list of each text render line over 80 columns, with its file, line number and width, and the run still passes.\n\n- `go -C DIR test -run TestCLIRenderWideLinesReport ./internal/cli`\n- `go -C DIR test -run TestCLIRenderFlagWritesFiles ./internal/cli`\n- `go -C DIR test -run TestUIBriefNamesWideLinesLog ./internal/engine`\n- `go -C DIR test -run TestWideLine ./internal/engine`\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S1884 -render-fixture show` passes, and wide-lines.log in that scratch directory names show.txt adj 1609\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
