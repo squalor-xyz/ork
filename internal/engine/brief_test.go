@@ -387,7 +387,7 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 // `$` outside single quotes", "`-run NAME`", "no anchor") the anchor-rule test asserted, so the
 // phrase checks of that test are that count; its end-anchored-example check stays.
 func TestReadOnlyBriefsNameTheirShellRules(t *testing.T) {
-	const deniedForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied. Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
+	const deniedForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied. Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule + " " + verboseRunSentence
 	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
 	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
@@ -451,6 +451,39 @@ func TestClaudeWriteBriefsNameTheRunAnchorRule(t *testing.T) {
 	}
 }
 
+func TestBriefsNameTheVerboseRunForm(t *testing.T) {
+	const sentence = "A passing `go test` run without `-v` names no test, so `ok` alone does not show that your `-run` tests ran: to check, add `-v` (`go -C DIR test -v -run NAME PKG`) and look for the `--- PASS:` line of each test you expect."
+	for _, tc := range []struct {
+		name     string
+		vendor   string
+		role     string
+		readOnly bool
+		lead     bool
+		want     int
+	}{
+		{"claude reviewer read-only", "claude", RoleReviewer, true, false, 1},
+		{"claude-local gate read-only", "claude-local", RoleGate, true, false, 1},
+		{"codex reviewer read-only", "codex", RoleReviewer, true, false, 1},
+		{"grok gate read-only", "grok", RoleGate, true, false, 1},
+		{"claude implementer write", "claude", RoleImplementer, false, false, 1},
+		{"claude-local lead implementer write", "claude-local", RoleImplementer, false, true, 1},
+		{"claude-local non-lead implementer write", "claude-local", RoleImplementer, false, false, 1},
+		{"codex implementer write", "codex", RoleImplementer, false, false, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Lead = tc.role, tc.vendor, tc.readOnly, tc.lead
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := strings.Count(got, sentence); n != tc.want {
+				t.Errorf("brief has the verbose run sentence %d times, want %d", n, tc.want)
+			}
+		})
+	}
+}
+
 // ork:passes-on-base
 // The absence check uses the prefix shared by the old and new wording, so it
 // cannot pass only because the wording changed.
@@ -472,6 +505,9 @@ func TestCodexGrokWriteBriefsKeepTheirRules(t *testing.T) {
 
 // runPipeRule is the -run pipe rule as the briefs say it (S1071, adj 1027).
 const runPipeRule = "Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
+
+// verboseRunSentence follows runPipeRule in goTestRunForms (S1873).
+const verboseRunSentence = "A passing `go test` run without `-v` names no test, so `ok` alone does not show that your `-run` tests ran: to check, add `-v` (`go -C DIR test -v -run NAME PKG`) and look for the `--- PASS:` line of each test you expect."
 
 // S1071, adj 1027: a brief that lists a quoted joined -run command as runnable
 // must not also say that command is denied.
@@ -818,7 +854,8 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			switch vendor {
 			case "claude":
 				// S1443: the claude write brief's -run anchor sentence changed.
-				want = "6b98b7d89cda6f9cab4adb648363697c5c93b772ee77d5f1cf11b33223f44d68"
+				// S1873: the -run sentences gain the verbose-form sentence.
+				want = "6bb474a97d0289f923f3663430d01a42bc6a6ebb06dcf7ec82989d43de79f6c9"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
 				want = "1d432db4a6e3a39d0af49334bd921175866fa9c332413641416ea3496fd8283b"
@@ -3562,7 +3599,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			if role == RoleReviewer || role == RoleGate {
 				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
 			}
-			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied. Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule + "\n"
+			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. To search for text that holds a backtick, put the text in single quotes: inside double quotes a backtick is command substitution and the command is denied. Do not end a `go test -run` pattern with a `$` outside single quotes: unquoted, the command is denied because it cannot be checked before it runs; in double quotes, claude-local holds it for approval. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule + " " + verboseRunSentence + "\n"
 			if vendor == "claude" {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"

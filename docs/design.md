@@ -5175,7 +5175,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `-run` pattern must not join test names with an unquoted `|`, because that
   command is denied as multiple operations, that a listed Check command with a quoted pattern runs
   as listed (S1071, adj 1027), and that in a command the role writes itself
-  each test runs in its own command (S745, from tool feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
+  each test runs in its own command (S745, from tool feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback. *Proposed (S1873):* those sentences also say that a passing `go test` run without `-v` names no test, and give the `-v` form for checking that a filtered test ran.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).
