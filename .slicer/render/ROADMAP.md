@@ -336,9 +336,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 282 | [S1728](slices/S1728.md) | cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them | S | 1 |  | discovered from S1693 | — |
 | 283 | [S1730](slices/S1730.md) | the brief's cp rule could show one example command so a reviewer does not name a destination file | S | 1 |  | discovered from S1654 | — |
 | 284 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
-| 285 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field |  | - |  | discovered from S1731 | — |
-| 286 | [S1756](slices/S1756.md) | In Base overlays, say when a "Product file only" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead |  | - |  | discovered from S1750 | — |
-| 287 | [S1757](slices/S1757.md) | refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent |  | - |  |  | — |
+| 285 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field | S | 2 |  | discovered from S1731 | — |
+| 286 | [S1756](slices/S1756.md) | In Base overlays, say when a "Product file only" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead | M | 2 |  | discovered from S1750 | — |
+| 287 | [S1757](slices/S1757.md) | refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent | S | 2 |  |  | — |
 | 288 | [S1758](slices/S1758.md) | mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0 | S | 2 |  |  | — |
 | 289 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |
 | 290 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |
