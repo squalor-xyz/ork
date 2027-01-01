@@ -396,7 +396,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 342 | [S1869](slices/S1869.md) | when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings) | S | 2 |  | discovered from S1824 | — |
 | 343 | [S1870](slices/S1870.md) | have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files | S | 2 |  | discovered from S1827 | — |
 | 344 | [S1871](slices/S1871.md) | give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache | S | 1 |  |  | — |
-| 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches |  | - |  |  | — |
+| 345 | [S1872](slices/S1872.md) | in the Unreached changes section, name which of the listed ranges are error-only defensive branches | S | 2 |  |  | — |
 | 346 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing | S | 1 |  | discovered from S1825 | — |
 | 347 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache | S | 1 |  |  | — |
 | 348 | [S1875](slices/S1875.md) | edit: keep trailing spaces in new_string |  | - |  | duplicate of S1960 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
