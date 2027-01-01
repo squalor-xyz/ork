@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-143915-36a2b2bb, project ork, item S1718:\n\nhave the report check accept a Tests line with a trailing note, or say so in the prompt\n\nEvidence: attempt 1 was refused for \"Tests: N passed, M failed\" followed by text and for a heading \"## Outcome:\" instead of an \"Outcome:\" line"
+      "body": "In run ork-20261210-143915-36a2b2bb (S1718), the implementer's first report was refused for two things. Its Tests line had text after the counts, and it wrote a `## Outcome:` heading instead of an `Outcome:` line. The refusal cost a shape retry.\n\nFor the Tests line, saying so in the prompt is already done: `internal/roles/prompts/implementer.md` and the implementer checklist in `internal/engine/brief.go` both say nothing may follow the counts. So the report check changes instead: it accepts a parenthesized note after the counts, which leaves the counts unambiguous adj 1546. For the Outcome line the check stays as it is, and the implementer prompts say it is never a heading adj 1546."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/report.go:179-189`\n- `internal/engine/report_test.go:198-218`\n- `internal/roles/prompts/implementer.md:189-192`\n- `internal/roles/prompts/implementer-local.md:82`\n- `internal/roles/testdata/golden/implementer.md`\n- `internal/roles/testdata/golden/implementer-local.md`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCheckReportTestsLineTrailingNote` (new, in `internal/engine/report_test.go`): a Tests line with a parenthesized note after the counts is accepted and gives the same counts as the bare line. Any other trailing text is still refused, and a gate PASS with failed tests is still refused. adj 1546\n  - Implementer, `Tests: 3 passed, 0 failed (race)`: accepted, 3 passed, 0 failed.\n  - Implementer, `- Tests: 3 passed, 0 failed (2 skipped (sandbox))` with a CRLF ending: accepted, 3 passed, 0 failed.\n  - Implementer, `Tests: 3 passed, 0 failed, 2 skipped`: refused, the problem names the Tests line.\n  - Implementer, `Tests: 3 passed, 0 failed(race)`: refused, because no space comes before the note.\n  - Implementer, `Tests: 3 passed, 0 failed (race) and more`: refused, because the note does not end the line.\n  - Gate with `VERDICT: PASS`, `Tests: 3 passed, 1 failed (sandbox)`: refused with the problem \"PASS reports failed tests\". A note never cancels a failed count.\n- `TestPromptGoldens`: the implementer and local implementer goldens hold the new sentence that the Outcome line starts its own line and is never a heading. It fails until the two prompts carry the same text. adj 1546"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/report_test.go`, add `TestCheckReportTestsLineTrailingNote` with the cases above. Flip the two existing rows that refuse a noted line adj 1546:\n   - In `TestCheckReportTestsLineAcceptsListMarker`, remove the row ending in \"(race)\" from the malformed list.\n   - In `TestCheckReportTestsLine`, change the \"trailing text\" row to text that is still refused, such as `Tests: 1 passed, 0 failed, race`.\n2. In `internal/engine/report.go`, let `testsLine` take one optional note after `failed`: one or more spaces or tabs, then text that opens with `(` and ends the line with `)`, before the optional carriage return. The two count groups do not change. `CheckReport`, `ownerBody` and the earlier-round counts in `internal/engine/round.go` all use this one pattern, so they need no other edit. Leave `relianceLine`, `intendedRedLine` and `outcomeLine` as they are. Correct the comment on `intendedRedLine`, which says its whole-line match is the same as that of `testsLine`. adj 1546\n3. In `internal/roles/prompts/implementer.md` (the Outcome paragraph under Report) and `internal/roles/prompts/implementer-local.md` (the Outcome sentence), add that the line starts with `Outcome:` itself, with the text on the same line, and is never a heading. Run `go test ./internal/roles -update` and review the golden diff. adj 1546\n4. Keep the prompts and the `internal/engine/brief.go` checklist asking for a bare Tests line. The note is tolerated, not requested. adj 1546\n5. In `docs/design.md`, extend the existing lines of the **Report checks.** bullet to say that a Tests line may end in a parenthesized note, and that the reliance and Intended red lines may not. Do not insert a bare line into a paragraph. adj 1546\n6. Run `slicer changelog add S1721 --text 'The report check accepts a parenthesized note after the counts on a Tests line, and the implementer prompts say the Outcome line is never a heading.'`.\n\nEdited symbols: `CheckReport`, `ownerBody`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a report whose Tests line ends in a parenthesized note is accepted on the first attempt with the same counts, other trailing text is still refused, and the implementer prompts say the Outcome line is never a heading.\n\n- `go -C DIR test -run TestCheckReportTestsLineTrailingNote ./internal/engine` passes\n- `go -C DIR test -run TestCheckReportTestsLine ./internal/engine` passes\n- `go -C DIR test -run TestCheckReportRelianceLineKeepsItsShape ./internal/engine` passes\n- `go -C DIR test -run TestPromptGoldens ./internal/roles` passes\n- `go test ./...` passes\n- `go vet ./...` passes\n- `gofmt -l .` prints nothing\n- `slicer check` passes\n- `adj lint` passes"
     },
     {
       "heading": "Git",
