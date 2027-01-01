@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1817, project ork, item S1817:\n\nskip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`\n\nEvidence: the S1817 brief said struct `round` has no field or json name `go`; the spec text is the file name `round.go`"
+      "body": "The spec check brief's `## Struct field names` list reads a backticked file name such as `round.go` as a `Type.Field` span. When a struct `round` is declared in a Go path of the slice's Files section, the brief says that struct has no field or json name `go`. The spec check then has to dismiss a false finding. This was reported from the spec checks of S1817 and again from S2098.\n\nThe cause is in `internal/engine/structfields.go`: `structFieldSpan` matches any `name.name` span, and `structFieldFindings` looks up `go` as a field. `go` is a Go keyword, so no struct field or method can have that name. A span that ends in `.go` is therefore never reported (adj 986, `spec.struct-field-names`, is unchanged for every other span)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/structfields.go`\n- `internal/engine/structfields_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestStructFieldFindings`: new table rows assert that a backticked span ending in `.go` gives no finding, and that another unknown field in the same section is still reported. Both rows use the fixture's struct `VendorOut` in `internal/source/source.go`, and both fail on the base.\n  - Implement text \"1. edit `VendorOut.go`.\" gives no findings.\n  - Implement text \"1. edit `VendorOut.go` and set `VendorOut.Owner`.\" gives one finding, for `VendorOut.Owner` only."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/structfields.go`, in `structFieldFindings`, skip a span whose field part is exactly `go`. Add the condition to the existing `continue` that follows `structFieldSpan.FindStringSubmatch`. Leave `structFieldSpan` itself unchanged, because `baseSatisfiedFindings` also uses it. The match is case-sensitive, and no other file ending is skipped.\n2. Extend the doc comment of `structFieldFindings` to say that a span ending in `.go` is a file name and is not checked, since `go` is a keyword and cannot name a field or method.\n3. Add the two rows of Failing tests to the table of `TestStructFieldFindings` in `internal/engine/structfields_test.go`.\n4. In `docs/design.md`, in the paragraph that starts \"(S1029, adj 986, `spec.struct-field-names`)\", say that a span ending in `.go` is read as a file name and skipped (*proposed*, S1934). Change and rewrap the existing lines; do not insert a bare line into the paragraph.\n5. Write the changelog entry with `slicer changelog add S1934 --text 'The spec check no longer reports a file name such as round.go as a missing struct field.'`.\n\nEdited symbols: `structFieldFindings`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Go file name in a slice's text no longer shows up under the spec check's struct field names, and a real unknown field is still listed.\n\n- `go -C DIR test -v -run TestStructFieldFindings ./internal/engine` passes and prints a PASS line for TestStructFieldFindings.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
