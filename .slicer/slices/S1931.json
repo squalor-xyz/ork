@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1802, project ork, item S1802:\n\nrefuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests\n\nEvidence: S1802 was drafted and applied by spec-ahead with a `## Files` heading and no body, while Implement and Failing tests name six files"
+      "body": "A spec draft can be applied while the slice's `## Files` stays empty. The spec-check reported this as tool feedback (deterministic-check) on S1802 and again on S1263. In both, Implement and Failing tests named files and Files had no body.\n\nThe slicer log agrees. The spec-ahead apply of S1802 (2026-12-14) and of S1263 (2026-12-20) edited Why, Failing tests, Implement and Check, but not Files. The code has two ways to get there. The apply leaves out a section the draft marks `unchanged`, even when the slice has no text for it. It also leaves out a section with a code-check problem, such as a path that is not in the checkout, and writes the others. The log does not show which of the two happened.\n\nWhen the slice has no Files text and the draft's Files block would not fill it, ork refuses the whole draft and writes nothing (adj 1636). The role's session is resumed once with the reason, as for any other shape error."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/specdraft.go:930-940` (`runSpecDraftOnce`; add `emptyFilesProblem` near `CheckDraftFiles`)\n- `internal/engine/specdraft_test.go:23-45` (the `draftReport` fixture, `implementDraftReport`, `runDraftCheckCase` and the new test)\n- `internal/daemon/specdraft_test.go:247-268` (`TestSpecDraftRefusesAChangedSpec`)\n- `docs/design.md:607-611` (the new paragraph goes after these lines)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSpecDraftRefusesADraftThatLeavesFilesEmpty` (`internal/engine/specdraft_test.go`, package `internal/engine`): a table over `RunSpecDraft` (adj 1636). The runner returns a session id, so a refused report is resumed once. A refused case returns a `*ShapeError` that names Files, runs two rounds and gives no result.\n  - Slice with no Files section, Files block `unchanged`, both rounds: refused.\n  - Slice with no Files section, Files block `The files are in the engine.`, both rounds: refused, because it names no path.\n  - Slice with no Files section, Files block ``- `internal/a/gone.go` `` with no `(new)` mark, both rounds: refused, and the error names `internal/a/gone.go`.\n  - Slice with no Files section, first round `unchanged`, second round ``- `internal/a/a.go` (new)``: the draft passes after two rounds, and the resume brief names Files.\n  - Slice whose Files section already holds ``- `internal/a/a.go` ``, Files block `unchanged`: the draft passes in one round. This is the case most likely to be misread, because `unchanged` is refused only when there is no text to keep.\n- `TestSpecDraftRefusesAChangedSpec` (`internal/daemon/specdraft_test.go`, existing, changed): its bad-path part gives S1 a Files section before the draft. The draft still returns, Files still holds the problem for `internal/gone.go`, and approval of Files is still refused."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/specdraft.go`, add `emptyFilesProblem(root string, draft *SpecDraft, raw []byte) error` near `CheckDraftFiles` (adj 1636).\n   - It returns an untyped nil when `sliceChecklistSections(string(raw))[\"Files\"]` holds text other than white space.\n   - Otherwise it reads the draft's Files block and returns a `*ShapeError` in three cases. The block is `unchanged`. No line of it matches `filesLine`. `CheckDraftFiles` or `CheckDraftShape` reports a problem for it, which would keep it from being applied.\n   - Each entry of `ShapeError.Problems` starts with `Files:` and says what is wrong. For a path or shape problem it carries that problem's message.\n   - A `{adj #N}` mark is not a reason to refuse.\n2. In `runSpecDraftOnce`, in the `class == ExitOK` case of the report switch, call `emptyFilesProblem` when `ParseSpecDraft` succeeds, and treat its error like the parse error. The existing path then keeps the failed report, resumes the session once with the error and `specDraftFormat`, and fails the draft on a second refusal. No daemon change is needed: a failed draft leaves nothing to apply, for `ork spec draft`, the TUI and spec-ahead alike.\n3. In `internal/engine/specdraft_test.go`, add the new test and keep the existing ones passing.\n   - Mark the path in the `draftReport` fixture `(new)`. The harness checkout does not hold `internal/a/a.go`, and its slices have no Files section.\n   - In `implementDraftReport`, remove the replacement that sets Files to `unchanged`.\n   - In `runDraftCheckCase`, make the replaced string include the `(new)` mark, so the case's Files text replaces the whole line.\n4. In `internal/daemon/specdraft_test.go`, in the bad-path part of `TestSpecDraftRefusesAChangedSpec`, write `S1.json` under the rig's root with a Why section and a Files section that lists `internal/a.go`, before the draft.\n5. In `docs/design.md`, add a new paragraph after the sentence that ends \"attaches each failure to the section as a problem.\", indented like that list item, with a blank line on each side. Mark it *Proposed (S1931)*. Say that when the slice has no Files text, a draft whose Files block is `unchanged`, names no path or has a Files problem is a shape error, so nothing of it is applied. Cite (`internal/engine/specdraft.go`, `emptyFilesProblem`).\n6. Run `slicer changelog add S1931 --text 'A spec draft that would leave an empty Files section empty is now refused, after one retry, instead of being applied without it.'`\n\nEdited symbols: `runSpecDraftOnce`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: for a slice with no Files text, a draft that would not fill Files is retried once and then fails with an error that names Files, and no section of the slice is written.\n\n- `go -C DIR test -run TestSpecDraftRefusesADraftThatLeavesFilesEmpty ./internal/engine`\n- `go -C DIR test -run TestSpecDraftRefusesAChangedSpec ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
