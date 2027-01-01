@@ -403,7 +403,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 349 | [S1877](slices/S1877.md) | substitute the main checkout path for the ROOT placeholder in slice Check commands before running them |  | - |  | discovered from S1831 | — |
 | 350 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture | S | 1 |  | discovered from S1857 | — |
 | 351 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks | S | 1 |  |  | — |
-| 352 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths |  | - |  | discovered from S1857 | — |
+| 352 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths | S | 1 |  | discovered from S1857 | — |
 | 353 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count |  | - |  | discovered from S1857 | — |
 | 354 | [S1885](slices/S1885.md) | let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends |  | - |  |  | — |
 | 355 | [S1887](slices/S1887.md) | classify the backticked commands listed under "Run:" in a slice's Check, or say in the brief why none were classified |  | - |  |  | — |
