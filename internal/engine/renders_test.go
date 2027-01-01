@@ -330,6 +330,63 @@ func TestUIPassStartsWithAnEmptyRendersDirectory(t *testing.T) {
 	}
 }
 
+// A UI pass that runs again in a run is told its renders directory started
+// empty, so it writes its renders again; the first pass of a run is not.
+func TestUIPassBriefSaysRendersDirectoryStartsEmpty(t *testing.T) {
+	h := uiHarness(t, tuiFiles)
+	var mu sync.Mutex
+	runs := 0
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role != RoleUI {
+			return Result{}, nil
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		runs++
+		if runs <= 2 {
+			writeRenders(t, req, map[string]string{"old-80x24.txt": "old"})
+			return Result{Exit: ExitOK, Report: noSections, Session: "ui-session"}, nil
+		}
+		return Result{Session: "ui-session"}, nil
+	}
+	e := h.start()
+	requireState(t, e, runrec.StatePaused)
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	var briefs []string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleUI {
+			briefs = append(briefs, req.Brief)
+		}
+	}
+	if len(briefs) < 3 {
+		t.Fatalf("the UI pass ran %d times, want at least 3", len(briefs))
+	}
+	want := []int{0, 1, 1}
+	for i, n := range want {
+		if got := strings.Count(briefs[i], "## Empty renders directory"); got != n {
+			t.Errorf("UI brief %d: heading count %d, want %d", i+1, got, n)
+		}
+	}
+	for i := 1; i <= 2; i++ {
+		if !strings.Contains(briefs[i], "write again every render") {
+			t.Errorf("UI brief %d: does not tell the role to write the renders again", i+1)
+		}
+	}
+	// The second brief is the report-shape retry resuming the first session.
+	var uiReqs []Request
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleUI {
+			uiReqs = append(uiReqs, req)
+		}
+	}
+	if len(uiReqs) >= 2 && uiReqs[1].Resume != "ui-session" {
+		t.Errorf("second UI request resume %q, want ui-session", uiReqs[1].Resume)
+	}
+}
+
 // A symlink in the renders directory is not followed: the role could point it
 // at any file the daemon can read.
 func TestRendersIgnoreSymlinks(t *testing.T) {

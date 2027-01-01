@@ -1199,7 +1199,9 @@ slice.
     ASCII mode, in `tmp/ui-N/renders/` of the run directory, using the
     project's own tooling. ork makes that directory, empty, before each UI pass
     starts (S581), so the pass and its test files write into it without making
-    it. When the gate passes, the
+    it. Every UI pass after the first in a run is told in its brief that the
+    directory started empty and that it must write its renders again (*proposed*,
+    S1856). When the gate passes, the
     approval card keeps the files of the latest UI pass that ended well (see
     Approval card).
     Each render section appears only when the worktree has its render test

@@ -1047,6 +1047,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// gate's own branch read (adj 937).
 	var specBase string
 	if r.role == RoleUI {
+		if slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Role == RoleUI }) {
+			in.Sections = append(in.Sections, BriefSection{
+				Title: "Empty renders directory",
+				Body:  "ork started this pass with an empty renders directory. Files that an earlier UI pass of this run wrote are not in it, and the approval card lists only the files this pass leaves there. Before you report, write again every render this pass needs, also when you were asked only to fix your report.",
+			})
+		}
 		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		if section := e.newAPISubcommandsSection(ctx, rec, branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}); section != nil {
