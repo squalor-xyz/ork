@@ -22186,3 +22186,10 @@
 {"when": "2027-01-01T17:25:29Z", "item": "S1885", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-01T17:37:20Z", "item": "S1885", "action": "note", "from": "", "to": "", "note": "Applied fix-round finding: dropped the duplicate `(example)`", "by": "Jon Robbins"}
 {"when": "2027-01-01T17:37:20Z", "item": "S1885", "action": "status", "from": "started", "to": "done", "note": "Applied fix-round finding: dropped the duplicate `(example)` assertion from TestSpecDraftPromptAsksForExamples; the prompt sentence remains covered by TestPromptGoldens/spec-draft. All other S1885 changes from round 1 stand.", "by": "Jon Robbins"}
+{"when": "2027-01-01T17:25:26Z", "item": "S1908", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-01T17:25:27Z", "item": "S1908", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-01T17:25:27Z", "item": "S1908", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-01T17:25:28Z", "item": "S1908", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-01T17:25:29Z", "item": "S1908", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-01T17:25:29Z", "item": "S1908", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-01T17:25:32Z", "item": "S1908", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
