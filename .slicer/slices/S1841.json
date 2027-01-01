@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1144 was decided to file it:\n\nProposal: when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add\nRole: ui\nRun: ork-20261211-192413-8b6ada5c\nProject: ork\nItem: S1187\nEvidence: api.txt has no pyinspect section, so the new strings \"cut: N more lines\", \"api pyinspect: bad NAME\" and \"python3 failed:\" have no render to check against"
+      "body": "`ork api` subcommands can land with no CLI render of their output, so a UI pass has nothing to check their new strings against. S1187 hit this with `ork api pyinspect` (filed by adj 1144). `pyinspect` has since gained its own `api-pyinspect` fixture, but nothing stops the next subcommand from repeating the gap. Five entries of `apiSubcommands` are rendered by no fixture today: `refs`, `changed`, `moved`, `worktree` and `run-split`.\n\nA test now requires every entry of `apiSubcommands` to appear in the `api` fixture or an `api-*` fixture, and its failure message names where to add the step adj 1580. The five missing subcommands are added to the `api` fixture. No brief text changes."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go`\n- `internal/engine/clifixtures.go`\n- `internal/engine/clifixtures_test.go`\n- `docs/guide.md`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderAPIFixturesShowEverySubcommand` (new, `internal/cli/render_test.go`): renders every fixture of `renderViews` named `api` or starting with `api-`, each in its own subtest. It asserts that each entry of `apiSubcommands` has at least one step that is not a usage error (header not ending in `(exit 2)`). The failure names each missing subcommand and says to add a step to `renderAPI` or add an `api-*` fixture adj 1580.\n  - A step headed `api refs Draw` covers `refs`.\n  - A step headed `api worktree outline sample.go (exit 1)` covers `worktree` only, not `outline`.\n  - A step headed `api color nothex (exit 2)` alone does not cover `color`.\n  - On the base it fails and names `refs`, `changed`, `moved`, `worktree` and `run-split`.\n- `TestRenderAPIFixture` (`internal/cli/render_test.go`): the `api` fixture has 15 steps. The first nine are as before. The new six have these headers and bodies:\n  - `api refs Draw`: names sample.go.\n  - `api changed`: names sample.go.\n  - `api moved`: holds the line `order kept`.\n  - `api run-split echo hi`: the body is the lines `stdout:`, `hi`, `stderr:`, `exit: 0`.\n  - `api run-split touch made.txt (exit 1)`: the body starts with `not run:`.\n  - `api worktree outline sample.go (exit 1)`: holds `go build exited 1` and `sample: build failed`.\n- `TestCLIFixturesForAPI` (`internal/engine/clifixtures_test.go`): also asserts that each of these files maps to exactly the `api` fixture.\n  - `internal/cli/apimoved.go` gives `api`.\n  - `internal/cli/apirunsplit.go` gives `api`.\n  - `internal/cli/apiworktree.go` gives `api`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/render_test.go`, extend `renderAPI` by appending six steps after the existing nine, in the order listed under Failing tests adj 1580. Reuse the existing helpers:\n   - `refs`: use the existing `app`.\n   - `changed` and `moved`: take one app and worktree from `apiChangedWorktree`. Call `apiMovedCut`, then write draw.go with `writeAPIMovedFile` and the text `func Draw() {}` followed by a blank line, as `TestAPIMovedVerbatimMove` does. Both steps use this app.\n   - `run-split`: use an app from `runSplitApp` with the allowlist `Bash(echo *)`.\n   - `worktree`: use an app from `apiFixture` whose `Tools.Go` is the binary from `fakeGoBuild` with exit 1 and the stderr line `sample: build failed`.\n   - Update the comment on `renderAPI`.\n2. In the same file, update `TestRenderAPIFixture` to 15 steps and add the assertions for the new six.\n3. Add `TestRenderAPIFixturesShowEverySubcommand`. Split each fixture's text into steps as `renderStepTexts` does, and take the second word of each header as the subcommand. Render each fixture inside `t.Run`, because `renderAPIPyInspect` replaces `PATH` with `t.Setenv` and the `api` fixture needs `git`.\n4. For the same reason, make `TestRenderCLIViews` render and write each selected fixture inside `t.Run(name, ...)`, so `-render-fixture api-pyinspect,api` works.\n5. In `internal/engine/clifixtures.go`, add `internal/cli/apimoved.go`, `internal/cli/apirunsplit.go` and `internal/cli/apiworktree.go` to the `api` entry of `cliRenderFixtureFiles`. Extend `TestCLIFixturesForAPI` to match.\n6. In `docs/guide.md` and `docs/design.md`, extend the description of the `api` fixture to name `refs`, `changed`, `moved`, `run-split` and `worktree`. Say that a test requires every `ork api` subcommand to be shown by an `api` or `api-*` fixture. Change existing lines of the paragraph; insert no bare line.\n7. Add the changelog entry: `slicer changelog add S1841 --text 'The CLI render fixtures show every ork api subcommand, and a test fails when a new one has no render.'`\n\nEdited symbols: `renderAPI`, `TestRenderCLIViews`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the api render shows output for refs, changed, moved, run-split and worktree, and a new ork api subcommand with no rendered step fails a test that names it.\n\n- `go -C DIR test -run TestRenderAPIFixturesShowEverySubcommand ./internal/cli` passes.\n- `go -C DIR test -run TestRenderAPIFixture ./internal/cli` passes.\n- `go -C DIR test -run TestCLIFixturesForAPI ./internal/engine` passes.\n- `go -C DIR test -v -run TestRenderCLIViews ./internal/cli -renders .scratch/s1841 -render-fixture api-pyinspect,api` passes, and writes api-pyinspect.txt and api.txt under the worktree's scratch directory. The api text has a step for each of the five added subcommands.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
