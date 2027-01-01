@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-123237-d3e0ee6f, project slicer-go, item S81:\n\nrefuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent\n\nEvidence: implementer-1 handed off with \"Implement 3: incomplete; no child slices were filed\""
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork, in run ork-20261211-123237-d3e0ee6f, project slicer-go, item S81:\n\nrefuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent\n\nEvidence: implementer-1 handed off with \"Implement 3: incomplete; no child slices were filed\".\n\nToday the round check runs the project command, `slicer check` and a few code checks on the spec (missing named tests, missing Check paths, missing (new) files). None of them asks whether the slice has the child items its Check calls for. Such a round goes on to review, and the reviewer or the gate has to notice. The round check can ask slicer in code and send the round back to the implementer before any review."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/childitems.go` (new)\n- `internal/engine/childitems_test.go` (new)\n- `internal/engine/states.go:1093-1137`\n- `internal/engine/failures.go:520-536`\n- `docs/design.md:1128-1132`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRequiresChildItems` (`internal/engine/childitems_test.go`, new): a table test of `requiresChildItems(raw, item)`. It is true only when the slice's Check section holds the word parent, then a space or `=`, then the run's own item ID as a whole ID, ignoring case adj 1553. Cases, each with item S81:\n  - Check text `child slices are filed with parent S81` gives true.\n  - Check text holding the command `slicer list --parent S81 --json --lean` gives true.\n  - Check text holding `slicer list --parent=s81` gives true.\n  - Check text `child slices are filed with parent S810` gives false.\n  - Check text `child slices are filed with parent S8` gives false.\n  - Check text holding `slicer list --json --lean` and the words `child slices are filed` gives false, because it names no parent ID.\n  - `parent S81` in Why or Implement only, with a Check that does not name it, gives false.\n  - A raw value that is not JSON gives false.\n- `TestRoundCheckFailsOnMissingChildItems` (`internal/engine/childitems_test.go`, new): a harness run with no `go.mod`, whose Check section says `child items are filed with parent` followed by the item ID. The route for `slicer list --parent ITEM --all --json --lean --root W` answers an empty list first and one child after that. It asserts these things:\n  - The role rounds are implementer-1, implementer-2, reviewer-2, gate-2, so no review runs for the round with no child.\n  - The first check record is red and the second is green.\n  - `checks-1.log` holds the line `Check requires child items with parent ITEM, but slicer list shows none; file them in the worktree with slicer add --parent ITEM.` with the real item ID for ITEM.\n  - `checks-2.log` does not hold that line.\n  - The fix brief holds that line directly under `Failed checks:`.\n- `TestRoundCheckChildItemsListFailureIsNotRed` (`internal/engine/childitems_test.go`, new): the same Check section, with the list route exiting 1. The run reaches awaiting approval after one implementer round. `checks-1.log` holds a line that starts `could not run: slicer list --parent` and does not hold `Check requires child items`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add `internal/engine/childitems.go`, starting with `// SPDX-License-Identifier: GPL-3.0-or-later`. Add `requiresChildItems(raw, item string) bool`. It reads the Check section with `sliceChecklistSections(raw)[\"Check\"]` and matches, ignoring case, a word boundary, `parent`, one or more spaces or `=`, the quoted item ID and a word boundary adj 1553. This covers both the prose form \"with parent ID\" and the `--parent ID` flag of a Check command. An empty item gives false.\n2. In `runChecks` in `internal/engine/states.go`, inside the existing block for `state == runrec.StateChecks` with the prefix `checks`, `replayPrefix` or `renderPrefix`, and after `ShowRaw` succeeds, call `requiresChildItems(string(raw), rec.Item)`. Do this with or without a `go.mod`.\n3. Only when it is true, call `e.d.Slicer.ListAllChildren(ctx, root, rec.Item)` with the `root` from `slicerRoot`, so children filed in the worktree count. A child of any status counts.\n4. When the list is empty, write the line `Check requires child items with parent ITEM, but slicer list shows none; file them in the worktree with slicer add --parent ITEM.` to the check log, in the same shape as the neighbouring lines. Set `ok` and `staleOnly` to false, and set `failure` to the line when it is empty. The round then goes to a fix round as any red check does.\n5. When the list call fails, write `could not run: slicer list --parent ITEM: ERROR` to the log. Do not turn the round red and do not pause.\n6. In `failedCheckHead` in `internal/engine/failures.go`, also keep lines with the prefix `Check requires child items `, and name this case in its doc comment.\n7. In `docs/design.md`, extend the paragraph that describes the *Proposed (S1558)* round check. Change its last line; do not insert a bare line. Say, marked *Proposed (S1757)*, when the round check is red for missing child items, what the log line is, and that a failed list is logged and not red. Cite (`internal/engine/childitems.go`, `requiresChildItems`).\n8. Run `slicer changelog add S1757 --text 'A round check is now red when the slice Check section names the slice as a parent and slicer list shows no child item under it.'`\n\nEdited symbols: `runChecks`, `failedCheckHead`.\n\nAdded calls: `slicer list`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice's Check names the slice as a parent and no child item is filed under it, the implementer gets a fix round that says so, and no review runs until a child exists.\n\n- `go -C DIR test -run TestRequiresChildItems ./internal/engine`\n- `go -C DIR test -run TestRoundCheckFailsOnMissingChildItems ./internal/engine`\n- `go -C DIR test -run TestRoundCheckChildItemsListFailureIsNotRed ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
