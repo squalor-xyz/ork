@@ -348,10 +348,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 294 | [S1772](slices/S1772.md) | when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add | S | 1 |  | discovered from S1760 | — |
 | 295 | [S1773](slices/S1773.md) | when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief | S | 2 |  | discovered from S1760 | — |
 | 296 | [S1774](slices/S1774.md) | For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure | M | 2 |  |  | — |
-| 297 | [S1776](slices/S1776.md) | in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them |  | - |  |  | — |
+| 297 | [S1776](slices/S1776.md) | in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them | S | 2 |  |  | — |
 | 298 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing | S | 1 |  | discovered from S1763 | — |
-| 299 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
-| 300 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
+| 299 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines | S | 2 |  | discovered from S1763 | — |
+| 300 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does | S | 2 |  | discovered from S1764 | — |
 | 301 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | duplicate of S1912 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1764 | retired |
 | 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
 | 303 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |

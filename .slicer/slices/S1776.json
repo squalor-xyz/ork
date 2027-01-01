@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-213000-c06e10ff, project slicer-go, item S103:\n\nin Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them\n\nEvidence: lines.go:655-657 and 666-668 are `if err != nil` returns for Slices.Get and queries.TopLevel"
+      "body": "The Unreached changes section lists each changed line range that no test of the slice reaches. Many of these ranges are the body of an `if err != nil` that only passes the error on. The reviewer has to open the file to see that, and then dismisses the range. The evidence is from ork run ork-20261211-213000-c06e10ff, project slicer-go, item S103: lines.go:655-657 and 666-668 were such returns for Slices.Get and queries.TopLevel.\n\nThe section should say so on the range's own line. It labels every propagating error return and does not try to decide whether the failed call did I/O adj 1561. The label only informs: the range is still listed, in the same order and under the same cap."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/unreached.go`\n- `internal/engine/unreached_test.go`\n- `docs/design.md:3983`\n- `landed-changed/S1776.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestErrorReturnOnly (in `internal/engine/unreached_test.go`): a table over `errorReturnOnly`. Each row writes a Go file to a temp directory and gives a line range. In these cases \"body\" means the lines from the opening brace of the `if` to its closing brace adj 1561.\n  - `if err != nil {`, `return err`, `}` with the range equal to the body: true.\n  - The same body returning `nil, fmt.Errorf(\"read: %w\", err)`, range equal to the body: true.\n  - The same body, range holding only the return line: true.\n  - `if werr := f(); werr != nil {` is not matched, because the name neither starts with err nor ends with Err: false. `if readErr := f(); readErr != nil {` returning `readErr`: true.\n  - The most likely misread: the range starts at the `if` line and ends one line or more after the closing brace, because a following unreached block was merged into it: false.\n  - The body returns `nil` and drops the error: false.\n  - The body calls a function and then returns `err` (two statements): false.\n  - The body is `continue`: false.\n  - The condition is `!ok` and the body returns `err`: false.\n  - The file does not exist, or does not parse: false.\n- TestUnreachedChangesSectionLabelsAnErrorReturnBranch: uses `unreachedHarness`, then replaces internal/x/x.go with a file whose lines 6-8 are `if err != nil {`, `return err` and `}`. The one range line says the range is an error-return branch.\n  - Input: the harness profile, which leaves lines 6-8 unreached. Expected line: \"- `internal/x/x.go:6-8` (first line `if err != nil {`; error-return branch only): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted).\"\n  - The existing guard tests keep their lines unchanged, since a body of `return 2` is not labelled."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/unreached.go`, add `errorReturnOnly(worktree, file string, r lineRange) bool`. Return false unless `filepath.IsLocal(file)` holds and the worktree file reads and parses with `go/parser`, as `olderCaller` does.\n2. The function returns true when some `*ast.IfStmt` in the file meets all of these adj 1561:\n   - Its condition is `X != nil`, where `X` is an identifier whose name starts with `err` or ends with `Err`.\n   - Its body holds exactly one statement, a `*ast.ReturnStmt` with at least one result.\n   - The last result mentions the identifier `X`, either as the result itself or inside it, as in a wrapping call.\n   - `r.from` and `r.to` both lie between the line of the body's opening brace and the line of its closing brace.\n3. A merged range that reaches past the closing brace or before the opening brace gets no label, even when part of it is an error return. Do not change `unreachedRanges`.\n4. In `unreachedChangesSection`, when `errorReturnOnly` is true, append the part `error-return branch only` to `parts`. Put it after the changed-lines or re-indented note and before the spec-named notes. The range stays listed and keeps its place.\n5. Add one sentence to `unreachedIntro`: \"A range marked error-return branch only is the body of an error check that just returns that error.\" Keep the rest of the intro as it is.\n6. In `docs/design.md`, extend the existing line of the S965 Unreached changes paragraph with one *proposed* sentence for S1776. It says which ranges get the label, that ork does not check whether the call does I/O, and it cites (`internal/engine/unreached.go`, `errorReturnOnly`). Do not insert a new line into the paragraph.\n7. Write the changelog entry with `slicer changelog add S1776 --text '...'`.\n\nEdited symbols: `unreachedIntro`, `unreachedChangesSection`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: in the reviewer brief, a listed Unreached changes range that only returns an error is marked as an error-return branch, and other ranges read as before.\n\n- `go -C DIR test -run TestErrorReturnOnly ./internal/engine` exits 0\n- `go -C DIR test -run TestUnreachedChangesSectionLabelsAnErrorReturnBranch ./internal/engine` exits 0\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
