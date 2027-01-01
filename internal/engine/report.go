@@ -351,7 +351,7 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 			rep.HasTests = true
 		}
 		if len(matches) == 0 && !rep.HasTests {
-			problems = append(problems, `no "Tests: N passed, M failed" line`)
+			problems = append(problems, `missing the required "Tests: N passed, M failed" line`)
 		}
 		for _, m := range matches {
 			p, _ := strconv.Atoi(m[1])
@@ -373,7 +373,7 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 		problems = append(problems, "PASS reports failed tests")
 	}
 	if body, ok := ownerBody(text); !ok {
-		problems = append(problems, fmt.Sprintf("no %q section", ownerHeading))
+		problems = append(problems, fmt.Sprintf("missing the required %q section", ownerHeading))
 	} else if body != "" {
 		rep.Question = strings.TrimSpace(body)
 		ask, leading, context, err := parseOwnerBlock(body)

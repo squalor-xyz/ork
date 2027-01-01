@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2240 items · — 376 · done 1276 · retired 588
+2240 items · — 375 · done 1277 · retired 588
 
 ## v1.6
 
@@ -340,7 +340,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 286 | [S1756](slices/S1756.md) | In Base overlays, say when a "Product file only" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead | M | 2 |  | discovered from S1750 | — |
 | 287 | [S1757](slices/S1757.md) | refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent | S | 2 |  |  | — |
 | 288 | [S1758](slices/S1758.md) | mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0 | S | 2 |  |  | — |
-| 289 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both | S | 1 |  | discovered from S1733 | — |
+| 289 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both | S | 1 |  | discovered from S1733 | done |
 | 290 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it | S | 1 |  | discovered from S1761 | — |
 | 291 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff | S | 2 |  | discovered from S1761 | — |
 | 292 | [S1770](slices/S1770.md) | when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates | S | 1 |  | discovered from S1187 | — |

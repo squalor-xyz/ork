@@ -4,9 +4,11 @@ package engine
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -326,6 +328,35 @@ func TestCheckReportIntendedRedLineKeepsItsShape(t *testing.T) {
 			}
 			if r.IntendedRed != 0 || r.Failed != 0 {
 				t.Fatalf("malformed line counted: %+v", r)
+			}
+		})
+	}
+}
+
+func TestCheckReportMissingLinesSaySo(t *testing.T) {
+	const testsProblem = `missing the required "Tests: N passed, M failed" line`
+	ownerProblem := fmt.Sprintf("missing the required %q section", ownerHeading)
+	const verdictProblem = `the first line must be exactly "VERDICT: PASS" or "VERDICT: FAIL"`
+	cases := []struct {
+		name   string
+		role   string
+		finish bool
+		want   []string
+	}{
+		{"implementer outside finish", RoleImplementer, false, []string{testsProblem, ownerProblem}},
+		{"implementer in finish", RoleImplementer, true, []string{ownerProblem}},
+		{"part", RolePart, false, []string{testsProblem, ownerProblem}},
+		{"reviewer", RoleReviewer, false, []string{ownerProblem}},
+		{"gate", RoleGate, false, []string{verdictProblem, testsProblem, ownerProblem}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := CheckReport(tc.role, tc.finish, "Done.")
+			if err == nil {
+				t.Fatal("accepted a report missing required lines")
+			}
+			if got := shapeProblems(t, err); !slices.Equal(got, tc.want) {
+				t.Fatalf("problems = %q, want %q", got, tc.want)
 			}
 		})
 	}

@@ -1465,7 +1465,7 @@ func TestShapeProblemRetriesOnceOnItsOwn(t *testing.T) {
 		if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-implementer" {
 			t.Fatalf("retry changed round or session: %+v", reqs[1])
 		}
-		for _, want := range []string{"## Report shape", `no "Tests: N passed, M failed" line`} {
+		for _, want := range []string{"## Report shape", `missing the required "Tests: N passed, M failed" line`} {
 			if !strings.Contains(reqs[1].Brief, want) {
 				t.Errorf("retry brief missing %q", want)
 			}
@@ -2223,7 +2223,7 @@ func TestFreeTextOwnerNeededWithAnotherShapeProblem(t *testing.T) {
 	if len(reqs) != 2 {
 		t.Fatalf("calls = %d", len(reqs))
 	}
-	for _, want := range []string{freeTextProblemWant, `no "Tests: N passed, M failed" line`} {
+	for _, want := range []string{freeTextProblemWant, `missing the required "Tests: N passed, M failed" line`} {
 		if !strings.Contains(reqs[1].Brief, want) {
 			t.Errorf("retry brief missing %q", want)
 		}
@@ -2290,7 +2290,7 @@ func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 	if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-implementer" {
 		t.Fatalf("retry changed round or session: %+v", reqs[1])
 	}
-	for _, want := range []string{"## Report shape", `no "Tests: N passed, M failed" line`, "Keep your owner question"} {
+	for _, want := range []string{"## Report shape", `missing the required "Tests: N passed, M failed" line`, "Keep your owner question"} {
 		if !strings.Contains(reqs[1].Brief, want) {
 			t.Errorf("retry brief missing %q:\n%s", want, reqs[1].Brief)
 		}
@@ -2364,7 +2364,7 @@ func TestShapeProblemWithAQuestionPausesAfterTheRetry(t *testing.T) {
 }
 
 func TestShapeRetryBriefSaysKeepTheQuestion(t *testing.T) {
-	const reason = `report shape: no "Tests: N passed, M failed" line`
+	const reason = `report shape: missing the required "Tests: N passed, M failed" line`
 	plain := shapeRetryBrief(reason, false, false)
 	want := "ork checked your last report and refused it: " + reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."
 	if plain != want {
