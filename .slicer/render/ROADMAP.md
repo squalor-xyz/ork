@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2239 items · — 382 · done 1269 · retired 588
+2239 items · — 381 · done 1270 · retired 588
 
 ## v1.6
 
@@ -320,7 +320,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 266 | [S1671](slices/S1671.md) | give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen | S | 2 |  | discovered from S1641 | — |
 | 267 | [S1676](slices/S1676.md) | in Base overlays, mark a "Base bodies, this slice's API kept" line as unable to show red when the only test calls just new functions | S | 2 |  | discovered from S1641 | — |
 | 268 | [S1679](slices/S1679.md) | name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go | S | 2 |  | discovered from S1646 | — |
-| 269 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | 1 |  | discovered from S1646 | — |
+| 269 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | 1 |  | discovered from S1646 | done |
 | 270 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered | S | 1 |  | discovered from S1690 | — |
 | 271 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
 | 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new | S | 2 |  | discovered from S1684 | — |

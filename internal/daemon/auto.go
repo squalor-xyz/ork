@@ -409,7 +409,10 @@ type autoNowReq struct {
 // a client that leaves does not cancel it. The reply is the status after it. A
 // request the loop takes after its context ended is not run: the call returns
 // the daemon-is-stopping error (S1688, adj 1114).
-// With no loop running (a daemon under test) it runs the pass itself.
+// Run (internal/daemon/daemon.go) always starts autoLoop in a goroutine, so a
+// running daemon sends the request to the loop. The pass runs inline, through
+// autoPassFor on the caller's context, only when no loop is up: a daemon under
+// test, or the short time before the loop has started or after it has ended.
 func (d *Daemon) autoPassNow(ctx context.Context, p AutoPassParams) (AutoStatusResult, error) {
 	f, err := d.loadRegistry()
 	if err != nil {
