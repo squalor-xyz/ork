@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-235143-47276fdc, project ork, item S1825:\n\nname the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing\n\nEvidence: go test -count=1 -run \"TestRefsGuardsListsEnclosingConditions|TestRefs\" ./internal/codemap printed ok in 0.007s; a separate -v run was needed to confirm both new tests ran"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-235143-47276fdc, project ork, item S1825:\n\nname the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing\n\nEvidence: go test -count=1 -run \"TestRefsGuardsListsEnclosingConditions|TestRefs\" ./internal/codemap printed ok in 0.007s; a separate -v run was needed to confirm both new tests ran\n\nA passing `go test` run without `-v` names no test, so its `ok` line does not show which tests of a `-run` pattern ran. With an alternation, one name can match nothing while the other still runs. The `-run` sentences that briefs carry (`goTestRunForms` in `internal/engine/brief.go`) do not mention `-v`. ork's own Check rows already add `-v` and require a matching test (S1481), but a role that runs the command itself is not told to. The fix is one sentence in those briefs. It is not specific to codemap."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBriefsNameTheVerboseRunForm` in `internal/engine/brief_test.go` (new, table over vendor and role, built from `baseBrief`). It counts the exact new sentence of Implement step 1 in the output of `BuildBrief`. It fails before the change in every row that wants 1.\n  - claude reviewer, read-only: 1\n  - claude-local gate, read-only: 1\n  - codex reviewer, read-only: 1\n  - grok gate, read-only: 1\n  - claude implementer, write: 1\n  - claude-local lead implementer, write: 1\n  - claude-local implementer that is not the lead, write: 0, because that brief carries none of the `-run` sentences\n  - codex implementer, write: 0, because only Claude write roles get the `-run` sentences"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, append one sentence to the end of the `goTestRunForms` constant, after \"run one test per command.\" and a space. The text is: A passing `go test` run names no test, so `ok` alone does not show that your `-run` test ran: to check that it did, add `-v` (`go -C DIR test -v -run NAME PKG`) and read its `--- PASS:` line. `deniedCommandForms` includes the constant, so read-only briefs and Claude write briefs both get the sentence. Add no new brief item or section, and change no allowlist.\n2. Add `TestBriefsNameTheVerboseRunForm` to `internal/engine/brief_test.go`, as Failing tests says. Leave `runPipeRule` and the existing expected strings as they are. The new sentence follows them, so they still match.\n3. In `docs/design.md`, extend the line that ends with the S946 sentence (\"carries the same `-run` sentences, from tool feedback.\"). Add: *Proposed (S1873):* those sentences also say that a passing `go test` run names no test, and give the `-v` form for checking that a filtered test ran. Insert no bare line into the paragraph.\n4. Add the changelog entry: `slicer changelog add S1873 --text 'Role briefs now say to add -v to check that a filtered go test -run test really ran.'`\n\nEdited symbols: `goTestRunForms`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a role brief that carries the go test run-pattern rules also says that a passing run names no test, and gives the verbose form that shows a filtered test ran.\n\n- `go -C DIR test -v -run TestBriefsNameTheVerboseRunForm ./internal/engine` exits 0 and prints a PASS line for that test.\n- `go -C DIR test -run TestReadOnlyBriefsNameTheirShellRules ./internal/engine` exits 0.\n- `go -C DIR test -run TestBriefsScopeTheRunPipeRuleToUnquotedPipes ./internal/engine` exits 0.\n- `go -C DIR test -run TestClaudeWriteBriefsNameTheRunAnchorRule ./internal/engine` exits 0.\n- `go -C DIR test -run TestCodexGrokWriteBriefsKeepTheirRules ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
