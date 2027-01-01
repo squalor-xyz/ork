@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-055433-1087490c, project slicer-go, item S74:\n\ngive implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set\n\nEvidence: TestParity skipped in the sandbox although CI requires it, so a Go-only check warning could only be reasoned about from the scenario file"
+      "body": "This slice comes from tool feedback in ork run ork-20261213-055433-1087490c (project slicer-go, item S74). `TestParity` skipped in the implementer sandbox although CI required it, so a Go-only check warning could only be reasoned about from the scenario file.\n\nNo ork change is proposed, and the slice closes as moot adj 1612, for two reasons.\n\n- **The general form already works for Claude roles.** S1487 (adj 1029) grants read-only access to the paths a slice cites and admits its env-prefixed Check lines word for word. S1356 (adj 1368) pins that with the name `SLICER_PY_SRC`. Codex and Grok roles get no such grant or admitted entry from this path.\n- **The target is recorded as gone.** adj 1365 and adj 1359 record that slicer-go `parity/` is deleted (slicer-go adj 7). The same request was closed as moot for S1850 (adj 1588) and for the gate checks in S1882 (adj 1607)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1612. The behaviour an implementer needs is already in ork's cited-paths code and is covered by the two existing tests named under Failing tests."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc file, and write no changelog entry adj 1612.\n2. Close S1891 as moot, citing adj 1029, adj 1365 and adj 1588 adj 1612. This is a tracking step for the orchestrator or owner."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: S1891 is closed as moot with no code change, and the existing tests show that a Claude role can run a Check line prefixed with SLICER_PY_SRC when it names a cited path.\n\n- `go -C DIR test -v -run TestCitedPathsAdmitsSlicerPySrcCheckLine ./internal/engine` passes and prints the line SLICER_PY_SRC check line admitted.\n- `go -C DIR test -v -run TestApprovalSlicerPySrcCheckLineAllowed ./internal/agent/claude` passes and prints the line SLICER_PY_SRC check line allowed.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

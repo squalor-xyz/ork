@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-055433-1087490c, project slicer-go, item S74:\n\nlet a spec mark a backticked name in Failing tests as example input, or report this check before the round starts\n\nEvidence: the round failed on \"Failing tests names TestX\", a placeholder describing fixture content"
+      "body": "The round check of a Go worktree turns red when a backticked Go test name in **Failing tests** is declared in no `_test.go` file (S1561, `failingTestNames` in `internal/engine/namedtests.go`). It reads every such span, so a name that only describes input, such as a function a fixture file holds, counts as a required test. In slicer-go S74 this failed a round.\n\nA spec can mark such a name by writing `(example)` right after its closing backtick, and the check does not require a marked name adj 1613. The marker follows the `(new)` marker that **Files** already uses. The spec draft and spec check prompts describe the marker, so it is written before a round starts."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/namedtests.go:21-37`\n- `internal/engine/namedtests_test.go:16-32`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/prompts/spec-check.md`\n- `internal/roles/roles_test.go`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/roles/testdata/golden/spec-check.md`\n- `docs/design.md:1128-1132`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFailingTestNames` (`internal/engine/namedtests_test.go`, extended): a name marked `(example)` is not returned, and unmarked names are returned as before adj 1613. In the cases below, each test name stands in backticks in the test's input. The backticks are left off here so that the current round check does not require these names.\n\n      input: TestA (example)                       expected: no names\n      input: TestA/sub case (example)              expected: no names\n      input: TestA(example), with no space         expected: no names\n      input: TestA, a line break, then (example)   expected: no names\n      input: TestA (example), later plain TestA    expected: TestA\n      input: TestA (new)                           expected: TestA\n      input: TestA (for example, a guard)          expected: TestA\n      input: TestA (example) and TestB             expected: TestB\n\n- `TestSpecPromptsNameTheExampleMarker` (`internal/roles/roles_test.go`, new): the spec-draft and spec-check prompts each hold their new sentence about the `(example)` marker, and both prompts stay ASCII."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/namedtests.go`, change `failingTestNames` to skip a backticked span whose closing backtick is followed, after optional white space (a line break included), by the exact text `(example)` adj 1613. The skip applies to that occurrence only: do not record the name as seen, so a later unmarked occurrence of the same name is still returned. `FindAllStringSubmatchIndex` gives the end of each span. Update the function's comment and mark the new behaviour as decided by adj 1613. `dropStaleNamedTestLines` calls the same function, so marking a name also drops its earlier missing-test line from the checks log. It needs no change.\n2. In `internal/roles/prompts/spec-draft.md`, step 4 (**Failing tests**), add this sentence: \"The round check requires every backticked Go test name in **Failing tests** to be declared in a test file, so write `(example)` right after a name that is only example input, such as a function a fixture holds.\"\n3. In `internal/roles/prompts/spec-check.md`, under step 2, add this as its own paragraph or bullet without splitting an existing one: \"A backticked Go test name in **Failing tests** that is only example input needs `(example)` right after it, or the round check requires a test of that name. This is a gap you close yourself: write a `Finding:` line that adds the marker.\" Keep both prompts ASCII.\n4. Rewrite the two roles goldens with `go test ./internal/roles -update` and review the diff.\n5. In `docs/design.md`, extend the S1561 text in the paragraph that describes the round check: a name followed by `(example)` is not required adj 1613. Change or rewrap existing lines of the paragraph and insert no bare line. Cite the code as (`internal/engine/namedtests.go`, `failingTestNames`).\n6. Write the changelog entry with `slicer changelog add S1892 --text '...'`.\n\nEdited symbols: `failingTestNames`\n\nAdded calls: none\n\nThe existing rows of `TestFailingTestNames` hold no marker, so their expected result does not change."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec can name an example test in Failing tests with the example marker, the round check does not require it, and the spec draft and spec check prompts say how to write the marker.\n\n- `go -C DIR test -run TestFailingTestNames ./internal/engine`\n- `go -C DIR test -run TestSpecPromptsNameTheExampleMarker ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

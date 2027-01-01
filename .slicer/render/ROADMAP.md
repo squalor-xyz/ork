@@ -410,10 +410,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 356 | [S1888](slices/S1888.md) | let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 357 | [S1889](slices/S1889.md) | allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
 | 358 | [S1890](slices/S1890.md) | run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied |  | - |  | duplicate of S1206 (hand-found duplicate cluster); Jon 2026-12-19 interactive question | retired |
-| 359 | [S1891](slices/S1891.md) | give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set |  | - |  |  | — |
-| 360 | [S1892](slices/S1892.md) | let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts |  | - |  |  | — |
+| 359 | [S1891](slices/S1891.md) | give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set | S | 1 |  |  | — |
+| 360 | [S1892](slices/S1892.md) | let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts | S | 1 |  |  | — |
 | 361 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` |  | - |  |  | — |
-| 362 | S1902 | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
+| 362 | [S1902](slices/S1902.md) | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
 | 363 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base |  | - |  | discovered from S1881 | — |
 | 364 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate |  | - |  | discovered from S1829 | — |
 | 365 | [S1906](slices/S1906.md) | bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both |  | - |  |  | — |
