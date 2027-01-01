@@ -353,7 +353,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 299 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines | S | 2 |  | discovered from S1763 | — |
 | 300 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does | S | 2 |  | discovered from S1764 | — |
 | 301 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | duplicate of S1912 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1764 | retired |
-| 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
+| 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches | S | 2 |  |  | — |
 | 303 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |
 | 304 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 | 305 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
