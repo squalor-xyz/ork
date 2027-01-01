@@ -206,11 +206,13 @@ func defaultResult(req Request) Result {
 }
 
 type fakeChecks struct {
-	mu      sync.Mutex
-	calls   []string // "dir|command"
-	outputs []CheckOutput
-	err     error
-	errAt   map[int]error // the call number (from 0) that returns this error and runs nothing
+	mu           sync.Mutex
+	calls        []string // "dir|command"
+	outputs      []CheckOutput
+	err          error
+	errAt        map[int]error // the call number (from 0) that returns this error and runs nothing
+	byCommand    map[string]CheckOutput
+	errByCommand map[string]error
 }
 
 func (f *fakeChecks) Run(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
@@ -223,6 +225,12 @@ func (f *fakeChecks) Run(ctx context.Context, dir, command string, timeout time.
 	}
 	if err := f.errAt[n]; err != nil {
 		return CheckOutput{}, err
+	}
+	if err := f.errByCommand[command]; err != nil {
+		return CheckOutput{}, err
+	}
+	if out, ok := f.byCommand[command]; ok {
+		return out, nil
 	}
 	if len(f.outputs) == 0 {
 		return CheckOutput{OK: true, Output: "ok  \tall packages\n"}, nil

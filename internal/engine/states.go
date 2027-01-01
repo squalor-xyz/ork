@@ -1202,6 +1202,15 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		}
 	}
 
+	// S1839 (adj 1578): in a Go worktree with node-gated tests, each check log
+	// says whether node is on the check PATH and names those tests. Information
+	// only: it never changes ok, failure or staleOnly, and never pauses.
+	if state == runrec.StateChecks && cmd != "" && isGoWorktree(rec.Worktree) {
+		if line := e.nodeGatedLine(ctx, rec.Worktree, check, timeout); line != "" {
+			fmt.Fprintf(&log, "\n%s\n", line)
+		}
+	}
+
 	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
 	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
 	// problems or deferred, never pauses and is never rerun: the installed slicer

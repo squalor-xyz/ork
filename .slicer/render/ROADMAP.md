@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 368 · done 1288 · retired 588
+2244 items · — 367 · done 1289 · retired 588
 
 ## v1.6
 
@@ -369,7 +369,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 315 | [S1835](slices/S1835.md) | the CLI render fixture list should get a fixture for each new output state a slice adds (here the api spec no-decision-log state), so the UI pass can render it without changing the tree | S | 1 |  | discovered from S1629 | — |
 | 316 | [S1837](slices/S1837.md) | when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover | S | 1 |  | discovered from S1666 | — |
 | 317 | [S1838](slices/S1838.md) | In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block | S | 1 |  | discovered from S1733 | done |
-| 318 | [S1839](slices/S1839.md) | say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified | S | 2 |  | discovered from S1203 | — |
+| 318 | [S1839](slices/S1839.md) | say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified | S | 2 |  | discovered from S1203 | done |
 | 319 | [S1840](slices/S1840.md) | when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped | S | 1 |  | discovered from S1203 | — |
 | 320 | [S1841](slices/S1841.md) | when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add | S | 2 |  | discovered from S1187 | — |
 | 321 | [S1842](slices/S1842.md) | add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card | S | 1 |  | discovered from S1765 | — |
@@ -379,9 +379,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 325 | [S1846](slices/S1846.md) | leave made-up test-input paths out of the brief's "Reference paths not found" list, for example spans in an Implement step that describes a test table | S | 2 |  | discovered from S1264 | — |
 | 326 | [S1847](slices/S1847.md) | let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n | S | 2 |  | discovered from S1327 | — |
 | 327 | [S1848](slices/S1848.md) | when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits | S | 2 |  | discovered from S1272 | — |
-| 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run |  | - |  |  | — |
-| 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run |  | - |  |  | — |
-| 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips |  | - |  |  | — |
+| 328 | [S1849](slices/S1849.md) | allow `slicer --version` in the spec-check shell allowlist, so a checker can tell which build the Check commands will run | S | 1 |  |  | — |
+| 329 | [S1850](slices/S1850.md) | give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run | S | 1 |  |  | — |
+| 330 | [S1851](slices/S1851.md) | when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips | S | 2 |  |  | — |
 | 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section |  | - |  | discovered from S1830 | — |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
 | 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ |  | - |  | discovered from S1830 | — |

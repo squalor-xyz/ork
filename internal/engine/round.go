@@ -685,12 +685,49 @@ func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection
 		// S1516 (*proposed*): leave the slicer check warnings out first, then
 		// cut what is left to 64 KiB at a line end.
 		log = withoutSlicerWarnings(log)
+		var nodeLines []string
+		for _, line := range strings.Split(log, "\n") {
+			if strings.HasPrefix(line, "node is on the check PATH") || strings.HasPrefix(line, "node is not on the check PATH") || strings.HasPrefix(line, "could not run: command -v node:") {
+				nodeLines = append(nodeLines, line)
+			}
+		}
 		if len(log) > maxReportBytes {
-			log = log[:maxReportBytes]
+			// Reserve space inside the limit for node lines cut off above,
+			// so appending them cannot exceed maxReportBytes.
+			reserve := 0
+			if len(nodeLines) > 0 {
+				reserve = maxReportBytes / 4
+			}
+			limit := maxReportBytes - reserve - len("\n(cut: over 64 KiB)")
+			if limit < 0 {
+				limit = 0
+			}
+			log = log[:limit]
 			if i := strings.LastIndex(log, "\n"); i >= 0 {
 				log = log[:i]
 			}
 			log += "\n(cut: over 64 KiB)"
+			for _, line := range nodeLines {
+				if strings.Contains(log, line) {
+					continue
+				}
+				remaining := maxReportBytes - len(log)
+				if remaining < 1 {
+					break
+				}
+				if len(line)+1 <= remaining {
+					log += "\n" + line
+					continue
+				}
+				// Keep the status visible; point to the full log for
+				// the names that no longer fit.
+				suffix := " ... (see " + check.Log + " for the full list)"
+				if remaining-1 > len(suffix) {
+					log += "\n" + line[:remaining-1-len(suffix)] + suffix
+				} else {
+					log += "\n" + suffix
+				}
+			}
 		}
 		status := "nonzero (failed; see log for exit code or timeout)"
 		note := ""
