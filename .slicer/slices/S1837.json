@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1135 was decided to file it:\n\nProposal: when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover\nRole: reviewer\nRun: ork-20261210-233149-e46940ad\nProject: ork\nItem: S1666\nEvidence: implementer-1 stopped all of S1666 after step 1 was refuted, although steps 2-7 carry out decided adj 1128, 1130 and 1132"
+      "body": "adj 1135 (run ork-20261210-233149-e46940ad, item S1666): implementer-1 stopped all of S1666 after step 1 was refuted, although steps 2-7 carried out decided adj 1128, 1130 and 1132. S1827, filed from the same record, added a rule to the implementer, lead and part prompts: a refutation covers the whole slice, and a step whose premise alone is false is skipped and named under Deviations. It did not change the brief.\n\nOne gap remains. The Refuted claim section of the reviewer brief asks only whether the claim holds. A reviewer who agrees that one step's premise is false can write a Refuted line, and ork then retires the whole slice. The local implementer prompt does not carry the S1827 rule, so such a claim can still reach the reviewer. The reviewer brief should make the reviewer compare the claim with every step and name the steps it does not cover. Those names then reach the implementer as a fix finding, which keeps the slice open adj 1576."
     },
     {
       "heading": "Files",
@@ -20,15 +20,15 @@
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRefutedReviewerBriefAsksForUncoveredSteps` in `internal/engine/refuted_test.go`: on an empty round whose implementer report opens with a refuted claim, the Refuted claim section of the reviewer brief holds the claim text and the instructions of Implement step 1 adj 1576. The test takes the brief text from the Refuted claim heading up to the next heading of the same level and looks for each string there.\n  - Claim \"step 1 premise is false\": the section holds that text.\n  - Same run: the section holds \"only if the claim holds and leaves no step to do\".\n  - Same run: the section holds \"names each step the claim does not cover\".\n  - Easiest to misread, a claim that is true for one step of several: the section holds \"write no `Refuted:` line\" and asks for a `[fix]` finding."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/states.go`, function `review`, keep the condition and the section title. Replace the text appended to `rec.RefutedClaim` with the following, in one string literal so the test can quote it adj 1576: \"Verify this claim against the code and against each step under Implement. Write `Refuted: WHY` in your report only if the claim holds and leaves no step to do. If it leaves a step to do, write no `Refuted:` line: report a `[fix]` finding that names the refuted step and names each step the claim does not cover. If the claim is false, report findings as usual.\"\n2. Change nothing in the handling of the reviewer report. A `[fix]` finding already keeps the slice open and reaches the implementer in the next round's brief (S1745). `TestRefutedDisagreedGoesBack` and `TestRefutedWithFixFindingDoesNotRetire` cover that.\n3. In `docs/design.md`, in the round-check paragraph, change the existing lines that begin at \"A refuted claim in an empty round skips\". Say that the reviewer agrees only when the claim leaves no step to do, and otherwise names the uncovered steps as a `[fix]` finding. Mark it *proposed* (S1837). Insert no bare line into the paragraph.\n4. Run `slicer changelog add S1837 --text 'The reviewer brief for a refuted claim asks the reviewer to name the steps the claim does not cover, so a claim about one step does not retire the whole slice.'`\n\nRemoved phrases: \"Only if it holds, write\"\n\nEdited symbols: `review`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when an implementer refutes a claim, the reviewer is told to retire the slice only if no step is left to do, and otherwise to name the steps the claim does not cover.\n\n- `go -C DIR test -run TestRefutedReviewerBriefAsksForUncoveredSteps ./internal/engine`\n- `go -C DIR test -run TestRefutedAgreedRetiresSlice ./internal/engine`\n- `go -C DIR test -run TestRefutedDisagreedGoesBack ./internal/engine`\n- `go -C DIR test -run TestRefutedWithFixFindingDoesNotRetire ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
