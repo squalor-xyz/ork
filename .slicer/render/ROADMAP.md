@@ -328,12 +328,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 274 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list | S | 1 |  | discovered from S1707 | — |
 | 275 | [S1721](slices/S1721.md) | have the report check accept a Tests line with a trailing note, or say so in the prompt | S | 1 |  | discovered from S1718 | — |
 | 276 | [S1722](slices/S1722.md) | in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay | S | 1 |  | discovered from S1718 | — |
-| 277 | [S1723](slices/S1723.md) | for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors |  | - |  | discovered from S1709 | — |
+| 277 | [S1723](slices/S1723.md) | for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors | M | 2 |  | discovered from S1709 | — |
 | 278 | [S1724](slices/S1724.md) | include the implementer report under Earlier reports or drop the sentence that points to it |  | - |  | Covered by S1454 and S1455 (adj 1442) · discovered from S1712 | retired |
 | 279 | [S1725](slices/S1725.md) | Describe the new-function sentence of the API-kept line in `docs/design.md` |  | 1 |  | discovered from S1689 | — |
-| 280 | [S1726](slices/S1726.md) | name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching |  | - |  | discovered from S1693 | — |
+| 280 | [S1726](slices/S1726.md) | name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching | S | 2 |  | discovered from S1693 | — |
 | 281 | [S1727](slices/S1727.md) | docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20 |  | 1 |  | discovered from S1693 | — |
-| 282 | [S1728](slices/S1728.md) | cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them |  | - |  | discovered from S1693 | — |
+| 282 | [S1728](slices/S1728.md) | cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them | S | 1 |  | discovered from S1693 | — |
 | 283 | [S1730](slices/S1730.md) | the brief's cp rule could show one example command so a reviewer does not name a destination file | S | 1 |  | discovered from S1654 | — |
 | 284 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
 | 285 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field |  | - |  | discovered from S1731 | — |
