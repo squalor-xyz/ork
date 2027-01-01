@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 365 · done 1291 · retired 588
+2244 items · — 364 · done 1292 · retired 588
 
 ## v1.6
 
@@ -385,7 +385,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 331 | [S1852](slices/S1852.md) | do not treat backticked dotted code names as adj keys in the Cited decisions section | S | 2 |  | discovered from S1830 | — |
 | 332 | [S1853](slices/S1853.md) | when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round |  | - |  |  | — |
 | 333 | [S1854](slices/S1854.md) | the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ | S | 1 |  | discovered from S1830 | — |
-| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | — |
+| 334 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string | S | 2 |  | discovered from S1204 | done |
 | 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared | S | 1 |  | discovered from S1204 | — |
 | 336 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |

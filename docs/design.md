@@ -4041,7 +4041,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   - *Proposed (S1817):* reviewer and gate briefs include `## Whitespace drift`
     when spacing changes between adjacent tokens both paired lines keep, or the
     branch diff cannot be read (`internal/engine/wsdrift.go`, `whitespaceDriftSection`).
-    Added or removed words alone are not flagged (adj 1185). The check is
+    In a hunk whose removed and added line counts differ, only a space lost after
+    a comma between the same two items is flagged (S1855, *proposed*). Added or
+    removed words alone are not flagged (adj 1185). The check is
     advisory and does not block the run.
 
   - *Proposed (S1438):* reviewer and gate briefs include `## Repeated comment blocks`

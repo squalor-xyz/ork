@@ -26,6 +26,10 @@ func TestWhitespaceDriftLines(t *testing.T) {
 		{"unequal", "a.cs", "foo + bar\n-abc def", "foo+ bar", nil},
 		{"slicer", ".slicer/a", "foo + bar", "foo+ bar", nil},
 		{"test", "a_test.go", "foo + bar", "foo+ bar", nil},
+		{"rewrapped-list", "a.go", `u("(--bell, --notify, --auto-land)")`, `u("(--bell, --mute, " +` + "\n" + `+"--notify,--auto-land)")`, []string{`a.go: "--notify,--auto-land)")`}},
+		{"added-line-beside", "a.go", `u("(--notify, --auto-land)")`, "// flags\n+" + `u("(--notify,--auto-land)")`, []string{`a.go: u("(--notify,--auto-land)")`}},
+		{"tight-before", "a.go", `u("a, b")` + "\n" + `-u("a,b")`, "// c\n+// d\n+" + `u("a,b")`, nil},
+		{"other-items", "a.go", `u("a, b")`, "// c\n+" + `u("a, b, c,d")`, nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

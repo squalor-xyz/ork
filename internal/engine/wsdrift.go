@@ -83,6 +83,75 @@ func whitespaceChanged(old, new string) bool {
 	return false
 }
 
+func isCommaItemRune(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || r == '-'
+}
+
+func commaPairs(line string) (spaced, tight map[[2]string]bool) {
+	runes := []rune(line)
+	spaced, tight = map[[2]string]bool{}, map[[2]string]bool{}
+	for i := 0; i < len(runes); {
+		if !isCommaItemRune(runes[i]) {
+			i++
+			continue
+		}
+		start := i
+		for i < len(runes) && isCommaItemRune(runes[i]) {
+			i++
+		}
+		first := string(runes[start:i])
+		if i >= len(runes) || runes[i] != ',' {
+			continue
+		}
+		i++
+		j := i
+		for j < len(runes) && (runes[j] == ' ' || runes[j] == '\t') {
+			j++
+		}
+		hadSpace := j > i
+		i = j
+		if i >= len(runes) || !isCommaItemRune(runes[i]) {
+			continue
+		}
+		start = i
+		for i < len(runes) && isCommaItemRune(runes[i]) {
+			i++
+		}
+		pair := [2]string{first, string(runes[start:i])}
+		if hadSpace {
+			spaced[pair] = true
+		} else {
+			tight[pair] = true
+		}
+		i = start
+	}
+	return spaced, tight
+}
+
+func removedCommaPairs(removed []string) (spaced, tight map[[2]string]bool) {
+	spaced, tight = map[[2]string]bool{}, map[[2]string]bool{}
+	for _, line := range removed {
+		s, t := commaPairs(line)
+		for k := range s {
+			spaced[k] = true
+		}
+		for k := range t {
+			tight[k] = true
+		}
+	}
+	return spaced, tight
+}
+
+func lostCommaSpace(spaced, tight map[[2]string]bool, addedLine string) bool {
+	_, addedTight := commaPairs(addedLine)
+	for pair := range addedTight {
+		if spaced[pair] && !tight[pair] {
+			return true
+		}
+	}
+	return false
+}
+
 func whitespaceDriftLines(diff string) []string {
 	var findings, removed, added []string
 	path := ""
@@ -92,6 +161,16 @@ func whitespaceDriftLines(diff string) []string {
 			for i := range removed {
 				if whitespaceChanged(removed[i], added[i]) && len(findings) < 20 {
 					findings = append(findings, path+": "+added[i])
+				}
+			}
+		} else if path != "" && !skipDecisionKeyPath(path) && len(findings) < 20 {
+			spaced, tight := removedCommaPairs(removed)
+			for _, line := range added {
+				if len(findings) >= 20 {
+					break
+				}
+				if lostCommaSpace(spaced, tight, line) {
+					findings = append(findings, path+": "+line)
 				}
 			}
 		}
