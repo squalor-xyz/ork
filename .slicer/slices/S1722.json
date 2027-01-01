@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-143915-36a2b2bb, project ork, item S1718:\n\nin the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay\n\nEvidence: overlay-1-api.json run of TestLandCommitsTheItemsOwnAndSharedTrackingFiles passed in 0.103s, while the implementer's direct edit of clitest.go:150 turned it red"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in run ork-20261210-143915-36a2b2bb, item S1718: an `overlay-1-api.json` run of TestLandCommitsTheItemsOwnAndSharedTrackingFiles passed in 0.103s, while the implementer's direct edit of `clitest.go` turned it red.\n\nThe cause is that the fake CLIs run a separate `fakecli` binary. `buildFake` in `internal/clitest/clitest.go` builds it at runtime with its own `go build`, without `-overlay`. A Base overlays command for `clitest.go` therefore changes only what the test process itself runs. What a fake call does (`Main` and the code it calls) stays as on the branch. The section must say so, or a reviewer reads a pass as \"the test misses this change\"."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/baseoverlay.go:79-81` (the new line constant, and `baseOverlaySection`, which appends it and drops the pass note)\n- `internal/engine/baseoverlay_test.go:3096-3163` (the two new tests, next to the S1636 inner-build tests)\n- `docs/design.md:3739-3743` (one sentence in the Base overlays paragraph)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestBaseOverlayMarksClitestOverlayUnreached: with `internal/clitest/clitest.go` and `internal/y/b.go` changed, both overlays vetting clean and both package runs passing, the fakecli line appears exactly once, inside the `clitest.go` entry. That entry has no \"Passes in full\" note, and the `internal/y/b.go` entry keeps its note.\n  - input: changed `internal/clitest/clitest.go` and `internal/y/b.go`, every run passes; output: one fakecli line and one \"Passes in full\" note, the note on `internal/y/b.go`\n- TestBaseOverlayClitestLineFollowsTheAPIKeptLine: when the plain revert of `clitest.go` does not build but the API-kept overlay does (the reported `overlay-1-api.json` case), the entry still gets the fakecli line, after the API-kept line, with no further sub-line of the entry after it.\n  - input: first vet exits 1, later vets pass; output: \"does not build\", then the \"Base bodies, this slice's API kept\" line, then the fakecli line"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/baseoverlay.go`, next to `baseOverlayInnerBuildLine`, add the constant `baseOverlayFakecliLine` with a doc comment that names S1722. Its value is a newline, two spaces and this text: \"- Inconclusive for fake calls: the fakecli binary that clitest's fakes run is built at runtime without -overlay, so no overlay of this file, importer lines included, changes what a fake call does. A pass does not show that a test misses a change to that code.\"\n2. In `baseOverlaySection`, record the index in `entries` of the entry for the path `internal/clitest/clitest.go`, whether or not its plain revert builds. The path is matched literally, as the `changesOverlayCode` check does for `internal/engine/baseoverlay.go`.\n3. In the loop over `built` that writes the pass note, write no pass note and no importer sentences for that file, as for an `inner` entry (S1639). The disk-read note and the slow-run sentence stay as they are.\n4. After the loop that appends `baseOverlayInnerBuildLine`, append `baseOverlayFakecliLine` to the recorded entry, so it follows the plain, API-kept, wiring and Inconclusive lines. No other entry gets it.\n5. In `internal/engine/baseoverlay_test.go`, add the two tests from Failing tests. Use `overlayPassHarness` for the first, and `overlayBaseSourceHarness` with `apiBranch900` and `apiBase900` as the branch and base of `internal/clitest/clitest.go` for the second. Write the expected line out in full in the test, as `overlayInnerBuildWant` does.\n6. In `docs/design.md`, in the Base overlays paragraph, change the existing line that holds \"(S1639)\" and rewrap from there. Add one sentence: the entry for `internal/clitest/clitest.go` ends with a line saying that the fakecli binary is built without the overlay, and it gets no \"Passes in full\" note (S1722). Insert no bare line into the paragraph.\n7. Add the changelog entry with `slicer changelog add S1722 --text '...'`, saying that the Base overlays entry for `clitest.go` now says the overlay does not reach the fakecli binary. Do not edit `CHANGELOG.md`.\n\nEdited symbols: `baseOverlaySection`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the Base overlays entry for the clitest source file says that its overlays do not reach the fakecli binary, and it makes no claim that no test covers the file.\n\n- `go -C DIR test -run TestBaseOverlayMarksClitestOverlayUnreached ./internal/engine` passes\n- `go -C DIR test -run TestBaseOverlayClitestLineFollowsTheAPIKeptLine ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
