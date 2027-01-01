@@ -3236,7 +3236,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     The item after the Grep tool item names `.slicer/` and `decisions/` as
     searched by a Grep over the whole worktree and gives the glob
     `!**/{.slicer,decisions}/**` that leaves them out, or a `path` inside the code
-    being searched. It goes to the same roles as the Grep tool item.
+    being searched. It goes to the same roles as the Grep tool item. *proposed (S1896):*
+    a `claude` or `claude-local` spec check also gets the item about the installed `slicer`,
+    after the Grep scope item.
     `codex` and `grok` roles do not get either item, because their search tools
     are not established here;
   - *proposed (S383):* for the reviewer and the architect, a `## Direction`

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-171023-ff88f116, project ork, item S1643:\n\nroute tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary\n\nEvidence: internal/clitest/clitest.go:118-121 and internal/engine/gitpaths.go:17 versus internal/engine/engine.go gitBin"
+      "body": "A route test fakes git by passing the fake's path as `Deps.GitBin`. `projectPrefix` (`internal/engine/gitpaths.go:16-18`) ignores that field and runs the literal name `git`, so no route can answer its `rev-parse --show-prefix` call. Its only production caller is `settleMerge` (`internal/engine/landmerge.go:120`). There, a route test gets the answer of the real git in the test's temp folder, not the project folder it routed.\n\nThe fix is to make `settleMerge` read through the Deps binary like the other engine callers of `projectPrefixWith`, and to remove the wrapper so the engine cannot pick it again. The `clitest` comment then says that a new git read must use the caller's configured git binary. The literal `git` that `doctor` passes at `internal/cli/doctor.go:190` is a different read and this slice does not change it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/gitpaths.go:14-27`\n- `internal/engine/landmerge.go:120`\n- `internal/engine/speccheck.go:137`\n- `internal/engine/speccheck_test.go:473-504`\n- `internal/engine/landmerge_test.go`\n- `internal/clitest/clitest.go:31-43`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSettleMergeReadsThePrefixThroughDepsGit` in `internal/engine/landmerge_test.go`: a route test in which the fake git answers the project prefix. It builds a harness with `newHarness` and `routesFor`, creates the engine with `New`, and calls `settleMerge` with the run's record, base `main` and `afterOwner` false. It asserts that the merge is not done, that the fake logged the `rev-parse --show-prefix` call for the project path, and that the pause reason equals `oneLine` of `trackingConflictReason` for the one unmerged file. It fails today because the real git runs instead of the route, so the pause carries the generic conflict reason.\n  - Routes: `git -C P rev-parse --show-prefix` prints `sub/` and a newline. `git -C W diff --name-only --diff-filter=U -z` prints `sub/.slicer/slices/S05.json` and a NUL.\n  - Expected: the reason is the tracking-only conflict reason naming `sub/.slicer/slices/S05.json`.\n  - The file is deliberately another slice's JSON (S05, not the run's S04), so the moved-slice-JSON merge does not start."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/landmerge.go`, in `settleMerge`, replace the `projectPrefix` call with `projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path)`. Keep the handling of `perr` as it is.\n2. In `internal/engine/gitpaths.go`, delete `projectPrefix`. Move its doc text to `projectPrefixWith`: the project directory relative to the repository root, with a trailing slash, or empty at the root, read with the given git binary.\n3. In `internal/engine/speccheck.go`, change the comment near line 137 that names `projectPrefix` to name `projectPrefixWith`.\n4. In `internal/engine/speccheck_test.go`, change both calls in `TestProjectPrefix` to `projectPrefixWith` with the binary `\"git\"`. The test keeps using the real git and its assertions do not change.\n5. In `internal/clitest/clitest.go`, add to the doc comment of `Route` that a git route answers only a call made with the fake's path (`Fake.Bin`). The engine takes that path from `Deps.GitBin` and the CLI from `Tools.Git`. A new git read must use that binary, never the literal name `git`, or no route can answer it.\n6. Add `TestSettleMergeReadsThePrefixThroughDepsGit` as described under Failing tests.\n7. Write the changelog entry with `slicer changelog add S1917 --text 'The landing merge reads the project prefix with the configured git binary.'`\n\nDeleted symbols: `projectPrefix`\nEdited symbols: `settleMerge`\nAdded calls: `git rev-parse`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a route test can answer the project prefix read of the landing merge, and the test harness comment says that new git reads must use the configured git binary.\n\n- `go -C DIR test -v -run TestSettleMergeReadsThePrefixThroughDepsGit ./internal/engine` Exit status 0 and a PASS line for that test.\n- `go -C DIR test -v -run TestProjectPrefix ./internal/engine` Exit status 0 and a PASS line for that test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
