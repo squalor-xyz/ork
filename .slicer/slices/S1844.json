@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1151 was decided to file it:\n\nProposal: when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning\nRole: ui\nRun: ork-20261212-045804-a53a4f81\nProject: ork\nItem: S1780\nEvidence: brief section \"CLI render fixtures for the changed output\" says no fixture prints \"spec-ahead: global cap is full; skipped this tick\""
+      "body": "A UI role proposed this as tool feedback on run ork-20261212-045804-a53a4f81 (item S1780), and adj 1151 decided to file it. The proposal: when a diff adds an output string that no render fixture prints, show a missing-fixture warning on the approval card. The evidence was the string \"spec-ahead: global cap is full; skipped this tick\".\n\nS1831 (done) already delivers this for `internal/cli` output, and its notes cite adj 1151 and the same string. The gate brief gets a \"CLI output no render shows\" section, and the approval card gets a \"No render shows:\" line. S1844 is therefore closed as a duplicate of S1831, with no code change adj 1583."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "None. S1844 changes no file, because S1831 already holds the behaviour adj 1583."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Make no code or doc change, and add no changelog entry. Close S1844 as a duplicate of S1831 adj 1583."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the approval card and the gate brief already name the added CLI output strings that no UI-pass render shows, and S1844 adds no change of its own.\n\n- `go -C DIR test -run TestUnrenderedFragmentsNamesStringsNoRenderShows ./internal/engine`\n- `go -C DIR test -run TestGateBriefNamesOutputNoRenderShows ./internal/engine`\n- `go -C DIR test -run TestCardRendersLineNamesUnrendered ./internal/tui`\n- `go -C DIR test -run TestCardUnrenderedCapped ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
