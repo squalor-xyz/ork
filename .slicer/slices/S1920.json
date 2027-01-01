@@ -1,0 +1,39 @@
+{
+  "id": "S1920",
+  "title": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "**2026-12-13** — Jon, 2026-12-13 wave session: Jon asked for this (\"Instead of erroring out, can the local model ask for help?\" then \"Both yes\"). Related: S1542 (gate-failure escalation ladder), S1895 (local exit diagnosis). Design open: spec-ahead to raise questions."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -93780,7 +93780,7 @@
       "title": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round",
       "short_title": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
