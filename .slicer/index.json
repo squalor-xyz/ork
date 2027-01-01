@@ -93823,7 +93823,7 @@
       "title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
       "short_title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
