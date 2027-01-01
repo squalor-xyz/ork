@@ -187,7 +187,8 @@ affected checks before writing the report.
 ## Report
 
 On relay v13, write exactly one `Outcome:` line in your report: one non-empty
-line with the verified outcome, which becomes the closing note. A plain run needs
+line starting with `Outcome:` itself, with the text on the same line, and never a
+heading. The line carries the verified outcome, which becomes the closing note. A plain run needs
 it, and ork refuses a report without it. A split run, a sliver, a relay v12 run
 and the report of a finish step do not need it.
 

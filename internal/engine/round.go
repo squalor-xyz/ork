@@ -1987,7 +1987,7 @@ func (e *Engine) routeReport(r round, rep *Report, tri *Triaged, findings, text,
 	}
 	// Keep a counted Tests line for later implementer briefs (S1858). A gate's
 	// reliance line sets HasTests too, but holds no counts.
-	if rep.HasTests && testsLine.MatchString(text) {
+	if rep.HasTests && hasTestsLine(text) {
 		counts := runrec.ReportedTests{Role: r.role, Round: r.n, Passed: rep.Passed, Failed: rep.Failed}
 		if err := e.run.Update(func(rr *runrec.Record) { rr.EarlierTests = &counts }); err != nil {
 			return outcome{}, err

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2239 items · — 377 · done 1274 · retired 588
+2239 items · — 376 · done 1275 · retired 588
 
 ## v1.6
 
@@ -326,7 +326,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 272 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new | S | 2 |  | discovered from S1684 | done |
 | 273 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it | S | 2 |  | discovered from S1687 | — |
 | 274 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list | S | 1 |  | discovered from S1707 | done |
-| 275 | [S1721](slices/S1721.md) | have the report check accept a Tests line with a trailing note, or say so in the prompt | S | 1 |  | discovered from S1718 | — |
+| 275 | [S1721](slices/S1721.md) | have the report check accept a Tests line with a trailing note, or say so in the prompt | S | 1 |  | discovered from S1718 | done |
 | 276 | [S1722](slices/S1722.md) | in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay | S | 1 |  | discovered from S1718 | done |
 | 277 | [S1723](slices/S1723.md) | for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors | M | 2 |  | discovered from S1709 | — |
 | 278 | [S1724](slices/S1724.md) | include the implementer report under Earlier reports or drop the sentence that points to it |  | - |  | Covered by S1454 and S1455 (adj 1442) · discovered from S1712 | retired |
