@@ -389,6 +389,11 @@ const tempCLIRunException = "The one env prefix allowed is the `go run` smoke-te
 // can run a program, so the shell forms stay denied and the Grep tool is the way.
 const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
 
+// grepWriteLine tells a Claude implementer or part how to search for a regex
+// line check (S1908, adj 457): the presets grant no wildcard rg entry, so a
+// shell rg call is denied and the Grep tool is the way.
+const grepWriteLine = "Search file contents with the Grep tool, also for a regex check of lines: it takes a regular expression. A shell `rg` call is denied unless the allowed forms list it."
+
 // grepScopeLine tells a read-only Claude role that a Grep over the whole
 // worktree also searches the tracking and decision directories, and how to
 // leave them out (S692). Same vendors as grepToolLine.
@@ -1116,6 +1121,17 @@ func doneWhen(in BriefInput) string {
 		add("Change files with the Edit and Write tools only: no `sed -i`, no scripts (python or others), no heredocs, no redirects into files.")
 		add("Run one plain command per shell call: no pipes, no `&&` or `;`, no command substitution, no `cd` (use absolute paths, `go -C DIR` and `git -C DIR`).")
 		add("If a command is denied, use an allowed form; do not retry it another way.")
+	}
+	if (in.Role == RoleImplementer || in.Role == RolePart) && claudeVendor(in.Vendor) && !in.ReadOnly {
+		rgWildcard := false
+		for _, entry := range in.Allow {
+			if strings.HasPrefix(entry, "Bash(rg") && strings.Contains(entry, "*") {
+				rgWildcard = true
+			}
+		}
+		if !rgWildcard {
+			add(grepWriteLine)
+		}
 	}
 	if in.Finish {
 		for _, section := range in.Sections {

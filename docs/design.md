@@ -3225,7 +3225,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     change files with Edit and Write only, avoiding `sed -i`, scripts,
     heredocs and file redirects, and to run one plain shell command per call
     without pipes, `&&`, `;`, command substitution or `cd`. A denied command
-    calls for an allowed form. These items also appear in finish briefs.
+    calls for an allowed form. These items also appear in finish briefs. *proposed (S1908):* a `claude` or `claude-local` implementer or part with no wildcard `rg` entry gets an item that names the Grep tool for regex line checks and says an ungranted shell `rg` call is denied (`internal/engine/brief.go`, `grepWriteLine`).
     The existing resolved allowlist appears once and prompts stay vendor-neutral;
     *proposed (S650, S662, S677, S692):* the checklist of a read-only `claude` or
     `claude-local` role adds one item, right after the denied-forms item, that

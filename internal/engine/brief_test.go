@@ -484,6 +484,44 @@ func TestBriefsNameTheVerboseRunForm(t *testing.T) {
 	}
 }
 
+func TestClaudeWriteBriefsNameTheGrepToolForRg(t *testing.T) {
+	const want = "Search file contents with the Grep tool, also for a regex check of lines: it takes a regular expression. A shell `rg` call is denied unless the allowed forms list it."
+	for _, tc := range []struct {
+		name     string
+		vendor   string
+		role     string
+		lead     bool
+		finish   bool
+		readOnly bool
+		allow    []string
+		want     int
+	}{
+		{"claude implementer default allowlist", "claude", RoleImplementer, false, false, false, nil, 1},
+		{"claude-local implementer not lead default allowlist", "claude-local", RoleImplementer, false, false, false, nil, 1},
+		{"claude lead implementer", "claude", RoleImplementer, true, false, false, nil, 1},
+		{"claude-local part", "claude-local", RolePart, false, false, false, nil, 1},
+		{"claude implementer finish brief", "claude", RoleImplementer, false, true, false, nil, 1},
+		{"claude implementer wildcard rg", "claude", RoleImplementer, false, false, false, []string{"Bash(rg *)"}, 0},
+		{"claude implementer exact rg entry", "claude", RoleImplementer, false, false, false, []string{"Bash(rg -n x docs)"}, 1},
+		{"codex implementer", "codex", RoleImplementer, false, false, false, nil, 0},
+		{"grok implementer", "grok", RoleImplementer, false, false, false, nil, 0},
+		{"claude reviewer read-only", "claude", RoleReviewer, false, false, true, nil, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.Lead, in.Finish, in.ReadOnly = tc.vendor, tc.role, tc.lead, tc.finish, tc.readOnly
+			if tc.allow != nil {
+				in.Allow = tc.allow
+			} else {
+				in.Allow = DefaultImplementerAllowlist("")
+			}
+			if n := strings.Count(checklist(t, in), "- [ ] "+want); n != tc.want {
+				t.Errorf("Done when has the Grep tool rg line %d times, want %d", n, tc.want)
+			}
+		})
+	}
+}
+
 // ork:passes-on-base
 // The absence check uses the prefix shared by the old and new wording, so it
 // cannot pass only because the wording changed.
@@ -856,7 +894,8 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			case "claude":
 				// S1443: the claude write brief's -run anchor sentence changed.
 				// S1873: the -run sentences gain the verbose-form sentence.
-				want = "74b6f4444aaf666da3927719594ff584d4bc2c186e4fa50d8ff5f1c3c187f4bf"
+				// S1908: the claude write brief gains the Grep tool rg line.
+				want = "425fe2b931d49deab681e67464c72f4b93047dfc46ea135ec4aef76c2246478d"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
 				want = "da662478c6c330ad4f6acaf075eb4608ae7303247af612c144fa559f95776932"
