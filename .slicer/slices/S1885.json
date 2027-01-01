@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-052330-c314b389, project slicer-go, item S92:\n\nlet a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends\n\nEvidence: a fix round was spent on TestVcs_NotARepo_Cached, which the bullet quoted as the stale name the warning is about, while go test, go vet, gofmt and slicer check all passed"
+      "body": "The round check fails when a `TestX` name in backticks in Failing tests is declared in no `_test.go` file (S1561). It reads every backticked test name in the section, including one quoted only as example data, such as a stale name that a warning is about. In slicer-go item S92 this cost a fix round while go test, go vet, gofmt and slicer check all passed.\n\nA spec writer can now mark such a name by writing `(example)` right after its closing backtick adj 1610. ork does not require a marked name to be declared. An unmarked name is required as before."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/namedtests.go:14-37`\n- `internal/engine/namedtests_test.go:16-32`\n- `internal/roles/prompts/spec-draft.md:53-62`\n- `internal/roles/roles_test.go:724-743`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `docs/design.md:1128-1132`\n- `landed-changed/S1885.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFailingTestNames` (`internal/engine/namedtests_test.go`): add cases that assert a backticked name followed by the example marker is left out, and that the marker affects only the occurrence it follows adj 1610. The existing cases keep their results.\n\n      In these cases each Test name is written in backticks in the input.\n      TestOld (example) gives no name.\n      TestOld/sub case (example) gives no name.\n      TestOld (example), then TestNew on the same line, gives TestNew only.\n      TestOld (example) in one bullet and a bare TestOld in a later one gives TestOld.\n      TestOld followed by a parenthesis that holds a test file path gives TestOld.\n      TestOld (for example, the stale one) gives TestOld, because only the exact marker counts.\n\n- `TestSpecDraftPromptAsksForExamples` (`internal/roles/roles_test.go`): also asserts that the spec-draft prompt holds the sentence that says how to mark a test name that is only example data adj 1610."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/namedtests.go`, change `failingTestNames` to skip a backticked test name when the text right after its closing backtick is optional spaces or tabs and then exactly `(example)` adj 1610. Skip it before it is recorded as seen, so a later unmarked occurrence of the same name is still returned. Update the function's comment to say so. `dropStaleNamedTestLines` needs no change: it reads the same function, so a name the spec has since marked is dropped from an old checks log.\n2. In `internal/roles/prompts/spec-draft.md`, in the **Failing tests** step, add this sentence after the one that says to write the cases as indented lines, by rewrapping that paragraph: \"Write `(example)` right after a backticked test name that is only example data and that no test file has to declare.\" adj 1610\n3. Add the same sentence to the wanted strings of `TestSpecDraftPromptAsksForExamples`, then rewrite the prompt golden with `go test ./internal/roles -update` and review the diff.\n4. In `docs/design.md`, in the *Proposed (S1561)* text about the round check, say that a name followed by `(example)` is not required adj 1610. Change existing lines of that paragraph and insert no bare line into it.\n5. Write the changelog entry: `slicer changelog add S1885 --text 'A backticked test name in Failing tests followed by (example) is no longer required to exist in a test file.'`\n\nEdited symbols: `failingTestNames`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a test name that Failing tests marks as example data no longer turns the round check red, while an unmarked name that no test file declares still does.\n\n- `go -C DIR test -run TestFailingTestNames ./internal/engine` exits 0.\n- `go -C DIR test -run TestSpecDraftPromptAsksForExamples ./internal/roles` exits 0.\n- `go -C DIR test -run TestPromptGoldens ./internal/roles` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
