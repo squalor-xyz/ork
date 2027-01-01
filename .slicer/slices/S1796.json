@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-060017-dec5a7c8, project ork, item S1464:\n\nflag a slice lead or step text that says \"resume\"/\"same session\" when the lineup vendor is claude-local, since adj 960 makes local retries fresh\n\nEvidence: S1464 lead says \"resumes the session once\" while design.md and the changelog say fresh session"
+      "body": "A claude-local or codex-local role never resumes a session. Every fix round and retry starts fresh (adj 960, and `freshLocalVendor` in `internal/engine/round.go`). A slice whose lead or steps say \"resume\" or \"same session\" can therefore tell a local implementer something false. The reviewer reported this on S1464, whose lead said \"resumes the session once\" while `docs/design.md` and the changelog said fresh session.\n\nork can find this wording by code. The spec check already receives the items whose planned implementer is local (`SpecCheckConfig.LocalItems` in `internal/engine/speccheck.go`). For those items its brief lists each matching line as an advisory, and the spec check decides whether the line is wrong adj 1571."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/resumewording.go` (new)\n- `internal/engine/resumewording_test.go` (new)\n- `internal/engine/speccheck.go`\n- `docs/design.md`\n- `landed-changed/S1796.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both tests are in `internal/engine/resumewording_test.go`.\n\n- TestResumeWordingLines: `resumeWordingLines` returns one `HEADING: line` entry for each matching line of the slice lead and the Implement section, lead first, in text order, and nothing for any other text.\n  - lead line \"The engine resumes the session once.\" gives \"Lead: The engine resumes the session once.\"\n  - Implement line \"  2. Retry in the Same Session.\" gives \"Implement: 2. Retry in the Same Session.\"\n  - Implement line \"3. The same-session retry stays.\" is listed.\n  - Implement line \"4. Call `resumeConnection` as before.\" is not listed, because the word is part of an identifier.\n  - Implement line \"5. Follow the decided key (adj role.resume-local).\" is not listed, because the word is only inside a cited key.\n  - Implement line \"6. A local role does not resume.\" is listed, because the match does not read negation.\n  - a Why line \"The run was resumed.\" is not listed.\n  - input that is not JSON, or a document with no slice, gives no lines.\n- TestSpecCheckBriefFlagsResumeWordingOnLocalSlices: S10 and S11 both have the Implement line \"1. Resume the session once.\" and `SpecCheckConfig.LocalItems` holds only S10. The brief has a `## Resume wording` section with \"- S10: Implement: 1. Resume the session once.\" and no S11 line. With no local items, the brief has no such section. With S10 local and no matching text, it has no such section either."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add `internal/engine/resumewording.go`, starting with the SPDX line. Add a package regexp `resumeWord` that matches, ignoring case and on word boundaries, \"resume\", \"resumes\", \"resumed\", \"resuming\", \"same session\" and \"same-session\".\n2. In the same file add `resumeWordingLines(raw []byte) []string`. It unmarshals `raw` into `slicercli.Detail` and returns nil when that fails or `Detail.Slice` is nil. It scans `Spec.Lead` under the heading \"Lead\", then the body of each section headed \"Implement\". It matches `resumeWord` against `withoutCitedKeys(line)`, and returns the heading, \": \" and the trimmed original line.\n3. In the same file add `resumeWordingSection(lines map[string][]string) *BriefSection`, in the shape of `vendorStepsSection` in `internal/engine/vendorsteps.go`. The title is \"Resume wording\". The body has one \"- ID: HEADING: line\" entry per line, with IDs sorted, then a blank line and this advice: \"These slices have a local planned implementer, and these lines speak of resuming a session. A claude-local or codex-local role never resumes: every fix round and retry starts fresh (adj 960). For each line, decide whether it tells the implementer or the reader that a local role resumes. If it does, the slice is not ready: name the line and the corrected wording. A line about a cloud role, about resuming a run, or that says there is no resume is fine. This list is advisory.\" It returns nil when no item has a line.\n4. In `runSpecCheckOnce` in `internal/engine/speccheck.go`, add a `resumeLines` map. In the item loop, set `resumeLines[id]` from `resumeWordingLines(raw)` only when `slices.Contains(cfg.LocalItems, id)`. Append the section right after the Vendor CLI steps section. The spec draft brief does not get it adj 1571.\n5. In `docs/design.md`, add a new paragraph after the one on `spec.vendor-command-step`, with a blank line before and after it. It says that for an item whose planned implementer is local, the spec check brief lists under `## Resume wording` each lead or Implement line that says resume or same session, that the list is advisory, and that local roles never resume (adj 960). Cite (`internal/engine/resumewording.go`, `resumeWordingLines`) and mark the behaviour *proposed*.\n6. Write the changelog entry with `slicer changelog add S1796 --text 'The spec check now flags slice text that says resume or same session when the planned implementer is local, because local roles always start fresh.'`\n\nEdited symbols: `runSpecCheckOnce`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a slice with a local planned implementer has a lead or Implement line about resuming a session, the spec check brief lists that line as an advisory, and a slice with a cloud implementer gets no such list.\n\n- `go -C DIR test -run TestResumeWordingLines ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefFlagsResumeWordingOnLocalSlices ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
