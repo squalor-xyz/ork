@@ -395,6 +395,10 @@ const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` 
 // (S1269: a second glob replaces the exclusion)
 const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
 
+// specCheckSlicerLine tells a Claude spec check (S1896) to run the installed
+// slicer rather than from source; adj 504 admits `slicer check` read-only.
+const specCheckSlicerLine = "Your shell allowlist does not admit running slicer from source with `go run`. Run the installed `slicer` command, for example `slicer check`, even where the project's guidance spells it `slicer-go` (adj 1614)."
+
 // S1080: omit these instructions in Grok plan mode; adj 486 forbids allow rules.
 const (
 	apiChangedSentence  = "Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. "
@@ -1079,6 +1083,9 @@ func doneWhen(in BriefInput) string {
 		if in.Vendor == "claude" || in.Vendor == "claude-local" {
 			add(grepToolLine)
 			add(grepScopeLine)
+			if in.Role == RoleSpecCheck {
+				add(specCheckSlicerLine)
+			}
 		}
 		if in.ReadOnly && in.Role == RoleUI && in.Vendor == "claude" {
 			// S416: a cloud UI pass runs on an allowlist, not plan mode (adj 372),

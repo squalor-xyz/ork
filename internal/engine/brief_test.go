@@ -3564,6 +3564,31 @@ func TestGrokWriteDoneWhenNamesTheDontAskLimits(t *testing.T) {
 	}
 }
 
+func TestSpecCheckDoneWhenNamesTheInstalledSlicer(t *testing.T) {
+	line := "- [ ] Your shell allowlist does not admit running slicer from source with `go run`. Run the installed `slicer` command, for example `slicer check`, even where the project's guidance spells it `slicer-go` (adj 1614)."
+	for _, tc := range []struct {
+		name   string
+		vendor string
+		role   string
+		carve  bool
+		want   int
+	}{
+		{"claude spec check", "claude", RoleSpecCheck, false, 1},
+		{"claude-local carve", "claude-local", RoleSpecCheck, true, 1},
+		{"claude spec draft", "claude", RoleSpecDraft, false, 0},
+		{"claude reviewer", "claude", RoleReviewer, false, 0},
+		{"codex spec check", "codex", RoleSpecCheck, false, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Carve = tc.role, tc.vendor, tc.carve
+			if got := strings.Count(checklist(t, in), line); got != tc.want {
+				t.Errorf("count of installed-slicer item = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 	wantByRole := map[string]string{
 		RoleReviewer:  "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] A tracking step denied to the implementer is a Deviation for the orchestrator, never a [fix]: one untagged line under section (C), not a finding or a reason to start a fix round.\n- [ ] Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit. Do not issue the commands under \"Check commands ork runs\" or \"Orchestrator-run Check commands\": name them from ork's rows. A denial of such a line is not a finding.\n- [ ] Complete sections (A)-(D), marking findings CONFIRMED or PLAUSIBLE; end with the exact unnumbered heading ## Owner needed and questions or none. In gate mode use the gate's first line and one evidence line per criterion; put denied tracking in a Deviation for the orchestrator evidence line.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
@@ -3605,6 +3630,10 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
 				// S692: the Grep scope item follows the Grep tool item directly.
 				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead.\n"
+				if role == RoleSpecCheck {
+					// S1896: the installed-slicer item follows the Grep scope item.
+					deniedForms += "- [ ] Your shell allowlist does not admit running slicer from source with `go run`. Run the installed `slicer` command, for example `slicer check`, even where the project's guidance spells it `slicer-go` (adj 1614).\n"
+				}
 			}
 			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
 			if got != want {
