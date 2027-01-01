@@ -86787,7 +86787,7 @@
       "id": "S1788",
       "title": "when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes",
       "short_title": "when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -86797,6 +86797,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T06:29:34Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e6f2fe0a-5d8a-4a12-b03c-9c0d7a8a7d89",
+          "kind": "",
+          "text": "**2027-01-01** — substituteWorktreeDir now replaces DIR inside a whole test -z \"$(gofmt -l DIRS)\" Check line, with test, docs and changelog done.",
+          "created_at": "2027-01-01T09:01:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -86823,7 +86837,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2240 items · — 367 · done 1285 · retired 588
+2240 items · — 366 · done 1286 · retired 588
 
 ## v1.6
 
@@ -355,7 +355,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 301 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | duplicate of S1912 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1764 | retired |
 | 302 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches | S | 2 |  |  | — |
 | 303 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it | S `[tracking-only]` | 1 |  |  | done |
-| 304 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes | S | 1 |  | discovered from S1775 | — |
+| 304 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes | S | 1 |  | discovered from S1775 | done |
 | 305 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 | S | 1 |  | discovered from S1786 | done |
 | 306 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches | S | 2 |  | discovered from S1243 | — |
 | 307 | [S1793](slices/S1793.md) | flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base | S | 2 |  | discovered from S1224 | — |

@@ -182,3 +182,27 @@ func TestImplementFixRoundBriefCarriesTestRunResults(t *testing.T) {
 		})
 	}
 }
+
+// TestGofmtTestZSubstitutesDIR: in a whole test -z "$(gofmt -l DIRS)" Check line,
+// DIR and a DIR/ prefix in DIRS are replaced by the worktree (S1788, adj 1566),
+// both for the row ork runs and for the whole line as a Test run request.
+func TestGofmtTestZSubstitutesDIR(t *testing.T) {
+	const wt = "/p/.worktrees/S04"
+	for _, tc := range []struct {
+		name string
+		line string
+		want map[string]bool
+	}{
+		{"DIR", `test -z "$(gofmt -l DIR)"`, map[string]bool{"gofmt -l " + wt: true, `test -z "$(gofmt -l ` + wt + `)"`: true}},
+		{"DIR prefix", `test -z "$(gofmt -l DIR/internal cmd)"`, map[string]bool{"gofmt -l " + wt + "/internal cmd": true, `test -z "$(gofmt -l ` + wt + `/internal cmd)"`: true}},
+		{"DIRS is not the placeholder", `test -z "$(gofmt -l DIRS)"`, map[string]bool{"gofmt -l DIRS": true, `test -z "$(gofmt -l DIRS)"`: true}},
+		{"leaves the worktree", `test -z "$(gofmt -l DIR/../x)"`, map[string]bool{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := requestableCommands(checksSpec("- `"+tc.line+"`"), wt, wt)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("requestableCommands(%q) = %v; want %v", tc.line, got, tc.want)
+			}
+		})
+	}
+}

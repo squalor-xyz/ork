@@ -2404,9 +2404,13 @@ func childItemsRow(row sliceCheck, item string) bool {
 // worktree path (S666, adj 724). An unquoted word that is exactly DIR becomes
 // worktree, and one that starts with DIR/ becomes worktree plus the rest of the
 // word. Every other word stays as written: DIRECT, a quoted "DIR", NAME=DIR.
-// A word ends at whitespace, & or | outside quotes. The quote and escape rules
-// are those of splitPipeline.
+// The DIRS of a whole test -z "$(gofmt -l DIRS)" line are read as unquoted
+// words (S1788). A word ends at whitespace, & or | outside quotes. The quote
+// and escape rules are those of splitPipeline.
 func substituteWorktreeDir(command, worktree string) string {
+	if m := gofmtTestZ.FindStringSubmatch(command); m != nil {
+		return `test -z "$(gofmt -l ` + substituteWorktreeDir(m[1], worktree) + `)"`
+	}
 	var out strings.Builder
 	var quote byte
 	start := 0 // start of the current word, or -1 between words

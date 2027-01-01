@@ -2924,8 +2924,9 @@ row is read from the project folder and must stay inside the worktree (S1685).
 
 *Proposed (S1775):* a line `test -z "$(gofmt -l DIRS)"` runs as `gofmt -l DIRS`,
 an empty-output check that passes when gofmt lists no file (`internal/engine/brief.go`,
-`checkRows`). Shell syntax in DIRS, a path outside the worktree or an empty
-DIRS keeps the line "not run by ork: orchestrator".
+`checkRows`). DIR and a `DIR/` prefix in DIRS are replaced by the worktree
+(S1788, adj 1566). Shell syntax in DIRS, a path outside the worktree or an
+empty DIRS keeps the line "not run by ork: orchestrator".
 
 *Decided (adj 1309):* a row that runs `go run PKG ARGS...` or
 `go -C DIR run PKG ARGS...` may take a path outside the worktree when every such
