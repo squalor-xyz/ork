@@ -420,11 +420,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 366 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs | S | 1 |  |  | — |
 | 367 | [S1908](slices/S1908.md) | add rg to the implementer allowlist, or name the Grep tool for regex line checks | S | 1 |  | discovered from S1894 | — |
 | 368 | [S1909](slices/S1909.md) | list `git show` (read-only) in the implementer allowed forms, or name `git diff <rev>^ <rev>` as the form to use |  | - |  |  | — |
-| 369 | [S1910](slices/S1910.md) | when a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue |  | - |  | discovered from S1894 | — |
-| 370 | [S1911](slices/S1911.md) | when a slice adds text to a brief section, list the grok plan-mode strip phrases in the Files resolution so the spec does not reintroduce a stripped phrase |  | - |  | discovered from S1811 | — |
-| 371 | [S1912](slices/S1912.md) | flag a new top-level func inserted between an existing doc comment and the func it documents |  | - |  |  | — |
+| 369 | [S1910](slices/S1910.md) | when a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue | S | 2 |  | discovered from S1894 | — |
+| 370 | [S1911](slices/S1911.md) | when a slice adds text to a brief section, list the grok plan-mode strip phrases in the Files resolution so the spec does not reintroduce a stripped phrase | S | 2 |  | discovered from S1811 | — |
+| 371 | [S1912](slices/S1912.md) | flag a new top-level func inserted between an existing doc comment and the func it documents | S | 2 |  |  | — |
 | 372 | [S1913](slices/S1913.md) | allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices |  | - |  |  | — |
-| 373 | S1914 | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use |  | - |  |  | — |
+| 373 | [S1914](slices/S1914.md) | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use | S | 1 |  |  | — |
 | 374 | [S1915](slices/S1915.md) | state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip |  | - |  |  | — |
 | 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping |  | - |  |  | — |
 | 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary |  | - |  | discovered from S1643 | — |
