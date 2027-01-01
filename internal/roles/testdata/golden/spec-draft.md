@@ -56,7 +56,9 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    the edge case most likely to be misread. A slice with no such behaviour needs
    none. Each example agrees with the rules in Why and Implement. Write the cases
    as indented lines under the entry of the test that checks them, never in
-   **Check**. A path in an example is relative. When a case needs a path that
+   **Check**. Write `(example)` right after a backticked test name that is only
+   example data and that no test file has to declare. A path in an example is
+   relative. When a case needs a path that
    starts with `/` or `../`, give it a first name that does not exist, such as
    `/nonexistent/x` or `../x`, alone in its own backticked span, so the
    cited-path check and the absolute-path check pass it. **Check**: each

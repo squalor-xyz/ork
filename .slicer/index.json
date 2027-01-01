@@ -92170,7 +92170,7 @@
       "id": "S1885",
       "title": "let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends",
       "short_title": "let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -92180,6 +92180,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T15:26:18Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e500df0a-e90e-470d-a6e2-ec89a65c1405",
+          "kind": "",
+          "text": "**2027-01-01** — Applied fix-round finding: dropped the duplicate `(example)` assertion from TestSpecDraftPromptAsksForExamples; the prompt sentence remains covered by TestPromptGoldens/spec-draft. All other S1885 changes from round 1 stand.",
+          "created_at": "2027-01-01T17:37:20Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -92206,7 +92220,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

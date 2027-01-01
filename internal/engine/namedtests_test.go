@@ -29,6 +29,21 @@ func TestFailingTestNames(t *testing.T) {
 	if got := failingTestNames("not json"); got != nil {
 		t.Errorf("unreadable slice: %v, want nil", got)
 	}
+	for _, tc := range []struct {
+		body string
+		want []string
+	}{
+		{"- `TestOld` (example)", nil},
+		{"- `TestOld/sub case` (example)", nil},
+		{"- `TestOld` (example), then `TestNew` on the same line", []string{"TestNew"}},
+		{"- `TestOld` (example)\n- `TestOld`", []string{"TestOld"}},
+		{"- `TestOld` (`x_test.go`)", []string{"TestOld"}},
+		{"- `TestOld` (for example, the stale one)", []string{"TestOld"}},
+	} {
+		if got := failingTestNames(sectionsSliceJSON(t, "S1", [2]string{"Failing tests", tc.body})); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("failingTestNames(%q) = %v, want %v", tc.body, got, tc.want)
+		}
+	}
 }
 
 // S1687: the Checks failed block of a fix round is read from the checks log, but

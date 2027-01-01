@@ -20,13 +20,19 @@ var backtickedToken = regexp.MustCompile("`([^`]*)`")
 
 // failingTestNames is the Go test names the slice's Failing tests section gives
 // (S1561, *proposed*): each backticked token whose part before a "/" is a test
-// name, deduplicated, in order. A slice with no such section returns nil.
+// name, deduplicated, in order. A token followed only by spaces or tabs and
+// then exactly "(example)" is example data and is skipped before it is marked
+// seen, so a later unmarked occurrence still counts (adj 1610). A slice with
+// no such section returns nil.
 func failingTestNames(raw string) []string {
 	body := sliceChecklistSections(raw)["Failing tests"]
 	var names []string
 	seen := make(map[string]bool)
-	for _, m := range backtickedToken.FindAllStringSubmatch(body, -1) {
-		name, _, _ := strings.Cut(m[1], "/")
+	for _, m := range backtickedToken.FindAllStringSubmatchIndex(body, -1) {
+		if strings.HasPrefix(strings.TrimLeft(body[m[1]:], " \t"), "(example)") {
+			continue
+		}
+		name, _, _ := strings.Cut(body[m[2]:m[3]], "/")
 		if !testNameToken.MatchString(name) || seen[name] {
 			continue
 		}
