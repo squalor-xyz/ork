@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form"
+      "body": "S1787 (adj 1148, `roles.cited-paths-quoted-literals` = go-literals) made the cited-path check skip a missing path inside a Go string literal. The code only recognizes a literal that is one word with both quotes, such as a quoted path alone (`goStringPath` in `internal/engine/citedpaths.go`). An allowlist entry written as a Go literal, such as `\"Bash(cp /w/* /nonexistent/x)\"`, is split on spaces. Its last word carries only the closing `)\"`, and its middle words carry no quote, so a missing path there is still reported and the launch is refused.\n\nS1791 hit this on 2026-12-12 with the last word /t of such an entry. S1904 has since skipped that exact path, because its first element is absent at the filesystem root. A missing path whose first element exists, or a `../` path into an existing sibling repository, is still refused. The skip now covers every missing path inside a double-quoted Bash(...) entry adj 1569."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citedpaths.go` (`citedPaths`, new `goBashLiteral`)\n- `internal/engine/citedpaths_test.go` (new `TestCitedPathsSkipsMissingBashEntry`)\n- `docs/design.md`\n- `landed-changed/S1794.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCitedPathsSkipsMissingBashEntry` (new, in `internal/engine/citedpaths_test.go`, built on `newCitedTree`): fails before the change because the missing paths inside quoted Bash entries are reported. It builds absolute paths under the tree root, whose first element exists, and asserts the exact granted and missing lists. Below, GONE, GONE2 and GONE3 are three different missing absolute paths under the tree root, HERE is the existing sibling directory, and RELGONE is a missing file in that sibling written with a leading dot-dot.\n  - `\"Bash(cp /w/* GONE)\"` (last word): neither granted nor missing.\n  - `\"Bash(cp GONE /w/*)\"` (middle word): neither granted nor missing adj 1569.\n  - `\"Bash(cat RELGONE)\"`: neither granted nor missing.\n  - `\"Bash(cat HERE)\"`: HERE is granted.\n  - `Bash(cat GONE2)` with no quotes: GONE2 is missing.\n  - `\"cp /w/* GONE3)\"`, a quoted literal that is not a Bash entry: GONE3 is missing adj 1569.\n  - `\"Bash(cat GONE)\" GONE` in one span: GONE is missing, from the word after the closing quote.\n- Because GONE is reported by the last case, the first two cases are asserted in a separate call from it, so the skip is visible.\n- `TestCitedPathsMissing` and `TestCitedPathsSkipsMissingGoLiteral` stay unchanged and pass."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citedpaths.go`, next to `goStringPath`, add the package regexp `goBashLiteral`. It matches a double-quoted Go string literal that starts with `Bash(` and ends with `)` right before the closing quote, allowing backslash escapes inside: `\"Bash\\((?:[^\"\\\\]|\\\\.)*\\)\"`. Give it a doc comment that cites adj 1148 adj 1569.\n2. In `citedPaths`, for each `cited.text`, take the `goBashLiteral.FindAllStringIndex` ranges. While looping over `strings.Fields(cited.text)`, keep each word's byte offset: search for the word with `strings.Index` from the end of the previous word. A word is in a Bash literal when its offset falls inside one of the ranges.\n3. Where `os.Stat` fails, skip the word when `goStringPath.MatchString(word)` is true or the word is in a Bash literal. As today, do not mark it seen, so an unquoted use elsewhere is still reported. An existing path in a Bash literal is still granted. Leave the `//` comment break as it is; do not cut the literals out into separate texts, which would grant paths that a comment hides today.\n4. Extend the doc comment of `citedPaths`: a double-quoted Bash(...) entry counts as a Go string literal for every word in it.\n5. In `docs/design.md`, in the paragraph that holds \"A missing path inside a double-quoted Go string literal in a code span is skipped\", extend that sentence in its existing line to say that this includes every word of a quoted Bash(...) entry (S1794, adj 1148) adj 1569. Do not insert a new line.\n6. Run `slicer changelog add S1794 --text 'The cited-path check skips a missing path anywhere inside a quoted Bash entry in a code span, so allowlist fixtures no longer refuse a slice (adj 1148).'`\n\nEdited symbols: `citedPaths`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a slice whose code span holds a quoted Bash entry with a missing path launches; an existing path in such an entry is still granted, and a missing unquoted path is still reported.\n\n- `go -C DIR test -run TestCitedPathsSkipsMissingBashEntry ./internal/engine`\n- `go -C DIR test -run TestCitedPathsSkipsMissingGoLiteral ./internal/engine`\n- `go -C DIR test -run TestCitedPathsMissing ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
