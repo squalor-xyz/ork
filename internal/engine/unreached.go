@@ -26,7 +26,7 @@ import (
 const unreachedPackageLimit = 3
 
 // unreachedIntro opens the Unreached changes section (S965).
-const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, including an older test that reaches a listed range by any path, not just a direct call (through another handler, for example), so a listed range may be covered elsewhere. A line names an older test of the package that calls the function holding the range; check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run. A range marked with the spec's Implement naming a symbol it holds is the spec's named path, so a test should reach it."
+const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests are not counted, including an older test that reaches a listed range by any path, not just a direct call (through another handler, for example), so a listed range may be covered elsewhere. ork also runs the slice's tests in packages that directly import a listed package, and a line says when they reach its range or part of it. A line names an older test of the package that calls the function holding the range; check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run. A range marked with the spec's Implement naming a symbol it holds is the spec's named path, so a test should reach it."
 
 // coverBlock is one block of a Go coverage profile, by line (S965).
 type coverBlock struct {
@@ -196,11 +196,13 @@ func specNamesInRange(worktree, file string, r lineRange, tokens []string) []str
 
 // unreachedChangesSection runs the tests the slice added or changed (S1416), in each package that
 // also holds a changed product file, with coverage, and lists the changed
-// product line ranges none of them reaches (S965). It is reviewer-only and
-// advisory: a failed run gives a Check incomplete line and never pauses the
-// run. It returns nil when no package qualifies, so no `go test` runs. The
-// profiles go to tmpDir, the role's process temp directory. implement is the
-// slice's Implement text, which names the spec's main path (S1374).
+// product line ranges none of them reaches (S965). It also runs slice tests
+// in packages that directly import a listed package and notes when they reach
+// a listed range (S1779). It is reviewer-only and advisory: a failed run
+// gives a Check incomplete line and never pauses the run. It returns nil when
+// no package qualifies, so no `go test` runs. The profiles go to tmpDir, the
+// role's process temp directory. implement is the slice's Implement text,
+// which names the spec's main path (S1374).
 func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, implement string) *BriefSection {
 	const title = "Unreached changes"
 	mergeBase := change.MergeBase
@@ -223,21 +225,32 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	}
 	slices.Sort(testFiles)
 	testFiles = slices.Compact(testFiles)
-	added := make(map[string][]string)
-	for _, p := range testFiles {
-		dir := path.Dir(p)
-		// A file that declares no run test adds none, so its base is not read.
-		if len(products[dir]) == 0 || len(sliceTestNames(rec.Worktree, p, "", false)) == 0 {
-			continue
-		}
-		source, err := e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+p)
-		if err != nil && !notInBase(err) {
-			continue
-		}
-		for _, name := range sliceTestNames(rec.Worktree, p, source, err == nil) {
-			if !slices.Contains(added[dir], name) {
-				added[dir] = append(added[dir], name)
+	collect := func(dir string) []string {
+		var names []string
+		for _, p := range testFiles {
+			if path.Dir(p) != dir {
+				continue
 			}
+			// A file that declares no run test adds none, so its base is not read.
+			if len(sliceTestNames(rec.Worktree, p, "", false)) == 0 {
+				continue
+			}
+			source, err := e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+p)
+			if err != nil && !notInBase(err) {
+				continue
+			}
+			for _, name := range sliceTestNames(rec.Worktree, p, source, err == nil) {
+				if !slices.Contains(names, name) {
+					names = append(names, name)
+				}
+			}
+		}
+		return names
+	}
+	added := make(map[string][]string)
+	for dir := range products {
+		if names := collect(dir); len(names) > 0 {
+			added[dir] = names
 		}
 	}
 	var dirs []string
@@ -265,6 +278,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		// no line inside r, so the changed lines were only re-indented or
 		// re-spaced, not new (S1700).
 		reindented bool
+		kept       []coverBlock
 	}
 	var entries []entry
 	var incomplete []string
@@ -327,7 +341,14 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 						break
 					}
 				}
-				entries = append(entries, entry{file, pkg, r, changed, reindented})
+				var kept []coverBlock
+				for _, b := range blocks[file] {
+					if b.reached || b.from < r.from || b.to > r.to || !slices.ContainsFunc(added, func(n int) bool { return b.from <= n && n <= b.to }) {
+						continue
+					}
+					kept = append(kept, b)
+				}
+				entries = append(entries, entry{file, pkg, r, changed, reindented, kept})
 			}
 		}
 	}
@@ -338,13 +359,110 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		return cmp.Or(cmp.Compare(a.file, b.file), cmp.Compare(a.r.from, b.r.from))
 	})
 	tokens := specNamedTokens(implement)
-	var body strings.Builder
-	body.WriteString(unreachedIntro + "\n")
 	leftOut := 0
 	if len(entries) > baseOverlayLimit {
 		leftOut = len(entries) - baseOverlayLimit
 		entries = entries[:baseOverlayLimit]
 	}
+	// Importer runs (S1779): collect slice tests for test directories not
+	// already collected, then run those in packages importing a listed one.
+	allAdded := make(map[string][]string, len(added))
+	for k, v := range added {
+		allAdded[k] = v
+	}
+	seenDir := make(map[string]bool)
+	for _, p := range testFiles {
+		dir := path.Dir(p)
+		if _, ok := allAdded[dir]; ok || seenDir[dir] {
+			continue
+		}
+		seenDir[dir] = true
+		if names := collect(dir); len(names) > 0 {
+			allAdded[dir] = names
+		}
+	}
+	needsImporters := false
+	for dir := range allAdded {
+		for _, en := range entries {
+			if dir != path.Dir(en.file) {
+				needsImporters = true
+			}
+		}
+	}
+	var importerIncomplete []string
+	var importerOverflow string
+	// profiles[pkg] holds the coverage profile of that importing package.
+	profiles := make(map[string]map[string][]coverBlock)
+	if needsImporters {
+		importers, err := e.baseOverlayImporters(ctx, rec)
+		if err != nil {
+			importerIncomplete = append(importerIncomplete, "Check incomplete: go list failed, so tests in importing packages were not run.")
+		} else {
+			listed := make(map[string]bool)
+			for _, en := range entries {
+				listed[en.pkg] = true
+			}
+			type cand struct {
+				pkg    string
+				listed []string
+				names  []string
+			}
+			var cands []cand
+			for lp, imps := range importers {
+				if !listed[lp] {
+					continue
+				}
+				for _, imp := range imps {
+					dir := strings.TrimPrefix(imp, "./")
+					names, ok := allAdded[dir]
+					if !ok {
+						continue
+					}
+					var c *cand
+					for i := range cands {
+						if cands[i].pkg == imp {
+							c = &cands[i]
+						}
+					}
+					if c == nil {
+						cands = append(cands, cand{pkg: imp, names: names})
+						c = &cands[len(cands)-1]
+					}
+					if !slices.Contains(c.listed, lp) {
+						c.listed = append(c.listed, lp)
+					}
+				}
+			}
+			slices.SortFunc(cands, func(a, b cand) int { return cmp.Compare(a.pkg, b.pkg) })
+			for i := range cands {
+				slices.Sort(cands[i].listed)
+			}
+			if len(cands) > unreachedPackageLimit {
+				importerOverflow = fmt.Sprintf("%d more importing packages were not run (ork runs at most %d).", len(cands)-unreachedPackageLimit, unreachedPackageLimit)
+				cands = cands[:unreachedPackageLimit]
+			}
+			for k, c := range cands {
+				profile := filepath.Join(tmpDir, fmt.Sprintf("unreached-importer-%d.out", k+1))
+				_, err := clirun.Run(ctx, clirun.Call{
+					Bin: e.d.goBin(),
+					Args: []string{"-C", rec.Worktree, "test", "-count=1", "-run", "^(" + strings.Join(c.names, "|") + ")$",
+						"-covermode=set", "-coverpkg=" + strings.Join(c.listed, ","), "-coverprofile=" + profile, c.pkg},
+					Timeout: baseOverlayTestTimeout,
+				})
+				var data []byte
+				if err == nil {
+					data, err = os.ReadFile(profile)
+				}
+				if err != nil {
+					importerIncomplete = append(importerIncomplete, "Check incomplete for "+c.pkg+": its added or changed tests did not pass with coverage, so what they reach is unknown.")
+					continue
+				}
+				profiles[c.pkg] = parseCoverProfile(string(data), module)
+			}
+		}
+	}
+	var body strings.Builder
+	body.WriteString(unreachedIntro + "\n")
 	for _, en := range entries {
 		label := fmt.Sprintf("%s:%d", en.file, en.r.from)
 		if en.r.to != en.r.from {
@@ -367,8 +485,45 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 			first = " (" + strings.Join(parts, "; ") + ")"
 		}
 		ending := "."
+		var reachers []string
+		allReached := len(en.kept) > 0
+		for _, b := range en.kept {
+			hit := false
+			for pkg, prof := range profiles {
+				for _, pb := range prof[en.file] {
+					if pb.reached && pb.from == b.from && pb.to == b.to {
+						hit = true
+						if !slices.Contains(reachers, pkg) {
+							reachers = append(reachers, pkg)
+						}
+					}
+				}
+			}
+			if !hit {
+				allReached = false
+			}
+		}
+		slices.Sort(reachers)
+		if len(reachers) > 0 {
+			subject, noun, verb, part := "a test", "package", "reaches it", "reaches part of it"
+			if len(reachers) > 1 {
+				subject, noun, verb, part = "tests", "packages", "reach it", "reach part of it"
+			}
+			if allReached {
+				ending = fmt.Sprintf("; %s this slice added or changed in the importing %s %s %s", subject, noun, strings.Join(reachers, ", "), verb)
+			} else {
+				ending = fmt.Sprintf("; %s this slice added or changed in the importing %s %s %s", subject, noun, strings.Join(reachers, ", "), part)
+			}
+		}
 		if test, fn := olderCaller(rec.Worktree, en.file, en.r.from, added[path.Dir(en.file)]); test != "" {
-			ending = fmt.Sprintf("; older test `%s` calls `%s`, so it may reach it.", test, fn)
+			if ending == "." {
+				ending = fmt.Sprintf("; older test `%s` calls `%s`, so it may reach it.", test, fn)
+			} else {
+				ending += fmt.Sprintf("; older test `%s` calls `%s`, so it may reach it.", test, fn)
+			}
+		}
+		if !strings.HasSuffix(ending, ".") {
+			ending += "."
 		}
 		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it (older tests, by any path, are not counted)%s", label, first, en.pkg, ending)
 	}
@@ -377,6 +532,12 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	}
 	for _, line := range append(incomplete, notes...) {
 		body.WriteString("\n\n" + line)
+	}
+	for _, line := range importerIncomplete {
+		body.WriteString("\n\n" + line)
+	}
+	if importerOverflow != "" {
+		body.WriteString("\n\n" + importerOverflow)
 	}
 	return &BriefSection{Title: title, Body: body.String()}
 }

@@ -667,6 +667,7 @@ func TestUnreachedChangesSectionRunsAtMostThreePackages(t *testing.T) {
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", W, "show"}, Prefix: true, Exit: 128, Stderr: "fatal: path does not exist in 'base'\n"},
 				{Tool: "git", Args: []string{"-C", W, "diff", "-U0"}, Prefix: true, Stdout: "@@ -0,0 +1,3 @@\n"},
+				{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: importerJSON("internal/a", "") + importerJSON("internal/b", "") + importerJSON("internal/c", "") + importerJSON("internal/d", "")},
 				{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true},
 			}
 		}
@@ -692,6 +693,106 @@ func TestUnreachedChangesSectionRunsAtMostThreePackages(t *testing.T) {
 	}
 	if want := []string{"./internal/a", "./internal/b", "./internal/c"}; !reflect.DeepEqual(runs, want) {
 		t.Errorf("go test packages = %v, want %v", runs, want)
+	}
+}
+
+// TestUnreachedChangesSectionNotesAnImporterTest: a slice test in an
+// importing package reaching a listed range notes it on the range's line.
+func TestUnreachedChangesSectionNotesAnImporterTest(t *testing.T) {
+	const baseLINE = "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it (older tests, by any path, are not counted)"
+	both := "mode: set\nexample.com/m/internal/x/x.go:6.2,7.2 1 1\nexample.com/m/internal/x/x.go:8.2,8.3 1 1\n"
+	partial := "mode: set\nexample.com/m/internal/x/x.go:6.2,7.2 1 1\nexample.com/m/internal/x/x.go:8.2,8.3 1 0\n"
+	neither := "mode: set\nexample.com/m/internal/x/x.go:6.2,7.2 1 0\nexample.com/m/internal/x/x.go:8.2,8.3 1 0\n"
+	only8 := "mode: set\nexample.com/m/internal/x/x.go:6.2,7.2 1 0\nexample.com/m/internal/x/x.go:8.2,8.3 1 1\n"
+	type importer struct{ pkg, test, profile string }
+	cases := []struct {
+		name      string
+		listed    string
+		listExit  int
+		importers []importer
+		goExit    int // exit for importer go test runs, when any
+		baseTest  string
+		test      string
+		want      []string
+		noCliTest bool
+		checkArgs bool
+	}{
+		{name: "FullReach", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", both}}, want: []string{baseLINE + "; a test this slice added or changed in the importing package ./internal/cli reaches it."}, checkArgs: true},
+		{name: "PartialReach", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", partial}}, want: []string{baseLINE + "; a test this slice added or changed in the importing package ./internal/cli reaches part of it."}},
+		{name: "NoReach", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", neither}}, want: []string{baseLINE + "."}},
+		{name: "TwoImporters", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x") + importerJSON("internal/web", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", partial}, {"internal/web", "TestWeb", only8}}, want: []string{baseLINE + "; tests this slice added or changed in the importing packages ./internal/cli, ./internal/web reach it."}},
+		{name: "OlderCallerAfterImporter", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", both}}, baseTest: "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { A(false) }\n", test: "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { A(false) }\n\nfunc TestNew(t *testing.T) { A(false) }\n", want: []string{baseLINE + "; a test this slice added or changed in the importing package ./internal/cli reaches it; older test `TestOld` calls `A`, so it may reach it."}},
+		{name: "NotAnImporter", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", ""), importers: []importer{{"internal/cli", "TestCLI", both}}, want: []string{baseLINE + "."}, noCliTest: true},
+		{name: "ImporterRunFails", listed: importerJSON("internal/x", "") + importerJSON("internal/cli", "TestImports", "m/internal/x"), importers: []importer{{"internal/cli", "TestCLI", both}}, goExit: 1, want: []string{baseLINE + ".", "Check incomplete for ./internal/cli: its added or changed tests did not pass with coverage, so what they reach is unknown."}},
+		{name: "GoListFails", listed: "", listExit: 1, importers: []importer{{"internal/cli", "TestCLI", both}}, want: []string{baseLINE + ".", "Check incomplete: go list failed, so tests in importing packages were not run."}},
+		{name: "FourImporters", listed: importerJSON("internal/x", "") + importerJSON("internal/a", "TestImports", "m/internal/x") + importerJSON("internal/b", "TestImports", "m/internal/x") + importerJSON("internal/c", "TestImports", "m/internal/x") + importerJSON("internal/d", "TestImports", "m/internal/x"), importers: []importer{{"internal/a", "TestA", both}, {"internal/b", "TestB", both}, {"internal/c", "TestC", both}, {"internal/d", "TestD", both}}, want: []string{baseLINE + "; tests this slice added or changed in the importing packages ./internal/a, ./internal/b, ./internal/c reach it.", "1 more importing packages were not run (ork runs at most 3)."}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			if tc.baseTest == "" {
+				tc.baseTest = unreachedBaseTest
+			}
+			if tc.test == "" {
+				tc.test = unreachedTest
+			}
+			files := map[string]string{"go.mod": "module example.com/m\n\ngo 1.27\n", "internal/x/x.go": unreachedProduct, "internal/x/x_test.go": tc.test}
+			var paths []string
+			paths = append(paths, "internal/x/x.go", "internal/x/x_test.go")
+			for idx, im := range tc.importers {
+				dir := im.pkg
+				fname := dir[strings.LastIndex(dir, "/")+1:] + "_test.go"
+				src := "package " + dir[strings.LastIndex(dir, "/")+1:] + "\n\nimport \"testing\"\n\nfunc " + im.test + "(t *testing.T) {}\n"
+				files[dir+"/"+fname] = src
+				paths = append(paths, dir+"/"+fname)
+				if err := os.WriteFile(filepath.Join(tmp, fmt.Sprintf("unreached-importer-%d.out", idx+1)), []byte(im.profile), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					routes := []clitest.Route{
+						baseOverlayShow(W, "internal/x/x_test.go", tc.baseTest),
+						{Tool: "git", Args: []string{"-C", W, "show"}, Prefix: true, Exit: 128, Stderr: "fatal: path does not exist in 'base'\n"},
+						{Tool: "git", Args: []string{"-C", W, "diff", "-U0"}, Prefix: true, Stdout: "@@ -5,0 +6,3 @@\n+a\n+b\n+c\n"},
+						{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(TestNew)$", "-covermode=set", "-coverprofile=" + filepath.Join(tmp, "unreached-1.out"), "./internal/x"}},
+						{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: tc.listed, Exit: tc.listExit},
+					}
+					for i, im := range tc.importers {
+						routes = append(routes, clitest.Route{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(" + im.test + ")$", "-covermode=set", "-coverpkg=./internal/x", "-coverprofile=" + filepath.Join(tmp, fmt.Sprintf("unreached-importer-%d.out", i+1)), "./" + im.pkg}, Exit: tc.goExit})
+					}
+					return routes
+				}
+			})
+			ucsWrite(t, h, files)
+			if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:6.2,7.2 1 0\nexample.com/m/internal/x/x.go:8.2,8.3 1 0\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			section := unreachedSection(t, h, tmp, "", paths...)
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, tc.want) {
+				t.Errorf("lines = %q, want %q\nbody:\n%s", lines, tc.want, section.Body)
+			}
+			if tc.noCliTest {
+				for _, call := range h.fake.CallsTo("go") {
+					if len(call.Args) > 0 && call.Args[len(call.Args)-1] == "./internal/cli" {
+						t.Errorf("unexpected go test for ./internal/cli: %v", call.Args)
+					}
+				}
+			}
+			if tc.checkArgs {
+				for _, call := range h.fake.CallsTo("go") {
+					if len(call.Args) > 2 && call.Args[2] == "test" && call.Args[len(call.Args)-1] == "./internal/cli" {
+						want := []string{"test", "-count=1", "-run", "^(TestCLI)$", "-covermode=set", "-coverpkg=./internal/x", "-coverprofile=" + filepath.Join(tmp, "unreached-importer-1.out"), "./internal/cli"}
+						if !reflect.DeepEqual(call.Args[2:], want) {
+							t.Errorf("importer go test args = %v, want %v", call.Args[2:], want)
+						}
+					}
+				}
+			}
+		})
 	}
 }
 
