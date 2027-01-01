@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2240 items · — 370 · done 1282 · retired 588</p>
+<p class="summary">2240 items · — 369 · done 1283 · retired 588</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -356,8 +356,8 @@
 <tr class="open"><td>302</td><td>S1784</td><td>list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>303</td><td>S1785</td><td>let a slice whose Check says it changes no source file pass the empty-round check instead of failing it</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>304</td><td>S1788</td><td>when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes</td><td>S</td><td>1</td><td></td><td>discovered from S1775</td><td class="status">—</td></tr>
-<tr class="open"><td>305</td><td>S1789</td><td>let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1</td><td>S</td><td>1</td><td></td><td>discovered from S1786</td><td class="status">—</td></tr>
-<tr class="open"><td>306</td><td>S1790</td><td>the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches</td><td></td><td>-</td><td></td><td>discovered from S1243</td><td class="status">—</td></tr>
+<tr class="done"><td>305</td><td>S1789</td><td>let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1</td><td>S</td><td>1</td><td></td><td>discovered from S1786</td><td class="status">done</td></tr>
+<tr class="open"><td>306</td><td>S1790</td><td>the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches</td><td>S</td><td>2</td><td></td><td>discovered from S1243</td><td class="status">—</td></tr>
 <tr class="open"><td>307</td><td>S1793</td><td>flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base</td><td></td><td>-</td><td></td><td>discovered from S1224</td><td class="status">—</td></tr>
 <tr class="open"><td>308</td><td>S1794</td><td>After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791&#x27;s &quot;Bash(cp /w/* /t)&quot; was refused for /t on 2026-12-12; extend the literal skip to that form</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>309</td><td>S1795</td><td>when the brief lists a &quot;Likely duplicates&quot; item that shares the slice&#x27;s adj key, say so outright so the orchestrator can close it when the slice lands</td><td></td><td>-</td><td></td><td>discovered from S1433</td><td class="status">—</td></tr>

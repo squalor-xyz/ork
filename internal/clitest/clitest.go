@@ -33,6 +33,12 @@ const (
 // File's bytes (or Stdout when File is empty) on stdout, Stderr on stderr, and
 // exits with Exit. When Seq is set it answers instead: the n-th call the route
 // matches (from 0) gets Seq[n], and every call past the end gets the last one.
+// To fail one call of a repeated command, set Seq to a good reply for each
+// earlier call, then the failing reply, then a good reply for the calls after
+// it; {good, good, {Exit: 1}, good} fails only the third. A route that fails
+// every call fails the earlier calls too: in the engine harness, a worktree
+// slicer show route that always fails pauses the run in round 1 before any
+// role starts.
 // The first route that matches wins, so a specific route goes before a
 // prefix route. An element of Args equal to AnyArg matches any argument.
 type Route struct {
