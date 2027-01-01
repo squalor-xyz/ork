@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-191935-9d20973b, project ork, item S1759:\n\nadd a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output\n\nEvidence: brief says \"internal/cli/ai.go: none. No fixture prints this file's output\""
+      "body": "A UI pass cannot render any output of `internal/cli/ai.go`. The table `cliRenderFixtureFiles` maps no fixture to that file, so the UI brief says that no fixture prints its output (UI tool feedback from item S1759).\n\nThis slice adds one CLI render fixture, `ai-tick-skill`. It prints `ork ai tick` and `ork ai skill --install`, including the unchanged and refused results, so a pass can read those lines. No command output changes."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go`\n- `internal/engine/clifixtures.go`\n- `docs/guide.md`\n- `docs/design.md`\n- `landed-changed/S1771.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestRenderAITickSkillFixture in `internal/cli/render_test.go`: renders `ai-tick-skill` and asserts four steps, in this order, with the output below. It also asserts that `engine.CLIRenderFixtureFiles` maps `ai-tick-skill` to exactly `internal/cli/ai.go`, and that a second render of the fixture gives the same text, so no temporary directory leaks into it.\n  - Step 1, input `ork ai tick`: the header is followed by the text of the embedded tick guide `aiTick`, unchanged.\n  - Step 2, input `ork ai skill --install` in an empty project: six path lines with no suffix, for `.claude`, `.agents` and `.grok`, each with `skills/ork/SKILL.md` and then `skills/ork-tick/SKILL.md`. Each path is under `/projects/ork`.\n  - Step 3, the same input again in the same project: the same six paths, each ending in ` (unchanged)`.\n  - Step 4, the same input in a project whose `.claude/skills/ork/SKILL.md` holds other text: the header ends in `(exit 1)`, the text has `.claude/skills/ork/SKILL.md holds different text; --force replaces it`, and it has no line for `.agents` or `.grok`, because a refusal writes nothing.\n- TestCLIRenderFixtureFilesCoverEveryFixture (existing): stays green with the new `renderViews` row and its table entry.\n- TestRenderFixtureDocsListEveryFixture (existing): fails until both documents list `ai-tick-skill`, once the name is in `renderFixtureNames`.\n- TestUIPassBriefListsEveryRenderFixture (existing): fails until `defaultRenderFixtureNames` has `ai-tick-skill`.\n- TestCLIRenderFlagWritesFiles (existing): gets an `ai-tick-skill` case from `renderFixtureNames`, which writes only `ai-tick-skill.txt`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/render_test.go`, add `renderAITickSkill(t *testing.T) string`. Make two temporary project directories. Give each its own `App` whose `Getwd` returns that directory. In the second one, write `.claude/skills/ork/SKILL.md` with other text.\n2. In `renderAITickSkill`, call `renderSteps` with four steps: `ai tick` and `ai skill --install` twice on the first app, then `ai skill --install` on the second app. Replace both temporary directory paths in the returned text with `/projects/ork`, so the render is the same on every run. No daemon or `Call` is needed.\n3. In `internal/cli/render_test.go`, append the row `{name: \"ai-tick-skill\", text: renderAITickSkill}` at the end of `renderViews`, and append `ai-tick-skill` to `renderFixtureNames`. Keep `renderFixtureNames` on one line, because `worktreeRenderFixtureNames` reads only that line.\n4. In `internal/cli/render_test.go`, add TestRenderAITickSkillFixture as described in Failing tests.\n5. In `internal/engine/clifixtures.go`, append the entry `{\"ai-tick-skill\", []string{\"internal/cli/ai.go\"}}` at the end of `cliRenderFixtureFiles`, and append `ai-tick-skill` to `defaultRenderFixtureNames`.\n6. In `docs/guide.md`, in the CLI fixture list before the text \"A view of several commands\", extend an existing line with a *Proposed (S1771)* sentence: the `ai-tick-skill` fixture is `ork ai tick`, then `ork ai skill --install` writing the skills, finding them unchanged, and refusing a file that holds other text.\n7. In `docs/design.md`, add the same sentence to the CLI fixture list before the text \"With no flag it writes\", by extending an existing line. Write the fixture name in backticks in both documents.\n8. Run `slicer changelog add S1771 --text 'A UI pass can render ork ai tick and ork ai skill --install with the ai-tick-skill CLI render fixture.'`.\n\nEdited symbols: `renderViews`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a UI pass can render the ai-tick-skill fixture and read the tick guide and the written, unchanged and refused results of the skill install, with the same text on every run.\n\n- `go -C DIR test -run TestRenderAITickSkillFixture ./internal/cli`\n- `go -C DIR test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli`\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli`\n- `go -C DIR test -run TestUIPassBriefListsEveryRenderFixture ./internal/cli`\n- `go -C DIR test -run TestCLIRenderFlagWritesFiles ./internal/cli`\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders DIR/.scratch/S1771 -render-fixture ai-tick-skill` exits 0 and writes ai-tick-skill.txt in that directory, with the four steps.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
