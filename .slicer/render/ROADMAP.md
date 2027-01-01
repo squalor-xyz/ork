@@ -389,7 +389,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 335 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared | S | 1 |  | discovered from S1204 | — |
 | 336 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 337 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
-| 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline |  | - |  |  | — |
+| 338 | [S1865](slices/S1865.md) | when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline | S | 1 |  |  | — |
 | 339 | [S1866](slices/S1866.md) | let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket |  | - |  |  | — |
 | 340 | [S1867](slices/S1867.md) | let `ork api outline` and `ork api sym` read C# files (classes, methods, records) |  | - |  |  | — |
 | 341 | [S1868](slices/S1868.md) | add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines |  | - |  | discovered from S1228 | — |
