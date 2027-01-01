@@ -21575,3 +21575,5 @@
 {"when": "2026-12-31T23:29:54Z", "item": "S1720", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-31T23:29:55Z", "item": "S1720", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2026-12-31T23:29:56Z", "item": "S1720", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-31T23:53:50Z", "item": "S2239", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on d6c93a3"}
+{"when": "2026-12-31T23:53:51Z", "item": "S2239", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53056", "by": "Jon Robbins"}
