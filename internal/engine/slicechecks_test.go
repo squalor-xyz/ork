@@ -1823,6 +1823,124 @@ func TestCheckRowPathsIncludeOwnerGrants(t *testing.T) {
 	}
 }
 
+// childItemsCheckHarness routes the children reply for item through ork's
+// slicer client (prefix match on `slicer list --parent S04`).
+func childItemsCheckHarness(t *testing.T, body, reply string) *harness {
+	t.Helper()
+	return sliceChecksHarnessRoots(t, body, func(P string) clitest.Route {
+		return clitest.Route{Tool: "slicer", Args: []string{"list", "--parent", item}, Prefix: true, Stdout: reply}
+	})
+}
+
+func TestCheckChildItemsMissingFailsRow(t *testing.T) {
+	for _, body := range []string{
+		"- `slicer list --json --lean` shows an item with parent S04.",
+		"Acceptance criteria:\n- S04 has a child with parent S04.\n\nCommands:\n- `slicer list --json --lean`",
+	} {
+		h := childItemsCheckHarness(t, body, "[]")
+		writeCheckTool(t, h.W, "slicer", "exit 0")
+		e, rows := runSliceCheckRows(t, h)
+		if len(rows) != 1 {
+			t.Fatalf("got %d rows, want 1: %+v", len(rows), rows)
+		}
+		if rows[0].OK || rows[0].Exit != 0 {
+			t.Errorf("row = %+v, want OK false and Exit 0", rows[0])
+		}
+		b, err := os.ReadFile(filepath.Join(e.run.Dir(), rows[0].Log))
+		if err != nil || !strings.Contains(string(b), "check expects an item with parent S04") {
+			t.Errorf("log = %q, %v; want it to hold the parent line", b, err)
+		}
+	}
+}
+
+func TestCheckChildItemsPresentPasses(t *testing.T) {
+	h := childItemsCheckHarness(t, "- `slicer list --json --lean` shows an item with parent S04.", `[{"id":"S05"}]`)
+	writeCheckTool(t, h.W, "slicer", "exit 0")
+	_, rows := runSliceCheckRows(t, h)
+	if len(rows) != 1 || !rows[0].OK {
+		t.Fatalf("rows = %+v, want one OK row", rows)
+	}
+}
+
+func TestCheckChildItemsNotJudged(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, tool, stub string
+	}{
+		{"no parent wording", "- `slicer list --json --lean`", "slicer", "exit 0"},
+		{"other id", "- `slicer list --json --lean` shows an item with parent S040.", "slicer", "exit 0"},
+		{"prints nothing", "- `slicer list --parent S04` prints nothing.", "slicer", "exit 0"},
+		{"exits 3", "- `slicer list --parent S04` exits 3.", "slicer", "exit 3"},
+		{"parent flag other id", "Acceptance criteria:\n- parent S04\n\nCommands:\n- `slicer list --parent S99`", "slicer", "exit 0"},
+		{"gofmt row", "Acceptance criteria:\n- parent S04\n\nCommands:\n- `gofmt -l .`", "gofmt", "exit 0"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := childItemsCheckHarness(t, tc.body, "[]")
+			writeCheckTool(t, h.W, tc.tool, tc.stub)
+			_, rows := runSliceCheckRows(t, h)
+			if len(rows) != 1 || !rows[0].OK {
+				t.Fatalf("rows = %+v, want one OK row", rows)
+			}
+			if calls := h.calls("slicer", "list", "--parent"); len(calls) != 0 {
+				t.Errorf("children client calls = %v, want none", calls)
+			}
+		})
+	}
+}
+
+func TestCheckChildItemsRedBatchReruns(t *testing.T) {
+	h := childItemsCheckHarness(t, "- `slicer list --json --lean` shows an item with parent S04.", "[]")
+	writeCheckTool(t, h.W, "slicer", "exit 0")
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+			t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+		}
+	}
+	if calls := h.calls("slicer", "list", "--parent"); len(calls) != 2 {
+		t.Errorf("children client calls = %d (%v), want 2", len(calls), calls)
+	}
+}
+
+func TestCheckChildItemsDoesNotReuseGreenProjectCheck(t *testing.T) {
+	h := childItemsCheckHarness(t, "- `slicer list --json --lean` shows an item with parent S04.", "[]")
+	writeCheckTool(t, h.W, "slicer", "exit 0")
+	gitRun(t, h.P, "init", "-q", "-b", "main")
+	gitRun(t, h.W, "init", "-q", "-b", "main")
+	gitRun(t, h.W, "add", "-A")
+	gitRun(t, h.W, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "seed")
+	writeFile(t, filepath.Join(h.W, "internal", "x", "x.go"), "package x\n")
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.d.GitBin = "git"
+	key, err := e.checkTreeKey(context.Background(), h.W)
+	if err != nil || key == "" {
+		t.Fatalf("checkTreeKey = %q, %v", key, err)
+	}
+	// Seed a green project check for the same command and tree key. The real
+	// round check would itself be red on missing children (S1757), so seed
+	// the record the S1555 reuse would otherwise take.
+	if err := e.run.Update(func(rr *runrec.Record) {
+		rr.Checks = append(rr.Checks, runrec.CheckRecord{Round: rr.Round, Command: "slicer list --json --lean", OK: true, TreeSHA256: key, Log: "seeded"})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+		t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+	}
+	rows := sliceCheckRows(e)
+	if len(rows) != 1 || rows[0].OK || rows[0].ReusedLog != "" {
+		t.Fatalf("rows = %+v, want one red row that ran and did not reuse the project check", rows)
+	}
+	if calls := h.calls("slicer", "list", "--parent"); len(calls) != 1 {
+		t.Errorf("children client calls = %d (%v), want 1", len(calls), calls)
+	}
+}
+
 func TestSliceChecksKeepDIRInsideWordsAndQuotes(t *testing.T) {
 	commands := []string{`go test -run DIRECT ./pkg`, `go test -run "DIR" ./pkg`, `gofmt -l DIRS`}
 	var body string

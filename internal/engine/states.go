@@ -2496,6 +2496,10 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 	if len(rows) == 0 {
 		return checkRun{ok: true}, false, nil
 	}
+	// S1758 (checks.child-items-trigger, adj 1553): the Check section names
+	// the run item as a parent, so plain slicer list rows are judged on
+	// children as well as on exit.
+	childItems := requiresChildItems(string(raw), rec.Item)
 	fingerprint, err := e.productContent(ctx, rec.Worktree)
 	if err != nil {
 		return pause(err)
@@ -2518,7 +2522,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			// reused whole, since the product fingerprint does not cover the reference tree.
 			match := true
 			for i, c := range previous {
-				match = match && !rows[i].cited && c.Command == rows[i].command && c.ProductSHA256 == fingerprint
+				match = match && !rows[i].cited && !(childItems && childItemsRow(rows[i], rec.Item)) && c.Command == rows[i].command && c.ProductSHA256 == fingerprint
 			}
 			if match {
 				red := ""
@@ -2566,7 +2570,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		reused := false
 		// S1642: a row that runs in a subfolder never reuses the root tree key. S1206:
 		// nor does a row that takes a cited path, which the tree key does not cover.
-		if notRun == "" && dir == rec.Worktree && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" && !row.cited {
+		if notRun == "" && dir == rec.Worktree && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" && !row.cited && !(childItems && childItemsRow(row, rec.Item)) {
 			if stale {
 				treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
 				stale = false
@@ -2661,6 +2665,18 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 					if c.OK && row.runPattern != "" && !goTestRunMatched(row.runPattern, output) {
 						c.OK = false
 						log += "\ncheck ran no test that matches -run " + row.runPattern + "\n"
+					}
+				}
+				// S1758: a green slicer list row is red when the Check
+				// section requires children and slicer shows none.
+				if childItems && childItemsRow(row, rec.Item) && c.OK {
+					children, listErr := e.d.Slicer.ListAllChildren(ctx, root, rec.Item)
+					if listErr != nil {
+						return pause(listErr)
+					}
+					if len(children) == 0 {
+						c.OK = false
+						log += fmt.Sprintf("\ncheck expects an item with parent %s; slicer list shows none\n", rec.Item)
 					}
 				}
 				if runErr != nil {

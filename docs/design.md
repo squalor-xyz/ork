@@ -2875,6 +2875,17 @@ count. A line worded "prints nothing" is judged by that rule, and each part of
 an `&&` chain must exit 0, as before. The log of such a red row ends with
 "check expects exit N" or "check expects a nonzero exit".
 
+*Proposed (S1758, `checks.child-items-trigger`, adj 1553):* when the Check section holds
+"parent ID" for the run item, in prose or as the `--parent` flag
+(case-insensitive, ID as a whole word, any white space between the words), plain
+`slicer list` rows expecting exit 0, with no empty-output requirement and no
+`--parent` flag naming another item, are judged on children as well as on
+exit. After a green exit, ork asks slicer for the item's children
+(done ones included); with none, the row is red and its log ends with "check
+expects an item with parent ID; slicer list shows none", its exit unchanged.
+A batch that holds such a row is not reused whole, and such a row never reuses
+a project check by tree key, so filing a child clears the row on a later run.
+
 *Proposed (S1481):* a plain `go test` row that ork runs, that expects exit 0
 and has a `-run` pattern (not `^$`, and no `-json`), runs with `-v` added after
 `test` when the line lacks it; the row keeps the command as written. After exit

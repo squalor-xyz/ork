@@ -2380,6 +2380,26 @@ func sliceChecks(raw, worktree, dir string, cited ...string) []sliceCheck {
 	return rows
 }
 
+// childItemsRow reports whether a sliceCheck row is judged on the run item
+// having children (S1758, checks.child-items-trigger, adj 1553): a plain
+// `slicer list` row expecting exit 0, with no --parent flag naming another
+// item.
+func childItemsRow(row sliceCheck, item string) bool {
+	if len(row.argv) < 2 || row.argv[0] != "slicer" || row.argv[1] != "list" ||
+		row.notRun != "" || row.empty || row.nonzero || row.exit != 0 {
+		return false
+	}
+	for i := 2; i < len(row.argv); i++ {
+		if row.argv[i] == "--parent" && i+1 < len(row.argv) && row.argv[i+1] != item {
+			return false
+		}
+		if v, ok := strings.CutPrefix(row.argv[i], "--parent="); ok && v != item {
+			return false
+		}
+	}
+	return true
+}
+
 // substituteWorktreeDir replaces the placeholder DIR in a Check line with the
 // worktree path (S666, adj 724). An unquoted word that is exactly DIR becomes
 // worktree, and one that starts with DIR/ becomes worktree plus the rest of the
