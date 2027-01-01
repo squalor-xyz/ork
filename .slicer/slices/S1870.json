@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1827, project ork, item S1827:\n\nhave the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files\n\nEvidence: S1827 lists internal/roles/prompts/implementer.md, TestCloudImplementerByteBaseline (internal/engine/brief_test.go:704) hashes the brief built from it, and this brief carried no pinned-hash line"
+      "body": "The spec check brief lists tests that pin a sha256 of output from a function that a Files path declares (`pinnedHashTestFindings` in `internal/engine/pinnedhashes.go`). It reads only `.go` paths. A role prompt is a `.md` file that `BuildBrief` puts into the brief, so editing one can turn a brief hash test red with no warning. S1827 listed `internal/roles/prompts/implementer.md`, `TestCloudImplementerByteBaseline` hashes the brief built from it, and the spec check brief carried no pinned-hash line.\n\nThe advisory should also list such tests when Files names a role prompt that a brief can embed. The match does not try to work out which role or vendor a test briefs, so any such prompt lists every test that hashes a brief adj 1603."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/pinnedhashes.go`\n- `internal/engine/pinnedhashes_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestPinnedHashTestFindingsRolePrompt (new, in `internal/engine/pinnedhashes_test.go`): a temp root holds `internal/engine/brief.go`, which declares BuildBrief and Other, and `internal/engine/brief_test.go` with three tests. TestPinnedBrief calls BuildBrief and holds a 64-character hex literal. TestPinnedOther calls Other and holds one. TestPlainBrief calls BuildBrief and holds none. The root also holds the prompt files implementer, reviewer, carve and local-system under `internal/roles/prompts`. The test asserts the exact finding lines for each Files value.\n  - Files bullet `internal/roles/prompts/implementer.md`: one line, for TestPinnedBrief only, naming `BuildBrief`, `internal/engine/brief.go` and `internal/roles/prompts/implementer.md`.\n  - Files bullet `internal/roles/prompts/carve.md:3`: the same kind of line, naming the carve path without the anchor.\n  - Files bullets for the implementer prompt and then the reviewer prompt: one line, naming the implementer prompt, because each test is listed once.\n  - Files bullet `internal/roles/prompts/local-system.md`: no line, because that file is the system prompt and no brief embeds it.\n  - The implementer bullet marked READ ONLY, or marked Reuse: no line.\n  - Files bullet `internal/roles/prompts/missing.md`, which does not exist: no line.\n  - An existing `.md` file outside the prompts folder, `docs/x.md`: no line.\n  - The implementer bullet while Implement already names TestPinnedBrief: no line.\n- TestPinnedHashSection (existing): the advice paragraph in the `pinnedHashAdvice` constant now also covers a brief that can embed a role prompt in Files. The section body must equal the new text.\n- TestSpecCheckBriefListsPinnedHashTests (existing): uses the same constant, so it asserts the new advice text in the spec check brief."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/pinnedhashes.go`, have `pinnedHashTestFindings` accept, besides non-test `.go` paths, a Files path that is an existing `.md` file directly in `internal/roles/prompts`, other than `local-system.md`. Keep the current rules for both kinds: strip the line anchor, require a local path, and skip a bullet marked read only or reuse.\n2. For such a prompt path, call `pinnedHashFindingsForFile` on `internal/engine/brief.go` and pass it the prompt path. In that mode only the top-level function `BuildBrief` (no receiver) counts as declared, so a test that calls another function of that file is not listed. A root without that file gives no line. Keep the shared `seen` map, so each test is listed once, in Files order. Do not filter by the prompt's role or vendor adj 1603. As today, only a direct call counts, not a call through a test helper.\n3. In that mode the finding line reads: - `TEST` (`TEST_FILE`) compares a sha256 of what `BuildBrief` (`internal/engine/brief.go`) returns, and that brief can embed `PROMPT`; if this slice changes that output, list the test file in Files and say in Implement that its hash is updated. The line for a `.go` path is unchanged.\n4. In `pinnedHashSection`, change the first sentence of the advice to: \"These tests pin a sha256 of output from a function that a Files path declares, or of a brief that can embed a role prompt in Files, so a slice that changes that output turns them red until the hash is updated.\" Keep the other sentences. Update the comment on `pinnedHashTestFindings` to name the prompt case and this slice.\n5. In `internal/engine/pinnedhashes_test.go`, add TestPinnedHashTestFindingsRolePrompt and update the `pinnedHashAdvice` constant.\n6. In `docs/design.md`, extend the existing paragraph that starts \"(S1073, *proposed*)\" with the prompt case and S1870, marked *proposed*. Rewrap its lines and insert no bare line.\n7. Add the changelog entry with `slicer changelog add S1870 --text 'The spec check pinned-hash advisory now also lists brief hash tests when Files names a role prompt.'`\n\nEdited symbols: `pinnedHashTestFindings`, `pinnedHashFindingsForFile`, `pinnedHashSection`\nRemoved phrases: \"output from a function that a Files path declares, so a slice\"\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check of a slice whose Files names a role prompt lists, under Pinned output hashes, each engine test that calls BuildBrief directly and holds a sha256 literal.\n\n- `go -C DIR test -run TestPinnedHashTestFindingsRolePrompt ./internal/engine` passes\n- `go -C DIR test -run TestPinnedHashTestFindings ./internal/engine` passes\n- `go -C DIR test -run TestPinnedHashSection ./internal/engine` passes\n- `go -C DIR test -run TestSpecCheckBriefListsPinnedHashTests ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
