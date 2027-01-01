@@ -126,9 +126,11 @@ and the owner's words. Anything the owner did not decide stays an open ask.
   `launch-confirm`, `approval-card`, `approval-render`).
   `-render-fixture NAME[,NAME...]` picks fixtures, `-render-size WxH[,WxH...]`
   adds `NAME-WxH.txt`, and `-render-print` (with `-v`) prints each text to
-  stdout. The slice that changes a TUI view adds its fixture to
-  `internal/tui/render_views_test.go`. CLI views use the test flag of S475
-  (adj 505).
+  stdout. The flags above are the TUI render test's. The slice that changes a
+  TUI view adds its fixture to `internal/tui/render_views_test.go`. CLI views
+  render with `go test ./internal/cli -run TestRenderCLIViews -renders DIR`
+  (adj 505), which takes only `-renders` and `-render-fixture`, with no
+  `-render-size` or `-render-print`.
 - Run tests: `go test ./...`, plus `go vet ./...` and `gofmt -l .`.
 - Check tracking: `slicer check`.
 - Check decisions: `adj lint`.

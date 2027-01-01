@@ -1309,7 +1309,8 @@ a fixed daemon status, and the `dashboard-help` fixture is
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
-the render test writes nothing. The command writes straight into `renders/`;
+the render test writes nothing. The CLI render test has no `-render-size` or
+`-render-print` flag, which are the TUI render test's. The command writes straight into `renders/`;
 ork's approval card lists every `.txt` file there. The UI brief and prompt tell
 the role to keep at most 24 files in `renders/`, counting the CLI and TUI files
 together, because the card keeps 24 (`maxRenders`). `VIEW-` names are for views

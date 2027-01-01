@@ -2821,6 +2821,59 @@ func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
 	}
 }
 
+// The CLI text renders section names the CLI render test's own flags and says
+// -render-size and -render-print belong to the TUI render test (S1663).
+func TestUIPassBriefNamesTheCLIRenderFlags(t *testing.T) {
+	const sentence = "The CLI render test has only the `-renders` and `-render-fixture` flags. It has no `-render-size` and no `-render-print`; those are the TUI render test's flags. To read a CLI view, open its NAME.txt file."
+	build := func(vendor string, renderTUI bool) string {
+		in := baseBrief()
+		in.Role = RoleUI
+		in.Vendor = vendor
+		in.RenderCLI = true
+		in.RenderTUI = renderTUI
+		in.Worktree = t.TempDir()
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	for _, vendor := range []string{"claude", "codex"} {
+		got := build(vendor, true)
+		section := cliTextRendersSection(t, got)
+		if !strings.Contains(section, sentence) {
+			t.Errorf("%s: CLI text renders section lacks %q:\n%s", vendor, sentence, section)
+		}
+		if vendor == "codex" && !strings.Contains(section, "`go -C ") {
+			t.Errorf("codex CLI text renders section lacks a go -C command:\n%s", section)
+		}
+		tui, _, ok := strings.Cut(got, "## TUI renders\n")
+		_ = tui
+		if !ok {
+			t.Errorf("%s: brief has no TUI renders section", vendor)
+		} else if _, tuiSection, _ := strings.Cut(got, "## TUI renders\n"); !strings.Contains(tuiSection, "`-render-print`") || !strings.Contains(tuiSection, "`-render-size WxH[,WxH...]`") {
+			t.Errorf("%s: TUI renders section lacks -render-print or -render-size:\n%s", vendor, tuiSection)
+		}
+	}
+	got := build("claude", false)
+	if !strings.Contains(cliTextRendersSection(t, got), sentence) {
+		t.Errorf("CLI-only: CLI text renders section lacks %q", sentence)
+	}
+	if strings.Contains(got, "\n## TUI renders\n") {
+		t.Error("CLI-only brief has a TUI renders section")
+	}
+	in := baseBrief()
+	in.Role = RoleImplementer
+	in.RenderCLI, in.RenderTUI = true, true
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, sentence) {
+		t.Error("implementer brief holds the CLI render flags sentence")
+	}
+}
+
 // The UI pass brief says a go test -run pattern holds no unquoted pipe and gives
 // the one-test-per-command form; no other role's brief has the section (S565,
 // S1071).

@@ -1209,7 +1209,9 @@ slice.
     the pass says so in its report. For ork CLI views, the brief names
     `go test ./internal/cli -run TestRenderCLIViews -renders DIR`, with
     the role's renders directory (`TempDir/renders`) as DIR
-    (adj 505, superseding adj 487; adj 667, superseding adj 508). *Proposed (S929):*
+    (adj 505, superseding adj 487; adj 667, superseding adj 508). The CLI
+    render test has no `-render-size` or `-render-print` flag, which are the
+    TUI render test's. *Proposed (S929):*
     no other test in either package has a name that contains
     `TestRenderCLIViews` or `TestRenderTUIViews`, so the unanchored `-run`
     pattern runs the render test alone; a test in each package checks this.

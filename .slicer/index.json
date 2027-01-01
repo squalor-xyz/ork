@@ -80970,7 +80970,7 @@
       "id": "S1663",
       "title": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones",
       "short_title": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -81001,6 +81001,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "c602c142-e952-4819-b4a3-20444e263f13",
+          "kind": "",
+          "text": "**2027-01-01** — The UI pass brief and AGENTS.md, docs/guide.md and docs/design.md now name the CLI render test's flags separately from the TUI render test's; the new brief test passes.",
+          "created_at": "2027-01-01T00:22:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -81020,7 +81034,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

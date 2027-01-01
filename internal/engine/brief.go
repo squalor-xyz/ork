@@ -742,7 +742,7 @@ func BuildBrief(in BriefInput) (string, error) {
 			if n := len(names); n > 1 {
 				namesText = strings.Join(names[:n-1], ", ") + " and " + names[n-1]
 			}
-			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and " + namesText + ". ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
+			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and " + namesText + ". ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer. The CLI render test has only the `-renders` and `-render-fixture` flags. It has no `-render-size` and no `-render-print`; those are the TUI render test's flags. To read a CLI view, open its NAME.txt file.\n\n")
 		}
 		if in.RenderTUI {
 			if codexRenders {
