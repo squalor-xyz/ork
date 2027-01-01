@@ -782,16 +782,35 @@ func TestAPIFilesUsage(t *testing.T) {
 }
 
 func TestAPIFilesSlicerFails(t *testing.T) {
-	dir := t.TempDir()
+	dir, rev := apiCodemapRepo(t)
+	setAPIBuildRevision(t, rev)
+	writeAPIChangedCodemap(t, dir)
+	dirA := t.TempDir()
 	app := apiFilesApp(t, dir, clitest.Route{
 		Tool:   "slicer",
 		Args:   []string{"show", "S1", "--json", "--lean", "--root", dir},
 		Stderr: "no such item\n",
 		Exit:   1,
 	})
+	app.Getenv = func(name string) string {
+		if name == "TMPDIR" {
+			return dirA
+		}
+		return ""
+	}
 	code, stdout, stderr := run(t, app, "api", "files", "S1")
 	if code != 1 || stdout != "" || !strings.HasPrefix(stderr, "ork:") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	// The failed files call must not consume the stale-codemap note: a
+	// subsequent successful call in the same temp directory still prints it.
+	_, call := apiCodemapNoteApp(t, dir)
+	code, stdout, stderr = call(dirA, "api", "sym", "X")
+	if code != 0 || stderr != "" {
+		t.Fatalf("sym after failed files: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if first, _, _ := strings.Cut(stdout, "\n"); first != apiCodemapNote(rev) {
+		t.Fatalf("sym after failed files first line is not the note:\n%s", stdout)
 	}
 }
 
@@ -2272,6 +2291,12 @@ func TestAPINotesACodemapNewerThanTheBinary(t *testing.T) {
 	}
 	app := apiChangedApp(t, dir)
 	note := apiCodemapNote(rev)
+	app.Getenv = func(name string) string {
+		if name == "TMPDIR" {
+			return t.TempDir()
+		}
+		return ""
+	}
 
 	code, stdout, stderr := run(t, app, "api", "outline", "internal/codemap/codemap.go")
 	if code != 0 || stderr != "" {
@@ -2298,6 +2323,122 @@ func TestAPINotesACodemapNewerThanTheBinary(t *testing.T) {
 	}
 	if stderr != note+"\n" {
 		t.Fatalf("--json stderr is not the note line: %q", stderr)
+	}
+}
+
+func apiCodemapNoteApp(t *testing.T, dir string) (app *App, call func(tmp string, args ...string) (int, string, string)) {
+	t.Helper()
+	app = apiChangedApp(t, dir)
+	call = func(tmp string, args ...string) (int, string, string) {
+		app.Getenv = func(name string) string {
+			if name == "TMPDIR" {
+				return tmp
+			}
+			return ""
+		}
+		return run(t, app, args...)
+	}
+	return app, call
+}
+
+func writeAPIChangedCodemap(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "internal", "codemap", "codemap.go"), []byte("package codemap\nfunc X() {}\nfunc Y() { X() }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAPICodemapNoteOncePerTempDir(t *testing.T) {
+	dir, rev := apiCodemapRepo(t)
+	setAPIBuildRevision(t, rev)
+	writeAPIChangedCodemap(t, dir)
+	_, call := apiCodemapNoteApp(t, dir)
+	note := apiCodemapNote(rev)
+	dirA, dirB := t.TempDir(), t.TempDir()
+
+	code, stdout, stderr := call(dirA, "api", "outline", "internal/codemap/codemap.go")
+	if code != 0 || stderr != "" {
+		t.Fatalf("outline: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if first, _, _ := strings.Cut(stdout, "\n"); first != note {
+		t.Fatalf("first outline line is not the note:\n%s", stdout)
+	}
+
+	code, stdout, stderr = call(dirA, "api", "sym", "X")
+	if code != 0 || stderr != "" || strings.Contains(stdout, "Note:") || !strings.Contains(stdout, "X") {
+		t.Fatalf("second call in A: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+
+	code, stdout, stderr = call(dirA, "api", "refs", "X", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("refs --json in A: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc any
+	if err := json.Unmarshal([]byte(stdout), &doc); err != nil {
+		t.Fatalf("refs --json stdout is not one JSON value: %v\n%s", err, stdout)
+	}
+
+	code, stdout, stderr = call(dirB, "api", "sym", "X", "--json")
+	if code != 0 || stderr != note+"\n" {
+		t.Fatalf("first call in B: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	code, stdout, stderr = call(dirB, "api", "sym", "X")
+	if code != 0 || stderr != "" || strings.Contains(stdout, "Note:") {
+		t.Fatalf("second call in B: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+
+	dir2 := filepath.Join(t.TempDir(), "clone")
+	if out, err := exec.Command("git", "clone", "-q", dir, dir2).CombinedOutput(); err != nil {
+		t.Fatalf("git clone: %v\n%s", err, out)
+	}
+	writeAPIChangedCodemap(t, dir2)
+	_, call2 := apiCodemapNoteApp(t, dir2)
+	code, stdout, stderr = call2(dirA, "api", "sym", "X")
+	if code != 0 || stderr != "" {
+		t.Fatalf("second repo in A: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if first, _, _ := strings.Cut(stdout, "\n"); first != note {
+		t.Fatalf("second repo in A first line is not its note:\n%s", stdout)
+	}
+
+	// A second build revision for the same checkout in the same temp
+	// directory prints its note on its first call.
+	apiGit(t, dir, "add", "internal/codemap/codemap.go")
+	apiGit(t, dir, "commit", "-m", "codemap change")
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatalf("rev-parse: %v\n%s", err, out)
+	}
+	rev2 := strings.TrimSpace(string(out))
+	if err := os.WriteFile(filepath.Join(dir, "internal", "codemap", "codemap.go"), []byte("package codemap\nfunc X() {}\nfunc Y() { X() }\nfunc Z() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	setAPIBuildRevision(t, rev2)
+	code, stdout, stderr = call(dirA, "api", "sym", "X")
+	if code != 0 || stderr != "" {
+		t.Fatalf("second build in A: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if first, _, _ := strings.Cut(stdout, "\n"); first != apiCodemapNote(rev2) {
+		t.Fatalf("second build in A first line is not its note:\n%s", stdout)
+	}
+}
+
+func TestAPICodemapNoteRepeatsWithoutAUsableTempDir(t *testing.T) {
+	dir, rev := apiCodemapRepo(t)
+	setAPIBuildRevision(t, rev)
+	writeAPIChangedCodemap(t, dir)
+	_, call := apiCodemapNoteApp(t, dir)
+	note := apiCodemapNote(rev)
+	for _, tmp := range []string{"", "rel-tmp", "/nonexistent/x"} {
+		for i := 0; i < 2; i++ {
+			code, stdout, stderr := call(tmp, "api", "sym", "X")
+			if code != 0 || stderr != "" {
+				t.Fatalf("TMPDIR %q call %d: exit %d, stderr %q\n%s", tmp, i, code, stderr, stdout)
+			}
+			if first, _, _ := strings.Cut(stdout, "\n"); first != note {
+				t.Fatalf("TMPDIR %q call %d first line is not the note:\n%s", tmp, i, stdout)
+			}
+		}
 	}
 }
 
