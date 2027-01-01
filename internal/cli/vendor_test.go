@@ -294,7 +294,9 @@ func TestVendorOutUntilSendsTheEndAndListsIt(t *testing.T) {
 	// is not the day the mark began (the mark's own start, not the clock).
 	since := set.VendorsOut[0].Since
 	wantEnd := end.Format("15:04")
-	if sy, sm, sd := since.In(end.Location()).Date(); end.Year() != sy || end.Month() != sm || end.Day() != sd {
+	if sy, sm, sd := since.In(end.Location()).Date(); end.Year() != sy {
+		wantEnd = end.Format("2 Jan 2006 15:04")
+	} else if end.Month() != sm || end.Day() != sd {
 		wantEnd = end.Format("2 Jan 15:04")
 	}
 	code, stdout, _ = run(t, w.app, "vendor", "out", "claude", "--until", end.Format(time.RFC3339))

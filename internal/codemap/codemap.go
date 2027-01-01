@@ -3083,8 +3083,15 @@ func Changed(ctx context.Context, in ChangedInput) (any, string, int) {
 	return renderChanged(in.Base, in.MergeBase, built, code)
 }
 
+func isRenderPath(p string) bool {
+	return strings.HasPrefix(p, ".slicer/render/") || strings.Contains(p, "/.slicer/render/")
+}
+
 func buildChanged(ctx context.Context, in ChangedInput, f patchFile) (changedBuilt, int, string) {
 	out := changedBuilt{path: f.path}
+	if isRenderPath(f.path) {
+		return out, 0, ""
+	}
 	code := 0
 	var newOutline []item
 	if !f.newNull {

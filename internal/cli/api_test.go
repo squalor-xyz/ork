@@ -1947,6 +1947,89 @@ func TestAPIChangedJSON(t *testing.T) {
 	}
 }
 
+func TestAPIChangedOmitsRenderOutline(t *testing.T) {
+	mainDir := t.TempDir()
+	apiGit(t, mainDir, "init", "-b", "main")
+	render := filepath.Join(mainDir, ".slicer", "render")
+	if err := os.MkdirAll(render, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(render, "ROADMAP.md"), []byte("# Roadmap\n\n## v1.4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	apiGit(t, mainDir, "add", ".slicer/render/ROADMAP.md")
+	apiGit(t, mainDir, "commit", "-m", "render")
+	wt := filepath.Join(t.TempDir(), "wt")
+	apiGit(t, mainDir, "worktree", "add", "-b", "feature", wt)
+	if err := os.WriteFile(filepath.Join(wt, ".slicer", "render", "ROADMAP.md"), []byte("# Roadmap\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(wt, ".slicer", "render", "slices"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wt, ".slicer", "render", "slices", "S1.md"), []byte("# S1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(wt, "sub", ".slicer", "render"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wt, "sub", ".slicer", "render", "ROADMAP.md"), []byte("# Nested\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(wt, "docs", "render"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wt, "docs", "render", "notes.md"), []byte("# Notes\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app := apiChangedApp(t, wt)
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	for _, want := range []string{".slicer/render/ROADMAP.md\n", ".slicer/render/slices/S1.md\n", "sub/.slicer/render/ROADMAP.md\n", "docs/render/notes.md\n", "1-1  h1  Notes\n"} {
+		if !strings.Contains(stdout, want) {
+			t.Fatalf("stdout lacks %q:\n%s", want, stdout)
+		}
+	}
+	for _, bad := range []string{"Roadmap", "v1.4", "  h1  S1", "  h1  Nested", "deleted"} {
+		if strings.Contains(stdout, bad) {
+			t.Fatalf("stdout contains %q:\n%s", bad, stdout)
+		}
+	}
+	code, stdout, stderr = run(t, app, "api", "changed", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		Files []struct {
+			Path  string `json:"path"`
+			Items []struct {
+				Kind string `json:"kind"`
+				Name string `json:"name"`
+			} `json:"items"`
+		} `json:"files"`
+	}
+	mustJSON(t, stdout, &doc)
+	byPath := map[string]int{}
+	for _, f := range doc.Files {
+		if f.Items == nil {
+			t.Fatalf("file %s has nil items: %+v", f.Path, doc.Files)
+		}
+		byPath[f.Path] = len(f.Items)
+	}
+	for _, p := range []string{".slicer/render/ROADMAP.md", ".slicer/render/slices/S1.md", "sub/.slicer/render/ROADMAP.md"} {
+		n, ok := byPath[p]
+		if !ok || n != 0 {
+			t.Fatalf("render file %s items=%d present=%v: %+v", p, n, ok, doc.Files)
+		}
+	}
+	if n := byPath["docs/render/notes.md"]; n != 1 {
+		t.Fatalf("docs/render/notes.md items=%d, want 1: %+v", n, doc.Files)
+	}
+	_ = apiChangedMergeBase(t, wt)
+}
+
 func TestAPIChangedLineCap(t *testing.T) {
 	app, wt := apiChangedWorktree(t)
 	var b strings.Builder

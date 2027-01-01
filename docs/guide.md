@@ -2112,7 +2112,8 @@ briefs keep theirs.
 branch's changed files and the functions and tests each diff hunk overlaps,
 by name and line range. It prints at most 150 lines and needs no daemon. The
 reviewer, gate and architect briefs name it. The base is the main checkout's
-branch.
+branch. A file under a `.slicer/render/` folder is listed by path only
+*Proposed (S1720)*.
 
 *Decided (S1803, adj 1195, adj 1196):* `ork api moved` is a read-only check
 that the removed and added lines of the branch's diff match exactly. It
