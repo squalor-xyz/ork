@@ -5544,7 +5544,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `go build ./...` and `go -C W build ./...`, which may write a binary into the
   module directory (`internal/engine/perm.go`, `ImplementerPreset`). A Claude
   role's environment pins GOMODCACHE and GOCACHE
-  to the real caches (S1635), so the HOME prefix does not move them.
+  to the real caches (S1635), so the HOME prefix does not move them. When the hook denies a go run that sets HOME outside the permitted directories, the reason names the allowed form and says to set no cache variable (S1914).
   Stored lists are not rewritten when presets change. Run
   `ork projects set NAME --preset go|python` again to replace a stored list,
   or add individual entries with `--allow implementer=PATTERN` (adj 190).

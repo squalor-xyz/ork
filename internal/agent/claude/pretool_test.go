@@ -48,10 +48,45 @@ func TestApprovalAllowsTheGoRunForm(t *testing.T) {
 		{"prefixed", prefixed, Approval{"allow", "role allowlist"}},
 		{"no prefix", fill("go -C ROOT run ./cmd/ork status"), Approval{"ask", "call is not covered by the role allowlist"}},
 		{"redirect", prefixed + " > out.txt", Approval{"deny", "edit files with the Edit tool only: Read the lines, then Edit them; a shell write (sed -i, perl -i, a > or >> redirect, tee, python -c) is denied"}},
-		{"HOME outside", strings.Replace(prefixed, "HOME="+tmp, "HOME=/elsewhere", 1), Approval{"deny", `Bash token "HOME=/elsewhere" is outside worktree ` + root + " and its permitted directories"}},
+		{"HOME outside", strings.Replace(prefixed, "HOME="+tmp, "HOME=/elsewhere", 1), Approval{"deny", `Bash token "HOME=/elsewhere" is outside worktree ` + root + ` and its permitted directories; to run the worktree CLI, set HOME as this allowed form does, with * replaced by the program and its arguments; set no GOMODCACHE or GOCACHE, your environment already names the real caches: ` + fill("HOME=TMP XDG_CONFIG_HOME=TMP XDG_STATE_HOME=TMP go -C ROOT run ./cmd/*")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got != tc.want {
+				t.Errorf("%q: %+v, want %+v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
+// S1914: a denied go run with HOME outside the permitted directories gets
+// the allowed form named, from the role's own allowlist entry; other denials
+// keep the base reason only.
+func TestApprovalGoRunHomeDenialNamesTheAllowedForm(t *testing.T) {
+	w, tmp := t.TempDir(), t.TempDir()
+	impl := "Bash(HOME=" + tmp + " XDG_CONFIG_HOME=" + tmp + " XDG_STATE_HOME=" + tmp + " go -C " + w + " run ./cmd/*)"
+	reviewer := "Bash(HOME=" + tmp + " XDG_CONFIG_HOME=" + tmp + " XDG_STATE_HOME=" + tmp + " go -C " + w + " run ./cmd/* --root " + tmp + ")"
+	hint := func(entry string) string {
+		return `; to run the worktree CLI, set HOME as this allowed form does, with * replaced by the program and its arguments; set no GOMODCACHE or GOCACHE, your environment already names the real caches: ` + strings.TrimSuffix(strings.TrimPrefix(entry, "Bash("), ")")
+	}
+	base := `Bash token "HOME=/nonexistent/home" is outside worktree ` + w + " and its permitted directories"
+	for _, tc := range []struct {
+		name      string
+		allowlist []string
+		pathsOnly bool
+		command   string
+		want      Approval
+	}{
+		{"implementer", []string{impl}, false, "HOME=/nonexistent/home go run ./cmd/slicer check", Approval{"deny", base + hint(impl)}},
+		{"reviewer", []string{reviewer}, false, "HOME=/nonexistent/home go -C " + w + " run ./cmd/slicer check", Approval{"deny", base + hint(reviewer)}},
+		{"paths only", []string{impl}, true, "HOME=/nonexistent/home go run ./cmd/slicer check", Approval{"deny", base + hint(impl)}},
+		{"not a go run", []string{impl}, false, "HOME=/nonexistent/home go test ./...", Approval{"deny", base}},
+		{"no HOME", []string{impl}, false, "ls /nonexistent/home", Approval{"deny", `Bash token "/nonexistent/home" is outside worktree ` + w + " and its permitted directories"}},
+		{"no go run form", []string{"Bash(go test *)"}, false, "HOME=/nonexistent/home go run ./cmd/slicer check", Approval{"deny", base}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: w, TMPDir: tmp, Allowlist: tc.allowlist, PathsOnly: tc.pathsOnly}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: w, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
 			if got != tc.want {
 				t.Errorf("%q: %+v, want %+v", tc.command, got, tc.want)
 			}

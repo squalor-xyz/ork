@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 352 · done 1304 · retired 588
+2244 items · — 351 · done 1305 · retired 588
 
 ## v1.6
 
@@ -424,7 +424,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 370 | [S1911](slices/S1911.md) | when a slice adds text to a brief section, list the grok plan-mode strip phrases in the Files resolution so the spec does not reintroduce a stripped phrase | S | 2 |  | discovered from S1811 | — |
 | 371 | [S1912](slices/S1912.md) | flag a new top-level func inserted between an existing doc comment and the func it documents | S | 2 |  |  | — |
 | 372 | [S1913](slices/S1913.md) | allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices |  | - |  |  | — |
-| 373 | [S1914](slices/S1914.md) | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use | S | 1 |  |  | — |
+| 373 | [S1914](slices/S1914.md) | Hook: when it denies a HOME override for go run, say which HOME and Go caches to use | S | 1 |  |  | done |
 | 374 | [S1915](slices/S1915.md) | state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip | S | 1 |  |  | — |
 | 375 | [S1916](slices/S1916.md) | When a slice's Check names TestParity with "Python present", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping | S | 1 |  |  | — |
 | 376 | [S1917](slices/S1917.md) | route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary | S | 1 |  | discovered from S1643 | done |

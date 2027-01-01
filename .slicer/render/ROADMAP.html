@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2244 items · — 352 · done 1304 · retired 588</p>
+<p class="summary">2244 items · — 351 · done 1305 · retired 588</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -424,7 +424,7 @@
 <tr class="open"><td>370</td><td>S1911</td><td>when a slice adds text to a brief section, list the grok plan-mode strip phrases in the Files resolution so the spec does not reintroduce a stripped phrase</td><td>S</td><td>2</td><td></td><td>discovered from S1811</td><td class="status">—</td></tr>
 <tr class="open"><td>371</td><td>S1912</td><td>flag a new top-level func inserted between an existing doc comment and the func it documents</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>372</td><td>S1913</td><td>allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo&#x27;s own slices</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>373</td><td>S1914</td><td>Hook: when it denies a HOME override for go run, say which HOME and Go caches to use</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>373</td><td>S1914</td><td>Hook: when it denies a HOME override for go run, say which HOME and Go caches to use</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>374</td><td>S1915</td><td>state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>375</td><td>S1916</td><td>When a slice&#x27;s Check names TestParity with &quot;Python present&quot;, ork&#x27;s round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="done"><td>376</td><td>S1917</td><td>route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary</td><td>S</td><td>1</td><td></td><td>discovered from S1643</td><td class="status">done</td></tr>

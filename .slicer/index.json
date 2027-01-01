@@ -93507,7 +93507,7 @@
       "id": "S1914",
       "title": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use",
       "short_title": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -93538,6 +93538,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0ed8838d-278c-41e5-98a5-98950e517f59",
+          "kind": "",
+          "text": "**2027-01-01** — Hook denies for a go run with HOME outside the permitted directories now append the allowed go run form from the role allowlist and cache advice; allow/deny conditions unchanged.",
+          "created_at": "2027-01-01T22:54:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -93557,7 +93571,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

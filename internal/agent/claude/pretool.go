@@ -196,6 +196,37 @@ func noIndexDiffOperands(command string) map[int]bool {
 	return operands
 }
 
+// goRunHomeHint (S1914) names the allowed go run form when a denied token
+// sets HOME outside the permitted directories and the command is a go run.
+// It takes the denied token and the scanned words, and returns the hint or
+// an empty string.
+func (p ApprovalPolicy) goRunHomeHint(token string, words []shellWord) string {
+	if !strings.HasPrefix(token, "HOME=") {
+		return ""
+	}
+	isRun := false
+	for i, word := range words {
+		if word.text != "go" {
+			continue
+		}
+		if i+1 < len(words) && words[i+1].text == "run" {
+			isRun = true
+		}
+		if i+3 < len(words) && words[i+1].text == "-C" && words[i+3].text == "run" {
+			isRun = true
+		}
+	}
+	if !isRun {
+		return ""
+	}
+	for _, entry := range p.Allowlist {
+		if strings.HasPrefix(entry, "Bash(HOME=") && strings.Contains(entry, " run ./cmd/*") {
+			return `; to run the worktree CLI, set HOME as this allowed form does, with * replaced by the program and its arguments; set no GOMODCACHE or GOCACHE, your environment already names the real caches: ` + strings.TrimSuffix(strings.TrimPrefix(entry, "Bash("), ")")
+		}
+	}
+	return ""
+}
+
 func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	var in struct {
 		FilePath string `json:"file_path"`
@@ -297,6 +328,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 					if !exact && p.inCited(path) {
 						reason += "; this path is cited by the slice, so run the slice's Check line word for word, with no change, to reach it"
 					}
+					reason += p.goRunHomeHint(token, tokens)
 					return deny(reason)
 				}
 			}
