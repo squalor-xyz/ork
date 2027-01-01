@@ -967,7 +967,48 @@ func TestBriefTempDirGrantSentences(t *testing.T) {
 			if tc.want && !strings.Contains(got, "with `cp WORKTREE/PATH TMPDIR`, then change the copy there") {
 				t.Error("the existing copy sentence is gone")
 			}
+			example := "For example, `cp " + in.Worktree + "/pkg/file.go " + tc.tmp + "`"
+			if present := strings.Contains(got, example); present != tc.want {
+				t.Errorf("example %q present = %v, want %v", example, present, tc.want)
+			}
+			examplePrefix := "For example, `cp " + in.Worktree + "/pkg/file.go"
+			if present := strings.Contains(got, examplePrefix); present != tc.want {
+				t.Errorf("example prefix %q present = %v, want %v", examplePrefix, present, tc.want)
+			}
 		})
+	}
+}
+
+// The cp example in a Claude reviewer brief uses the real worktree and temp
+// directory paths and names the resulting copy (S1730); the grant for the
+// same paths must admit the example command, and a path the grant refuses
+// gives no example.
+func TestBriefCopyExampleMatchesGrant(t *testing.T) {
+	in := baseBrief()
+	in.Vendor, in.Role, in.ReadOnly = "claude", RoleReviewer, true
+	in.Worktree, in.TMPDir = "/nonexistent/wt", "/nonexistent/tmp"
+	in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "For example, `cp /nonexistent/wt/pkg/file.go /nonexistent/tmp` makes `/nonexistent/tmp/file.go`: the copy keeps its name."
+	if !strings.Contains(got, want) {
+		t.Errorf("brief lacks the example sentence %q", want)
+	}
+	if matches := matchingEntries(ReviewerTempCopies(in.Worktree, in.TMPDir), "cp /nonexistent/wt/pkg/file.go /nonexistent/tmp"); len(matches) == 0 {
+		t.Error("the grant admits no entry for the example command")
+	}
+	in.Worktree = "/nonexistent/my tree"
+	got, err = BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, "For example, `cp ") {
+		t.Error("brief shows a cp example for a path the grant refuses")
+	}
+	if !strings.Contains(got, "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`") {
+		t.Error("brief lost the placeholder copy sentence")
 	}
 }
 

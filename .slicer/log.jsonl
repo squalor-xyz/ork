@@ -21699,3 +21699,6 @@
 {"when": "2027-01-01T03:11:47Z", "item": "S1771", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2027-01-01T03:12:54Z", "item": "S2240", "action": "add", "from": "", "to": "open", "note": "CI failed: CI on 2ec0474"}
 {"when": "2027-01-01T03:12:54Z", "item": "S2240", "action": "note", "from": "", "to": "", "note": "CI run https://github.com/squalor-xyz/ork/actions/runs/53079", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:23:30Z", "item": "S1730", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:45:29Z", "item": "S1730", "action": "note", "from": "", "to": "", "note": "Applied the round-1 reviewer finding by adding an example-pr", "by": "Jon Robbins"}
+{"when": "2027-01-01T03:45:29Z", "item": "S1730", "action": "status", "from": "started", "to": "done", "note": "Applied the round-1 reviewer finding by adding an example-prefix assertion to TestBriefTempDirGrantSentences for every row, keeping the exact-command check for eligible rows; all targeted tests pass and the full suite matches the round-1 baseline.", "by": "Jon Robbins"}

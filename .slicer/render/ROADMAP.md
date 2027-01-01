@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2240 items · — 377 · done 1275 · retired 588
+2240 items · — 376 · done 1276 · retired 588
 
 ## v1.6
 
@@ -334,7 +334,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 280 | [S1726](slices/S1726.md) | name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching | S | 2 |  | discovered from S1693 | — |
 | 281 | [S1727](slices/S1727.md) | docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20 |  | 1 |  | discovered from S1693 | — |
 | 282 | [S1728](slices/S1728.md) | cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them | S | 1 |  | discovered from S1693 | — |
-| 283 | [S1730](slices/S1730.md) | the brief's cp rule could show one example command so a reviewer does not name a destination file | S | 1 |  | discovered from S1654 | — |
+| 283 | [S1730](slices/S1730.md) | the brief's cp rule could show one example command so a reviewer does not name a destination file | S | 1 |  | discovered from S1654 | done |
 | 284 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
 | 285 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field | S | 2 |  | discovered from S1731 | — |
 | 286 | [S1756](slices/S1756.md) | In Base overlays, say when a "Product file only" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead | M | 2 |  | discovered from S1750 | — |

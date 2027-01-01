@@ -5186,7 +5186,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact
   destination form (the temp dir path itself, no trailing slash, no
-  sub-directory, no file name) and allows several sources before it; the glob
+  sub-directory, no file name) and allows several sources before it; the brief
+  also shows one example with the role's own worktree and temp dir paths, naming
+  the file the copy makes (S1730); the glob
   admits several sources, as noted next (S714, adj 766). The glob cannot refuse a `-t DIR`
   flag, a second source or a `..` in the source; it also admits `-l` and `-s`
   after the first source, which put a hard or symbolic link to the worktree

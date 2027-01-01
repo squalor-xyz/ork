@@ -787,6 +787,9 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged.")
 			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
 				b.WriteString(" You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.")
+				if len(ReviewerTempCopies(in.Worktree, in.TMPDir)) > 0 {
+					fmt.Fprintf(&b, " For example, `cp %s/pkg/file.go %s` makes `%s/file.go`: the copy keeps its name.", in.Worktree, in.TMPDir, in.TMPDir)
+				}
 			}
 			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleSpecCheck || in.Role == RoleSpecDraft {
 				b.WriteString(" You may run your own Python script from your temp directory with `python3 -I TMPDIR/SCRIPT.py ARGS`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The arguments may name reference and cited paths. The command may hold no `..`.")
