@@ -149,15 +149,15 @@ func renderViews() []renderView {
 		// ork auto pass (S1646): the status after a pass for a project that is off
 		// and started S1, and one that is on with no pass.
 		{name: "auto-pass", text: func(t *testing.T) string {
-			// The view is stdout; stderr holds the line that says which pass runs (S1680).
+			// The view shows both streams in terminal order, and a refused pass (S1695).
 			app := fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[` +
 				`{"name":"ork","on":false,"last_pass":"2026-11-25T12:00:00Z","tracking":"committed","push":"ok","started":["S1"]},` +
 				`{"name":"slicer","on":true}]}`}, nil)
-			code, out, errs := run(t, app, "auto", "pass", "ork")
-			if code != ExitOK || errs != "running one pass for ork...\n" {
-				t.Fatalf("ork auto pass ork: exit %d, stderr %q", code, errs)
-			}
-			return out
+			refused := fakeReplyApp(nil, map[string]error{daemon.MethodAutoPass: &ipc.Error{Code: daemon.CodeRefused, Message: "no project has auto on; name a PROJECT"}})
+			return renderScreenSteps(t,
+				renderStep{app: app, args: []string{"auto", "pass", "ork"}},
+				renderStep{app: refused, args: []string{"auto", "pass"}},
+			)
 		}},
 		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
 		{name: "handoff-resume", text: renderHandoffResume},
@@ -286,12 +286,36 @@ func renderRun(a *App, args ...string) (code int, stdout, stderr string) {
 // stderr is part of the view. stdout comes before stderr.
 func renderSteps(t *testing.T, steps ...renderStep) string {
 	t.Helper()
+	return joinRenderSteps(t, steps, func(step renderStep) (int, string) {
+		code, out, errs := renderRun(step.app, step.args...)
+		return code, out + errs
+	})
+}
+
+// renderScreenSteps is renderSteps with stdout and stderr in one buffer, so
+// a step's text is in the order a terminal shows it.
+func renderScreenSteps(t *testing.T, steps ...renderStep) string {
+	t.Helper()
+	return joinRenderSteps(t, steps, func(step renderStep) (int, string) {
+		var out bytes.Buffer
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		code := step.app.Run(ctx, step.args, &out, &out)
+		cancel()
+		return code, out.String()
+	})
+}
+
+// joinRenderSteps runs each step with capture, joining each result under a
+// "$ ork ARGS" line that also names a non-zero exit, with one blank line
+// between steps.
+func joinRenderSteps(t *testing.T, steps []renderStep, capture func(renderStep) (int, string)) string {
+	t.Helper()
 	var b strings.Builder
 	for i, step := range steps {
 		if i > 0 {
 			b.WriteString("\n")
 		}
-		code, out, errs := renderRun(step.app, step.args...)
+		code, text := capture(step)
 		words := make([]string, len(step.args))
 		for j, arg := range step.args {
 			words[j] = engine.ShellWord(arg)
@@ -300,7 +324,7 @@ func renderSteps(t *testing.T, steps ...renderStep) string {
 		if code != ExitOK {
 			fmt.Fprintf(&b, " (exit %d)", code)
 		}
-		b.WriteString("\n" + out + errs)
+		b.WriteString("\n" + text)
 	}
 	return b.String()
 }
@@ -1127,7 +1151,16 @@ func TestRenderReportFixtures(t *testing.T) {
 	})
 	t.Run("auto-pass", func(t *testing.T) {
 		text := renderViewText(t, "auto-pass")
-		const want = "ork off last pass 12:00 UTC (tracking committed, push ok) started S1\nslicer on no pass yet\npass every 10 minutes\n"
+		const want = "$ ork auto pass ork\n" +
+			"running one pass for ork...\n" +
+			"ork off last pass 12:00 UTC (tracking committed, push ok) started S1\n" +
+			"slicer on no pass yet\n" +
+			"pass every 10 minutes\n" +
+			"\n" +
+			"$ ork auto pass (exit 1)\n" +
+			"running one pass for the projects on the autopilot...\n" +
+			"ork: no project has auto on; name a PROJECT\n" +
+			"no pass ran\n"
 		if text != want {
 			t.Errorf("auto-pass = %q, want %q", text, want)
 		}
