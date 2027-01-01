@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-013018-4aa6dffd, project ork, item S1243:\n\nthe Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches\n\nEvidence: `cmp /t/run/refs/../../../home/u/.ssh/id_rsa /w/x` matched the new grant in a probe, and the comment did not name it"
+      "body": "The Bash glob grants section of the implementer and reviewer briefs (`bashGlobGrantsSection`, adj 744) lists the dangerous flags of each binary that a branch grants with a new glob. It says nothing about a `..` operand. A glob that pins a path prefix, such as `DIR/*`, also matches `DIR/../x`, which names a file outside `DIR`. In S1243 a probe showed that a `cmp` command with such an operand matched the new grant, and the grant's comment did not name it.\n\nThe section should build that probe for each new pinned glob and say that it matches, so the residual-risk check does not depend on the reviewer's recall. A pinned glob here is a grant whose pattern holds a slash followed by a star. The line reports a match of the grant's pattern only and does not evaluate deny rules or the approval hook (`roles.glob-grant-dotdot-probe`, adj 1567). A cloud deny rule already refuses `..` for some of these grants (S1791)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/globflags.go`\n- `internal/engine/globflags_test.go`\n- `docs/design.md`\n- `landed-changed/S1790.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestGlobDotDotProbe, in `internal/engine/globflags_test.go`, is a table over the new `globDotDotProbe`. Each source text gives the expected probe command and the expected complete result. It fails before the change because the function does not exist.\n    - Source `\"Bash(cp \" + worktree + \"/* \" + tmpDir + \")\"}` gives `cp <worktree>/../x <tmpDir>`, complete.\n    - Source `\"Bash(cmp \" + refsDir + \"/* \" + worktree + \"/*)\",` gives `cmp <refsDir>/../x <worktree>/../x`, complete.\n    - Source `\"Bash(ls \" + p.Dir() + \"/*)\",` gives `ls <p.Dir()>/../x`, complete.\n    - Source `\"Bash(cat data/*.txt)\",` gives `cat data/../x.txt`, complete. The text after the star is kept.\n    - Source `\"Bash(go -C * run data/*)\",` gives `go -C x run data/../x`, complete. A star that does not follow a slash becomes x.\n    - Source `\"Bash(go -C * test*)\",` gives an empty probe, complete, because the pattern pins no path.\n    - Source `\"Bash(cp \" + w + \"/* \" +` gives an empty probe, not complete, because the grant does not end on its line.\n- TestGlobGrantSectionProbesDotDot, in the same file, runs through `globGrantHarness` and checks the reviewer brief's section. It fails before the change because the section has no probe line.\n    - The `globGrantCp` source gives a line that holds `cp <w>/../x <t>` and the words \"matches the pattern\", and the section says that a deny rule or the approval hook may still refuse the command.\n    - A source with a new `zzz` grant of any arguments gives no probe line and no probe paragraph.\n    - A source with a pinned grant split over two lines gives a line that says the probe was not run."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/globflags.go`, add `globDotDotProbe(text string) (probe string, complete bool)`. The argument is a `globLiteral.Text`.\n2. In `globDotDotProbe`, read the text with the standard library's `go/scanner` and join the operands of the `+` chain. Unquote a string literal with `strconv.Unquote`. Any other operand, up to the next `+` outside brackets, becomes its source text in angle brackets.\n3. The grant is complete when the joined text ends in a closing parenthesis and no `+` follows. Otherwise return an empty probe and false.\n4. Take the pattern between `Bash(` and the final parenthesis. When no star in it follows a slash, return an empty probe and true.\n5. Otherwise replace each slash-star pair with `/../x`, then each remaining star with `x`, and return the result and true. Every star matches any text, so the result matches the pattern by construction. Add no matcher.\n6. Write no comment or string in this file that reads as a grant, so that `TestGlobFlagsSourceHoldsNoGrant` still passes.\n7. In `bashGlobGrantsSection`, run `globDotDotProbe` over the new literals of each binary. Sort and deduplicate the results, because the literals come from a map.\n8. Write the probe lines after the binary's flag list or help text. The branch for a binary with no flag table must therefore no longer skip to the next binary before them.\n9. For each probe, write a line indented by two spaces that reads: `..` probe: the command in backticks, then \"matches the pattern.\"\n10. For each incomplete grant, write a line indented by two spaces that says the `..` probe was not run because the grant does not end on its line, and asks the reader to check it by hand.\n11. When the section holds at least one probe line, add one paragraph after the introduction. It says that a probe line shows a command with a `..` operand that the new pattern matches, asks the reader to check that the grant's residual-risk comment names `..`, and says that the probe reads the pattern only, so a deny rule or the approval hook may still refuse the command. This follows adj 1567.\n12. Add `TestGlobDotDotProbe` and `TestGlobGrantSectionProbesDotDot` to `internal/engine/globflags_test.go`. In the split-grant case, the first line of the grant ends with a `+` and the next line holds the rest.\n13. In `docs/design.md`, extend the paragraph on the `## Bash glob grants` section with one sentence by changing one of its lines. It says that for each new grant that pins a path, the section shows a `..` probe command that the pattern matches, and does not evaluate deny rules or the hook (S1790, adj 1567). Cite `internal/engine/globflags.go` and `globDotDotProbe` with no line number.\n14. Run `slicer changelog add S1790 --text 'The Bash glob grants section now shows, for each new grant that pins a path, a command with a .. operand that the grant matches.'`\n\nEdited symbols: `bashGlobGrantsSection`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a branch adds a Bash glob grant that pins a path, the implementer and reviewer briefs show a command with a dot-dot operand that the grant matches, and a grant that pins no path gets no such line.\n\n- `go -C DIR test -run TestGlobDotDotProbe ./internal/engine`\n- `go -C DIR test -run TestGlobGrantSectionProbesDotDot ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
