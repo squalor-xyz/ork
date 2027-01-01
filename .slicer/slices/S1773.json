@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-195415-2751416a, project ork, item S1760:\n\nwhen a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief\n\nEvidence: TestAIHookListedInUsage/help and TestUsageTextGolden both went red only with overlay-2 (cli.go reverted)"
+      "body": "A reviewer reported this as tool feedback on S1760. `TestAIHookListedInUsage/help` and `TestUsageTextGolden` both went red only with `cli.go` reverted, so the new test repeated what the golden test already pinned. adj 1116 (`tests.keep-rule`) says to cut such a test, but today the reviewer has to spot the overlap by hand.\n\nork already runs each single-file base overlay once while building the `## Base overlays` section (`internal/engine/baseoverlay.go`, `overlayPackagePasses`), but keeps only pass or fail. The failed test names in that output are enough to flag the overlap, with no extra test run. The flag is advisory. It says \"likely\" because one revert can turn two tests red for different reasons, for example through a shared constant.\n\nAn entry that ork does not run, such as one that also reverts test files, gets no flag."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/baseoverlay.go`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md`\n- `landed-changed/S1773.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBaseOverlayFlagsALikelyGoldenDuplicate` (`internal/engine/baseoverlay_test.go`): a table test that calls `baseOverlaySection` directly. Each case changes `internal/x/a.go` and `internal/x/a_test.go`. The worktree test file declares the tests the case names, the base version from `git show` lacks the added ones, and the fake `go test` reply gives the exit code and stdout. It asserts the exact duplicate line in the entry for `internal/x/a.go`, or that no line starting \"Likely adj 1116 duplicate\" is there. A golden test is one whose top-level name contains `Golden` {adj 1}.\n  - Added `TestAdded`; stdout has `--- FAIL: TestAdded (0.00s)` and `--- FAIL: TestUsageTextGolden (0.00s)`; exit 1. Output: one line naming `TestAdded` and `TestUsageTextGolden`.\n  - Added `TestAdded`; stdout has `--- FAIL: TestAdded (0.00s)`, then the indented `--- FAIL: TestAdded/help (0.00s)`, then `--- FAIL: TestUsageTextGolden (0.00s)`, each printed twice as a `-count=2` run does. Output: one line that names `TestAdded` once, with no `/help`, and the golden test once.\n  - Added `TestAdded`; only `TestAdded` fails. Output: no line.\n  - Added `TestAdded`; only `TestUsageTextGolden` fails. Output: no line.\n  - Added `TestNewViewGolden`; only `TestNewViewGolden` fails. Output: no line, because a golden test the slice added is not an existing one.\n  - Existing `TestOld`, also in the base file, fails with `TestUsageTextGolden`. Output: no line, because no added test failed.\n  - Added `TestAdded` fails with four existing golden tests `TestAGolden`, `TestBGolden`, `TestCGolden` and `TestDGolden`. Output: one line that names the first three and then says `and 1 more`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/baseoverlay.go`, change `overlayPackagePasses` to also return the names of the failed top-level tests. Read them only when the error is a `*clirun.ExitError`, from the returned `Result.Stdout`. A name comes from each unindented line that starts with `--- FAIL: `: take the text up to the first space, then cut it at the first `/`. Keep each name once, in output order, because a run with a count above 1 repeats them. A timeout, a failure to start and a passing run give no names. Add no `-v` flag and no extra run.\n2. In `baseOverlaySection`, keep the names in a new variable such as `redTests`. Do not reuse `failed`, which is the vet result there.\n3. After the Test and Helper lines of the entry are built, collect two lists. The first is the added tests in the entry's `tests` slice whose names are in `redTests`, in that slice's order. Take them from the whole slice, so the 20-line cap does not drop one. The second is the names in `redTests` that contain `Golden` and are not added tests, in output order {adj 1}.\n4. When both lists hold a name, append one line to the entry from a new constant `baseOverlayDuplicateFormat`, with a leading newline and two spaces as the other indented lines have. The text is: \"- Likely adj 1116 duplicate: ADDED, added by this slice, failed under this overlay together with existing golden test(s) GOLDEN. A test that repeats another level's check is cut, so keep it only if it guards behavior the golden test does not (advisory; read both failure messages first).\" ADDED is every added name in backticks, joined by \", \". GOLDEN is at most three names in backticks, joined by \", \", followed by \" and N more\" when names are left out.\n5. Leave the pass note, the slow-run note, the overlay files and the importer lines as they are. Overlays that ork does not run (reverted test files, product-only, API-kept, wiring-only, combined, fixture and test-file reverts) get no line.\n6. In `docs/design.md`, add a new paragraph in the Base overlays part, after the paragraph that starts \"For each remaining file, the section names\", with a blank line before and after it. Mark it *Proposed (S1773)*. It says that when the automatic single-file run fails and both a test the slice added and an existing test with `Golden` in its name are among the failures, the entry flags the added test as a likely adj 1116 duplicate. It also says the flag is advisory and needs no extra run. Cite the code as (`internal/engine/baseoverlay.go`, `overlayPackagePasses`).\n7. Run `slicer changelog add S1773 --text 'The Base overlays section flags a new test that fails under the same revert as an existing golden test as a likely adj 1116 duplicate.'`\n\nEdited symbols: `overlayPackagePasses`, `baseOverlaySection`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a test the slice added and an existing golden test both fail in ork's own revert run of one file, that file's entry in the Base overlays section names both as a likely adj 1116 duplicate, and otherwise the entry is unchanged.\n\n- `go -C DIR test -run TestBaseOverlayFlagsALikelyGoldenDuplicate ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
     },
     {
       "heading": "Git",
