@@ -3064,7 +3064,7 @@ The spec draft and spec check prompts ask for an external-checkout Check (one th
 *Proposed (S1650):* the spec check prompt flags a step that parses text its writer cuts first, when the input is over the cut (`internal/roles/prompts/spec-check.md`).
 
 Only backtick spans identify commands; prose bullets without backticks are
-absent from the command lists.
+absent from the command lists. *Proposed (S1936):* spec-check, reviewer and gate briefs list, under "Check list items ork did not parse", each list item that starts with a span and gave no command, except a span that duplicates a command parsed from another item in the same Check body and except lines holding `HUMAN CHECK` or `[AFTER LAND]` (`internal/engine/brief.go`, `unparsedCheckItems`).
 The gate names ork-run commands from ork's recorded rows, and names the
 commands it ran and those it left to the orchestrator.
 Per the owner answer for `gate.tests-green-evidence` (2026-11-08), the read-only

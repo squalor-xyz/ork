@@ -1410,6 +1410,75 @@ func TestCheckSectionsSplitThreeWays(t *testing.T) {
 	}
 }
 
+// S1936: list items starting with a backticked span that ork did not parse
+// are named under their own heading, or the heading is absent.
+func TestCheckSectionsListUnparsedItems(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		body string
+		want []string
+	}{
+		{"numbered", "1. `go test ./...` passes\n2. `gofmt -l .` prints nothing", []string{"go test ./...", "gofmt -l ."}},
+		{"star after prose", "Run these:\n* `go vet ./...` exits 0", []string{"go vet ./..."}},
+		{"indented", "- `go vet ./...`\n  - `go test ./...` passes", []string{"go test ./..."}},
+		{"acceptance no commands", "Acceptance criteria:\n- `go vet ./...` passes", []string{"go vet ./..."}},
+		{"human", "1. `ork tui` [HUMAN CHECK] shows the run", nil},
+		{"all parsed", "- `go test ./...` passes\n- `gofmt -l .` prints nothing\n- `go vet ./...` exits 0", nil},
+		{"prose item", "1. Run `go vet ./...`", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = RoleSpecCheck
+			raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": tc.body}}}}})
+			in.SliceJSON = string(raw)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const heading = "## Check list items ork did not parse"
+			if tc.want == nil {
+				if strings.Contains(got, heading) {
+					t.Errorf("heading present for %s; got:\n%s", tc.name, got)
+				}
+				return
+			}
+			idx := strings.Index(got, heading)
+			if idx < 0 {
+				t.Fatalf("heading absent for %s; got:\n%s", tc.name, got)
+			}
+			section := got[idx:]
+			if !strings.Contains(section, "ork runs none of these.") {
+				t.Errorf("section lacks sentence for %s:\n%s", tc.name, section)
+			}
+			var bullets []string
+			for _, line := range strings.Split(section, "\n")[1:] {
+				if line == "" {
+					if len(bullets) > 0 {
+						break
+					}
+					continue
+				}
+				if strings.HasPrefix(line, "- ") {
+					bullets = append(bullets, strings.TrimPrefix(line, "- "))
+				}
+			}
+			if strings.Join(bullets, "\x00") != strings.Join(tc.want, "\x00") {
+				t.Errorf("unparsed bullets for %s = %q, want %q", tc.name, bullets, tc.want)
+			}
+			if tc.name == "numbered" {
+				for _, group := range []string{"Implementer-runnable Check commands", "Check commands ork runs", "Orchestrator-run Check commands"} {
+					if !strings.Contains(got, "## "+group+"\n\nnone\n") {
+						t.Errorf("numbered case: group %q does not read none; got:\n%s", group, got)
+					}
+				}
+			}
+			if tc.name == "indented" && !strings.Contains(got[:idx], "- go vet ./...\n") {
+				t.Errorf("indented case: parsed go vet ./... not listed before the unparsed heading; got:\n%s", got)
+			}
+		})
+	}
+}
+
 // S406: only an && outside quotes and escapes splits a line.
 func TestSplitAndChain(t *testing.T) {
 	for _, tc := range []struct {

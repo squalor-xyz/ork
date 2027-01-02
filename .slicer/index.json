@@ -94682,7 +94682,7 @@
       "id": "S1936",
       "title": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed",
       "short_title": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94692,6 +94692,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T23:12:56Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "097c5ad5-42a9-4fc2-874e-85cbc709bf20",
+          "kind": "",
+          "text": "**2027-01-02** — Revised the S1936 changelog entry to describe the unparsed-items diagnostic without promising every span-starting item appears; prior implementation and docs already qualified duplicates and HUMAN CHECK/[AFTER LAND] exclusions.",
+          "created_at": "2027-01-02T02:09:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -94718,7 +94732,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

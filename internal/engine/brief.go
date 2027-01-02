@@ -1674,8 +1674,65 @@ func checkCommandSections(in BriefInput) string {
 		if rewritten {
 			b.WriteString("A -renders directory in these commands is your temp directory, so the render writes nothing in the tree.\n\n")
 		}
+		if unparsed := unparsedCheckItems(sliceChecklistSections(string(raw))["Check"]); len(unparsed) > 0 {
+			b.WriteString("## Check list items ork did not parse\n\n")
+			b.WriteString("ork runs none of these. It parses a command from the leading backticked span of an entry, after stripping a leading \"- \" or \"* \" bullet; a body with no unindented \"- \" item stays one entry, and an Acceptance criteria block is dropped unless a \"Commands:\" line restores what follows it.\n\n")
+			for _, span := range unparsed {
+				fmt.Fprintf(&b, "- %s\n", span)
+			}
+			b.WriteString("\n")
+		}
 	}
 	return b.String()
+}
+
+// unparsedCheckItems lists, in order, the backticked spans that start a Check
+// list item (any marker) but are the command of no checkBodyCommands result (S1936).
+func unparsedCheckItems(body string) []string {
+	parsed := map[string]bool{}
+	for _, cmd := range checkBodyCommands(body) {
+		parsed[cmd.command] = true
+	}
+	var out []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, "HUMAN CHECK") || strings.Contains(line, "[AFTER LAND]") {
+			continue
+		}
+		rest := strings.TrimLeft(line, " \t")
+		// Consume list marker.
+		if rest == "" || (rest[0] != '-' && rest[0] != '*' && rest[0] != '+' && !(rest[0] >= '0' && rest[0] <= '9')) {
+			continue
+		}
+		i := 0
+		if rest[0] >= '0' && rest[0] <= '9' {
+			for i < len(rest) && rest[i] >= '0' && rest[i] <= '9' {
+				i++
+			}
+			if i >= len(rest) || (rest[i] != '.' && rest[i] != ')') {
+				continue
+			}
+			i++
+		} else {
+			i = 1
+		}
+		if i >= len(rest) || (rest[i] != ' ' && rest[i] != '\t') {
+			continue
+		}
+		rest = strings.TrimLeft(rest[i:], " \t")
+		if !strings.HasPrefix(rest, "`") {
+			continue
+		}
+		end := strings.IndexByte(rest[1:], '`')
+		if end < 0 {
+			continue
+		}
+		span := strings.TrimSpace(rest[1 : 1+end])
+		if span == "" || parsed[span] {
+			continue
+		}
+		out = append(out, span)
+	}
+	return out
 }
 
 // onlyOrkRunsCheckEntry reports whether a Check entry holds commands that only
