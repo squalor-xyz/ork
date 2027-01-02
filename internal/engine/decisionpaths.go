@@ -83,7 +83,9 @@ func (e *Engine) decisionPathsSection(ctx context.Context, rec runrec.Record, ra
 				seen[id] = true
 				r, err := e.d.Adj.Show(ctx, e.AdjRoot(), id)
 				if err != nil {
-					unavailable = append(unavailable, "adj "+num+" could not be read")
+					if !adjRecordNotFound(err) {
+						unavailable = append(unavailable, "adj "+num+" could not be read")
+					}
 				} else if r.Status == "decided" {
 					texts = append(texts, r.Decision, r.Rationale)
 				}

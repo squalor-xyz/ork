@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -32,6 +33,13 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 	return section
 }
 
+// adjRecordNotFound reports whether err is adj's not_found answer for a
+// record id, decided by error code only (adj 1639, S1937).
+func adjRecordNotFound(err error) bool {
+	var toolErr *clirun.ToolError
+	return errors.As(err, &toolErr) && toolErr.Code == "not_found"
+}
+
 // citedDecisions builds the Cited decisions section and also returns the cited
 // records whose status is superseded, in id order, with their refs (S1651,
 // *proposed*, adj 1112). A record that cannot be read is left out.
@@ -40,6 +48,7 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 		return nil, nil
 	}
 	var unavailable []string
+	var absent []int
 	var sliceText strings.Builder
 	var detail slicercli.Detail
 	if json.Unmarshal(sliceJSON, &detail) != nil || detail.Slice == nil {
@@ -81,6 +90,10 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 		seen[id] = true
 		r, err := e.d.Adj.Show(ctx, e.AdjRoot(), id)
 		if err != nil {
+			if adjRecordNotFound(err) {
+				absent = append(absent, id)
+				continue
+			}
 			unavailable = append(unavailable, "adj "+num+" could not be read")
 			continue
 		}
@@ -110,7 +123,7 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 			}
 		}
 	}
-	if len(entries) == 0 && len(unavailable) == 0 {
+	if len(entries) == 0 && len(unavailable) == 0 && len(absent) == 0 {
 		return nil, nil
 	}
 
@@ -142,6 +155,10 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 			hit += "\n  Decision: " + indentContinuation(en.decision) + "\n  Rationale: " + indentContinuation(en.rationale)
 		}
 		hits = append(hits, hit)
+	}
+	slices.Sort(absent)
+	for _, id := range absent {
+		hits = append(hits, fmt.Sprintf("- adj %d: not found in this project's decision log", id))
 	}
 	if remindProposed {
 		for _, en := range entries {
@@ -604,6 +621,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	text := specCitationText(details)
 	entries := map[int]SpecKey{}
 	var unreadable []string
+	var absent []string
 	seen := map[int]bool{}
 	// Ids inside backticks are fixture text and not read; keys use the full text (S1061, adj 989).
 	for _, num := range decisionIDs(outsideCodeSpans(text)) {
@@ -613,7 +631,15 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 		}
 		seen[id] = true
 		record, err := show(id)
-		if err != nil || record == nil {
+		if err != nil {
+			if adjRecordNotFound(err) {
+				absent = append(absent, "adj "+num)
+				continue
+			}
+			unreadable = append(unreadable, "adj "+num+" could not be read")
+			continue
+		}
+		if record == nil {
 			unreadable = append(unreadable, "adj "+num+" could not be read")
 			continue
 		}
@@ -686,6 +712,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 			missing = append(missing, key)
 		}
 	}
+	missing = append(missing, absent...)
 	ids := make([]int, 0, len(entries))
 	for id := range entries {
 		ids = append(ids, id)

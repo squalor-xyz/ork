@@ -281,6 +281,16 @@ func TestProposedDecidedSectionUntrackedFile(t *testing.T) {
 	}
 }
 
+func TestProposedDecidedSectionSkipsAbsentRecord(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, adj 49)\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "## "+proposedTitle+"\n") {
+			t.Fatalf("%s has proposed-decided section for absent record 49", req.Role)
+		}
+	}
+}
+
 func TestProposedDecidedSectionAdvisory(t *testing.T) {
 	for _, failure := range []string{"adj", "diff", "branch", "disabled"} {
 		t.Run(failure, func(t *testing.T) {
