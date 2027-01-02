@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S27, project ainal, item S27:\n\nbefore applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them\n\nEvidence: a Glob for go.mod, *.go, Cargo.toml and check.sh in /home/jon/code/squalor-xyz/ainal found only check.sh files (scripts/check.sh and two worktree copies); I did not run the Go commands"
+      "body": "A spec draft can put `go test ./...` and `go vet ./...` in Check for a project that has no Go module. The spec check of S27 in project ainal reported this: a search there found no `go.mod` and no Go files, only `check.sh` scripts. ork's draft checks (`CheckDraftCheck`) accept these commands, because `go` is on PATH, so the owner can apply them and they are wrong when ork runs them.\n\nork should find this before the draft is applied. It reports a problem on the drafted Check section, and `spec.draft-apply` already refuses a section with a problem. ork does not rewrite or drop the commands, because it cannot know which command the project wants instead (adj 1659, key `draft.check-no-go-module`)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/specdraft.go`\n- `internal/engine/specdraft_test.go`\n- `internal/daemon/specdraft_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCheckDraftCheckFlagsGoCommandsWithoutAModule` in `internal/engine/specdraft_test.go`: a table over `CheckDraftCheck` with a changed Check section. A `go test`, `go vet` or `go build` command in a project with no Go module gives one blocking problem on Check for each command (adj 1659). Each temporary project root holds a `.git` directory, so the search for `go.mod` stops there. The message for `go test ./...` is: Check entry \"go test ./...\": the project has no go.mod, so go test cannot run; use the project's own test command, or list go.mod (new) under Files.\n  - no `go.mod`, Check item `go test ./...` -> one problem, as above\n  - no `go.mod`, Check item `go -C DIR vet ./...` -> one problem that names go vet\n  - no `go.mod`, Check item `CGO_ENABLED=0 go build ./...` -> one problem that names go build\n  - no `go.mod`, Check item `gofmt -l .` -> no problem (gofmt needs no module)\n  - no `go.mod`, Check item `go version` -> no problem\n  - no `go.mod`, Check item `go test ./a_test.go` -> no problem (file arguments need no module)\n  - no `go.mod`, Files item `go.mod` (new), Check item `go test ./...` -> no problem (the slice creates the module)\n  - `tools/x/go.mod` exists, Check item `go -C DIR/tools/x test ./...` -> no problem\n  - the only `go.mod` is `.worktrees/s1/go.mod`, Check item `go test ./...` -> one problem\n  - the project is the folder `p` of a repository whose root holds `.git` and `go.mod`, Check item `go test ./...` -> no problem\n  - no `go.mod`, Check section unchanged -> no problem"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/specdraft.go`, add a helper that reports whether the project at `root` has a Go module. It is true when a regular `go.mod` file is in `root` or any folder below it, skipping `vendor`, `testdata`, `.git` and `.worktrees`, as `missingNamedTests` does. It is also true when one is in a parent of `root`, walking up no further than the first folder that holds `.git` (a project in a subfolder of a repository).\n2. Add a second helper that returns the `go` subcommand of a command that needs a module. Read the command with `simpleCommands`, skip leading `envAssignment` words, require the word `go`, and skip `-C DIR` or `-C=DIR`. Return `test`, `vet` or `build` when that is the next word and no later word ends in `.go`.\n3. In `CheckDraftCheck`, for a changed Check section, read the commands with `checkBodyCommands`. When the project has no Go module and no path in `checkFilesPaths(files)` has the base name `go.mod`, add one `SpecDraftProblem` on Check for each command the second helper matches, with the message in Failing tests. The problem is not advisory, so the daemon refuses to apply that section (adj 1659). Do not change `NormalizeDraftCheck`, and do not change the run-start and spec check warnings (`SliceCheckBlockingWarnings`, `CheckBodyCommandWarnings`). `currentDraftProblems` calls `CheckDraftCheck`, so the current text gets the same finding, which never blocks.\n4. Give the existing tests that expect Go commands to pass a `go.mod` file in their temporary project. In `internal/engine/specdraft_test.go` these are `TestCheckDraftCheckAllowsAMissingRendersPath`, `TestCheckDraftCheckFlagsASecondCommandOutsideTheBackticks`, the helper `runDraftCheckCase` and the `run` closure of the \"current problems\" test. In `internal/daemon/specdraft_test.go` it is `draftRig`. Change no expected result.\n5. In `docs/design.md`, extend the line that ends the S1588 sentences with \"(`internal/engine/specdraft.go`, `CheckDraftShape`).\" Add one *proposed* (S1968) sentence in the same paragraph: a changed Check that runs `go test`, `go vet` or `go build` in a project with no Go module is a draft problem.\n6. Write the changelog entry with `slicer changelog add S1968 --text '...'`.\n\nEdited symbols: `CheckDraftCheck`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a drafted Check that runs go test, go vet or go build in a project with no Go module shows a problem and cannot be applied, while a project with a module, or a slice that creates one, is not affected.\n\n- `go -C DIR test -v -run TestCheckDraftCheckFlagsGoCommandsWithoutAModule ./internal/engine` exits 0 and shows a PASS line for the test.\n- `go -C DIR test -v -run TestRunSpecDraftNormalizesCheckBeforeProblems ./internal/engine` exits 0 and shows a PASS line for the test.\n- `go -C DIR test -v -run TestSpecDraftShowsCurrentProblems ./internal/daemon` exits 0 and shows a PASS line for the test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
