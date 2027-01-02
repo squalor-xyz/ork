@@ -526,7 +526,26 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		changedLines[id] = changed
 		rewriteLines[id] = rewrittenStringFindings(ctx, d, root, removedPhrases(string(raw)), commits)
 		c := specPathCandidates(string(raw))
-		ignoredLines[id] = ignoredPathFindings(root, c, gitIgnoredPaths(ctx, d, root, c))
+		ask := append([]string{}, c...)
+		seenAsk := map[string]bool{}
+		for _, p := range c {
+			seenAsk[p] = true
+		}
+		for _, p := range bareRefPaths(root, string(raw)) {
+			if !implementNames(string(raw), p) {
+				continue
+			}
+			if clean := filepath.Clean(p); clean == ".." || strings.HasPrefix(clean, "../") {
+				continue
+			}
+			if !seenAsk[p] {
+				seenAsk[p] = true
+				ask = append(ask, p)
+			}
+		}
+		slices.Sort(ask)
+		ignored := gitIgnoredPaths(ctx, d, root, ask)
+		ignoredLines[id] = ignoredPathFindings(root, c, ignored)
 		driftLines[id] = fileAnchorDrift(ctx, d, root, root, id, sliceChecklistSections(string(raw))["Files"])
 		newLines[id] = newFilesThatExist(root, string(raw))
 		testLines[id] = failingTestsOutsideFiles(string(raw))
@@ -540,7 +559,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		fieldLines[id] = structFieldFindings(root, string(raw))
 		wireLines[id] = wireMethodFindings(root, string(raw))
 		stateLines[id] = stateDocFindings(root, string(raw))
-		bareLines[id] = bareRefPathFindings(root, string(raw))
+		bareLines[id] = bareRefPathFindings(root, string(raw), ignored)
 		ownGranted, err := roleCitedPaths([][]byte{raw}, root, d)
 		if err != nil {
 			return nil, err

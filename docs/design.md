@@ -3672,7 +3672,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     sections, other than Files, that is not in Files and not in the checkout
     (`internal/engine/barerefpaths.go`, `bareRefPathFindings`), where a path
     that is the tail of a Files entry, starting at a "/" boundary, counts as
-    listed in Files (S1979). The list is
+    listed in Files (S1979), and a missing path that git ignores and that the
+    slice's Implement section names is not listed (S2017, *proposed*,
+    adj 1680). The list is
     advisory. A bare `.py` name after the word Port that no cited path or
     checkout file reaches is listed in the same section, with no new grant
     (adj 1285; `internal/engine/barerefpaths.go`, `portedNameFindings`).

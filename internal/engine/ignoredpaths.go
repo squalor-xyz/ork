@@ -76,13 +76,40 @@ func ignoredPathFindings(root string, candidates []string, ignored map[string]bo
 }
 
 // gitIgnoredPaths asks git check-ignore which of paths the checkout at root
-// ignores. Exit 1 means none is ignored (an empty map); any other failure
-// gives nil, and so do no paths, without a call.
+// ignores, one --stdin -z call with NUL-delimited input and output, so git
+// returns filename bytes verbatim. A colon-leading path is sent with a ./
+// prefix, so git treats it as a pathname, and the returned spelling maps
+// back to the original path. A path containing a NUL byte is not sent: git
+// would read it as two operands and fail the whole call, so it stays out of
+// the map and keeps its missing-path finding. Exit 1 means none is ignored (an empty map);
+// any other failure gives nil, and so do no paths, without a call.
 func gitIgnoredPaths(ctx context.Context, d Deps, root string, paths []string) map[string]bool {
 	if len(paths) == 0 {
 		return nil
 	}
-	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: append([]string{"-C", root, "check-ignore", "--"}, paths...), Timeout: 30 * time.Second})
+	var clean []string
+	for _, p := range paths {
+		if !strings.Contains(p, "\x00") {
+			clean = append(clean, p)
+		}
+	}
+	paths = clean
+	if len(paths) == 0 {
+		return nil
+	}
+	sent := make([]string, len(paths))
+	bySent := map[string]string{}
+	var input strings.Builder
+	for i, p := range paths {
+		sent[i] = p
+		if strings.HasPrefix(p, ":") {
+			sent[i] = "./" + p
+		}
+		bySent[sent[i]] = p
+		input.WriteString(sent[i])
+		input.WriteByte(0)
+	}
+	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "check-ignore", "--stdin", "-z"}, Stdin: []byte(input.String()), Timeout: 30 * time.Second})
 	if err != nil {
 		var exit *clirun.ExitError
 		if errors.As(err, &exit) && exit.Result.ExitCode == 1 {
@@ -91,9 +118,14 @@ func gitIgnoredPaths(ctx context.Context, d Deps, root string, paths []string) m
 		return nil
 	}
 	ignored := map[string]bool{}
-	for _, line := range strings.Split(string(res.Stdout), "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			ignored[line] = true
+	for _, entry := range strings.Split(string(res.Stdout), "\x00") {
+		if entry == "" {
+			continue
+		}
+		if orig, ok := bySent[entry]; ok {
+			ignored[orig] = true
+		} else {
+			ignored[entry] = true
 		}
 	}
 	return ignored

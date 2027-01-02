@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -87,7 +88,7 @@ func TestBareRefPathFindings(t *testing.T) {
 			root := t.TempDir()
 			writeWireMethodFile(t, root, "a/b.go", "package a\n")
 			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", files}, [2]string{"Why", tc.why})
-			if got := bareRefPathFindings(root, raw); !reflect.DeepEqual(got, tc.want) {
+			if got := bareRefPathFindings(root, raw, nil); !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("got %q; want %q", got, tc.want)
 			}
 		})
@@ -97,13 +98,13 @@ func TestBareRefPathFindings(t *testing.T) {
 		raw := sectionsSliceJSON(t, "S1", [2]string{"Files", files},
 			[2]string{"Why", "`t/x.py`"}, [2]string{"Implement", "1. Read `t/x.py` and `t/w.py`."})
 		want := []string{bareRefWant("t/x.py"), bareRefWant("t/w.py")}
-		if got := bareRefPathFindings(root, raw); !reflect.DeepEqual(got, want) {
+		if got := bareRefPathFindings(root, raw, nil); !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %q; want %q", got, want)
 		}
 	})
 	t.Run("Files section is not scanned", func(t *testing.T) {
 		raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `t/x.py`"})
-		if got := bareRefPathFindings(t.TempDir(), raw); got != nil {
+		if got := bareRefPathFindings(t.TempDir(), raw, nil); got != nil {
 			t.Fatalf("got %q; want none", got)
 		}
 	})
@@ -276,6 +277,97 @@ func TestSpecCheckBriefListsPortedName(t *testing.T) {
 			t.Fatalf("want S10 listed and S11 not: %s", body)
 		}
 	})
+}
+
+func TestBareRefPathFindingsSkipsIgnoredPathImplementNames(t *testing.T) {
+	for _, tc := range []struct {
+		name, why, implement string
+		ignored              map[string]bool
+		want                 []string
+	}{
+		{name: "ignored and named in backticks", why: "See `.cache/cover-before.out`.", implement: "1. Record `.cache/cover-before.out`.", ignored: map[string]bool{".cache/cover-before.out": true}},
+		{name: "ignored and named as coverprofile value", why: "See `.cache/cover-before.out`.", implement: "1. Run `go test -coverprofile=.cache/cover-before.out ./...`", ignored: map[string]bool{".cache/cover-before.out": true}},
+		{name: "ignored and named with anchor", why: "See `.cache/cover-before.out`.", implement: "1. Record `.cache/cover-before.out:3`.", ignored: map[string]bool{".cache/cover-before.out": true}},
+		{name: "ignored but not named", why: "See `.cache/cover-before.out`.", implement: "1. Record something else.", ignored: map[string]bool{".cache/cover-before.out": true}, want: []string{bareRefWant(".cache/cover-before.out")}},
+		{name: "longer path is not a mention", why: "See `.cache/a.out` and `x.cache/a.out`.", implement: "1. Record `x.cache/a.out`.", ignored: map[string]bool{".cache/a.out": true, "x.cache/a.out": true}, want: []string{bareRefWant(".cache/a.out")}},
+		{name: "not ignored", why: "See `tests/a.py`.", implement: "1. Record `tests/a.py`.", ignored: map[string]bool{".other/x.out": true}, want: []string{bareRefWant("tests/a.py")}},
+		{name: "nil ignored", why: "See `tests/a.py`.", implement: "1. Record `tests/a.py`.", want: []string{bareRefWant("tests/a.py")}},
+		{name: "ignored and named after nonbreaking space", why: "See `.scratch/s2017.out`.", implement: "1. Record\u00a0.scratch/s2017.out", ignored: map[string]bool{".scratch/s2017.out": true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Why", tc.why}, [2]string{"Implement", tc.implement})
+			if got := bareRefPathFindings(t.TempDir(), raw, tc.ignored); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestSpecCheckBriefSkipsIgnoredPathImplementCreates(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				{Tool: "git", Args: []string{"-C", P, "check-ignore", "--stdin", "-z"}, Prefix: true, Stdout: ".cache/cover-before.out\x00"},
+				{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[]`},
+				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10",
+					[2]string{"Files", "- `internal/x.go`"},
+					[2]string{"Why", "See `.cache/cover-before.out` and `tests/test_ids.py`."},
+					[2]string{"Implement", "1. Run `go test -coverprofile=.cache/cover-before.out ./...`"})},
+				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
+			}
+		}
+	})
+	var brief string
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		brief = req.Brief
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	const heading = "\n## Reference paths not found\n"
+	_, body, found := strings.Cut(brief, heading)
+	if !found {
+		t.Fatalf("no Reference paths not found section:\n%s", brief)
+	}
+	body, _, _ = strings.Cut(body, "\n## ")
+	if !strings.Contains(body, "- S10: `tests/test_ids.py` is neither in the checkout") {
+		t.Fatalf("missing tests/test_ids.py finding: %s", body)
+	}
+	if strings.Contains(body, ".cache/cover-before.out") {
+		t.Fatalf("ignored path named by Implement is listed: %s", body)
+	}
+	var saw bool
+	for _, c := range h.fake.CallsTo("git") {
+		if slices.Contains(c.Args, "check-ignore") && strings.Contains(c.Stdin, ".cache/cover-before.out") {
+			saw = true
+		}
+	}
+	if !saw {
+		t.Fatalf("git check-ignore calls did not include .cache/cover-before.out on stdin: %q", h.fake.CallsTo("git"))
+	}
+}
+
+func TestGitIgnoredPathsColonPrefixAndNonASCII(t *testing.T) {
+	root := t.TempDir()
+	fake := clitest.Install(t, clitest.Route{Tool: "git", Args: []string{"-C", root, "check-ignore", "--stdin", "-z"}, Stdout: "./:!foo/a.out\x00.scratch/café.out\x00"})
+	got := gitIgnoredPaths(context.Background(), Deps{GitBin: fake.Bin("git")}, root, []string{":!foo/a.out", ".scratch/café.out", "plain/x.out"})
+	if !got[":!foo/a.out"] || !got[".scratch/café.out"] || got["plain/x.out"] {
+		t.Fatalf("got %v, want :!foo/a.out and .scratch/café.out only", got)
+	}
+	calls := fake.CallsTo("git")
+	if len(calls) != 1 || calls[0].Stdin != "./:!foo/a.out\x00.scratch/café.out\x00plain/x.out\x00" {
+		t.Fatalf("calls = %q, want one call with ./-prefixed colon path on stdin", calls)
+	}
+}
+
+func TestSpecCheckBriefListsPortedNameCitingFirst(t *testing.T) {
+	serial(t)
+	t.Setenv("HOME", t.TempDir())
+	const heading = "\n## Reference paths not found\n"
 	t.Run("two slices, citing slice first", func(t *testing.T) {
 		cited := citedFile(t, filepath.Join(t.TempDir(), "graph.py"))
 		h := specHarnessRoutes(t, []clitest.Route{

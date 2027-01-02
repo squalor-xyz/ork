@@ -14,6 +14,7 @@ package clitest
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -70,8 +71,9 @@ type Reply struct {
 
 // Call is one logged invocation of a fake.
 type Call struct {
-	Tool string
-	Args []string
+	Tool  string
+	Args  []string
+	Stdin string
 }
 
 // Fake is an installed set of routes.
@@ -179,8 +181,9 @@ func Main() {
 	// time logs itself and takes its Seq reply, so a reply is the call's place in
 	// the log and no two calls get the same one.
 	release = lock(filepath.Join(filepath.Dir(routesPath), "lock"))
+	stdin, _ := io.ReadAll(os.Stdin)
 	if logPath != "" {
-		line, _ := json.Marshal(Call{Tool: tool, Args: args})
+		line, _ := json.Marshal(Call{Tool: tool, Args: args, Stdin: string(stdin)})
 		if f, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 			f.Write(append(line, '\n'))
 			f.Close()

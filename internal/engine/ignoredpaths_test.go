@@ -103,7 +103,7 @@ func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route, present ...st
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			r := route
-			r.Tool, r.Args, r.Prefix = "git", []string{"-C", P, "check-ignore", "--"}, true
+			r.Tool, r.Args, r.Prefix = "git", []string{"-C", P, "check-ignore", "--stdin", "-z"}, true
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
 				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
@@ -143,10 +143,30 @@ func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route, present ...st
 	return brief, calls
 }
 
+func TestGitIgnoredPathsSkipsNULPaths(t *testing.T) {
+	root := t.TempDir()
+	fake := clitest.Install(t, clitest.Route{Tool: "git", Args: []string{"-C", root, "check-ignore", "--stdin", "-z"}, Stdout: ".scratch/s2017.out\x00"})
+	got := gitIgnoredPaths(context.Background(), Deps{GitBin: fake.Bin("git")}, root, []string{".scratch/s2017.out", "bad/x\x00../outside.out", "plain/x.out"})
+	if !got[".scratch/s2017.out"] || got["bad/x\x00../outside.out"] || got["plain/x.out"] {
+		t.Fatalf("got %v, want .scratch/s2017.out only", got)
+	}
+	calls := fake.CallsTo("git")
+	if len(calls) != 1 || calls[0].Stdin != ".scratch/s2017.out\x00plain/x.out\x00" {
+		t.Fatalf("calls = %q, want one call with NUL path omitted from stdin", calls)
+	}
+	fake2 := clitest.Install(t, clitest.Route{Tool: "git", Args: []string{"-C", root, "check-ignore", "--stdin", "-z"}})
+	if got := gitIgnoredPaths(context.Background(), Deps{GitBin: fake2.Bin("git")}, root, []string{"bad/x\x00../outside.out"}); got != nil {
+		t.Fatalf("all-NUL batch: got %v, want nil", got)
+	}
+	if calls := fake2.CallsTo("git"); len(calls) != 0 {
+		t.Fatalf("all-NUL batch: %d calls, want none", len(calls))
+	}
+}
+
 func TestSpecCheckBriefListsIgnoredPaths(t *testing.T) {
 	const title = "\n## Paths a slice worktree lacks\n"
 	t.Run("ignored", func(t *testing.T) {
-		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".scratch/relay-snapshot.py\n"}, ".scratch/relay-snapshot.py")
+		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".scratch/relay-snapshot.py\x00"}, ".scratch/relay-snapshot.py")
 		_, body, found := strings.Cut(brief, title)
 		if !found {
 			t.Fatalf("no Paths a slice worktree lacks section:\n%s", brief)
@@ -169,13 +189,15 @@ func TestSpecCheckBriefListsIgnoredPaths(t *testing.T) {
 			t.Fatalf("check-ignore calls: %q", calls)
 		}
 		args := calls[0].Args
-		i := slices.Index(args, "--")
-		if i < 0 || !reflect.DeepEqual(args[i+1:], []string{".scratch/relay-snapshot.py", ".worktrees/S04", "internal/x.go"}) {
-			t.Errorf("check-ignore args do not end with -- and the candidates: %q", args)
+		if !slices.Contains(args, "--stdin") || !slices.Contains(args, "-z") {
+			t.Errorf("check-ignore args do not use --stdin -z: %q", args)
+		}
+		if got, want := calls[0].Stdin, ".scratch/relay-snapshot.py\x00.worktrees/S04\x00internal/x.go\x00"; got != want {
+			t.Errorf("check-ignore stdin = %q, want %q", got, want)
 		}
 	})
 	t.Run("ignored but absent", func(t *testing.T) {
-		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".worktrees/S04\n"})
+		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".worktrees/S04\x00"})
 		if brief == "" {
 			t.Fatal("the spec check did not run")
 		}
@@ -196,7 +218,7 @@ func TestSpecCheckBriefListsIgnoredPaths(t *testing.T) {
 		}
 	})
 	t.Run("git fails", func(t *testing.T) {
-		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Exit: 128, Stdout: ".scratch/relay-snapshot.py\n", Stderr: "fatal: bad"})
+		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Exit: 128, Stdout: ".scratch/relay-snapshot.py\x00", Stderr: "fatal: bad"})
 		if brief == "" {
 			t.Fatal("the spec check did not run")
 		}

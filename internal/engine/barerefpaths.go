@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // isListedPath reports whether cleaned is a cleaned Files entry or a
@@ -28,15 +29,15 @@ func isListedPath(listed map[string]bool, cleaned string) bool {
 	return false
 }
 
-// bareRefPathFindings lists each backticked relative path in the slice's
-// sections other than Files that is not in Files and not in the checkout at
-// root (S1615, *proposed*). A path counts as in Files when its cleaned form
-// equals a cleaned Files entry or when a cleaned Files entry ends with a "/"
+// bareRefPaths returns each backticked relative path in the slice's sections
+// other than Files that is not in Files and not in the checkout at root
+// (S1615, *proposed*). A path counts as in Files when its cleaned form equals
+// a cleaned Files entry or when a cleaned Files entry ends with a "/"
 // followed by that cleaned form (S1979). A path with whitespace, an absolute
 // path, a ./ or ../ path, a token with no "/" and a token whose last element
-// has no "." is not a path to check. Each path is listed once, in section
+// has no "." is not a path to check. Each path is returned once, in section
 // heading order.
-func bareRefPathFindings(root, raw string) []string {
+func bareRefPaths(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	listed := map[string]bool{}
 	for _, line := range strings.Split(sections["Files"], "\n") {
@@ -51,7 +52,7 @@ func bareRefPathFindings(root, raw string) []string {
 		}
 	}
 	slices.Sort(headings)
-	var findings []string
+	var paths []string
 	seen := map[string]bool{}
 	for _, heading := range headings {
 		for _, m := range backtickedToken.FindAllStringSubmatch(sections[heading], -1) {
@@ -68,8 +69,42 @@ func bareRefPathFindings(root, raw string) []string {
 				continue
 			}
 			seen[path] = true
-			findings = append(findings, fmt.Sprintf("- `%s` is neither in the checkout nor an absolute or ../ path; no role can read it.", path))
+			paths = append(paths, path)
 		}
+	}
+	return paths
+}
+
+// implementNames reports whether the slice's Implement section names path,
+// split on whitespace, backticks, quotes, =, <, >, parentheses, commas and
+// semicolons, with a trailing . or : trimmed and a line anchor removed.
+func implementNames(raw, path string) bool {
+	want := filepath.Clean(path)
+	for _, word := range strings.FieldsFunc(sliceChecklistSections(raw)["Implement"], func(r rune) bool {
+		switch r {
+		case '`', '"', '\'', '=', '<', '>', '(', ')', ',', ';':
+			return true
+		}
+		return unicode.IsSpace(r)
+	}) {
+		word = strings.TrimRight(word, ".:")
+		if filepath.Clean(lineAnchor.ReplaceAllString(word, "")) == want {
+			return true
+		}
+	}
+	return false
+}
+
+// bareRefPathFindings lists each path from bareRefPaths (S1615, *proposed*),
+// except a path that git ignores and that the slice's Implement section names
+// (S2017, adj 1680).
+func bareRefPathFindings(root, raw string, ignored map[string]bool) []string {
+	var findings []string
+	for _, path := range bareRefPaths(root, raw) {
+		if ignored[path] && implementNames(raw, path) {
+			continue
+		}
+		findings = append(findings, fmt.Sprintf("- `%s` is neither in the checkout nor an absolute or ../ path; no role can read it.", path))
 	}
 	return findings
 }
