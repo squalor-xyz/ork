@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1823, project ork, item S1823:\n\nList a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word\n\nEvidence: the S1823 brief listed several hundred test files for the words project, --json and feedback, though the slice only adds one line to internal/cli/ai_instructions.md"
+      "body": "The spec-check brief's `## Tests on changed templates` section (S1227) lists a test when it holds any backticked Implement span of 6 bytes or more that also occurs in a template listed under Files (`internal/engine/templatetests.go`, `templateTestFindings`). A common word such as `project`, `--json` or `feedback` therefore lists every test file that contains it. The S1823 spec check got several hundred test files for a one-line addition to `internal/cli/ai_instructions.md`, and S2098 got about 90 for the word `accept`.\n\nA test is listed only when it reads the changed template and asserts on text the slice changes or removes. A single common word no longer qualifies on its own. The text that counts is set by adj 1666, and what counts as reading the template is set by adj 1666. The section stays advisory."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/templatetests.go`\n- `internal/engine/templatetests_test.go`\n- `docs/design.md:3452-3459`\n- `landed-changed/S1974.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestTemplateTestFindings`: new rows assert that a test is listed only when it both reads the template and holds qualifying text in a Go string literal. The fixture test files become parseable Go. The listed cases import the template's directory, so the existing wanted findings stay. In the cases below the template is `internal/r/page.html` unless named, and the test is `internal/c/page_test.go` unless named.\n\n      single common word: template line \"project feedback\"; Implement quotes `project` and `feedback`; test imports internal/r and holds \"project\" and \"feedback\" -> no finding\n      phrase: template line \"ork feedback P\"; Implement quotes `ork feedback`; test imports internal/r and holds \"run ork feedback P\" -> one finding naming `ork feedback`\n      removed single word: template line \"feedback\"; Implement has the line Removed phrases: \"feedback\"; test imports internal/r and holds \"feedback\" -> one finding naming `feedback`\n      comment only: same phrase case, but the test has \"ork feedback\" only in a comment -> no finding\n      not reading: test in internal/c holds \"ork feedback\", does not import internal/r and has no literal naming page.html -> no finding\n      file name: test in internal/c holds \"page.html\" and \"ork feedback\", with no import of internal/r -> one finding\n      same package: test `internal/r/page_test.go` holds \"ork feedback\" -> one finding\n      parent package: template `internal/r/prompts/p.md`, Go file `internal/r/r.go`, test `internal/r/r_test.go` holds \"ork feedback\" -> one finding\n      escaped quotes: Implement quotes `<td class=\"proj\">`; test literal is written \"<td class=\\\"proj\\\">\" -> one finding\n      unparseable test: a test file that is not valid Go holds the phrase -> no finding\n\n- `TestSpecCheckBriefListsTemplateTests`: its fixture test file becomes Go that imports the template's directory. It still asserts one `## Tests on changed templates` section with the S10 line and no S11 line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/templatetests.go`, change how `templateTestFindings` collects the strings of each template. A string qualifies when it is at least `templateStringMinBytes` long, occurs in the template's current text, and is one of these (adj 1666):\n   - a backticked Implement span that holds white space after trimming;\n   - a phrase that `removedPhrases(raw)` returns, single word or not.\n   Keep the order: Implement spans first, then removed phrases. Drop the `len(templates) == 0` early return only if nothing qualifies no longer implies it; otherwise leave it as it is.\n2. Parse each test file returned by `templateTestFiles` with `go/parser`. Skip a file that does not parse. Take the unquoted values of its string literals, leaving out import paths, and its import paths. Do not change `templateTestFiles`, because `renderFixtureTestFindings` uses it too.\n3. A test reads a template when any of these holds (adj 1666):\n   - the test file is in the template's package directory. That directory is the nearest one, from the template's own directory upward under `internal/` or `cmd/`, that holds a non-test `.go` file. It is the template's own directory when none does;\n   - one of the test's import paths equals that directory or ends with `/` followed by it;\n   - one of its string literals equals the template's base name or ends with `/` followed by it.\n4. Emit a finding only when the test reads the template and one of its string literals contains a qualifying string. Keep the finding text, the one finding for each test and template, and the ordering. Leave `templateTestSection` unchanged.\n5. Update the doc comment of `templateTestFindings` to state the new rule.\n6. Add the rows and Go fixtures to `internal/engine/templatetests_test.go`.\n7. In `docs/design.md`, rewrite the S1227 paragraph under `## Tests on changed templates` to state the qualifying strings, the reading rule and the string literal rule, marked *proposed* with S1974. Follow the paragraph rule in AGENTS.md by changing existing lines.\n8. Run `slicer changelog add S1974 --text 'The spec check lists a test under Tests on changed templates only when it reads the template and asserts on a changed phrase or a removed phrase, not on a single common word.'`\n\nEdited symbols: `templateTestFindings`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec-check brief no longer lists a test for sharing a single common word with a changed template, and still lists a test that reads the template and asserts on a phrase the slice changes or removes.\n\n- `go -C DIR test -v -run TestTemplateTestFindings ./internal/engine` Every row passes, including the single common word and not reading rows.\n- `go -C DIR test -v -run TestSpecCheckBriefListsTemplateTests ./internal/engine` The test passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
