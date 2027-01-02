@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 349 · done 1307 · retired 588
+2244 items · — 348 · done 1308 · retired 588
 
 ## v1.6
 
@@ -438,7 +438,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 384 | [S1927](slices/S1927.md) | when a slice adds a source-scanning regex, run it against the worktree's own files and list the matches in the brief | S | 2 |  | discovered from S1636 | — |
 | 385 | [S1928](slices/S1928.md) | list rg (ripgrep) on the allowed command forms for implementer rounds, or say that the Grep tool is the search route; this round's allowed list in the brief has no rg, yet earlier rounds ran it | S | 1 |  | discovered from S1636 | — |
 | 386 | [S1930](slices/S1930.md) | flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages | S | 2 |  | discovered from S1898 | — |
-| 387 | [S1931](slices/S1931.md) | refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests | S | 2 |  | discovered from S1802 | — |
+| 387 | [S1931](slices/S1931.md) | refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests | S | 2 |  | discovered from S1802 | done |
 | 388 | [S1934](slices/S1934.md) | skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round` | S | 1 |  | discovered from S1817 | — |
 | 389 | [S1935](slices/S1935.md) | Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check) | S | 2 |  |  | — |
 | 390 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed | S | 2 |  |  | — |

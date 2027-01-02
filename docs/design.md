@@ -609,6 +609,12 @@ ork (TUI)  ork status --json (CLI)
    (a `(new)` mark right after the path marks a file the slice creates, not
    one after a symbol or a note) and attaches each failure to the section as a
    problem.
+
+   *Proposed (S1931):* when the slice has no Files text, a draft whose Files
+   block is `unchanged`, names no path or has a Files problem is a shape
+   error, so nothing of it is applied (`internal/engine/specdraft.go`,
+   `emptyFilesProblem`).
+
    *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft brief
    keeps the Slice JSON and adds a `## Cited decisions` section with the status
    of every adj key the slice cites, without the decision or the rationale.

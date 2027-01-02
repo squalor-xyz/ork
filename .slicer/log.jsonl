@@ -22395,3 +22395,6 @@
 {"when": "2027-01-02T00:36:59Z", "item": "S1947", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-02T00:36:59Z", "item": "S1947", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2027-01-02T00:37:02Z", "item": "S1947", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-02T00:59:45Z", "item": "S1931", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-02T01:16:26Z", "item": "S1931", "action": "note", "from": "", "to": "", "note": "Added the reviewer's malformed-bullet case; the engine refus", "by": "Jon Robbins"}
+{"when": "2027-01-02T01:16:27Z", "item": "S1931", "action": "status", "from": "started", "to": "done", "note": "Added the reviewer's malformed-bullet case; the engine refuses a draft whose Files block pairs a `(new)` path with a bullet lacking backticks, after two rounds.", "by": "Jon Robbins"}

@@ -216,6 +216,45 @@ func CheckDraftFiles(root string, secs []SpecDraftSection) []SpecDraftProblem {
 	return out
 }
 
+// emptyFilesProblem reports a *ShapeError when the slice has no Files text and
+// the draft's Files block would not fill it: the block is unchanged, names no
+// path, or carries a Files problem from CheckDraftFiles or CheckDraftShape
+// (adj 1636). A {adj #N} mark is not a reason to refuse.
+func emptyFilesProblem(root string, draft *SpecDraft, raw []byte) error {
+	if strings.TrimSpace(sliceChecklistSections(string(raw))["Files"]) != "" {
+		return nil
+	}
+	var files *SpecDraftSection
+	for i := range draft.Sections {
+		if draft.Sections[i].Name == "Files" {
+			files = &draft.Sections[i]
+			break
+		}
+	}
+	if files == nil {
+		return nil
+	}
+	if files.Unchanged {
+		return &ShapeError{Problems: []string{"Files: unchanged, but the slice has no Files text to keep; list the files the slice touches"}}
+	}
+	hasPath := false
+	for _, line := range strings.Split(files.Text, "\n") {
+		if filesLine.MatchString(line) {
+			hasPath = true
+			break
+		}
+	}
+	if !hasPath {
+		return &ShapeError{Problems: []string{"Files: names no path; list each file the slice touches as a backticked path"}}
+	}
+	for _, p := range append(CheckDraftFiles(root, draft.Sections), CheckDraftShape(draft.Sections)...) {
+		if p.Section == "Files" {
+			return &ShapeError{Problems: []string{"Files: " + p.Message}}
+		}
+	}
+	return nil
+}
+
 // NormalizeDraftCheck rewrites a changed Check section. An unchanged one is
 // left as it is. On every entry checkBodyCommands would read, a backtick span
 // whose first word is not runnable loses its backticks and keeps its words.
@@ -929,7 +968,11 @@ entries:
 				nudge = specDraftDenialNudge(res.Denials, cfg.Item)
 			case class == ExitOK:
 				report := readSpecReport(reportPath, res.Report)
-				if _, perr := ParseSpecDraft(report); perr != nil {
+				draft, perr := ParseSpecDraft(report)
+				if perr == nil {
+					perr = emptyFilesProblem(root, draft, raw)
+				}
+				if perr != nil {
 					problem = keepFailedDraftReport(cfg.Dir, run.failed+1, report, perr)
 					if _, ok := problem.(*specShapeKept); ok {
 						run.failed++

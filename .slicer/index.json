@@ -94395,7 +94395,7 @@
       "id": "S1931",
       "title": "refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests",
       "short_title": "refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94426,6 +94426,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a2b3383e-8290-4fac-bbe0-5cd75925b213",
+          "kind": "",
+          "text": "**2027-01-02** — Added the reviewer's malformed-bullet case; the engine refuses a draft whose Files block pairs a `(new)` path with a bullet lacking backticks, after two rounds.",
+          "created_at": "2027-01-02T01:16:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -94445,7 +94459,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

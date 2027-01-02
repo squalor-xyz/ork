@@ -250,6 +250,9 @@ func TestSpecDraftRefusesAChangedSpec(t *testing.T) {
 	if _, err := rig.specDraftApply("S1", "Why"); err == nil || ipc.ErrorOf(err).Code != CodeRefused {
 		t.Errorf("approval with no draft: %v", err)
 	}
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(`{"id":"S1","title":"T","slice":{"id":"S1","title":"T","sections":[{"heading":"Why","body":"why S1"},{"heading":"Files","body":"- `+"`internal/a.go`"+`"}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	rig.draft = strings.Replace(draftReportS1, "- `internal/b.go` (new)", "- `internal/gone.go`", 1)
 	res, err := rig.specDraft(t, "S1")
 	if err != nil {

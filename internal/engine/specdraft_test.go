@@ -26,7 +26,7 @@ Why text, first line.
 Second paragraph.
 
 ## Section Files
-- ` + "`internal/a/a.go`" + `
+- ` + "`internal/a/a.go` (new)" + `
 
 ## Section Failing tests
 - ` + "`TestA`" + `: a asserts b.
@@ -301,6 +301,81 @@ func TestSpecDraftResumesAcrossATrackingOnlyCommit(t *testing.T) {
 	reqs := h.runner.requests()
 	if len(reqs) != 2 || reqs[1].Resume != "sess" {
 		t.Fatalf("%d rounds, second resumes %q; want 2, resuming sess", len(reqs), reqs[len(reqs)-1].Resume)
+	}
+}
+
+// S1931: a draft whose Files block would leave a slice with no Files text
+// empty is a shape error, resumed once and then refused.
+func TestSpecDraftRefusesADraftThatLeavesFilesEmpty(t *testing.T) {
+	filesReport := func(block string) string {
+		return strings.Replace(draftReport, "- `internal/a/a.go` (new)", block, 1)
+	}
+	run := func(t *testing.T, h *harness, reports ...string) (*SpecDraftResult, error) {
+		t.Helper()
+		h.runner.script = func(_ Request, n int) (Result, error) {
+			report := reports[min(n, len(reports)-1)]
+			return Result{Exit: ExitOK, Session: "sess", Report: report}, nil
+		}
+		return RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	}
+	refused := func(t *testing.T, name string, reports ...string) {
+		t.Helper()
+		h := specHarness(t)
+		res, err := run(t, h, reports...)
+		if res != nil || err == nil {
+			t.Fatalf("%s: res %v err %v, want refusal", name, res, err)
+		}
+		var shape *ShapeError
+		if !errors.As(err, &shape) || !strings.Contains(err.Error(), "Files:") {
+			t.Fatalf("%s: want a shape error naming Files, got %v", name, err)
+		}
+		if n := len(h.runner.requests()); n != 2 {
+			t.Fatalf("%s: %d rounds, want 2", name, n)
+		}
+	}
+	refused(t, "unchanged", filesReport("unchanged"))
+	refused(t, "no path", filesReport("The files are in the engine."))
+	h := specHarness(t)
+	res, err := run(t, h, filesReport("- `internal/a/gone.go`"))
+	var shape *ShapeError
+	if res != nil || !errors.As(err, &shape) || !strings.Contains(err.Error(), "Files:") || !strings.Contains(err.Error(), "internal/a/gone.go") {
+		t.Fatalf("gone path: res %v err %v, want a Files shape error naming the path", res, err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Fatalf("gone path: %d rounds, want 2", n)
+	}
+
+	h = specHarness(t)
+	res, err = run(t, h, filesReport("- `internal/a/a.go` (new)\n- internal/a/malformed.go"))
+	var malformed *ShapeError
+	if res != nil || !errors.As(err, &malformed) || !strings.Contains(err.Error(), "Files:") || !strings.Contains(err.Error(), "internal/a/malformed.go") {
+		t.Fatalf("malformed bullet: res %v err %v, want a Files shape error naming the malformed bullet", res, err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Fatalf("malformed bullet: %d rounds, want 2", n)
+	}
+
+	// A first round refused for unchanged Files passes on the resumed round,
+	// and the resume brief names Files.
+	h = specHarness(t)
+	res, err = run(t, h, filesReport("unchanged"), filesReport("- `internal/a/a.go` (new)"))
+	if err != nil || res == nil {
+		t.Fatalf("resumed draft: res %v err %v", res, err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 || reqs[1].Resume != "sess" || !strings.Contains(reqs[1].Brief, "Files:") {
+		t.Fatalf("resume: %+v", reqs)
+	}
+
+	// A slice whose Files section already holds text keeps it with unchanged.
+	raw := `{"id":"S10","slice":{"id":"S10","sections":[{"heading":"Why","body":"why"},{"heading":"Files","body":"- ` + "`internal/a/a.go`" + `"}]}}`
+	h = specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: raw}}, nil, "", "", "")
+	res, err = run(t, h, filesReport("unchanged"))
+	if err != nil || res == nil {
+		t.Fatalf("existing Files: res %v err %v", res, err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Fatalf("existing Files: %d rounds, want 1", n)
 	}
 }
 
@@ -1025,8 +1100,7 @@ func TestSpecDraftRequestProcessTempDir(t *testing.T) {
 }
 
 func implementDraftReport(implement string) string {
-	report := strings.Replace(draftReport, "- `internal/a/a.go`", "unchanged", 1)
-	return strings.Replace(report, "1. Do it.\n\n### Detail\nA level-three heading stays inside the section.", implement, 1)
+	return strings.Replace(draftReport, "1. Do it.\n\n### Detail\nA level-three heading stays inside the section.", implement, 1)
 }
 
 func runImplementDraft(t *testing.T, h *harness, implement string) []SpecDraftProblem {
@@ -1429,7 +1503,7 @@ func runDraftCheckCase(t *testing.T, tc specDraftCheckCase) (*SpecDraftResult, s
 	t.Helper()
 	raw := `{"id":"S10","slice":{"id":"S10","sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"},{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
 	h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: raw}}, nil, "", "", "")
-	report := strings.Replace(draftReport, "- `internal/a/a.go`", tc.files, 1)
+	report := strings.Replace(draftReport, "- `internal/a/a.go` (new)", tc.files, 1)
 	report = strings.Replace(report, "## Section Check\nunchanged", "## Section Check\n"+tc.check, 1)
 	h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
 	dir := t.TempDir()
