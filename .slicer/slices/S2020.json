@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S2018, project ork, item S2018:\n\nleave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged\n\nEvidence: S2018's entry reads \"existing and unchanged\" for internal/daemon/notify_test.go, and the brief still asked for a Finding to add the path to Files or correct it."
+      "body": "The spec check lists under `## Failing tests outside Files` every Failing tests entry whose test file is not in the slice's Files section, and asks the role to add the path or correct it (S1028). An entry can name a test that the slice runs but does not edit, and that file does not belong in Files. In the spec check of S2018 the entry said the test was \"existing and unchanged\", yet the brief still asked for a Finding.\n\nAn entry that says its test is existing and unchanged is left out of the list. The words that count are \"existing and unchanged\", in any letter case, between the test path and the first colon after it adj 1682."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/testsoutsidefiles.go` (`failingTestsOutsideFiles`)\n- `internal/engine/testsoutsidefiles_test.go` (`TestFailingTestsOutsideFiles`)\n- `docs/design.md` (the S1028 paragraph)\n- `landed-changed/S2020.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFailingTestsOutsideFiles` (`internal/engine/testsoutsidefiles_test.go`): new table rows, with the table's current Files text. An entry whose head says existing and unchanged gives no finding. The phrase anywhere else does not hide the finding. The head is the text after the path's closing backtick, up to the first colon on the entry's first line, or to the end of that line when it has no colon adj 1682.\n  Input ``- `test_old` (`tests/test_b.py`), existing and unchanged: passes after the change.`` gives no finding.\n  Input ``- `test_old` (`tests/test_b.py`, Existing and unchanged)`` gives no finding (no colon, other letter case).\n  Input ``- `test_new` (`tests/test_b.py`, new): the existing and unchanged rows still pass.`` gives the finding for `test_new` (the phrase is after the colon).\n  Input ``- `test_old` (`tests/test_b.py`), existing: gains one row.`` gives the finding for `test_old` (\"existing\" alone is not enough).\n  Input of two entries, the first ``- `test_old` (`tests/test_b.py`), existing and unchanged`` and the second ``- `test_new` (`tests/test_b.py`, new)``, gives only the finding for `test_new` (the skip is for one entry, not for its file)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/testsoutsidefiles.go`, add a package-level regexp for the words `existing and unchanged`, case-insensitive, with a word boundary at each end adj 1682.\n2. In `failingTestsOutsideFiles`, take the rest of the line after the `failingTestEntry` match, cut it at the first `:`, and skip the entry when that head matches the new regexp adj 1682. The match of `failingTestEntry` already ends at the path's closing backtick, so a line anchor inside the path does not cut the head. Only the entry's first line is read. The other skips and the order of the findings stay as they are.\n3. Extend the doc comment of `failingTestsOutsideFiles` to name the new skip and this slice (S2020).\n4. Add the rows of Failing tests to the table in `TestFailingTestsOutsideFiles`. No existing row changes: none holds the phrase.\n5. In `docs/design.md`, extend the S1028 paragraph that starts \"(S1028, *proposed*)\": an entry that says `existing and unchanged` between its path and the first colon of its first line is also skipped (S2020, *proposed*) adj 1682. Change or rewrap the paragraph's lines; insert no bare line into it.\n6. Run `slicer changelog add S2020 --text 'The spec check no longer lists a test under Failing tests outside Files when its entry says it is existing and unchanged.'`.\n\nEdited symbols: `failingTestsOutsideFiles`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a Failing tests entry that says its test is existing and unchanged no longer appears in the spec check's list of failing tests outside Files, and every other entry outside Files still does.\n\n- `go -C DIR test -v -run TestFailingTestsOutsideFiles ./internal/engine` exits 0 and shows a PASS line for TestFailingTestsOutsideFiles\n- `go -C DIR test -run TestSpecCheckBriefListsFailingTestsOutsideFiles ./internal/engine` exits 0\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
     },
     {
       "heading": "Git",

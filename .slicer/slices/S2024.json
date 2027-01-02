@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-214746-956246a1, project adjudicate, item S61:\n\nCreate the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files\n\nEvidence: `cd`-free `go test -coverprofile .cache/cover-before.out` failed with \"open .../.cache/cover-before.out: no such file or directory\"; `slicer check` warns that .cache/cover-before.out and .cache/cover-after.out do not exist in the tree"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-214746-956246a1, project adjudicate, item S61:\n\nCreate the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files\n\nEvidence: `cd`-free `go test -coverprofile .cache/cover-before.out` failed with \"open .../.cache/cover-before.out: no such file or directory\"; `slicer check` warns that .cache/cover-before.out and .cache/cover-after.out do not exist in the tree\n\nA run's worktree comes from `git worktree add` (`internal/engine/states.go`, `ensureWorktree`), which does not bring over an ignored or empty directory, and ork creates no `.cache/` in it. A Check line that writes under `.cache/` then fails for the role and in ork's own slice checks, although the code is fine. ork creates the parent directory of each `.cache/` path the Check lines name, before each role round and before the slice checks adj 1684. Git does not list an empty directory, so this changes no tree status."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/checkcache.go` (new)\n- `internal/engine/checkcache_test.go` (new)\n- `internal/engine/round.go:1008-1011`\n- `internal/engine/states.go:2517`\n- `docs/design.md:2944-2948`\n- `landed-changed/S2024.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "All three tests are in `internal/engine/checkcache_test.go`.\n\n- `TestMakeCheckCacheDirs`: a table over a temporary worktree. Each case gives a Check line to `makeCheckCacheDirs` and asserts which directories exist afterwards adj 1684.\n  - Input `go test -coverprofile .cache/cover-before.out ./x`: `.cache` is a directory, and the file `.cache/cover-before.out` does not exist.\n  - Input `go test -coverprofile=.cache/cov/after.out ./...`: `.cache/cov` is a directory.\n  - Input `go -C sub test -coverprofile .cache/c.out ./...`: `sub/.cache` is a directory, and the worktree root has no `.cache`.\n  - Input `go test -coverprofile DIR/.cache/d.out ./...` with the project folder `sub`: `.cache` is a directory at the worktree root.\n  - Input `go test -coverprofile .cache/e.out ./...` with the project folder `sub`: `sub/.cache` is a directory.\n  - Input `go test -coverprofile build/c.out ./...`: no directory is made, since no part of the path is `.cache`.\n  - Input `go test -coverprofile .cachex/c.out ./...`: no directory is made.\n  - Input `ls .cache`: no directory is made, since the parent of that path is the worktree itself.\n  - A path that leaves the worktree, `../x` followed by `/.cache/c.out`: nothing is made outside the worktree.\n  - `.cache` is already a symlink to a directory outside the worktree and the line names `.cache/cov/c.out`: nothing is made in the link target.\n  - An entry that starts with `[HUMAN CHECK]` and names a `.cache/` path: no directory is made.\n- `TestRoundMakesCheckCacheDirs`: the slice's Check line is `go test -coverprofile .cache/cover.out ./pkg`. The fake runner asserts, when the implementer round starts, that `.cache` is a directory in the worktree.\n- `TestSliceChecksMakeCheckCacheDirs`: the same Check line. The fake runner removes `.cache` from the worktree in every role round, and the fake `go` writes `.cache/cover.out` when its arguments hold `coverprofile`. The slice check row for that line is OK with exit 0."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add `internal/engine/checkcache.go`, with the SPDX line, and the function `makeCheckCacheDirs(raw, worktree, dir string)` marked *proposed* (S2024). `raw` is the `slicer show` JSON and `dir` is the project folder in the worktree adj 1684.\n   - Read the lines with `sliceCheckCommands(raw)`, apply `substituteWorktreeDir`, and split each with `simpleCommands`. This also covers `&&` chains and pipes. A redirect target is not read.\n   - The folder that relative words are read from is `dir`, or the `-C` folder of a `go` command (`goFolderFlag`, before or after the subcommand, with leading env words skipped).\n   - For each word that is not `dynamic`, take the text after its first `=`, or the whole word when it has none. Use it when one of its path parts is exactly `.cache`.\n   - Resolve it with `folderPath` and take its parent directory. Skip it when the parent is the worktree itself or is not under it (`pathUnder`).\n   - Create the parent through `os.OpenRoot(worktree)` and `Root.MkdirAll` with mode `0o755`, so that a symlink cannot lead outside the worktree.\n   - The work is best effort. An error is ignored, and it never pauses a run or fails a round. The Check row then reports its own failure.\n2. In `internal/engine/round.go`, in `runRound`, call `makeCheckCacheDirs(string(sliceJSON), rec.Worktree, root)` right after the `ShowRaw` error check. It runs for every role. `root` is already the project folder, so add no git or slicer call.\n3. In `internal/engine/states.go`, in `runSliceChecks`, call `makeCheckCacheDirs(string(raw), rec.Worktree, dir)` just before the loop over `rows`. This covers a directory that a role removed, and the landing re-check.\n4. In `docs/design.md`, add a new *proposed* (S2024) paragraph after the S1642 paragraph about the folder a row runs in, with a blank line before and after it. It says which directories ork makes, when, and that a failure is ignored. Cite (`internal/engine/checkcache.go`, `makeCheckCacheDirs`).\n5. Run `slicer changelog add S2024 --text 'ork creates the directories for the .cache/ paths that Check lines name, before each role round and before the slice checks'`.\n\nEdited symbols: `runRound`, `runSliceChecks`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: in a fresh worktree, a Check line that writes a cover profile under the .cache directory runs without a \"no such file or directory\" error, both in the role round and in ork's slice checks.\n\n- `go -C DIR test -run TestMakeCheckCacheDirs ./internal/engine`\n- `go -C DIR test -run TestRoundMakesCheckCacheDirs ./internal/engine`\n- `go -C DIR test -run TestSliceChecksMakeCheckCacheDirs ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
