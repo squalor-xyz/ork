@@ -59,6 +59,9 @@ func SpecCheckWorktreeList(worktree string) []string {
 // admits that widen the grant are the gofmt entry of globFlagRisks in
 // globflags.go, and the reviewer brief lists them (S773, adj 744).
 //
+// It admits exactly `ork ai feedback` (S2003, adj 1260), which prints
+// embedded text and writes nothing.
+//
 // `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
 // positional arguments. None of those write a file, name a root or run a
 // program (S811, adj 816). `files` runs one `slicer show ID --json --lean
@@ -97,7 +100,7 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(go list*)", "Bash(go -C * list*)",
 		"Bash(go env)", "Bash(go env GOROOT)", "Bash(go env GOPATH)", "Bash(go env GOOS)", "Bash(go env GOARCH)",
 		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
-		"Bash(ork api *)",
+		"Bash(ork api *)", "Bash(ork ai feedback)",
 	}, worktree)
 }
 

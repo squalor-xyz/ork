@@ -2383,8 +2383,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   *Proposed* (S722; adj 767 `feedback.entry-home`, adj 768
   `feedback.entry-kinds`): `ork ai feedback` prints the one entry that ork,
   slicer and adj share (fields, the three kinds, the key rule and this report
-  line), from text embedded in the binary and with no daemon. The other docs
-  and the other tools refer to that command and do not copy its text. The line
+  line), from text embedded in the binary and with no daemon. Every read-only
+  Claude role may run that exact command (S2003, adj 1260). The other docs and
+  the other tools refer to that command and do not copy its text. The line
   form above does not change.
 
   *S2098, decided by adj 1315 to 1325:* ork stages each entry in a feedback

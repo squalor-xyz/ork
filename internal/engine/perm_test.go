@@ -588,6 +588,31 @@ func matchingEntries(list []string, command string) []string {
 	return got
 }
 
+// S2003 (adj 1260): every read-only Claude list admits exactly
+// `ork ai feedback`, and no other form of that command or of `ork ai`.
+func TestReadOnlyAllowlistAllowsAIFeedback(t *testing.T) {
+	lists := map[string][]string{
+		"LocalReadOnlyAllowlist":        LocalReadOnlyAllowlist("/w"),
+		"CloudUIAllowlist":              CloudUIAllowlist("/w"),
+		"ReviewerGateReadOnlyAllowlist": ReviewerGateReadOnlyAllowlist("/w"),
+	}
+	denied := []string{
+		"ork ai feedback --json", "ork ai feedback extra",
+		"ork ai instructions", "ork ai skill --install",
+		"ork ai hook --install", "ork ai tick", "ork feedback accept k",
+	}
+	for name, list := range lists {
+		if got := matchingEntries(list, "ork ai feedback"); !slices.Equal(got, []string{"Bash(ork ai feedback)"}) {
+			t.Errorf("%s: entries matching %q = %q, want only Bash(ork ai feedback)", name, "ork ai feedback", got)
+		}
+		for _, command := range denied {
+			if got := matchingEntries(list, command); len(got) != 0 {
+				t.Errorf("%s: entries %q match %q", name, got, command)
+			}
+		}
+	}
+}
+
 // S1513: the spec check may list worktrees, plain or pinned to its own
 // checkout, and no other git worktree subcommand.
 func TestSpecCheckWorktreeListAllowlist(t *testing.T) {

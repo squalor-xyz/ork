@@ -2217,10 +2217,10 @@ them only the guide text applies.
 *Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
 entry that ork, slicer and adj share: its fields (tool, kind, proposal,
 evidence, source, project, item, run, date, key), its three kinds (`friction`,
-`feature`, `deterministic-check`; slicer's `bug` is `friction`), the key rule
-and the report line that roles end a report with. It needs no daemon, and
-`--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
-slices.
+`feature`, `deterministic-check`; slicer's `bug` is `friction`), the key rule, and the
+report line that roles end a report with. It needs no daemon, and every read-only
+Claude role may run that exact command (S2003, adj 1260). `--json` prints
+`{"text": ...}`. slicer and adj adopt the entry in their own slices.
 
 *Proposed (S726; adj 778, 779, 780):* ork also reads the feedback log of the
 registered project named `slicer` (through `slicer feedback --json`, never the

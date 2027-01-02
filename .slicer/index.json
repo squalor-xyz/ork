@@ -97797,7 +97797,7 @@
       "id": "S2003",
       "title": "let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief",
       "short_title": "let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -97807,6 +97807,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T08:17:16Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "428ee6d6-bc9e-4c46-b204-032616d9a7cb",
+          "kind": "",
+          "text": "**2027-01-02** — Read-only Claude allowlists now admit exactly `ork ai feedback` (S2003, adj 1260), with docs and changelog updated and full suite green.",
+          "created_at": "2027-01-02T10:28:55Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -97833,7 +97847,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
