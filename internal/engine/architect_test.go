@@ -257,6 +257,117 @@ func TestArchitectWaitsForGreenChecksAndDoesNotRepeatAfterGateFail(t *testing.T)
 	}
 }
 
+func TestArchitectAnswerPicksTheNextRole(t *testing.T) {
+	const archQuestion = "Should the cap apply?\nOptions:\n1. [change] cap: limit it\n2. [keep] leave: keep it\nRecommend: 1 - limit it"
+	cases := []struct {
+		name   string
+		answer string
+		want   []string
+		change bool
+	}{
+		{name: "change by number", answer: "1", want: []string{"implementer-1", "reviewer-1", "architect-1", "implementer-2", "architect-2", "implementer-3", "gate-3"}, change: true},
+		{name: "change by label", answer: "cap", want: []string{"implementer-1", "reviewer-1", "architect-1", "implementer-2", "architect-2", "implementer-3", "gate-3"}, change: true},
+		{name: "keep", answer: "2", want: []string{"implementer-1", "reviewer-1", "architect-1", "architect-1", "implementer-2", "gate-2"}},
+		{name: "names no option", answer: "do what you think is best", want: []string{"implementer-1", "reviewer-1", "architect-1", "architect-1", "implementer-2", "gate-2"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := architectHarness(t)
+			arch := h.runner.script
+			asked := false
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Role == RoleArchitect && !asked {
+					asked = true
+					return Result{Exit: ExitOK, Session: "architect-session", Report: "Cap finding: states.go:10 cap it.\n\n## Owner needed\n\nQuestion: " + archQuestion + "\n"}, nil
+				}
+				return arch(req, n)
+			}
+			rec := requireState(t, h.start(), runrec.StatePaused)
+			stored, err := h.store.Open(rec.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e := Load(h.deps, h.proj, stored)
+			if err := e.Answer(context.Background(), tc.answer); err != nil {
+				t.Fatal(err)
+			}
+			requireState(t, e, runrec.StateAwaitingApproval)
+			if got := h.runner.roles(); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("roles %v, want %v", got, tc.want)
+			}
+			if !tc.change {
+				return
+			}
+			reqs := h.runner.requests()
+			impl2 := reqs[3]
+			if impl2.Role != RoleImplementer || strings.Contains(impl2.Brief, "Your report asked the owner") {
+				t.Fatalf("implementer-2 brief missing fix context: %s", impl2.Brief)
+			}
+			findings, ok := briefSection(impl2.Brief, "Architect findings")
+			if !ok || !strings.Contains(findings, "Cap finding: states.go:10 cap it.") {
+				t.Fatalf("Architect findings section missing original finding: %s", findings)
+			}
+			others, ok := briefSection(impl2.Brief, "Answers the owner gave other roles")
+			if !ok || !strings.Contains(others, "Owner answered: "+tc.answer) || !strings.Contains(others, "Should the cap apply?") {
+				t.Fatalf("other-roles answers section missing exact answer: %s", others)
+			}
+			arch2 := reqs[4]
+			if arch2.Role != RoleArchitect || arch2.Resume != "architect-session" {
+				t.Fatalf("architect-2 brief missing resume: %+v", arch2)
+			}
+			owner, ok := briefSection(arch2.Brief, "Owner answer")
+			if !ok || !strings.Contains(owner, "The owner answered:\n\n"+tc.answer) || !strings.Contains(owner, "Should the cap apply?") {
+				t.Fatalf("architect-2 Owner answer section missing exact answer: %s", owner)
+			}
+		})
+	}
+}
+
+func TestArchitectShapeRetryKeepsOwnerAnswer(t *testing.T) {
+	const archQuestion = "Should the cap apply?\nOptions:\n1. [change] cap: limit it\n2. [keep] leave: keep it\nRecommend: 1 - limit it"
+	h := architectHarness(t)
+	arch := h.runner.script
+	calls := 0
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleArchitect {
+			calls++
+			switch calls {
+			case 1:
+				return Result{Exit: ExitOK, Session: "architect-session", Report: "Cap finding: states.go:10 cap it.\n\n## Owner needed\n\nQuestion: " + archQuestion + "\n"}, nil
+			case 2:
+				// Resumed after the fix round: OK exit, bad shape, so a shape retry follows.
+				return Result{Exit: ExitOK, Session: "architect-session", Report: "Cap finding: states.go:10 cap it.\n"}, nil
+			}
+		}
+		return arch(req, n)
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	stored, err := h.store.Open(rec.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := Load(h.deps, h.proj, stored)
+	if err := e.Answer(context.Background(), "1"); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	want := []string{"implementer-1", "reviewer-1", "architect-1", "implementer-2", "architect-2", "architect-2", "implementer-3", "gate-3"}
+	if got := h.runner.roles(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles %v, want %v", got, want)
+	}
+	retry := h.runner.requests()[5]
+	if retry.Role != RoleArchitect {
+		t.Fatalf("retry request is %s, want architect", retry.Role)
+	}
+	owner, ok := briefSection(retry.Brief, "Owner answer")
+	if !ok || !strings.Contains(owner, "The owner answered:\n\n1") || !strings.Contains(owner, "Should the cap apply?") {
+		t.Fatalf("shape retry Owner answer section missing exact answer: %s", owner)
+	}
+	if shape, ok := briefSection(retry.Brief, "Report shape"); !ok || !strings.Contains(shape, "ork checked your last report and refused it") {
+		t.Fatalf("shape retry missing its own shape section: %s", shape)
+	}
+}
+
 func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 	h := architectHarness(t)
 	arch := h.runner.script

@@ -2171,10 +2171,34 @@ func engineOnlyDiff(paths []string) bool {
 	return found
 }
 
+// owedArchitectFix returns the newest architect question answered with a
+// [change] option that still owes a fix round, or nil.
+func owedArchitectFix(rec runrec.Record) *runrec.Question {
+	for i := len(rec.Questions) - 1; i >= 0; i-- {
+		q := &rec.Questions[i]
+		if q.Role != RoleArchitect {
+			continue
+		}
+		if q.Ask == nil || q.Answer == "" || !changeAnswer(q.Ask, q.Answer) {
+			return nil
+		}
+		for _, r := range rec.Roles {
+			if r.Role == RoleArchitect && r.Round > q.Round && r.Exit == string(ExitOK) {
+				return nil
+			}
+		}
+		return q
+	}
+	return nil
+}
+
 // beforeGate schedules the optional architect once, after accepted reviewer
 // findings and before the gate (adj 123). The lineup alone enables it (adj 151).
 func (e *Engine) beforeGate(rec runrec.Record) string {
 	if _, ok := lineup(rec.Lineup, RoleArchitect); ok {
+		if owedArchitectFix(rec) != nil {
+			return runrec.StateArchitect
+		}
 		for _, r := range rec.Roles {
 			if r.Role == RoleArchitect {
 				return runrec.StateGate
@@ -2188,8 +2212,32 @@ func (e *Engine) beforeGate(rec runrec.Record) string {
 func (e *Engine) architect(ctx context.Context) error {
 	pend := e.takePending()
 	rec := e.run.Snapshot()
+	if q := owedArchitectFix(rec); q != nil && q.Round == rec.Round {
+		name, _ := e.roundReport(rec, RoleArchitect)
+		if err := e.run.Update(func(r *runrec.Record) { r.Pending = nil }); err != nil {
+			return err
+		}
+		return e.bumpRound(ctx, runrec.Feedback{Kind: "architect", File: name})
+	}
 	r := round{role: RoleArchitect, n: rec.Round, state: runrec.StateArchitect, task: rec.Item + " architect",
 		sections: []BriefSection{{Title: "Architect review", Body: "Review the slice's diff after accepted reviewer findings have been addressed and before the gate (adj 123). You are read-only. " + implementerAndReviewerPointer + " " + reviewerFindingPointer + ", report whether it was fixed (CONFIRMED-FIXED, PARTIAL or NOT-FIXED) with evidence. Give change-now findings and later work separately.", CitesEarlier: true}}}
+	if q := owedArchitectFix(rec); q != nil && q.Round < rec.Round {
+		r.resumeFrom = []string{RoleArchitect}
+		p := &runrec.Pending{Kind: runrec.PendingQuestion, Question: q.Text, Answer: q.Answer, Key: q.Key}
+		r.sections = append(r.sections, pendingKindSection(p, false, r, "")...)
+	} else if pend != nil && pend.Kind == runrec.PendingShape && pend.Role == RoleArchitect && pend.Round == rec.Round {
+		// A shape retry records an OK exit before judging the report, so
+		// owedArchitectFix no longer returns the answered question. Keep the
+		// earlier answer in the brief; runRound still carries the retry's own
+		// shape pending as its pending context.
+		for i := len(rec.Questions) - 1; i >= 0; i-- {
+			if q := &rec.Questions[i]; q.Role == RoleArchitect && q.Answer != "" {
+				p := &runrec.Pending{Kind: runrec.PendingQuestion, Question: q.Text, Answer: q.Answer, Key: q.Key}
+				r.sections = append(r.sections, pendingKindSection(p, false, r, "")...)
+				break
+			}
+		}
+	}
 	r.sections = append(r.sections, e.directionSection(ctx, rec))
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {

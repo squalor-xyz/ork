@@ -1491,7 +1491,10 @@ slice.
   needs only the shared `## Owner needed` section. The whole report goes to an
   implementer fix round, even when it has no findings; ork adds no parser
   (`slice.architect-report`, adj #150). Green checks after that fix lead to the
-  gate. The architect is not repeated after a gate FAIL.
+  gate. An answer to the architect's question that picks a `[change]` option
+  starts the implementer fix round first, and the architect resumes after the
+  green checks (adj 1169, adj 150, adj 1673). The architect is not repeated
+  after a gate FAIL.
 - **fix round:** the implementer is resumed with the confirmed findings. A
   small fix round is reviewed and gated in one pass (contract v7).
 - **finding kinds** (adj #163, `review.finding-kinds`): the reviewer, the UI
