@@ -454,6 +454,7 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 		found = append(found, noCheckFinding(raw)...)
 		found = append(found, engine.SliceCheckBlockingWarnings(string(raw), proj.Path)...)
 		found = append(found, engine.BareOrkCheckWarnings(string(raw), proj.Path)...)
+		found = append(found, engine.MissingSubcommandWarnings(ctx, string(raw), proj.Path)...)
 		found = append(found, d.proposedFindingsFor(ctx, proj, string(raw))...)
 		if len(found) > 0 {
 			findings[item] = found

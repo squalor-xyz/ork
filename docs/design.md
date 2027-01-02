@@ -6517,6 +6517,8 @@ per entry and cannot be applied. Its exemptions use the draft's changed
 Files section, or the current slice's Files when unchanged. Answer text and
 Owner decisions paragraphs are outside this check.
 
+The spec check alone probes the subcommand of each `slicer` and `adj` Check command adj 1637 with `--help`, one word at a time, and a non-zero exit is a finding; a probe that cannot run is not one. (`internal/engine/subcommand.go`, `MissingSubcommandWarnings`)
+
 *Proposed (S735):* an Implement step that says to keep a change proposed until
 an adj key is decided is a deterministic finding when the project uses adj and
 adj check reports that key decided. The spec check reports it with Ready false,
