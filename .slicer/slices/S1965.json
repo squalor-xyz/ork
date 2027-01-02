@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1818, project ork, item S1818:\n\nleave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement\n\nEvidence: S1818 is still open and was sent to spec check although Implement step 1 says \"Start no run and change no file (adj 1217)\""
+      "body": "The spec check reported this as tool friction while checking S1818. That slice's first Implement step said \"Start no run and change no file (adj 1217)\". It was only waiting for a hand retirement, yet it was still sent to the spec check. S1818 has since been retired.\n\nA slice like this must not cost a spec check role run, and it must never be started. ork treats an Implement section whose first step begins \"Start no run\" as a deterministic spec check finding, the same way it treats a slice with no Check adj 1657. The slice is held with a line that tells the owner to retire it by hand. ork does not retire it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/speccheck.go`\n- `internal/daemon/speccheck_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSpecCheckHoldsASliceThatSaysToStartNoRun, in `internal/daemon/speccheck_test.go`: a slice whose first Implement step begins \"Start no run\" is not Ready, has no questions and has exactly one finding, `Implement says to start no run; retire it by hand`. No role runs for it and nothing is cached for it. A slice that only mentions the phrase later is checked by the role as usual adj 1657. Every case has a non-blank, valid Check section.\n  - Input Implement `1. Start no run and change no file (adj 1217).` then `2. The owner retires the slice by hand.`: held with that one finding.\n  - Input Implement `Start no run.` with no list marker: held with that one finding.\n  - Input Implement `- Start no run; change no file.`: held with that one finding.\n  - Input Implement `1. Add the check.` then `2. Start no run for the fixture.`: no finding, and the role runs.\n  - Input Implement `1. Start no runner process.`: no finding, and the role runs."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/daemon/speccheck.go`, add `noRunFinding(raw []byte) []string` next to `noCheckFinding`. It reads `slice.sections` from the show JSON, takes the section headed `Implement`, and looks only at its first non-blank line. After an optional list marker (a number with a period, `-` or `*`), that line must begin with the words `Start no run`, case as written, ending at a word boundary. On a match it returns the single finding `Implement says to start no run; retire it by hand`. Otherwise, including when the JSON does not parse or has no Implement section, it returns nil adj 1657.\n2. In `specCheck` in the same file, append `noRunFinding(raw)` to `found` right after `noCheckFinding(raw)`, and extend the comment there. The existing `len(found) > 0` branch then holds the item with no role run and no cached entry. Wave start, single-slice start and the autopilot refill already hold or skip an item that has findings, so they need no change.\n3. In `docs/design.md`, add a new paragraph, with a blank line before and after it, following the paragraph about Check-entry warnings that ends \"Owner decisions paragraphs are outside this check.\" It says that a slice whose first Implement step begins \"Start no run\" is held by the spec check with the finding above, that no role runs for it, and that ork does not retire it. Cite (`internal/daemon/speccheck.go`, `noRunFinding`).\n\nEdited symbols: `specCheck`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a slice whose first Implement step says to start no run is held by the spec check with a line telling the owner to retire it by hand, no role runs for it, and other slices are checked as before.\n\n- `go -C DIR test -run TestSpecCheckHoldsASliceThatSaysToStartNoRun ./internal/daemon`\n- `go -C DIR test -run TestSpecCheckHoldsASliceWithNoCheck ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
