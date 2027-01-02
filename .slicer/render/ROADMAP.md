@@ -448,7 +448,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 394 | [S1940](slices/S1940.md) | ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids |  | - |  |  | — |
 | 395 | [S1942](slices/S1942.md) | add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings | S | 1 |  | discovered from S1825 | — |
 | 396 | [S1943](slices/S1943.md) | add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size | S | 1 |  | discovered from S1831 | — |
-| 397 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths |  | - |  |  | — |
+| 397 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths | S | 2 |  |  | — |
 | 398 | [S1945](slices/S1945.md) | let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output |  | - |  |  | — |
 | 399 | [S1946](slices/S1946.md) | offer an allowed form that runs the parity harness with SLICER_PY_SRC set, so a reviewer can verify a change to a parity scenario |  | - |  |  | — |
 | 400 | [S1947](slices/S1947.md) | add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case | S | 1 |  | discovered from S1876 | — |
