@@ -95012,7 +95012,7 @@
       "id": "S1943",
       "title": "add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size",
       "short_title": "add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -95022,6 +95022,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T00:30:52Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3ffc1d72-c877-4483-9b30-cbdc4ab486c9",
+          "kind": "",
+          "text": "**2027-01-02** — Added non-default `approval-card-renders` render fixture (renders card without Unrendered) plus its test and docs listings; all checks green.",
+          "created_at": "2027-01-02T03:02:16Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -95048,7 +95062,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

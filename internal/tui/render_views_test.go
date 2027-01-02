@@ -83,6 +83,10 @@ func renderViews() []renderView {
 			c.Passed = 0
 			return cardHarness(t, c).m
 		}},
+		// S1943: the card of approval-card-unrendered without the warning (S1943, adj 1166).
+		{name: "approval-card-renders", general: false, build: func(t *testing.T) *Model {
+			return cardHarness(t, rendersCard()).m
+		}},
 		// S1831: the card that names output strings no render shows. S1879: enough
 		// strings to overflow the two lines the warning takes at 80 columns.
 		{name: "approval-card-unrendered", general: false, build: func(t *testing.T) *Model {
@@ -418,6 +422,35 @@ func TestSettingsRenderFixtures(t *testing.T) {
 		if !hasPaneHeading(text, "adj") {
 			t.Errorf("%s lacks the adj heading line:\n%s", key, text)
 		}
+	}
+}
+
+// TestRenderApprovalCardRendersFixtureOmitsTheUnrenderedWarning checks the
+// approval-card-renders fixture (S1943): the renders card without the
+// unrendered warning, so it compares with approval-card-unrendered at the
+// same size.
+func TestRenderApprovalCardRendersFixtureOmitsTheUnrenderedWarning(t *testing.T) {
+	view := renderViewByName(t, "approval-card-renders")
+	if view.general {
+		t.Errorf("approval-card-renders is a default fixture")
+	}
+	texts := renderViewTexts(view.name, view.build(t))
+	for _, key := range []string{"approval-card-renders-80x24", "approval-card-renders-120x40", "approval-card-renders-ascii"} {
+		text := texts[key]
+		if !strings.Contains(text, "Renders: 3 from the UI pass (round 1)") {
+			t.Errorf("%s lacks the Renders line:\n%s", key, text)
+		}
+		if strings.Contains(text, "No render shows") {
+			t.Errorf("%s holds the unrendered warning:\n%s", key, text)
+		}
+	}
+	unrendered := renderViewByName(t, "approval-card-unrendered")
+	unrenderedText := renderViewTexts(unrendered.name, unrendered.build(t))["approval-card-unrendered-120x40"]
+	if !strings.Contains(unrenderedText, "Renders: 3 from the UI pass (round 1)") {
+		t.Errorf("approval-card-unrendered-120x40 lacks the Renders line:\n%s", unrenderedText)
+	}
+	if !strings.Contains(unrenderedText, "No render shows") {
+		t.Errorf("approval-card-unrendered-120x40 lacks the unrendered warning:\n%s", unrenderedText)
 	}
 }
 
