@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261216-043007-d66c63e0, project ork, item S1821:\n\nmake clitest fail a test that starts slicer or adj from PATH when a fake is installed\n\nEvidence: the S1821 daemon wake tests stub adj but run the host's real adj, and the wake reports an error when adj is not on PATH"
+      "body": "A test can install fakes for `slicer` and `adj` and still run the host's real tool. A client with an empty `Bin` starts the bare name from PATH (`internal/adjcli/adjcli.go`, `Client`; `internal/slicercli/slicercli.go`, `Client`), and the fakes are only reached by their own path (`Fake.Bin`). The S1821 daemon wake tests did this: they stubbed adj but ran the host's adj, and the wake reported an error where adj was not on PATH. On a host that has the tools, such a test can pass while reading or writing through a real binary.\n\nclitest should turn such a call into a test failure. The guard covers each test binary that ends with `clitest.Run`, including tests that use `InstallParallel` adj 1669."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/clitest/clitest.go`\n- `internal/clitest/clitest_test.go`\n- `docs/design.md`\n- `internal/engine/harness_test.go` (only if the guard reports a call from this package; `newHarness` sets no `Deps.Adj` today)\n- `internal/daemon/runs_test.go` (only if the guard reports a call from this package)\n- `internal/daemon/tracking_test.go` (only if the guard reports a call from this package)\n- `internal/cli/cli_test.go` (only if the guard reports a call from this package)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRunFailsWhenATestStartsSlicerOrAdjFromPath` in `internal/clitest/clitest_test.go`: table-driven. It runs the test binary as a child (the existing `child` helper) on a helper test that installs a fake with `InstallParallel` and then starts one command. It asserts the child's exit code and output. The helper test skips unless the environment variable that names the command is set, and it ignores the command's own error, as the code under test can.\n  - helper starts `adj list --json` by bare name: child exit 1, and the output holds `clitest: started from PATH: adj list --json`\n  - helper starts `slicer show S1` by bare name: child exit 1, and the output holds `clitest: started from PATH: slicer show S1`\n  - helper starts the fake by `Fake.Bin(\"adj\")` with a routed `list --json`: child exit 0, and the output holds no `started from PATH` line. This is the case most easily misread: only a start found through PATH counts.\n- `TestRunRemovesTheFakecliBuild` (existing): it already asserts that nothing matching `ork-clitest*` is left in the temp root, so it also covers removal of the guard's directory when that directory's name starts with `ork-clitest`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/clitest/clitest.go`, have `Run` set up the guard before `m.Run` adj 1669. Make a temporary directory with `os.MkdirTemp` and a name starting with `ork-clitest`. Write into it two executable `#!/bin/sh` scripts named `slicer` and `adj`. Each appends one line, holding the tool name, its arguments and the working directory, to a log file in that directory, and exits 97. The log's absolute path is written into the script, so the script needs no environment variable. It uses only shell builtins, so it works when the rest of PATH is empty.\n2. `Run` puts that directory first on the process PATH with `os.Setenv`. A test's own stub placed ahead of it (`stubCommandsOnPATH`), a fake's directory placed ahead of it, and a test that replaces PATH all behave as they do now.\n3. After `m.Run`, `Run` reads the log. For each line it prints `clitest: started from PATH: TOOL ARGS (cwd DIR)` to stderr, and it returns 1 when there was any line, even if every test passed. The arguments usually hold a `--root` under `t.TempDir()`, whose path names the test. It then removes the guard directory, as it removes the fakecli build, and restores PATH.\n4. A failure to set up the guard prints a `clitest:` line to stderr and makes `Run` return 1 without running the tests. On Windows (`runtime.GOOS`), where the scripts cannot run, `Run` skips the guard.\n5. Update the package comment and the comment on `Run` to say what the guard does. No `TestMain` changes are needed, because each one that uses clitest already calls `Run`.\n6. Run `go test ./...`. For each reported call, fix the test so it passes the fake's path (`Fake.Bin`) to the client, and add a route when the call needs one. Do not weaken or exempt the guard. A test file that the guard names is in scope even when Files does not list it; say which in the report. If a report shows that production code drops a configured client and starts the bare name, stop and report it instead of changing that code.\n7. In `docs/design.md`, extend the paragraph in the Engine (S04) section that names `internal/clitest`: a test binary that ends with `clitest.Run` fails when any of its tests starts `slicer` or `adj` from PATH adj 1669. Change an existing line rather than inserting a bare one.\n\nEdited symbols: `Run`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a test binary whose test starts slicer or adj by bare name fails and prints the call, and the whole suite passes with the guard on.\n\n- `go -C DIR test -v -run TestRunFailsWhenATestStartsSlicerOrAdjFromPath ./internal/clitest`\n- `go -C DIR test -v -run TestRunRemovesTheFakecliBuild ./internal/clitest`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
