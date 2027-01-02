@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/codemap"
@@ -56,12 +57,35 @@ var ownerKeyMarker = regexp.MustCompile(`\[([a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+)(
 // Its groups are the title, the answer, the key and the ", adj N" part.
 var ownerAnswerLine = regexp.MustCompile(`^(.*?) -> (.*) ` + ownerKeyMarker.String() + `\.?$`)
 
-// ownerAnswer is one answer line of an owner decisions paragraph: its line
-// number in the text, its key, its answer, and the adj id it names ("" if none).
+// ownerAnswer is one owner answer: a line of an owner decisions paragraph
+// (line >= 0) or a run answer from rec.Questions/rec.Findings (line -1). date
+// is YYYY-MM-DD; raw and label hold other texts that mean the same run answer.
 type ownerAnswer struct {
 	line        int
 	key, answer string
-	adjID       string
+	adjID, date string
+	raw, label  string
+}
+
+var ownerDecisionsHeader = regexp.MustCompile(`^Owner decisions \((\d{4}-\d{2}-\d{2})\)`)
+
+func collapseWS(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// sameAnswer reports whether text says the same answer, whitespace collapsed:
+// the answer itself, and for a run answer also its raw text and option label.
+func (a ownerAnswer) sameAnswer(text string) bool {
+	if collapseWS(text) == collapseWS(a.answer) {
+		return true
+	}
+	if a.line == -1 {
+		if a.raw != "" && collapseWS(text) == collapseWS(a.raw) {
+			return true
+		}
+		if a.label != "" && strings.EqualFold(collapseWS(text), collapseWS(a.label)) {
+			return true
+		}
+	}
+	return false
 }
 
 // ownerAnswers returns the answer lines of the owner decisions paragraphs of
@@ -69,6 +93,7 @@ type ownerAnswer struct {
 func ownerAnswers(text string) []ownerAnswer {
 	var out []ownerAnswer
 	inOwner, start := false, true
+	date := ""
 	for i, line := range strings.Split(text, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" {
@@ -77,16 +102,79 @@ func ownerAnswers(text string) []ownerAnswer {
 		}
 		if start {
 			inOwner = strings.HasPrefix(trimmed, "Owner decisions (")
+			if m := ownerDecisionsHeader.FindStringSubmatch(trimmed); m != nil {
+				date = m[1]
+			} else {
+				date = ""
+			}
 		}
 		start = false
 		if !inOwner {
 			continue
 		}
 		if m := ownerAnswerLine.FindStringSubmatch(trimmed); m != nil {
-			out = append(out, ownerAnswer{line: i, key: m[3], answer: m[2], adjID: strings.TrimPrefix(m[4], ", adj ")})
+			out = append(out, ownerAnswer{line: i, key: m[3], answer: m[2], adjID: strings.TrimPrefix(m[4], ", adj "), date: date, raw: m[2]})
 		}
 	}
 	return out
+}
+
+func runOwnerAnswer(key string, ask *runrec.OwnerQuestion, answer string, at time.Time) ownerAnswer {
+	a := ownerAnswer{line: -1, key: key, raw: collapseWS(answer)}
+	if !at.IsZero() {
+		a.date = at.Format("2006-01-02")
+	}
+	if ask != nil {
+		if o := chosenOption(ask, answer); o != nil {
+			a.answer = collapseWS(o.Label + ": " + o.Summary)
+			a.label = o.Label
+			return a
+		}
+	}
+	a.answer = collapseWS(answer)
+	return a
+}
+
+// runOwnerAnswers returns the owner's run answers from rec.Questions and
+// rec.Findings, ordered by AnsweredAt. Ork's own answers do not count.
+func runOwnerAnswers(rec runrec.Record) []ownerAnswer {
+	type item struct {
+		answer ownerAnswer
+		at     time.Time
+	}
+	var items []item
+	for _, q := range rec.Questions {
+		if q.Key != "" && q.Answer != "" && q.AnsweredBy != runrec.AnsweredByOrk {
+			items = append(items, item{runOwnerAnswer(q.Key, q.Ask, q.Answer, q.AnsweredAt), q.AnsweredAt})
+		}
+	}
+	for _, f := range rec.Findings {
+		if f.Key != "" && f.Answer != "" && f.AnsweredBy != runrec.AnsweredByOrk {
+			items = append(items, item{runOwnerAnswer(f.Key, f.Ask, f.Answer, f.AnsweredAt), f.AnsweredAt})
+		}
+	}
+	slices.SortStableFunc(items, func(x, y item) int { return x.at.Compare(y.at) })
+	out := make([]ownerAnswer, len(items))
+	for i, it := range items {
+		out[i] = it.answer
+	}
+	return out
+}
+
+// currentAnswerOlderThanRecord reports whether the current answer names no adj
+// id and a decided record for its key was decided on a later day (adj 1656).
+func currentAnswerOlderThanRecord(a ownerAnswer, check func(string) decisionKeyResult) (int, string, bool) {
+	if check == nil || a.adjID != "" || a.date == "" {
+		return 0, "", false
+	}
+	r := check(a.key)
+	if r.err != nil || r.record == nil || r.state != "decided" || r.record.DecidedAt == "" || r.record.DecidedAt <= a.date {
+		return 0, "", false
+	}
+	if a.sameAnswer(r.record.Decision) {
+		return 0, "", false
+	}
+	return r.record.ID, r.record.DecidedAt, true
 }
 
 // currentOwnerAnswers returns the last answer line for each key.
@@ -103,21 +191,40 @@ func currentOwnerAnswers(answers []ownerAnswer) map[string]ownerAnswer {
 // by the owner answer below, and the last line for that key is marked current.
 // A key answered once, or with the same answer each time, gets no mark (S1810,
 // adj 1207).
-func markSupersededOwnerAnswers(text string) string {
-	answers := ownerAnswers(text)
+func markSupersededOwnerAnswers(text string, run []ownerAnswer, check func(string) decisionKeyResult) string {
+	lineAnswers := ownerAnswers(text)
+	answers := append(slices.Clone(lineAnswers), run...)
 	current := currentOwnerAnswers(answers)
 	lines := strings.Split(text, "\n")
+	older := map[string][2]string{}
+	for _, a := range lineAnswers {
+		if id, d, ok := currentAnswerOlderThanRecord(current[a.key], check); ok {
+			older[a.key] = [2]string{strconv.Itoa(id), d}
+		}
+	}
 	marked := map[string]bool{}
-	for _, a := range answers {
+	for _, a := range lineAnswers {
 		cur := current[a.key]
-		if a.line == cur.line || a.answer == cur.answer {
+		if a.line == cur.line || cur.sameAnswer(a.answer) {
 			continue
 		}
 		marked[a.key] = true
-		lines[a.line] += " (superseded by the owner answer below: " + cur.answer + ")"
+		mark := " (superseded by the owner answer below: " + cur.answer
+		if _, isOlder := older[a.key]; cur.line == -1 && !isOlder {
+			mark += " (current)"
+		}
+		lines[a.line] += mark + ")"
 	}
-	for key := range marked {
-		lines[current[key].line] += " (current)"
+	for _, a := range lineAnswers {
+		cur := current[a.key]
+		if a.line != cur.line || cur.line == -1 {
+			continue
+		}
+		if o, ok := older[a.key]; ok {
+			lines[cur.line] += " (superseded by adj " + o[0] + ", decided " + o[1] + ")"
+		} else if marked[a.key] {
+			lines[cur.line] += " (current)"
+		}
 	}
 	return strings.Join(lines, "\n")
 }
@@ -127,8 +234,8 @@ func markSupersededOwnerAnswers(text string) string {
 // An adj id already identifies a record; other keys may never have been filed.
 // A project without adj is not checked, and a failed check adds a soft line:
 // it never fails the round.
-func (e *Engine) ownerDecisionBody(ctx context.Context, text string) string {
-	body := markSupersededOwnerAnswers(text)
+func (e *Engine) ownerDecisionBody(ctx context.Context, text string, run []ownerAnswer, check func(string) decisionKeyResult) string {
+	body := markSupersededOwnerAnswers(text, run, check)
 	if !e.proj.Adj {
 		return body
 	}

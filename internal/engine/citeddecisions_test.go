@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -285,6 +286,130 @@ func TestCitedDecisionsMarksRecordSupersededByOwnerAnswer(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func runAnswerHarness(t *testing.T, h *harness, q []runrec.Question, f []runrec.Finding) {
+	t.Helper()
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.run.Update(func(r *runrec.Record) { r.Questions = q; r.Findings = f }); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCitedDecisionsMarksRecordSupersededByRunAnswer(t *testing.T) {
+	const show197 = `{"id":197,"title":"Local timeout","status":"decided","key":"testing.single-test","decision":"S301: add a step","rationale":"Keep the timer"}`
+	const check197 = `{"decided":[{"id":197,"key":"testing.single-test","title":"Local timeout","status":"decided","decision":"S301: add a step","rationale":"Keep the timer"}]}`
+	routes := func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "197", "--json", "--root", P}, Stdout: show197},
+			{Tool: "adj", Args: []string{"check", "testing.single-test", "--json", "--root", P}, Stdout: check197},
+		}
+	}
+	at := time.Date(2026, 12, 16, 10, 0, 0, 0, time.UTC)
+	ask := &runrec.OwnerQuestion{Options: []runrec.Option{{Label: "S301", Summary: "add a step"}}}
+	cases := []struct {
+		name string
+		q    []runrec.Question
+		want string
+	}{
+		{"different answer", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "documented-command", AnsweredAt: at}}, "superseded by the owner answer below: documented-command (current)"},
+		{"same as decision", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "S301: add a step", AnsweredAt: at}}, ""},
+		{"option expands to decision", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Ask: ask, Answer: "1", AnsweredAt: at}}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h, _ := citedHarness(t, "Because (adj 197).", true, routes)
+			h.cfg.Decisions = ""
+			runAnswerHarness(t, h, tc.q, nil)
+			for role, bodies := range citedBodies(t, h, RoleImplementer, RoleReviewer, RoleGate) {
+				for _, body := range bodies {
+					if !strings.Contains(body, "- adj 197 ") || !strings.Contains(body, "Decision: S301: add a step") {
+						t.Errorf("%s brief lacks adj 197 entry:\n%s", role, body)
+					}
+					if tc.want == "" {
+						if strings.Contains(body, "superseded by the owner answer below") {
+							t.Errorf("%s brief marks record:\n%s", role, body)
+						}
+					} else if !strings.Contains(body, tc.want) {
+						t.Errorf("%s brief lacks %q:\n%s", role, tc.want, body)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestNewerRecordBeatsOlderOwnerAnswer(t *testing.T) {
+	mk := func(decided string) func(P string) []clitest.Route {
+		return func(P string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "adj", Args: []string{"show", "197", "--json", "--root", P}, Stdout: fmt.Sprintf(`{"id":197,"title":"Local timeout","status":"decided","key":"testing.single-test","decision":"S301: add a step","rationale":"Keep the timer","decided_at":%q}`, decided)},
+				{Tool: "adj", Args: []string{"check", "testing.single-test", "--json", "--root", P}, Stdout: fmt.Sprintf(`{"decided":[{"id":197,"key":"testing.single-test","title":"Local timeout","status":"decided","decision":"S301: add a step","rationale":"Keep the timer","decided_at":%q}]}`, decided)},
+			}
+		}
+	}
+	const decisions = "Owner decisions (2026-12-15):\nWhich runner? -> documented-command [testing.single-test]."
+	at := time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)
+	// Line current, record later: no record mark; owner line marked by adj.
+	h, _ := citedHarness(t, "Because (adj 197).", true, mk("2026-12-20"))
+	h.cfg.Decisions = decisions
+	runAnswerHarness(t, h, nil, nil)
+	bodies := citedBodies(t, h, RoleImplementer)[RoleImplementer]
+	if len(bodies) == 0 {
+		t.Fatal("no implementer briefs")
+	}
+	for _, body := range bodies {
+		if !strings.Contains(body, "- adj 197 ") || !strings.Contains(body, "Decision: S301: add a step") {
+			t.Errorf("newer-record brief lacks adj 197 entry:\n%s", body)
+		}
+		if strings.Contains(body, "superseded by the owner answer below") {
+			t.Errorf("newer record marked superseded:\n%s", body)
+		}
+	}
+	for _, r := range h.runner.requests() {
+		mark := "Which runner? -> documented-command [testing.single-test]. (superseded by adj 197, decided 2026-12-20)"
+		if !strings.Contains(r.Brief, mark) {
+			t.Errorf("%s brief lacks newer-record mark:\n%s", r.Role, r.Brief)
+		}
+		if strings.Contains(r.Brief, mark+" (current)") {
+			t.Errorf("%s brief adds (current) to newer-record mark:\n%s", r.Role, r.Brief)
+		}
+	}
+	// Same day: record marked as today.
+	h, _ = citedHarness(t, "Because (adj 197).", true, mk("2026-12-15"))
+	h.cfg.Decisions = decisions
+	runAnswerHarness(t, h, nil, nil)
+	found := false
+	for _, body := range citedBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if strings.Contains(body, "superseded by the owner answer below: documented-command (current)") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("same-day record not marked")
+	}
+	// Run answer older than record: no record mark.
+	h, _ = citedHarness(t, "Because (adj 197).", true, mk("2026-12-20"))
+	h.cfg.Decisions = ""
+	runAnswerHarness(t, h, []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "documented-command", AnsweredAt: at}}, nil)
+	bodies = citedBodies(t, h, RoleImplementer)[RoleImplementer]
+	if len(bodies) == 0 {
+		t.Fatal("no implementer briefs")
+	}
+	for _, body := range bodies {
+		if !strings.Contains(body, "- adj 197 ") || !strings.Contains(body, "Decision: S301: add a step") {
+			t.Errorf("older-run-answer brief lacks adj 197 entry:\n%s", body)
+		}
+		if strings.Contains(body, "superseded by the owner answer below") {
+			t.Errorf("older run answer marked record:\n%s", body)
+		}
 	}
 }
 

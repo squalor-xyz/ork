@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -3915,6 +3916,56 @@ func TestOwnerDecisionBodyMarksSupersededAnswer(t *testing.T) {
 		if !strings.Contains(r.Brief, "## Owner decisions\n\n"+want) {
 			t.Errorf("%s brief lacks the marked owner decisions:\n%s", r.Role, r.Brief)
 		}
+	}
+}
+
+func TestOwnerDecisionBodyMarksRunAnswer(t *testing.T) {
+	const line = "Which runner? -> runsettings [testing.single-test]."
+	ask := &runrec.OwnerQuestion{Options: []runrec.Option{{Label: "documented-command", Summary: "run it"}}}
+	at := time.Date(2026, 12, 16, 10, 0, 0, 0, time.UTC)
+	askDouble := &runrec.OwnerQuestion{Options: []runrec.Option{{Label: "documented  command", Summary: ""}}}
+	cases := []struct {
+		name string
+		q    []runrec.Question
+		f    []runrec.Finding
+		want string
+		src  string
+	}{
+		{"question answer", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "documented-command", AnsweredAt: at}}, nil, line + " (superseded by the owner answer below: documented-command (current))", ""},
+		{"option number", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Ask: ask, Answer: "1", AnsweredAt: at}}, nil, line + " (superseded by the owner answer below: documented-command: run it (current))", ""},
+		{"option label whitespace collapses", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Ask: askDouble, Answer: "1", AnsweredAt: at}}, nil, "Which runner? -> documented command [testing.single-test].", "Which runner? -> documented command [testing.single-test]."},
+		{"finding answer", nil, []runrec.Finding{{Key: "testing.single-test", Text: "Which runner?", Answer: "documented-command", AnsweredAt: at}}, line + " (superseded by the owner answer below: documented-command (current))", ""},
+		{"later by time wins", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "b", AnsweredAt: at}}, []runrec.Finding{{Key: "testing.single-test", Text: "Which runner?", Answer: "a", AnsweredAt: at.Add(-time.Hour)}}, line + " (superseded by the owner answer below: b (current))", ""},
+		{"ork answer does not count", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "documented-command", AnsweredAt: at, AnsweredBy: runrec.AnsweredByOrk}}, nil, line, ""},
+		{"same answer", []runrec.Question{{Key: "testing.single-test", Text: "Which runner?", Answer: "runsettings", AnsweredAt: at}}, nil, line, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			src := tc.src
+			if src == "" {
+				src = line
+			}
+			h := newHarness(t)
+			h.cfg.Decisions = "Owner decisions (2026-12-15):\n" + src
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.run.Update(func(r *runrec.Record) { r.Questions = tc.q; r.Findings = tc.f }); err != nil {
+				t.Fatal(err)
+			}
+			if err := e.Run(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			for _, r := range h.runner.requests() {
+				if !strings.Contains(r.Brief, "## Owner decisions\n\nOwner decisions (2026-12-15):\n"+tc.want) {
+					t.Errorf("%s brief lacks marked line:\n%s", r.Role, r.Brief)
+				}
+				if tc.want == src && strings.Contains(r.Brief, src+" (superseded") {
+					t.Errorf("%s brief marks line that should be unmarked:\n%s", r.Role, r.Brief)
+				}
+			}
+		})
 	}
 }
 

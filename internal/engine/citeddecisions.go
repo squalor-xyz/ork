@@ -29,7 +29,7 @@ const proposedReminderLine = "When you write text that cites a record listed her
 // project's main checkout instead.
 // Unavailable evidence is advisory and never pauses a run.
 func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
-	section, _ := e.citedDecisions(ctx, sliceJSON, decisions, reports, check, remindProposed)
+	section, _ := e.citedDecisions(ctx, sliceJSON, decisions, reports, check, remindProposed, nil)
 	return section
 }
 
@@ -43,7 +43,7 @@ func adjRecordNotFound(err error) bool {
 // citedDecisions builds the Cited decisions section and also returns the cited
 // records whose status is superseded, in id order, with their refs (S1651,
 // *proposed*, adj 1112). A record that cannot be read is left out.
-func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) (*BriefSection, []adjcli.Record) {
+func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool, run []ownerAnswer) (*BriefSection, []adjcli.Record) {
 	if !e.proj.Adj {
 		return nil, nil
 	}
@@ -132,7 +132,7 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 		ids = append(ids, id)
 	}
 	slices.Sort(ids)
-	current := currentOwnerAnswers(ownerAnswers(decisions))
+	current := currentOwnerAnswers(append(slices.Clone(ownerAnswers(decisions)), run...))
 	hits := []string{"These records are cited in the slice, the owner decisions or an earlier role report. ork read them in the project's main checkout; the worktree's own copy may not hold them, so adj check in the worktree can say not found for them.\n"}
 	for _, id := range ids {
 		en := entries[id]
@@ -148,7 +148,8 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 		a, named := current[en.key]
 		lineID, _ := strconv.Atoi(a.adjID)
 		lineSuperseded := entries[lineID].status == "superseded"
-		if named && !lineSuperseded && a.adjID != strconv.Itoa(id) && strings.Join(strings.Fields(en.decision), " ") != a.answer {
+		_, _, isOlder := currentAnswerOlderThanRecord(a, check)
+		if named && !lineSuperseded && !isOlder && a.adjID != strconv.Itoa(id) && !a.sameAnswer(en.decision) {
 			hit += " (superseded by the owner answer below: " + a.answer + " (current))"
 		}
 		if en.status == "decided" {

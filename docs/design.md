@@ -551,10 +551,18 @@ ork (TUI)  ork status --json (CLI)
    the owner decisions gives a different answer for a key that an earlier line
    answers, the earlier line keeps its text and gets the mark `(superseded by
    the owner answer below: ANSWER)`, and the last line for the key gets
-   `(current)`. A cited adj record for that key gets the same mark, with the
-   new answer, unless the later line cites the record's id, repeats the
-   record's decision, or cites an adj record that adj has superseded (the
-   record that replaced it is then the current answer and gets no mark)
+   `(current)`. The owner's answers to questions and findings during a run
+   count the same way, in answer-time order after the owner decisions lines,
+   and answers ork gave itself do not count. A cited adj record for that key
+   gets the same mark, with the new answer, unless the later line cites the
+   record's id, repeats the record's decision, or cites an adj record that adj
+   has superseded (the record that replaced it is then the current answer and
+   gets no mark). An answer with no adj id whose text differs from the record's
+   decision and that predates a record decided on a later day for its key is
+   not current (adj 1656): the record is not marked, and, when the current
+   answer is an owner decisions text line, that line gets
+   `(superseded by adj N, decided DATE)`; a current run answer gets no such
+   annotation and earlier lines keep their mark without `(current)`
    (`internal/engine/brief.go`, `markSupersededOwnerAnswers`;
    `internal/engine/citeddecisions.go`, `citedDecisions`).
 

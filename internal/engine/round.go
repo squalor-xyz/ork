@@ -1314,7 +1314,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	for _, report := range e.earlierReports(rec) {
 		reports = append(reports, report.Text)
 	}
-	citedSection, superseded := e.citedDecisions(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart)
+	runAnswers := runOwnerAnswers(rec)
+	citedSection, superseded := e.citedDecisions(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart, runAnswers)
 	if citedSection != nil {
 		// A worktree's adj copy lacks records decided on main since the
 		// branch was cut (S684, adj 777).
@@ -1347,7 +1348,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	if rec.Decisions != "" {
 		// The worktree's spec lacks the owner's spec check answers (S116).
-		first := []BriefSection{{Title: "Owner decisions", Body: e.ownerDecisionBody(ctx, rec.Decisions)}}
+		first := []BriefSection{{Title: "Owner decisions", Body: e.ownerDecisionBody(ctx, rec.Decisions, runAnswers, decisionChecker)}}
 		if s := specAnswersSection(r.role, rec.Item, r.finish); s != nil {
 			first = append(first, *s)
 		}
