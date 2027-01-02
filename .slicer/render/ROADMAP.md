@@ -514,7 +514,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 460 | [S2022](slices/S2022.md) | Resolve a citation written as "ork adj N" in the ork project, or mark it as external, instead of looking it up as a local record | S | 2 |  |  | — |
 | 461 | [S2024](slices/S2024.md) | Create the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files | S | 2 |  |  | — |
 | 462 | [S2025](slices/S2025.md) | Allow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round | S | 1 |  |  | — |
-| 463 | [S2026](slices/S2026.md) | Do not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten |  | - |  |  | — |
+| 463 | [S2026](slices/S2026.md) | Do not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten | M | 2 |  |  | — |
 | 464 | [S2027](slices/S2027.md) | Build the implementer mutation command with the package that holds the named test, not the package of the mutated file | S | 2 |  |  | — |
 | 465 | [S2028](slices/S2028.md) | skip paths that a slice's own Check command writes, such as a -coverprofile target, when listing reference paths not found |  | - |  |  | — |
 | 466 | [S2029](slices/S2029.md) | let a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question |  | - |  |  | — |
