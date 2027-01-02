@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1822, project ork, item S1822:\n\nDo not list an error-message prefix in a slice's Implement, such as \"slicer note in NAME\", as a command for the reply-sequence advisory\n\nEvidence: the S1822 brief flagged engine_test.go:1867 for `slicer note in`, which is the start of an error string; that test routes `slicer note item` and files no tool feedback"
+      "body": "The reply-sequence advisory treats every backticked span in Implement with a tool name and a word after it as a command (`internal/engine/replyseq.go`, `replySequenceCommands`). S1822's Implement quoted an error message, `slicer note in NAME: ...`, which was read as the command `slicer note in`. A `Prefix` route for `slicer note` matches any command that starts with `note`, so the brief listed a test at `internal/engine/engine_test.go` that the slice did not affect. The spec check then has to rule out a false line by hand.\n\nThe advisory skips a span that has the shape of an error-message prefix: the word `in` followed by a placeholder adj 1661. An `Added calls:` line is still used as written (adj 1445)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go`\n- `internal/engine/replyseq_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestReplySequenceCommandsSkipsErrorPrefix, new in `internal/engine/replyseq_test.go`: a table that calls `replySequenceCommands` on a slice with the given Implement and compares the returned commands. It asserts that an error-message prefix is not a command, and that other spans and an `Added calls:` line are read as before.\n  - Implement \"Set Err to `slicer note in NAME: ...`.\" gives no commands.\n  - Implement \"The error starts `slicer note in NAME`.\" gives no commands.\n  - Implement \"Return `adj list in %s: %w`.\" gives no commands.\n  - Implement \"Call `slicer note ITEM`, and on failure report `slicer note in NAME: ...`.\" gives one command: tool slicer, words note.\n  - Implement \"Run `slicer find in progress`.\" gives one command: tool slicer, words find, in, progress. A lowercase word after `in` is not a placeholder.\n  - Implement \"Added calls: `slicer note in NAME`\" gives one command: tool slicer, words note, in. A declared line is not filtered."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/replyseq.go`, in `replySequenceCommands`, skip a span when `declared` is false and the span is an error-message prefix adj 1661. A span is one when, at field index 2 or later, a field is exactly `in` and the next field is a placeholder. A placeholder is a field that starts with `%`, or that holds an uppercase ASCII letter and no lowercase ASCII letter, such as `NAME` or `NAME:`. Put the test next to the existing `-update` and `go test` skips. A small unexported helper is fine.\n2. Extend the doc comment of `replySequenceCommands` to name this skip and S1970.\n3. In `docs/design.md`, in the `## Command reply sequences` paragraph (S1075), say that a span such as `slicer note in NAME`, the start of an error message, is not a command (S1970, adj 1661), and that an `Added calls:` line is not filtered. Change the existing lines of the paragraph and insert no bare line.\n4. Add the changelog entry with `slicer changelog add S1970 --text 'The spec check no longer reads an error-message prefix in Implement as a command for the reply-sequence advisory.'`\n\nEdited symbols: `replySequenceCommands`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a slice whose Implement quotes an error message such as slicer note in NAME gets no reply-sequence line for it, while real commands and declared added calls are listed as before.\n\n- `go -C DIR test -run TestReplySequenceCommandsSkipsErrorPrefix ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
