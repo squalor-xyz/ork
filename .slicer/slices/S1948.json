@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1183 was decided to file it:\n\nProposal: add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card\nRole: ui\nRun: ork-20261214-050448-4afdecee\nProject: ork\nItem: S1898\nEvidence: projects-set.txt runs only --push/--bell/--cap/--ui-doc/--preset/--allow/--env-line/--ref-bundle/--unset-vendor-env; the spec_ahead_buffer= result line is only checked in cli_test.go:2125"
+      "body": "S1898's UI pass reported that the `projects-set` render fixture runs only part of the `ork projects set` field flags. The `spec_ahead_buffer=` result line of the then new `--spec-ahead-buffer` flag was checked only in `internal/cli/cli_test.go`, so no render put it on the approval card. The owner decided to file that feedback (adj 1183, file).\n\nA new CLI render fixture, `projects-set-fields`, runs every field flag whose result line `projects-set` does not print adj 1646. The approval card then shows those lines, and a test pins them."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go`\n- `internal/engine/clifixtures.go`\n- `docs/design.md`\n- `docs/guide.md`\n- `landed-changed/S1948.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderProjectsSetFieldsFixture` in `internal/cli/render_test.go`: the `projects-set-fields` view holds each result line below as a whole line, checked with `assertRenderLine` adj 1646.\n  - Input `--notify ntfy-send`, `--wake-commit on`, `--file-later on`, `--wake-refile on`, `--mute on`, `--auto-land off`, `--auto-answer on`, `--auto-answer-routine on`, `--auto-rebuild on`. Output: `updated demo: notify_command=\"ntfy-send\", wake_commit=on, file_later=on, wake_refile=on, muted=on, auto_land=off, auto_answer=on, auto_answer_routine=on, auto_rebuild=on`\n  - Input `--help-command 'make help'`, `--report-artifact demo-relay`, `--reviewer-scripts check.py`, `--spec-check-rows r16,r24`, `--feedback-for slicer,some-cli`, `--ui-pass-rows r36,r14`. Output: `updated demo: help_command=\"make help\", report_artifact=demo-relay, reviewer_scripts=\"check.py\", spec_check_rows=\"r16,r24\", feedback_for=\"slicer,some-cli\", ui_pass_rows=\"r36,r14\"`\n  - Input `--worktree-pattern '.worktrees/{id_lower}'`, `--branch-pattern '{id_lower}'`, `--check 'make test'`, `--build 'make build'`, `--round-check 'make fast'`, `--contract-probe 'make contract'`, `--slicer-check 'make slicer-check'`, `--check-minutes 9`. Output: `updated demo: worktree_pattern=\".worktrees/{id_lower}\", branch_pattern=\"{id_lower}\", check_command=\"make test\", build_command=\"make build\", round_check_command=\"make fast\", contract_probe=\"make contract\", slicer_check_command=\"make slicer-check\", check_minutes=9`\n  - Input `--budget-minutes 30`, `--budget-tokens 5000`, `--spec-ahead-buffer 3`, `--local-trial S:3`. Output: `updated demo: budget_minutes=30, budget_tokens=5000, spec_ahead_buffer=3, local_trial=S:3`\n  - Input `--permission reviewer=read-only`, `--vendor-env codex:K=example`. Output, with the vendor key and no value: `updated demo: permissions=reviewer:read-only, vendor_env=codex:K`\n- The existing tests `TestCLIRenderFixtureFilesCoverEveryFixture`, `TestRenderFixtureDocsListEveryFixture`, `TestUIPassBriefListsEveryRenderFixture` and `TestCLIRenderFlagWritesFiles` cover the registration of the new name. They fail if it is added to `renderFixtureNames` and left out of the engine table, the two docs, the default brief list or `renderViews`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/render_test.go`, add `renderProjectsSetFields(t)` beside `renderProjectsSet`. Build one `daemon.SetProjectResult` whose `registry.Project` is named demo and holds every value in the Failing tests cases, including `Project.AutoLand` as a false pointer, `Project.Budgets`, `Project.LocalTrial` (size S, 3 runs), the reviewer `read-only` preset and the codex key K in `Project.VendorEnv`. Reply with it through `fakeReplyApp` for `daemon.MethodProjectsSet`.\n2. In the same function, run five `renderStep` calls of `ork projects set demo` through `renderSteps`, one for each case in Failing tests, in that order adj 1646.\n3. Add the row `{name: \"projects-set-fields\", text: renderProjectsSetFields}` to `renderViews`, directly after the `projects-set` row. Add `\"projects-set-fields\"` to `renderFixtureNames`, after `\"projects-set\"`, keeping the variable on one line. Add `TestRenderProjectsSetFieldsFixture`.\n4. In `internal/engine/clifixtures.go`, add the entry for `projects-set-fields` with `internal/cli/daemoncmds.go` to `cliRenderFixtureFiles`, directly after `projects-set`, and add the name to `defaultRenderFixtureNames`.\n5. In `docs/design.md` and `docs/guide.md`, add `projects-set-fields` in backticks to the `-render-fixture` name list, with a short note that it runs the `ork projects set` field flags that `projects-set` does not. Change an existing line of the paragraph or rewrap it; insert no bare line.\n6. Run `slicer changelog add S1948 --text 'A projects-set-fields CLI render fixture shows the ork projects set result lines that projects-set does not.'`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: rendering the new fixture writes one text file that shows a result line for each field flag the older projects set fixture does not run, including the spec-ahead buffer.\n\n- `go -C DIR test -v -run TestRenderProjectsSetFieldsFixture ./internal/cli` exits 0 and shows a PASS line for the test.\n- `go -C DIR test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli` exits 0.\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli` exits 0.\n- `go -C DIR test -run TestUIPassBriefListsEveryRenderFixture ./internal/cli` exits 0.\n- `go -C DIR test -run TestCLIRenderFlagWritesFiles ./internal/cli` exits 0.\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S1948 -render-fixture projects-set-fields` exits 0 and writes projects-set-fields.txt under .scratch/S1948, which holds spec_ahead_buffer=3.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
