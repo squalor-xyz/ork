@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S134, project slicer-go, item S134:\n\ngive the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief\n\nEvidence: S134 lists five ../slicer files, the workspace limit forbids reading outside slicer-go, and `slicer refs S134` reports missing_file for them"
+      "body": "The spec check of slicer-go's S134 reported that the slice listed five files in the sibling slicer repository, while the brief forbade reading outside the project. The note is dated 2026-12-15 and asks for one of two fixes: read-only copies of those files, or the files named as readable references in the brief.\n\nork has done both since S1110, committed on 2026-12-16 (adj 1240). The spec check, spec draft and carve briefs name the existing paths their slices cite outside the project root. A Claude role gets a read-only grant, named in its Workspace limit (adj 1029). Any other vendor gets copies in its temp directory, listed under Cited reference copies (adj 1079). Nothing is left to build, so this slice closes with no code change adj 1665.\n\nThe report also says that slicer's refs command gives missing_file for those paths. That is the output of slicer's own command, and this slice does not change it adj 1665."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "No file changes adj 1665. The files below hold the existing behaviour and are listed only to be read and tested.\n\n- `internal/engine/citedpaths.go` (no change): finds the cited paths and picks the grant or the copies for each role.\n- `internal/engine/speccited_test.go` (no change): tests what the spec check, spec draft and carve briefs name.\n- `internal/engine/citedpaths_test.go` (no change): tests which words of a slice count as cited paths."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code and no docs adj 1665.\n2. Run the Check commands to confirm that the behaviour is on main.\n3. Close S1973 as already delivered by S1110 adj 1665."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec check of a slice that cites sibling repository files already names them as readable, or copies them for a vendor with no grant, and the branch changes no source file.\n\n- `go -C DIR test -v -run TestSpecRolesNameCitedPaths ./internal/engine` passes, with a PASS line for the spec check claude and spec check codex cases.\n- `go -C DIR test -v -run TestCitedPathsFinds ./internal/engine` passes, with a PASS line for the sibling relative to the project root and line anchors cases.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
