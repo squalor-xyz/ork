@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Seen on 2026-12-16: `ADJ_DECIDED_BY=\"Claude (standing take-the-recommendation rule)\" ork answer ork-20261216-054345-0502ef4a 1` filed ainal adj 42 with \"Asked by: Jon\" and \"Decided by: Jon\", though the owner had not been asked. Earlier cases: ork adj 1239 and 1240. A decision an agent picked must not read as the owner's."
+      "body": "Seen on 2026-12-16: `ADJ_DECIDED_BY=\"Claude (standing take-the-recommendation rule)\" ork answer ork-20261216-054345-0502ef4a 1` filed ainal adj 42 with \"Asked by: Jon\" and \"Decided by: Jon\", though the owner had not been asked. Earlier cases: ork adj 1239 and 1240. A decision an agent picked must not read as the owner's.\n\nThe cause is in the CLI. The `answer` branch of `App.ownerCommand` (`internal/cli/run.go`) builds `daemon.RunAction` without `RunAction.By`. The daemon's `runAnswerFilingLocked` then calls `engine.ResolveOwner` with an empty caller name and falls back to the registry's `owner`. The TUI, `ork adj answer`, the finding answer and the spec answer paths already send the caller's `ADJ_DECIDED_BY`."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/run.go`\n- `internal/cli/retry_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestAnswerSendsCallersDecidedBy (new, in `internal/cli/retry_test.go`): the CLI puts the caller's `ADJ_DECIDED_BY`, read through `App.Getenv`, in the `by` field of the `run.answer` call. It compares the whole call, as `method params`, for each case. The first case fails today.\n  - variable `Claude (standing rule)`, args `answer r1 1`: `run.answer {\"by\":\"Claude (standing rule)\",\"run\":\"r1\",\"text\":\"1\",\"no_wait\":true}`\n  - variable empty, args `answer r1 1`: `run.answer {\"run\":\"r1\",\"text\":\"1\",\"no_wait\":true}`, so the daemon still uses the owner setting\n  - variable `Claude (standing rule)`, args `retry r1`: `run.retry {\"run\":\"r1\",\"no_wait\":true}`, because retry files no answer and sends no name\n\nThe daemon side needs no new test: `TestRunAnswerPrefersTheCallersNameOverTheOwnerSetting` in `internal/daemon/answer_adj_test.go` already checks that the caller's name wins over the setting, and `TestRunAnswerFilesUnderTheOwnerSettingWithNoCallerName` checks the fallback."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/retry_test.go`, give the `App` that `ownerCalls` builds a `Getenv` that returns an empty string. Its callers compare exact `run.answer` params, so they must not depend on the `ADJ_DECIDED_BY` of the shell that runs the tests. Add TestAnswerSendsCallersDecidedBy with its own `App`, whose `Getenv` returns the case's value for `ADJ_DECIDED_BY`.\n2. In `internal/cli/run.go`, in `App.ownerCommand`, when the command is `answer`, set `RunAction.By` to the value of `ADJ_DECIDED_BY` before the call. Read it through `a.Getenv`, falling back to `os.Getenv` when that is nil, as `App.adjAnswer` does in `internal/cli/adj.go`. Do not set it for any other command. The daemon needs no change: `engine.ResolveOwner` already prefers the caller's name, and the same name goes to both the adj ask and the adj decide, so \"Asked by\" and \"Decided by\" both name it.\n3. In `docs/design.md`, in the S355 paragraph about `run.answer`, change the sentence that says the TUI sends the variable and `ork answer` sends no name. It now says that the TUI and `ork answer` both send their `ADJ_DECIDED_BY` as `by`, so the owner setting applies only when the caller has none. Change the existing lines and insert no bare line into the paragraph.\n4. Write the changelog entry with `slicer changelog add S1983 --text '...'`: `ork answer` now files an answer in adj under the caller's `ADJ_DECIDED_BY` when it is set, not under the owner setting.\n\nEdited symbols: `ownerCommand`\n\nRemoved phrases: \"for it only the owner setting applies\"\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: an answer given on the command line with the decider variable set to another name is filed in adj under that name, and with the variable unset it is still filed under the owner setting.\n\n- `go -C DIR test -v -run TestAnswerSendsCallersDecidedBy ./internal/cli` passes and prints a PASS line for the test.\n- `go -C DIR test -v -run TestAnswerReadFlagSendsPaths ./internal/cli` passes and prints a PASS line for the test.\n- `go -C DIR test -v -run TestRunAnswerPrefersTheCallersNameOverTheOwnerSetting ./internal/daemon` passes and prints a PASS line for the test.\n- `go -C DIR test -v -run TestRunAnswerFilesUnderTheOwnerSettingWithNoCallerName ./internal/daemon` passes and prints a PASS line for the test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
