@@ -39,6 +39,9 @@ const (
 // every call fails the earlier calls too: in the engine harness, a worktree
 // slicer show route that always fails pauses the run in round 1 before any
 // role starts.
+// When MakeDir is set, Main creates that directory and its parents before
+// it answers, like a real `git worktree add` leaving a directory behind. A
+// failure to create it goes to fail.
 // The first route that matches wins, so a specific route goes before a
 // prefix route. An element of Args equal to AnyArg matches any argument.
 //
@@ -47,14 +50,15 @@ const (
 // git read must use that binary, never the literal name git, or no route
 // can answer it.
 type Route struct {
-	Tool   string
-	Args   []string
-	Prefix bool
-	File   string
-	Stdout string
-	Stderr string
-	Exit   int
-	Seq    []Reply
+	Tool    string
+	Args    []string
+	Prefix  bool
+	File    string
+	Stdout  string
+	Stderr  string
+	Exit    int
+	Seq     []Reply
+	MakeDir string
 }
 
 // Reply is one answer of a Route's Seq.
@@ -193,6 +197,11 @@ func Main() {
 	for i, r := range routes {
 		if r.Tool != tool || !matches(r, args) {
 			continue
+		}
+		if r.MakeDir != "" {
+			if err := os.MkdirAll(r.MakeDir, 0o755); err != nil {
+				fail("cannot create %s: %v", r.MakeDir, err)
+			}
 		}
 		if len(r.Seq) > 0 {
 			n := nextCount(filepath.Join(filepath.Dir(routesPath), fmt.Sprintf("seq-%d", i)))

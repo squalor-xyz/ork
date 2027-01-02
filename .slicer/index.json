@@ -95679,7 +95679,7 @@
       "id": "S1959",
       "title": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests",
       "short_title": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -95689,6 +95689,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T02:52:16Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "57a4dfc6-d3ea-4478-a3f9-2b7d8d823d6a",
+          "kind": "",
+          "text": "**2027-01-02** — Fake `git worktree add` in the engine harness now creates the worktree directory, so `SliceCheckDir` resolves to the worktree in tests.",
+          "created_at": "2027-01-02T04:46:31Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -95715,7 +95729,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -78,7 +78,7 @@ func TestRunChecksWiresToolsNodeFirst(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(h.P, ".tools", "node", "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// The round runs in the worktree, which the fake git does not create.
+	// The round runs in the worktree, whose root the default add route makes.
 	h.runner.script = func(req Request, n int) (Result, error) {
 		return Result{}, os.MkdirAll(h.W, 0o755)
 	}

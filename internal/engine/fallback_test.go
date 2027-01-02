@@ -81,9 +81,9 @@ func TestFallbackBriefNamesTheEarlierRowAndPartialWork(t *testing.T) {
 	}
 }
 
-func fallbackHarness(t *testing.T, role string) *harness {
+func fallbackHarness(t *testing.T, role string, opts ...func(*harnessOpts)) *harness {
 	t.Helper()
-	h := newHarness(t)
+	h := newHarness(t, opts...)
 	h.cfg.Lineup[role] = []runrec.LineupEntry{
 		{Vendor: "codex", Model: "sol", Effort: "high"},
 		{Vendor: "claude", Model: "sonnet", Effort: "medium"},
@@ -569,7 +569,9 @@ func TestGateOwnHistoryTakesPrecedenceOverReviewerSeed(t *testing.T) {
 // whose engines share one Vendors with codex capped at one slot (S169).
 func vendorHarness(t *testing.T) (*harness, *Vendors, *vendorClock) {
 	t.Helper()
-	h := fallbackHarness(t, RoleImplementer)
+	h := fallbackHarness(t, RoleImplementer, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route { return ucsWorktree(P, W) }
+	})
 	clock := newVendorClock()
 	vendors := NewVendors(map[string]int{"codex": 1}).WithClock(clock.Now)
 	h.deps.Now = clock.Now

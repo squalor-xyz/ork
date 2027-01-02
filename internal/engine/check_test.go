@@ -71,9 +71,9 @@ func TestCheckDirIsTheWorktreeRootWhenTheProjectIsTheRepoRoot(t *testing.T) {
 }
 
 // monorepoHarness is the fake-git harness for a project whose folder is
-// libraries/p of its repository. The worktree is not on disk until the
-// implementer's first round (the fake git creates nothing), so the runner
-// makes the project's folder there, as a real checkout has it.
+// libraries/p of its repository. The default add route makes the worktree
+// root, but not a project subfolder, so the runner makes the project's
+// folder there, as a real checkout has it.
 func monorepoHarness(t *testing.T, mkdir bool, opts ...func(*harnessOpts)) *harness {
 	t.Helper()
 	return monorepoHarnessRoutes(t, mkdir, nil, opts...)

@@ -436,7 +436,7 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		with(g("-C", P, "rev-parse", "--git-path", "info/exclude"), ".git/info/exclude\n"),
 		with(g("-C", P, "rev-parse", "--git-common-dir"), filepath.Join(P, ".git")+"\n"),
 		with(g("-C", P, "rev-parse", "HEAD"), "base123\n"),
-		g("-C", P, "worktree", "add", W, "-b", branch),
+		clitest.Route{Tool: "git", Args: []string{"-C", P, "worktree", "add", W, "-b", branch}, MakeDir: W},
 		// The project is the repository root (S293); a test that wants a
 		// subfolder routes its own prefix first.
 		g("-C", P, "rev-parse", "--show-prefix"),
@@ -487,6 +487,21 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		RoleReviewer:    {{Vendor: "claude", Model: "opus", Effort: "medium"}},
 	}}
 	return h
+}
+
+func TestHarnessWorktreeAddMakesTheWorktree(t *testing.T) {
+	h := newHarness(t)
+	if _, err := os.Stat(h.W); !os.IsNotExist(err) {
+		t.Fatalf("worktree exists before the run: err=%v", err)
+	}
+	h.start()
+	info, err := os.Stat(h.W)
+	if err != nil || !info.IsDir() {
+		t.Fatalf("worktree is not a directory after the run: info=%v err=%v", info, err)
+	}
+	if got := SliceCheckDir(context.Background(), h.deps.GitBin, h.P, h.W); got != h.W {
+		t.Fatalf("SliceCheckDir = %q, want the worktree %q", got, h.W)
+	}
 }
 
 // start creates the engine and runs it to its first rest.
