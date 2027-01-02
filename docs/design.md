@@ -3064,7 +3064,7 @@ The spec draft and spec check prompts ask for an external-checkout Check (one th
 *Proposed (S1650):* the spec check prompt flags a step that parses text its writer cuts first, when the input is over the cut (`internal/roles/prompts/spec-check.md`).
 
 Only backtick spans identify commands; prose bullets without backticks are
-absent from the command lists.
+absent from the command lists. *Proposed (S1936):* spec-check, reviewer and gate briefs list, under "Check list items ork did not parse", each list item that starts with a span and gave no command, except a span that duplicates a command parsed from another item in the same Check body and except lines holding `HUMAN CHECK` or `[AFTER LAND]` (`internal/engine/brief.go`, `unparsedCheckItems`).
 The gate names ork-run commands from ork's recorded rows, and names the
 commands it ran and those it left to the orchestrator.
 Per the owner answer for `gate.tests-green-evidence` (2026-11-08), the read-only
@@ -3539,8 +3539,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`internal/engine/structfields.go`, `methodDecl`); a struct with an
     embedded field and a path that is missing or does not parse are skipped,
     only backticked spans are checked, though Implement text is scanned as
-    a whole for method declarations (`internal/engine/structfields.go`, `structFieldFindings`). The
-    spec draft prompt asks for the `Type.Field` form. The list is advisory.
+    a whole for method declarations (`internal/engine/structfields.go`, `structFieldFindings`).
+    A span ending in `.go` is read as a file name and skipped (*proposed*,
+    S1934). The spec draft prompt asks for the `Type.Field` form. The list
+    is advisory.
 
     (S1605, *proposed*): when a slice's Implement names a `Method...`
     identifier that no non-test `const` in `internal/daemon` declares, and its

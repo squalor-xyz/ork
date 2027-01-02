@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 347 · done 1309 · retired 588
+2244 items · — 345 · done 1311 · retired 588
 
 ## v1.6
 
@@ -439,26 +439,26 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 385 | [S1928](slices/S1928.md) | list rg (ripgrep) on the allowed command forms for implementer rounds, or say that the Grep tool is the search route; this round's allowed list in the brief has no rg, yet earlier rounds ran it | S | 1 |  | discovered from S1636 | — |
 | 386 | [S1930](slices/S1930.md) | flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages | S | 2 |  | discovered from S1898 | — |
 | 387 | [S1931](slices/S1931.md) | refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests | S | 2 |  | discovered from S1802 | done |
-| 388 | [S1934](slices/S1934.md) | skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round` | S | 1 |  | discovered from S1817 | — |
+| 388 | [S1934](slices/S1934.md) | skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round` | S | 1 |  | discovered from S1817 | done |
 | 389 | [S1935](slices/S1935.md) | Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check) | S | 2 |  |  | done |
-| 390 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed | S | 2 |  |  | — |
+| 390 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed | S | 2 |  |  | done |
 | 391 | [S1937](slices/S1937.md) | do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example | S | 2 |  |  | — |
 | 392 | [S1938](slices/S1938.md) | when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table | S | 1 |  | discovered from S1859 | — |
 | 393 | [S1939](slices/S1939.md) | when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief's Files | S | 1 |  | discovered from S1859 | — |
 | 394 | [S1940](slices/S1940.md) | ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids |  | - |  |  | — |
 | 395 | [S1942](slices/S1942.md) | add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings | S | 1 |  | discovered from S1825 | — |
 | 396 | [S1943](slices/S1943.md) | add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size | S | 1 |  | discovered from S1831 | — |
-| 397 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths |  | - |  |  | — |
+| 397 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths | S | 2 |  |  | — |
 | 398 | [S1945](slices/S1945.md) | let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output |  | - |  |  | — |
 | 399 | [S1946](slices/S1946.md) | offer an allowed form that runs the parity harness with SLICER_PY_SRC set, so a reviewer can verify a change to a parity scenario |  | - |  |  | — |
 | 400 | [S1947](slices/S1947.md) | add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case | S | 1 |  | discovered from S1876 | — |
-| 401 | [S1948](slices/S1948.md) | add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card |  | - |  | discovered from S1898 | — |
+| 401 | [S1948](slices/S1948.md) | add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card | S | 1 |  | discovered from S1898 | — |
 | 402 | [S1949](slices/S1949.md) | allow the `SLICER_BENCH_ROOT=<path> go test ./cmd/slicer ... -count N -pgo ...` measurement forms, or run measurement outside the sandbox for owner-named reference roots |  | - |  | duplicate of S1950 (ork feedback consolidate); Jon 2026-12-19 interactive question | retired |
 | 403 | [S1950](slices/S1950.md) | add the `SLICER_BENCH_ROOT=<path> go test ./cmd/slicer ... -count N -pgo ...` measurement forms to the implementer allow list, as the owner's option 2 asked, so the sandbox run does not depend on a hook path rule |  | - |  |  | — |
 | 404 | [S1951](slices/S1951.md) | make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox |  | - |  |  | — |
 | 405 | [S1952](slices/S1952.md) | give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes |  | - |  |  | — |
-| 406 | [S1953](slices/S1953.md) | ork api prints the "built at ... codemap differs" note once per call or once per session, not on every call |  | - |  | discovered from S1922 | — |
-| 407 | [S1955](slices/S1955.md) | have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists |  | - |  |  | — |
+| 406 | [S1953](slices/S1953.md) | ork api prints the "built at ... codemap differs" note once per call or once per session, not on every call | S | 1 |  | discovered from S1922 | — |
+| 407 | [S1955](slices/S1955.md) | have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists | S | 1 |  |  | — |
 | 408 | [S1956](slices/S1956.md) | edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible |  | - |  |  | — |
 | 409 | [S1958](slices/S1958.md) | when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval |  | - |  |  | — |
 | 410 | [S1959](slices/S1959.md) | have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests |  | - |  | discovered from S1800 | — |

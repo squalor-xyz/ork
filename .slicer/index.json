@@ -94568,7 +94568,7 @@
       "id": "S1934",
       "title": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`",
       "short_title": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94599,6 +94599,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a63fbcfc-af76-408d-aefa-2bee7709f1fc",
+          "kind": "",
+          "text": "**2027-01-02** — Skipped backticked `Type.go` file-name spans in structFieldFindings, so `VendorOut.go` no longer reports missing field `go` while unknown fields are still reported.",
+          "created_at": "2027-01-02T01:37:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -94618,7 +94632,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -94682,7 +94696,7 @@
       "id": "S1936",
       "title": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed",
       "short_title": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94692,6 +94706,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T23:12:56Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "097c5ad5-42a9-4fc2-874e-85cbc709bf20",
+          "kind": "",
+          "text": "**2027-01-02** — Revised the S1936 changelog entry to describe the unparsed-items diagnostic without promising every span-starting item appears; prior implementation and docs already qualified duplicates and HUMAN CHECK/[AFTER LAND] exclusions.",
+          "created_at": "2027-01-02T02:09:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -94718,7 +94746,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -95016,10 +95044,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1360c52a-ca08-4d1f-b073-a6ce7a25de55",
+          "kind": "",
+          "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2027-01-02T01:32:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -95033,7 +95076,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -95143,10 +95186,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9cb976ec-185d-47e5-8c9e-9cf2833beab6",
+          "kind": "",
+          "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2027-01-02T01:43:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -95160,7 +95218,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -95312,10 +95370,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "93ae2ef7-850c-4d71-85ef-2f033ffcf8aa",
+          "kind": "",
+          "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2027-01-02T01:59:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -95329,7 +95402,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -95383,10 +95456,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c44862ce-049e-4cc5-914a-5a51ae0fecdb",
+          "kind": "",
+          "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2027-01-02T01:59:45Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -95400,7 +95488,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

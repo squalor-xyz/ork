@@ -44,8 +44,10 @@ type structFields struct {
 // spans are checked, so prose is never flagged; the Implement text, however,
 // is scanned as a whole for method declarations. A struct with an embedded field is never flagged, since its promoted
 // fields cannot be listed without loading the embedded type. A path that is
-// missing or does not parse is skipped. The list is advisory: a field the
-// slice itself adds is not in the struct yet.
+// missing or does not parse is skipped. A span ending in `.go` is a file
+// name and is not checked, since `go` is a keyword and cannot name a field
+// or method. The list is advisory: a field the slice itself adds is not in
+// the struct yet.
 func structFieldFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	structs := map[string]*structFields{}
@@ -85,7 +87,7 @@ func structFieldFindings(root, raw string) []string {
 		for _, match := range backticked.FindAllStringSubmatch(sections[heading], -1) {
 			span := match[1]
 			m := structFieldSpan.FindStringSubmatch(span)
-			if m == nil || seen[span] {
+			if m == nil || m[2] == "go" || seen[span] {
 				continue
 			}
 			seen[span] = true

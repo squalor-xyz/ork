@@ -60,6 +60,8 @@ func TestStructFieldFindings(t *testing.T) {
 		{name: "file does not parse", sections: [][2]string{{"Files", "- `internal/broken/broken.go`"}, {"Implement", "1. set `VendorOut.Owner`."}}},
 		{name: "outside root", sections: [][2]string{{"Files", "- `../internal/internal/source/source.go`"}, {"Implement", "1. set `VendorOut.Owner`."}}},
 		{name: "package qualified", sections: [][2]string{{"Files", files}, {"Implement", "1. read `source.VendorOut`."}}},
+		{name: "go file name", sections: [][2]string{{"Files", files}, {"Implement", "1. edit `VendorOut.go`."}}},
+		{name: "go file name and unknown field", sections: [][2]string{{"Files", files}, {"Implement", "1. edit `VendorOut.go` and set `VendorOut.Owner`."}}, want: owner},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
