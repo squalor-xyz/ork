@@ -502,7 +502,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 448 | [S2007](slices/S2007.md) | Resume a landing's CI watch after the daemon rebuilds itself | S | 2 |  | discovered from S1900 | — |
 | 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied | S | 1 |  |  | — |
 | 450 | [S2009](slices/S2009.md) | allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree |  | - |  |  | — |
-| 451 | [S2010](slices/S2010.md) | flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it |  | - |  |  | — |
+| 451 | [S2010](slices/S2010.md) | flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it | S | 2 |  |  | — |
 | 452 | [S2011](slices/S2011.md) | Label or skip citations of another project's adj records, such as "ork adj 1116", instead of reporting the check as incomplete |  | - |  |  | — |
 | 453 | [S2012](slices/S2012.md) | List blockers first in ork status --summary and label paused question runs |  | 1 |  | discovered from S1985 | — |
 | 454 | [S2013](slices/S2013.md) | Add CLI render fixtures for an auto-on project's questions |  | 1 |  | discovered from S1985 | — |
