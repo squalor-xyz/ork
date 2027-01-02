@@ -629,6 +629,30 @@ func TestApprovalDeniesRecursiveRemove(t *testing.T) {
 	}
 }
 
+func TestApprovalRecursiveRemoveDenialNamesTheAllowedForm(t *testing.T) {
+	const hint = "a recursive rm is not allowed; remove files by name with no flag, as rm FILE [FILE...] in one command, and leave build directories in place"
+	for _, tc := range []struct {
+		name      string
+		allowlist []string
+		command   string
+		decision  string
+		reason    string
+	}{
+		{"flag before file", []string{"Bash(rm *)"}, "rm -rf proto/target", "deny", hint},
+		{"flag after file", []string{"Bash(rm *)"}, "rm x -r", "deny", hint},
+		{"no rm grant", []string{"Read"}, "rm -rf proto/target", "deny", "a recursive rm is not allowed"},
+		{"plain file removal", []string{"Bash(rm *)"}, "rm proto/target/a.o proto/target/b.o", "defer", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			policy := ApprovalPolicy{Worktree: t.TempDir(), TempDir: t.TempDir(), Allowlist: tc.allowlist, Role: "implementer", PathsOnly: true}
+			got := policy.Evaluate(ToolCall{ToolName: "Bash", CWD: policy.Worktree, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.decision || (tc.decision == "deny" && got.Reason != tc.reason) {
+				t.Fatalf("%+v, want decision %q reason %q", got, tc.decision, tc.reason)
+			}
+		})
+	}
+}
+
 // S370: the approval detail is never cut, keeps the newline that separates
 // commands, and drops terminal controls.
 func TestApprovalDetailIsWholeAndKeepsNewlines(t *testing.T) {

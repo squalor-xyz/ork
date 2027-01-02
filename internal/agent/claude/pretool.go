@@ -339,7 +339,11 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		// substitution, a tilde or brace form, a compound command, bad quoting).
 		if p.PathsOnly && removalCommand(tokens) {
 			if len(tokens) > 0 && tokens[0].text == "rm" && recursiveRemove(in.Command) {
-				return deny("a recursive rm is not allowed")
+				reason := "a recursive rm is not allowed"
+				if slices.Contains(p.Allowlist, "Bash(rm *)") {
+					reason += "; remove files by name with no flag, as rm FILE [FILE...] in one command, and leave build directories in place"
+				}
+				return deny(reason)
 			}
 			if !valid || expansion || operators != "" {
 				return deny("the paths of this removal or move cannot be checked; use plain paths in one command")
