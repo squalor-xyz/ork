@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1823, project ork, item S1823:\n\nIn the brief's \"Tests on changed templates\" list, match only text the slice removes or rewrites, and skip common words such as project and --json\n\nEvidence: the S1823 brief listed hundreds of test files for one added line in internal/cli/ai_instructions.md, all matched on the word project or --json"
+      "body": "The spec check reported this as friction on ork, in the spec check of S1823: the brief's \"Tests on changed templates\" list should match only text the slice removes or rewrites, and skip common words such as project and --json. The S1823 brief listed hundreds of test files for one added line in `internal/cli/ai_instructions.md`, all matched on the word project or --json.\n\nThe cause is in `templateTestFindings`. It matches every backticked span of Implement, at least 6 bytes long, that already occurs in a listed template. That includes context words and text the slice keeps. A spec already declares the text it removes or rewrites on its removed-phrases line, so the list takes its strings from that line adj 1664. A bare word or a bare long flag is too common to identify a test, so it is skipped adj 1664."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/templatetests.go:18-86`\n- `internal/engine/templatetests_test.go:14-143`\n- `docs/design.md:3452-3459`\n- `landed-changed/S1972.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestTemplateTestFindings` in `internal/engine/templatetests_test.go`: the template list takes its strings from the slice's removed-phrases line, not from backticked Implement spans, and skips common words adj 1664 adj 1664. Each case has a template listed in Files, and a test file outside Files that holds the same text as the template.\n  - Case: the template holds `Project column`, the removed-phrases line quotes \"Project column\". Output: one finding that names the test, `Project column` and the template.\n  - Case: Implement names `Project column` in backticks and has no removed-phrases line. Output: no finding.\n  - Case: the template holds project, command and --json, Implement adds a line that names all three in backticks, and has no removed-phrases line. Output: no finding.\n  - Case: the removed-phrases line quotes \"project\", \"command\" and \"--json\", all in the template. Output: no finding.\n  - Case: the removed-phrases line quotes \"--dry-run\", in the template. Output: one finding that names it.\n  - Case: the removed-phrases line quotes \"project list\", in the template. Output: one finding that names it.\n  - Case: the removed-phrases line quotes \"project\" then \"Total rows\", both in the template. Output: one finding that names \"Total rows\".\n  - Case: the removed-phrases line quotes \"Total rows\" then \"Project column\", both in the template. Output: one finding that names \"Total rows\", the first in line order.\n  - Case: the removed-phrases line quotes a string that the template does not hold, or one shorter than 6 bytes. Output: no finding.\n  - The existing rows for Files listing, line anchors, testdata and dot directories, template endings, `cmd/` tests and path order keep their expected results.\n- `TestSpecCheckBriefListsTemplateTests` in `internal/engine/templatetests_test.go`: the spec check brief holds the \"Tests on changed templates\" section once, with the S10 line for a slice whose removed-phrases line quotes \"Project column\", and no S11 line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/templatetests.go`, add a package-level regexp and a helper `commonTemplateString(s string) bool`. It is true when the whole string is one run of ASCII letters, or `--` followed by one run of ASCII letters: `^(--)?[A-Za-z]+$` adj 1664. So project, command and --json are common, and --dry-run, `Question:` and any string with a space are not.\n2. In `templateTestFindings`, replace the loop over the backtick spans of `ImplementBody(raw)` with a loop over `removedPhrases(raw)` adj 1664. Keep a phrase when it is at least `templateStringMinBytes` long, `commonTemplateString` is false for it, and the template's current text holds it. The match stays case-sensitive, in both the template and the test. The finding line, its order and the one finding for each test and template stay as they are. Leave `backtickToken`, `templateTestFiles`, `templateTestSection` and `renderFixtureTestFindings` unchanged; the rendered-fixtures rule is adj 1355.\n3. Update the doc comments of `templateStringMinBytes`, `templateFile` and `templateTestFindings` to state the new source of the strings and the common-word skip. `templateStringMinBytes` is still used by `renderFixtureTestFindings` for backticked Implement spans, so its comment covers both uses.\n4. In `internal/engine/templatetests_test.go`, change the shared constants, because a quoted phrase cannot hold a double quote, so the current `<td class=\"proj\">` string cannot be one. Use `Project column` as the asserted string in the page body, the test file body and `templateTestWant`. Give `templateTestImplement` a removed-phrases line, on its own line, that quotes it. Change the `TestTemplateTestFindings` rows to the cases under Failing tests.\n5. In `docs/design.md`, rewrite the S1227 paragraph in place: the list holds each test file outside Files that holds a string quoted on the slice's removed-phrases line, at least 6 bytes long, that occurs in a listed template. It skips a bare word and a bare long flag. Keep it marked *proposed*, and change the existing lines without inserting a bare line into the paragraph. In the S1320 paragraph, which says \"Unlike the S1227 rule\", keep that sentence true: S1320 still uses backticked Implement spans.\n6. Add the changelog entry with `slicer changelog add S1972 --text 'The spec check list of tests on changed templates matches only removed or rewritten phrases, and skips common words.'`.\n\nEdited symbols: `templateTestFindings`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a slice that only adds a line mentioning project or --json to a template gets no list of tests on changed templates, and a slice that declares a removed phrase from a template still lists the tests that hold it.\n\n- `go -C DIR test -v -run TestTemplateTestFindings ./internal/engine` passes\n- `go -C DIR test -v -run TestSpecCheckBriefListsTemplateTests ./internal/engine` passes\n- `go -C DIR test -v -run TestTemplateTestSection ./internal/engine` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
