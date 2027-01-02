@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-133852-24ada3d5, project ork, item S1922:\n\nork api prints the \"built at ... codemap differs\" note once per call or once per session, not on every call\n\nEvidence: each ork api outline/sym/refs call in this run began with the same build-mismatch note"
+      "body": "The friction this item reports is already fixed. S1919 (done, adj 1628) makes `ork api outline`, `sym`, `refs` and `files` print the \"built at ... codemap differs\" note once per checkout and build in each temp directory (`TMPDIR`), instead of on every call. See `claimCodemapNote` and its call in `api` (`internal/cli/api.go`). S1919's own Why names S1953 as an open item that reports the same repeat.\n\nThe report came from the S1922 run (ork-20261215-133852-24ada3d5), before the S1919 change. A Claude or Codex role round gets its own temp directory, so it now sees the note once. With no absolute, writable `TMPDIR` the note still prints on every call, on purpose, so that it is never hidden. S1953 needs no further code or doc change and is retired as a duplicate of S1919 adj 1650."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/api.go` (read only; `api` and `claimCodemapNote` already do what this item asks)\n- `internal/cli/api_test.go` (read only; the existing tests guard the behaviour)\n- `docs/guide.md` (read only; the `*Proposed (S1045):*` paragraph already describes it)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "There are no new tests, and none fails today, because the behaviour already exists adj 1650. These existing tests in `internal/cli/api_test.go` guard it:\n\n- TestAPICodemapNoteOncePerTempDir: the first call for a checkout, build and temp directory prints the note, and later calls do not.\n  - `TMPDIR` is a fresh directory A, `api outline internal/codemap/codemap.go`: the first stdout line is the note.\n  - `TMPDIR` is A again, `api sym X`: exit 0, no `Note:` in stdout, stderr empty.\n  - `TMPDIR` is a second directory B, `api sym X --json`: stderr is the note line.\n  - `TMPDIR` is A, after the build revision changes and the codemap differs again: the new note prints once more.\n- TestAPICodemapNoteRepeatsWithoutAUsableTempDir: when no marker can be written, every call prints the note.\n  - `TMPDIR` is \"\", the relative `rel-tmp` or the missing `/nonexistent/x`, `api sym X` twice: both calls start with the note."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no code, test or doc. S1919 already delivers this item adj 1650.\n2. Retire S1953 with slicer as a duplicate of S1919, and write no changelog entry, since S1919 has its own adj 1650.\n\nEdited symbols: none\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a role sees the stale-codemap note on its first outline, sym, refs or files call and not on later calls in the same temp directory, and S1953 is retired as a duplicate of S1919 with no code change.\n\n- `go -C DIR test -v -run TestAPICodemapNoteOncePerTempDir ./internal/cli`\n- `go -C DIR test -v -run TestAPICodemapNoteRepeatsWithoutAUsableTempDir ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
