@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 343 · done 1313 · retired 588
+2244 items · — 342 · done 1314 · retired 588
 
 ## v1.6
 
@@ -446,7 +446,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 392 | [S1938](slices/S1938.md) | when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table | S | 1 |  | discovered from S1859 | — |
 | 393 | [S1939](slices/S1939.md) | when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief's Files | S | 1 |  | discovered from S1859 | — |
 | 394 | [S1940](slices/S1940.md) | ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids |  | - |  |  | — |
-| 395 | [S1942](slices/S1942.md) | add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings | S | 1 |  | discovered from S1825 | — |
+| 395 | [S1942](slices/S1942.md) | add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings | S | 1 |  | discovered from S1825 | done |
 | 396 | [S1943](slices/S1943.md) | add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size | S | 1 |  | discovered from S1831 | done |
 | 397 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths | S | 2 |  |  | — |
 | 398 | [S1945](slices/S1945.md) | let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output |  | - |  |  | — |
@@ -461,10 +461,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 407 | [S1955](slices/S1955.md) | have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists | S | 1 |  |  | — |
 | 408 | [S1956](slices/S1956.md) | edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible |  | - |  |  | — |
 | 409 | [S1958](slices/S1958.md) | when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval |  | - |  |  | — |
-| 410 | [S1959](slices/S1959.md) | have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests |  | - |  | discovered from S1800 | — |
+| 410 | [S1959](slices/S1959.md) | have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests | S | 1 |  | discovered from S1800 | — |
 | 411 | [S1960](slices/S1960.md) | edit: keep a trailing space in new_string when the old_string ends with one |  | - |  | discovered from S1805 | — |
 | 412 | [S1961](slices/S1961.md) | Run the vendor helper preflight for spec checks and for codex-local |  | 1 |  | discovered from S1805 | — |
-| 413 | [S1962](slices/S1962.md) | Mark superseded decisions from answers the owner gives during a run |  | 2 |  | discovered from S1810 | — |
+| 413 | [S1962](slices/S1962.md) | Mark superseded decisions from answers the owner gives during a run | S | 2 |  | discovered from S1810 | — |
 | 414 | [S1965](slices/S1965.md) | leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement |  | - |  | discovered from S1818 | — |
 | 415 | [S1966](slices/S1966.md) | in "Tests on changed templates", match only the template text the slice changes, and skip common words such as `command` |  | - |  | duplicate of S1972 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1808 | retired |
 | 416 | [S1967](slices/S1967.md) | before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod |  | - |  |  | — |
