@@ -33,6 +33,7 @@ func TestDecisionPathsReviewerBrief(t *testing.T) {
 		{"answer paths still flagged", "answer paths", "", ""},
 		{"diff unavailable", "spec", "", "diff"},
 		{"adj unavailable", "number", "", "adj"},
+		{"adj record absent", "number", "", "adj absent"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) {
@@ -66,6 +67,10 @@ func TestDecisionPathsReviewerBrief(t *testing.T) {
 					}
 					if tc.failure == "adj" {
 						routes[2].Exit = 1
+					}
+					if tc.failure == "adj absent" {
+						routes[2].Exit = 1
+						routes[2].Stdout = `{"error":{"code":"not_found","message":"record not found: id 12","command":"show"}}`
 					}
 					return routes
 				}
@@ -105,6 +110,12 @@ func TestDecisionPathsReviewerBrief(t *testing.T) {
 			}
 			for _, req := range h.runner.requests() {
 				_, body, found := strings.Cut(req.Brief, "## Decision changelog paths\n\n")
+				if tc.failure == "adj absent" {
+					if found {
+						t.Fatalf("unexpected decision path section for %s on absent record", req.Role)
+					}
+					continue
+				}
 				if req.Role == RoleReviewer && tc.changed != "landed-changed/S548.md\x00" {
 					if !found {
 						t.Fatal("reviewer lacks flagged decision path")

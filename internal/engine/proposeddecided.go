@@ -208,7 +208,7 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 			if !ok {
 				s.record, s.err = e.d.Adj.Show(ctx, e.AdjRoot(), id)
 				shows[id] = s
-				if s.err != nil {
+				if s.err != nil && !adjRecordNotFound(s.err) {
 					notices = append(notices, fmt.Sprintf("adj %d could not be read", id))
 				}
 			}

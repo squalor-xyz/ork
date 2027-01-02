@@ -389,6 +389,26 @@ func TestCitedDecisionsBriefUnreadable(t *testing.T) {
 	}
 }
 
+func TestCitedDecisionsBriefAbsentRecord(t *testing.T) {
+	h, _ := citedHarness(t, "Because (adj 12).", true, func(P string) []clitest.Route {
+		return []clitest.Route{{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Exit: 1, Stdout: `{"error":{"code":"not_found","message":"record not found: id 12","command":"show"}}`}}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for role, bodies := range citedBodies(t, h, RoleImplementer, RoleReviewer, RoleGate) {
+		for _, body := range bodies {
+			if !strings.Contains(body, "- adj 12: not found in this project's decision log") {
+				t.Errorf("%s brief section lacks not-found line:\n%s", role, body)
+			}
+			if strings.Contains(body, "Check incomplete") {
+				t.Errorf("%s brief section has Check incomplete for an absent record:\n%s", role, body)
+			}
+			if !strings.Contains(body, "This check is advisory and does not block the run.") {
+				t.Errorf("%s brief section lacks the advisory line:\n%s", role, body)
+			}
+		}
+	}
+}
+
 func TestCitedDecisionsBriefNoAdj(t *testing.T) {
 	h, _ := citedHarness(t, "Because (adj 12) [changelog.correct-entry].", false, citedRoutes)
 	h.cfg.Decisions = citedOwner

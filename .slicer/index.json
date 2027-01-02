@@ -94753,7 +94753,7 @@
       "id": "S1937",
       "title": "do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example",
       "short_title": "do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94763,6 +94763,20 @@
           "text": "**2027-01-01** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-01T23:51:56Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2ee6e49e-fc68-4c5c-8bc2-6059ae6eeb50",
+          "kind": "",
+          "text": "**2027-01-02** — Fixed round 1 finding: docs/design.md:3310 now labels S1651/adj 1112 as Decided; prior S1937 absent-record handling verified green.",
+          "created_at": "2027-01-02T02:47:15Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -94789,7 +94803,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -95626,10 +95640,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "43cfb11e-b158-4a51-b925-266f5f30596b",
+          "kind": "",
+          "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2027-01-02T02:52:16Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -95643,7 +95672,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

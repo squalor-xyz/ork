@@ -9,10 +9,12 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
@@ -156,6 +158,28 @@ func TestSpecCitedDecisionsProposedLineFormatting(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSpecCitedDecisionsAbsentRecord(t *testing.T) {
+	notFound := func(id int) (*adjcli.Record, error) {
+		return nil, &clirun.ExitError{Tool: &clirun.ToolError{Code: "not_found", Message: "record not found: id " + strconv.Itoa(id), Command: "show"}}
+	}
+	t.Run("not found code", func(t *testing.T) {
+		check, _, _, _ := citeKeysFakes(nil)
+		sec := SpecCitedDecisions(citeKeysSlice(t, "Seen as ork adj 1116."), check, notFound)
+		if sec == nil || !strings.Contains(sec.Body, "- adj 1116: not found") || strings.Contains(sec.Body, "Check incomplete") {
+			t.Errorf("absent record section = %+v, want not-found line and no Check incomplete", sec)
+		}
+	})
+	t.Run("plain error text", func(t *testing.T) {
+		check, _, _, _ := citeKeysFakes(nil)
+		sec := SpecCitedDecisions(citeKeysSlice(t, "See adj 1116."), check, func(int) (*adjcli.Record, error) {
+			return nil, errors.New("not found")
+		})
+		if sec == nil || !strings.Contains(sec.Body, "Check incomplete: adj 1116 could not be read.") || strings.Contains(sec.Body, "- adj 1116: not found") {
+			t.Errorf("plain error section = %+v, want Check incomplete and no not-found line", sec)
+		}
+	})
 }
 
 // TestSpecCitedDecisionsSkipsBacktickedIDs verifies that an adj id appearing
