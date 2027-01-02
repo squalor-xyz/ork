@@ -461,7 +461,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 407 | [S1955](slices/S1955.md) | have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists | S | 1 |  |  | — |
 | 408 | [S1956](slices/S1956.md) | edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible |  | - |  |  | — |
 | 409 | [S1958](slices/S1958.md) | when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval |  | - |  |  | — |
-| 410 | [S1959](slices/S1959.md) | have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests |  | - |  | discovered from S1800 | — |
+| 410 | [S1959](slices/S1959.md) | have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests | S | 1 |  | discovered from S1800 | — |
 | 411 | [S1960](slices/S1960.md) | edit: keep a trailing space in new_string when the old_string ends with one |  | - |  | discovered from S1805 | — |
 | 412 | [S1961](slices/S1961.md) | Run the vendor helper preflight for spec checks and for codex-local |  | 1 |  | discovered from S1805 | — |
 | 413 | [S1962](slices/S1962.md) | Mark superseded decisions from answers the owner gives during a run |  | 2 |  | discovered from S1810 | — |
