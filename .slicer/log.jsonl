@@ -22698,3 +22698,6 @@
 {"when": "2027-01-02T11:27:11Z", "item": "S2017", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2027-01-02T11:56:28Z", "item": "S2017", "action": "note", "from": "", "to": "", "note": "Round-2 fix applied — gitIgnoredPaths now skips NUL-containi", "by": "Jon Robbins"}
 {"when": "2027-01-02T11:56:29Z", "item": "S2017", "action": "status", "from": "started", "to": "done", "note": "Round-2 fix applied — gitIgnoredPaths now skips NUL-containing operands before building check-ignore stdin, so one bad path no longer invalidates the batch; NUL paths stay out of the ignored map and keep their missing-path findings.", "by": "Jon Robbins"}
+{"when": "2027-01-02T12:03:55Z", "item": "S2020", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-02T12:16:45Z", "item": "S2020", "action": "note", "from": "", "to": "", "note": "Failing tests entries whose head says \"existing and unchange", "by": "Jon Robbins"}
+{"when": "2027-01-02T12:16:46Z", "item": "S2020", "action": "status", "from": "started", "to": "done", "note": "Failing tests entries whose head says \"existing and unchanged\" are skipped in failingTestsOutsideFiles; all new table rows pass.", "by": "Jon Robbins"}

@@ -3458,7 +3458,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `## Failing tests outside Files` each Failing tests entry of the form
     ``- `NAME` (`PATH` ...)`` whose PATH, with its line anchor stripped, is
     not a path of the slice's Files section; an absolute path or a path that
-    leaves the checkout is skipped. The list is advisory
+    leaves the checkout is skipped. An entry that says `existing and unchanged`
+    between its path and the first colon of its first line is also skipped
+    (S2020, *proposed*). The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
     (S1276, *proposed*): the spec check brief lists under

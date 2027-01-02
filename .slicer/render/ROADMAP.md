@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 326 · done 1330 · retired 588
+2244 items · — 325 · done 1331 · retired 588
 
 ## v1.6
 
@@ -510,7 +510,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 456 | [S2015](slices/S2015.md) | Send one notice per open spec question, and send a re-asked keyed question again |  | 1 |  | discovered from S1985 | — |
 | 457 | [S2017](slices/S2017.md) | Do not report a path as not found when the slice's own Implement step creates it under an ignored cache directory | S | 2 |  |  | done |
 | 458 | [S2019](slices/S2019.md) | allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form |  | - |  |  | — |
-| 459 | [S2020](slices/S2020.md) | leave a test out of the "Failing tests outside Files" list when its entry says it is existing and unchanged | S | 1 |  | discovered from S2018 | — |
+| 459 | [S2020](slices/S2020.md) | leave a test out of the "Failing tests outside Files" list when its entry says it is existing and unchanged | S | 1 |  | discovered from S2018 | done |
 | 460 | [S2022](slices/S2022.md) | Resolve a citation written as "ork adj N" in the ork project, or mark it as external, instead of looking it up as a local record | S | 2 |  |  | — |
 | 461 | [S2024](slices/S2024.md) | Create the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files | S | 2 |  |  | — |
 | 462 | [S2025](slices/S2025.md) | Allow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round | S | 1 |  |  | — |

@@ -98434,7 +98434,7 @@
       "id": "S2020",
       "title": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged",
       "short_title": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -98444,6 +98444,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T10:46:17Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "68ebd83f-c415-4baf-91af-38fa4448d2a8",
+          "kind": "",
+          "text": "**2027-01-02** — Failing tests entries whose head says \"existing and unchanged\" are skipped in failingTestsOutsideFiles; all new table rows pass.",
+          "created_at": "2027-01-02T12:16:45Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -98470,7 +98484,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
