@@ -172,6 +172,7 @@ func renderViews() []renderView {
 		// ork handoff save (S1585): the three paths one save prints (adj 1061).
 		{name: "handoff-save", text: renderHandoffSave},
 		{name: "ai-tick-skill", text: renderAITickSkill},
+		{name: "api-refs-guards", text: renderAPIRefsGuards},
 	}
 }
 
@@ -1418,6 +1419,42 @@ func renderAPIColor(t *testing.T) string {
 	)
 }
 
+// renderAPIRefsGuards is ork api refs --guards, as text and as JSON, on
+// guards.go: slot under a range and an if, in the else of an if, under a case,
+// and under no condition (S1942).
+func renderAPIRefsGuards(t *testing.T) string {
+	app := apiFixture(t)
+	dir, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := "package sample\n" +
+		"\n" +
+		"func Run(runs []int, ok bool, kind string) {\n" +
+		"\tfor _, r := range runs {\n" +
+		"\t\tif r < 2 {\n" +
+		"\t\t\tslot()\n" +
+		"\t\t}\n" +
+		"\t}\n" +
+		"\tif ok {\n" +
+		"\t} else {\n" +
+		"\t\tslot()\n" +
+		"\t}\n" +
+		"\tswitch kind {\n" +
+		"\tcase \"a\":\n" +
+		"\t\tslot()\n" +
+		"\t}\n" +
+		"\tslot()\n" +
+		"}\n"
+	if err := os.WriteFile(filepath.Join(dir, "guards.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return renderSteps(t,
+		renderStep{app, []string{"api", "refs", "slot", "--guards"}},
+		renderStep{app, []string{"api", "refs", "slot", "--guards", "--json"}},
+	)
+}
+
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
 // error print on stderr: the command's own usage errors, the daemon's refusals,
 // the role refusal that starts with its permissions key, and the no-check
@@ -1971,7 +2008,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill", "api-refs-guards"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -2660,6 +2697,27 @@ func TestRenderAPIFixture(t *testing.T) {
 		t.Errorf("run-split touch step does not start with not run:;\n%s", bodies[13])
 	}
 	requireRender(t, "worktree step", bodies[14], false, "go build exited 1", "sample: build failed")
+}
+
+// The api-refs-guards fixture renders ork api refs --guards as text and JSON
+// on a sample file with a range loop, an if, an else, a case and a use under
+// no condition (S1942).
+func TestRenderAPIRefsGuardsFixture(t *testing.T) {
+	steps := renderStepTexts(t, "api-refs-guards", 2)
+	if want := "api refs slot --guards"; !strings.HasPrefix(steps[0], want+"\n") {
+		header, _, _ := strings.Cut(steps[0], "\n")
+		t.Errorf("step 1 header %q, want %q", header, want)
+	}
+	if want := "api refs slot --guards --json"; !strings.HasPrefix(steps[1], want+"\n") {
+		header, _, _ := strings.Cut(steps[1], "\n")
+		t.Errorf("step 2 header %q, want %q", header, want)
+	}
+	wantBody := "guards.go:6  Run\n    range runs\n    if r < 2\nguards.go:11  Run\n    else of if ok\nguards.go:15  Run\n    case \"a\"\nguards.go:17  Run\n"
+	if body, _ := strings.CutPrefix(steps[0], "api refs slot --guards\n"); body != wantBody {
+		t.Errorf("first step body = %q, want %q", body, wantBody)
+	}
+	_, jsonBody, _ := strings.Cut(steps[1], "\n")
+	requireRender(t, "json step", jsonBody, false, `"guards"`, "else of if ok")
 }
 
 // Every entry of apiSubcommands is shown by the api fixture or an api-* fixture,
