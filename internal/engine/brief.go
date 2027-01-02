@@ -1287,7 +1287,11 @@ func doneWhen(in BriefInput) string {
 						if onlyOrkRunsCheckEntry(entry, in) {
 							add("Ork runs this line after the round; do not run it: " + quoteRunPipeSpans(entry))
 						} else {
-							add("Run or report blocked: " + quoteRunPipeSpans(entry))
+							item := "Run or report blocked: " + quoteRunPipeSpans(entry)
+							if scriptCheckSandboxLimited(entry, in) {
+								item += " " + scriptCheckMarker
+							}
+							add(item)
 						}
 					}
 				}
@@ -1861,6 +1865,31 @@ func onlyOrkRunsCheckEntry(entry string, in BriefInput) bool {
 		}
 	}
 	return true
+}
+
+const scriptCheckMarker = "If this is refused as needing approval, do not retry it another way: report it as sandbox-limited. ork runs this line after the round."
+
+// scriptCheckSandboxLimited reports whether a Check entry is a bash or sh
+// script line a Claude implementer may run (its allowlist admits it) and ork
+// also runs after the round, so a refusal is reported as sandbox-limited.
+func scriptCheckSandboxLimited(entry string, in BriefInput) bool {
+	if !claudeVendor(in.Vendor) {
+		return false
+	}
+	commands := checkBodyCommands("- " + entry)
+	if len(commands) == 0 {
+		return false
+	}
+	command := commands[0].command
+	word := leadingCommandWord(command)
+	if word != "bash" && word != "sh" {
+		return false
+	}
+	text := substituteWorktreeDir(command, in.Worktree)
+	if !checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) {
+		return false
+	}
+	return checkRunByOrk(text, in.Worktree, in.checkDir(), in.CheckPaths...)
 }
 
 // quoteRunPipe wraps an unquoted -run pattern that holds | in single quotes, so

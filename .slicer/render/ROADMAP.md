@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 335 · done 1321 · retired 588
+2244 items · — 334 · done 1322 · retired 588
 
 ## v1.6
 
@@ -477,7 +477,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 423 | [S1974](slices/S1974.md) | List a test under "Tests on changed templates" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word | S | 2 |  | discovered from S1823 | done |
 | 424 | [S1975](slices/S1975.md) | Gate warning: exempt a subfolder project's own tracking files | S | 1 |  |  | done |
 | 425 | [S1976](slices/S1976.md) | allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist |  | - |  | discovered from S1821 | — |
-| 426 | [S1977](slices/S1977.md) | make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief | S | 1 |  |  | — |
+| 426 | [S1977](slices/S1977.md) | make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief | S | 1 |  |  | done |
 | 427 | [S1978](slices/S1978.md) | make clitest fail a test that starts slicer or adj from PATH when a fake is installed | S | 2 |  | discovered from S1821 | — |
 | 428 | [S1979](slices/S1979.md) | resolve shorthand reference paths against the slice's Files entries before reporting them as not found | S | 1 |  |  | — |
 | 429 | [S1980](slices/S1980.md) | in the "Tests on changed templates" list, ignore matches inside test comments and matches on text the slice says it keeps | S | 1 |  | discovered from S1109 | — |

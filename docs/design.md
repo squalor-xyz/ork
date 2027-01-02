@@ -3052,6 +3052,14 @@ forms permit and to leave "Check commands ork runs" and "Orchestrator-run
 Check commands" to ork's rows; a denial of such a line is not a finding. The
 gate prompt already says this.
 
+*Proposed (S1977):* a Claude implementer's "Run or report blocked" Done-when
+item for a `bash` or `sh` script Check line that the allowlist admits and ork
+also runs after the round carries the marker "If this is refused as needing
+approval, do not retry it another way: report it as sandbox-limited. ork runs
+this line after the round." Other Check lines keep their existing labels,
+including scripts run by their own path and lines ork does not run, and no
+allowlist changes (`internal/engine/brief.go`, `doneWhen`).
+
 *Proposed (S887):* in the reviewer and gate briefs, a relative -renders DIR in
 a listed Check command is replaced by the role's process temp directory plus
 /renders (`TMPDir` when set, otherwise `TempDir`), so a read-only role's render

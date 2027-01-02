@@ -2223,6 +2223,52 @@ func TestImplementerBriefKeepsRunOrReportBlockedLines(t *testing.T) {
 	}
 }
 
+func TestImplementerBriefMarksAScriptCheckLineSandboxLimited(t *testing.T) {
+	const marker = "If this is refused as needing approval, do not retry it another way: report it as sandbox-limited. ork runs this line after the round."
+	build := func(vendor, checkCommand, entry, allowMode string) string {
+		in := baseBrief()
+		in.Vendor = vendor
+		switch allowMode {
+		case "empty":
+			in.Allow = nil
+		case "exact-tee":
+			in.Allow = PinGitC(DefaultImplementerAllowlist("bash scripts/check.sh | tee out"), in.Worktree)
+		default:
+			in.Allow = PinGitC(DefaultImplementerAllowlist(checkCommand), in.Worktree)
+		}
+		raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- " + entry}}}})
+		in.SliceJSON = string(raw)
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	for _, tc := range []struct{ name, vendor, checkCommand, entry, allowMode, want string }{
+		{"bash script", "claude", "bash scripts/check.sh", "`bash scripts/check.sh` exits 0.", "", "Run or report blocked: `bash scripts/check.sh` exits 0. " + marker},
+		{"sh script", "claude-local", "sh scripts/check.sh", "`sh scripts/check.sh` exits 0.", "", "Run or report blocked: `sh scripts/check.sh` exits 0. " + marker},
+		{"go test", "claude", "bash scripts/check.sh", "`go -C DIR test -run TestX ./internal/cli` passes.", "", "Run or report blocked: `go -C DIR test -run TestX ./internal/cli` passes."},
+		{"pipe into tee", "claude", "bash scripts/check.sh", "`bash scripts/check.sh | tee out` passes.", "", "Run or report blocked: `bash scripts/check.sh | tee out` passes."},
+		{"codex script", "codex", "bash scripts/check.sh", "`bash scripts/check.sh` exits 0.", "", "Run or report blocked: `bash scripts/check.sh` exits 0."},
+		{"no check command", "claude", "", "`bash scripts/check.sh` exits 0.", "", "Ork runs this line after the round; do not run it: `bash scripts/check.sh` exits 0."},
+		{"empty allowlist", "claude", "bash scripts/check.sh", "`bash scripts/check.sh` exits 0.", "empty", "Run or report blocked: `bash scripts/check.sh` exits 0."},
+		{"pipe into tee exact allowlist", "claude", "bash scripts/check.sh", "`bash scripts/check.sh | tee out` passes.", "exact-tee", "Run or report blocked: `bash scripts/check.sh | tee out` passes."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := build(tc.vendor, tc.checkCommand, tc.entry, tc.allowMode)
+			if !strings.Contains(got, tc.want) {
+				t.Errorf("Done-when lacks %q", tc.want)
+			}
+			if strings.HasSuffix(tc.want, marker) {
+				return
+			}
+			if strings.Contains(got, marker) {
+				t.Error("Done-when holds the sandbox-limited marker for a non-marker row")
+			}
+		})
+	}
+}
+
 // S1750: the implementer's Done-when judges a ../ path from the check folder, so
 // a row that stays inside the worktree is labeled as run by ork and one that
 // leaves it is not.
