@@ -465,7 +465,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 411 | [S1960](slices/S1960.md) | edit: keep a trailing space in new_string when the old_string ends with one |  | - |  | discovered from S1805 | — |
 | 412 | [S1961](slices/S1961.md) | Run the vendor helper preflight for spec checks and for codex-local |  | 1 |  | discovered from S1805 | — |
 | 413 | [S1962](slices/S1962.md) | Mark superseded decisions from answers the owner gives during a run | S | 2 |  | discovered from S1810 | — |
-| 414 | [S1965](slices/S1965.md) | leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement |  | - |  | discovered from S1818 | — |
+| 414 | [S1965](slices/S1965.md) | leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement | S | 1 |  | discovered from S1818 | — |
 | 415 | [S1966](slices/S1966.md) | in "Tests on changed templates", match only the template text the slice changes, and skip common words such as `command` |  | - |  | duplicate of S1972 (ork feedback consolidate); Jon 2026-12-19 interactive question · discovered from S1808 | retired |
 | 416 | [S1967](slices/S1967.md) | before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod |  | - |  |  | — |
 | 417 | [S1968](slices/S1968.md) | before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them |  | - |  |  | — |
