@@ -9,6 +9,7 @@ import (
 	"os"
 	osexec "os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -21,6 +22,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
@@ -48,6 +50,18 @@ type renderView struct {
 	// cut is the full status-line notice whose cut form the render run also
 	// shows (S1418, adj 1006).
 	cut string
+}
+
+// unrenderedCard is the card that names output strings no render shows, with
+// enough strings to overflow the two lines the warning takes at 80 columns.
+func unrenderedCard() *runrec.ApprovalCard {
+	c := rendersCard()
+	c.Unrendered = []string{
+		"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
+		"launch: the title runs past the pane", "approval: checks wait for a human",
+		"diff: twelve files changed in internal/cli",
+	}
+	return c
 }
 
 // renderViews lists every fixture.
@@ -90,13 +104,12 @@ func renderViews() []renderView {
 		// S1831: the card that names output strings no render shows. S1879: enough
 		// strings to overflow the two lines the warning takes at 80 columns.
 		{name: "approval-card-unrendered", general: false, build: func(t *testing.T) *Model {
-			c := rendersCard()
-			c.Unrendered = []string{
-				"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
-				"launch: the title runs past the pane", "approval: checks wait for a human",
-				"diff: twelve files changed in internal/cli",
-			}
-			return cardHarness(t, c).m
+			return cardHarness(t, unrenderedCard()).m
+		}},
+		// S1947: the same card on a run with a full-length id, so the no-spare-row
+		// marker can be checked at 80 columns with a real id.
+		{name: "approval-card-unrendered-long-id", general: false, build: func(t *testing.T) *Model {
+			return cardHarnessID(t, stopRefusalRunID, unrenderedCard()).m
 		}},
 		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {
 			h := decisionsHarness(t)
@@ -451,6 +464,36 @@ func TestRenderApprovalCardRendersFixtureOmitsTheUnrenderedWarning(t *testing.T)
 	}
 	if !strings.Contains(unrenderedText, "No render shows") {
 		t.Errorf("approval-card-unrendered-120x40 lacks the unrendered warning:\n%s", unrenderedText)
+	}
+}
+
+// TestRenderApprovalCardLongIDFixtureMarksHiddenSteps checks the
+// approval-card-unrendered-long-id fixture (S1947): at 80x24 and in ASCII
+// mode the no-spare-row card shows the whole full-length run ID and the whole
+// hidden step lines marker on one row.
+func TestRenderApprovalCardLongIDFixtureMarksHiddenSteps(t *testing.T) {
+	view := renderViewByName(t, "approval-card-unrendered-long-id")
+	if view.general {
+		t.Errorf("approval-card-unrendered-long-id is a default fixture")
+	}
+	texts := renderViewTexts(view.name, view.build(t))
+	for _, key := range []string{"approval-card-unrendered-long-id-80x24", "approval-card-unrendered-long-id-ascii"} {
+		found := 0
+		for _, row := range strings.Split(texts[key], "\n") {
+			if !strings.Contains(row, stopRefusalRunID) {
+				continue
+			}
+			found++
+			if !regexp.MustCompile(`Run ` + regexp.QuoteMeta(stopRefusalRunID) + `  \+[1-9][0-9]* step lines hidden$`).MatchString(strings.TrimRight(row, " \t")) {
+				t.Errorf("%s row with the run ID does not end with Run, the ID and the hidden marker:\n%s", key, row)
+			}
+			if n := len([]rune(row)); n > 80 {
+				t.Errorf("%s row with the run ID is %d runes, over 80:\n%s", key, n, row)
+			}
+		}
+		if found != 1 {
+			t.Errorf("%s holds the run ID in %d rows, want 1:\n%s", key, found, texts[key])
+		}
 	}
 }
 

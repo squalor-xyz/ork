@@ -102,7 +102,14 @@ func openChecksThree() []runrec.HumanCheck {
 // cardHarness opens the pane on an awaiting-approval run with an approval card.
 func cardHarness(t *testing.T, card *runrec.ApprovalCard, fs ...source.EngineFinding) *harness {
 	t.Helper()
-	h := actionHarness(t, "awaiting-approval", "")
+	return cardHarnessID(t, "engine", card, fs...)
+}
+
+// cardHarnessID is cardHarness with the given engine run id, so a fixture can
+// draw the card on a run with an id of the real length (S1947).
+func cardHarnessID(t *testing.T, id string, card *runrec.ApprovalCard, fs ...source.EngineFinding) *harness {
+	t.Helper()
+	h := actionHarnessID(t, id, "awaiting-approval", "")
 	s := h.src.Snapshot(context.Background(), proj("ork", false))
 	s.EngineRuns = append([]source.EngineRun(nil), s.EngineRuns...)
 	s.EngineRuns[0].Findings, s.EngineRuns[0].Card = fs, card
@@ -111,7 +118,7 @@ func cardHarness(t *testing.T, card *runrec.ApprovalCard, fs ...source.EngineFin
 	h.m.byName["ork"].snap.EngineRuns[0].Card = card
 	h.m.cfg.Live = &cardLive{actionLive: actionLive{src: h.src}}
 	h.deliver(press("enter"))
-	if v := h.view(); !strings.Contains(v, "Run engine") {
+	if v := h.view(); !strings.Contains(v, "Run "+id) {
 		t.Fatalf("Enter must open the pane:\n%s", v)
 	}
 	return h

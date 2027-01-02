@@ -95182,7 +95182,7 @@
       "id": "S1947",
       "title": "add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case",
       "short_title": "add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -95192,6 +95192,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T00:37:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "33df79bd-6a23-42ee-8077-7be79e84b294",
+          "kind": "",
+          "text": "**2027-01-02** — Added the `approval-card-unrendered-long-id` TUI render fixture with a full-length run ID; its 80x24 and ASCII renders show the whole ID and the whole hidden step lines marker on one row.",
+          "created_at": "2027-01-02T03:21:35Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -95218,7 +95232,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
