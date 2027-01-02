@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nmake the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief\n\nEvidence: the allowed form returned \"This command requires approval\" and no approval surface was available"
+      "body": "An implementer in ainal (ork run ork-20261216-054345-0502ef4a, item S16) reported that a listed `bash scripts/check.sh` form returned \"This command requires approval\", with no way to approve it. This draft did not establish why the command was refused: the run's records are outside the worktree.\n\nork can still tell the implementer what to do. A plain script row such as this one is a Check line ork runs itself after the round (`checkRunByOrk`). When the allowlist also admits it, the implementer's Done when list says only \"Run or report blocked\" (`doneWhen` in `internal/engine/brief.go`). The brief will mark such a row as one that may be sandbox-limited adj 1668. No allowlist changes."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go`\n- `internal/engine/brief_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestImplementerBriefMarksAScriptCheckLineSandboxLimited` in `internal/engine/brief_test.go`: a table over the implementer's Done when list. The marker is the sentence \"If this is refused as needing approval, do not retry it another way: report it as sandbox-limited. ork runs this line after the round.\" Each row uses the default implementer allowlist, built with the check command `bash scripts/check.sh` unless the row says otherwise adj 1668.\n  - Vendor claude, entry `bash scripts/check.sh` exits 0: the item is \"Run or report blocked: \" plus the entry, a space and the marker.\n  - Vendor claude-local, entry `sh scripts/check.sh` exits 0, allowlist built with that command: the item ends with the marker.\n  - Vendor claude, entry `go -C DIR test -run TestX ./internal/cli` passes: \"Run or report blocked\", no marker.\n  - Vendor claude, entry `bash scripts/check.sh | tee out` passes: ork does not run a pipe into tee, so \"Run or report blocked\", no marker.\n  - Vendor codex, entry `bash scripts/check.sh` exits 0: no marker.\n  - Vendor claude, allowlist built with no check command, entry `bash scripts/check.sh` exits 0: the item starts \"Ork runs this line after the round; do not run it: \" and has no marker."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `doneWhen` in `internal/engine/brief.go`, in the implementer's Check loop, keep the `onlyOrkRunsCheckEntry` branch as it is. In the other branch, append the marker sentence to the \"Run or report blocked\" item when all of these hold adj 1668:\n   - `claudeVendor(in.Vendor)` is true.\n   - The entry's leading command (the first result of `checkBodyCommands`, as `onlyOrkRunsCheckEntry` reads it) has `bash` or `sh` as its `leadingCommandWord`.\n   - After `substituteWorktreeDir`, that command passes `checkCommandRunnable` on its `quoteRunPipe` form against `in.Allow`.\n   - It also passes `checkRunByOrk` with `in.Worktree`, `in.checkDir()` and `in.CheckPaths`.\n2. The marker is exactly: \"If this is refused as needing approval, do not retry it another way: report it as sandbox-limited. ork runs this line after the round.\" The item still starts \"Run or report blocked: \" followed by the entry. A script run by its own path, such as `./tool.sh`, gets no marker.\n3. Add `TestImplementerBriefMarksAScriptCheckLineSandboxLimited` to `internal/engine/brief_test.go`.\n4. In `docs/design.md`, after the S754 paragraph about the implementer's Done when marks, add a new paragraph marked *Proposed (S1977)*, with a blank line before and after it. It says which rows get the marker and that no allowlist changes. Cite the code as (`internal/engine/brief.go`, `doneWhen`).\n5. Record the changelog entry with `slicer changelog add S1977 --text '...'`.\n\nEdited symbols: `doneWhen`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: an implementer on a Claude vendor reads, beside an allowed shell-script Check line that ork also runs, that a refusal is reported as sandbox-limited and not retried, and other Check lines read as before.\n\n- `go -C DIR test -v -run TestImplementerBriefMarksAScriptCheckLineSandboxLimited ./internal/engine` passes and shows a PASS line for the test.\n- `go -C DIR test -v -run TestImplementerBriefKeepsRunOrReportBlockedLines ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
