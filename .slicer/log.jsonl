@@ -22600,3 +22600,24 @@
 {"when": "2027-01-02T08:12:06Z", "item": "S1999", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-02T08:12:07Z", "item": "S1999", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
 {"when": "2027-01-02T08:12:10Z", "item": "S1999", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:15:04Z", "item": "S2000", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-02T08:15:04Z", "item": "S2000", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-02T08:15:05Z", "item": "S2000", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-02T08:15:05Z", "item": "S2000", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-02T08:15:06Z", "item": "S2000", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-02T08:15:06Z", "item": "S2000", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-02T08:15:09Z", "item": "S2000", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:17:09Z", "item": "S2003", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-02T08:17:09Z", "item": "S2003", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-02T08:17:10Z", "item": "S2003", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-02T08:17:11Z", "item": "S2003", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-02T08:17:11Z", "item": "S2003", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-02T08:17:12Z", "item": "S2003", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-02T08:17:16Z", "item": "S2003", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:20:03Z", "item": "S2008", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2027-01-02T08:20:04Z", "item": "S2008", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2027-01-02T08:20:05Z", "item": "S2008", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2027-01-02T08:20:06Z", "item": "S2008", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2027-01-02T08:20:06Z", "item": "S2008", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2027-01-02T08:20:07Z", "item": "S2008", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2027-01-02T08:20:11Z", "item": "S2008", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
