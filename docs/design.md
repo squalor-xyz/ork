@@ -3458,13 +3458,24 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     and so is a project with no go.mod file. The list is advisory
     (`internal/engine/basesatisfied.go`, `baseSatisfiedFindings`).
 
-    (S1227, *proposed*): the spec check brief lists under
+    (S1227, S1974, *proposed*): the spec check brief lists under
     `## Tests on changed templates` each `_test.go` file outside a slice's
-    Files section that holds a backticked span of its Implement section, at
-    least 6 bytes long, that occurs in a template the Files section lists. A
-    template is a local file under `internal/` or `cmd/` with a `.html`, `.js`,
-    `.css`, `.tmpl`, `.txt` or `.md` ending, outside any `testdata` directory.
-    Each line names the test, the span and the template. The list is advisory
+    Files section that reads a template the Files section lists and holds a
+    string literal containing a qualifying string for that template. A
+    qualifying string is at least 6 bytes long, occurs in the template's
+    current text, and is a backticked Implement span holding white space
+    after trimming or a phrase its Removed phrases line returns, single
+    word or not. A test reads a template when it is in the template's
+    package directory, the nearest directory upward under `internal/` or
+    `cmd/` holding a non-test `.go` file, or the template's own directory
+    when none does, when an import path equals that directory or ends with
+    `/` followed by it, or when a string literal equals the template's base
+    name or ends with `/` followed by it. Import declarations do not count
+    as assertion literals. Only string literals of parseable Go test files
+    count; a test that does not parse is not listed. A template is a local file under `internal/` or `cmd/` with a
+    `.html`, `.js`, `.css`, `.tmpl`, `.txt` or `.md` ending, outside any
+    `testdata` directory. Each line names the test, the string and the
+    template. The list is advisory
     (`internal/engine/templatetests.go`, `templateTestFindings`).
 
     (S1320, *proposed*): the spec check brief lists under

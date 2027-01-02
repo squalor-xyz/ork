@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 337 · done 1319 · retired 588
+2244 items · — 336 · done 1320 · retired 588
 
 ## v1.6
 
@@ -474,7 +474,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 420 | [S1971](slices/S1971.md) | Re-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written |  | - |  | discovered from S1819 | — |
 | 421 | [S1972](slices/S1972.md) | In the brief's "Tests on changed templates" list, match only text the slice removes or rewrites, and skip common words such as project and --json | S | 2 |  | discovered from S1823 | — |
 | 422 | [S1973](slices/S1973.md) | give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief | S | 1 |  |  | — |
-| 423 | [S1974](slices/S1974.md) | List a test under "Tests on changed templates" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word | S | 2 |  | discovered from S1823 | — |
+| 423 | [S1974](slices/S1974.md) | List a test under "Tests on changed templates" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word | S | 2 |  | discovered from S1823 | done |
 | 424 | [S1975](slices/S1975.md) | Gate warning: exempt a subfolder project's own tracking files | S | 1 |  |  | — |
 | 425 | [S1976](slices/S1976.md) | allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist |  | - |  | discovered from S1821 | — |
 | 426 | [S1977](slices/S1977.md) | make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief | S | 1 |  |  | — |
