@@ -1228,7 +1228,8 @@ slice.
     `status-summary-long.txt`, `show.txt` and `help.txt` using existing
     CLI fixtures, without editing the tree. `-render-fixture NAME[,NAME...]`
     writes only `NAME.txt` for each name: those five and `projects-set`,
-    `projects-set-refusals`, `projects-show` (*proposed*, S1431: `ork
+    `projects-set-fields` (the `ork projects set` field flags that
+    `projects-set` does not run), `projects-set-refusals`, `projects-show` (*proposed*, S1431: `ork
     projects show` with environment lines, a ref bundle, permissions and a
     masked vendor key), `wave-start`, `status-queued-held`,
     `status-engine`, `summary-real`, `projects-setup`, `fake-reply`,

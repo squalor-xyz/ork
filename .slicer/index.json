@@ -95239,7 +95239,7 @@
       "id": "S1948",
       "title": "add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card",
       "short_title": "add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -95249,6 +95249,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T01:43:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "766eb6b7-523a-488e-9417-f142a3e578e1",
+          "kind": "",
+          "text": "**2027-01-02** — Added the projects-set-fields CLI render fixture covering every field flag projects-set does not run, with the owner-approved valid report-artifact slug, docs registration, and changelog entry.",
+          "created_at": "2027-01-02T04:13:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -95275,7 +95289,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

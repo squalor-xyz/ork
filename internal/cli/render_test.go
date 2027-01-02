@@ -74,6 +74,7 @@ func renderViews() []renderView {
 			return renderOK(t, &App{}, "help")
 		}},
 		{name: "projects-set", text: renderProjectsSet},
+		{name: "projects-set-fields", text: renderProjectsSetFields},
 		{name: "projects-set-refusals", text: renderProjectsSetRefusals},
 		{name: "projects-show", text: renderProjectsShow},
 		{name: "wave-start", text: renderWaveStart},
@@ -554,6 +555,33 @@ func renderProjectsSet(t *testing.T) string {
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--dry-run", "--ui-doc", "", "--ui-pass-skills", "", "--cap", "0"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--unset-vendor-env", "codex:K"}},
 		renderStep{reply(lists), []string{"projects", "set", "demo", "--env-line", envLines[0], "--env-line", envLines[1], "--ref-bundle", refBundle[0], "--ref-bundle", refBundle[1]}},
+	)
+}
+
+func renderProjectsSetFields(t *testing.T) string {
+	autoLand := false
+	updated := daemon.SetProjectResult{Project: registry.Project{
+		Name: "demo", Path: "/home/jon/code/squalor-xyz/demo",
+		NotifyCommand: "ntfy-send", WakeCommit: true, FileLater: true, WakeRefile: true, Muted: true,
+		AutoLand: &autoLand, AutoAnswer: true, AutoAnswerRoutine: true, AutoRebuild: true,
+		HelpCommand: "make help", ReportArtifact: "123e4567-e89b-12d3-a456-426614174000", ReviewerScripts: []string{"check.py"},
+		SpecCheckRows: []string{"r16", "r24"}, FeedbackFor: []string{"slicer", "some-cli"}, UIPassRows: []string{"r36", "r14"},
+		WorktreePattern: ".worktrees/{id_lower}", BranchPattern: "{id_lower}", CheckCommand: "make test",
+		BuildCommand: "make build", RoundCheckCommand: "make fast", ContractProbe: "make contract",
+		SlicerCheckCommand: "make slicer-check", CheckMinutes: 9,
+		Budgets: registry.Budgets{Minutes: 30, Tokens: 5000}, SpecAheadBuffer: 3,
+		LocalTrial:  &registry.LocalTrial{Size: "S", Runs: 3},
+		Permissions: map[string]registry.Permission{"reviewer": {Preset: "read-only"}},
+		VendorEnv:   map[string]map[string]string{"codex": {"K": "example"}},
+	}}
+	b, _ := json.Marshal(updated)
+	app := fakeReplyApp(map[string]string{daemon.MethodProjectsSet: string(b)}, nil)
+	return renderSteps(t,
+		renderStep{app, []string{"projects", "set", "demo", "--notify", "ntfy-send", "--wake-commit", "on", "--file-later", "on", "--wake-refile", "on", "--mute", "on", "--auto-land", "off", "--auto-answer", "on", "--auto-answer-routine", "on", "--auto-rebuild", "on"}},
+		renderStep{app, []string{"projects", "set", "demo", "--help-command", "make help", "--report-artifact", "123e4567-e89b-12d3-a456-426614174000", "--reviewer-scripts", "check.py", "--spec-check-rows", "r16,r24", "--feedback-for", "slicer,some-cli", "--ui-pass-rows", "r36,r14"}},
+		renderStep{app, []string{"projects", "set", "demo", "--worktree-pattern", ".worktrees/{id_lower}", "--branch-pattern", "{id_lower}", "--check", "make test", "--build", "make build", "--round-check", "make fast", "--contract-probe", "make contract", "--slicer-check", "make slicer-check", "--check-minutes", "9"}},
+		renderStep{app, []string{"projects", "set", "demo", "--budget-minutes", "30", "--budget-tokens", "5000", "--spec-ahead-buffer", "3", "--local-trial", "S:3"}},
+		renderStep{app, []string{"projects", "set", "demo", "--permission", "reviewer=read-only", "--vendor-env", "codex:K=example"}},
 	)
 }
 
@@ -2008,7 +2036,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill", "api-refs-guards"}
+var renderFixtureNames = []string{"projects-set", "projects-set-fields", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill", "api-refs-guards"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -2272,6 +2300,19 @@ func assertRenderLine(t *testing.T, fixture, line string) {
 	text := renderViewText(t, fixture)
 	if !strings.Contains("\n"+text, "\n"+line+"\n") {
 		t.Fatalf("%s lacks the line %q:\n%s", fixture, line, text)
+	}
+}
+
+// The projects-set-fields result lines.
+func TestRenderProjectsSetFieldsFixture(t *testing.T) {
+	for _, line := range []string{
+		`updated demo: notify_command="ntfy-send", wake_commit=on, file_later=on, wake_refile=on, muted=on, auto_land=off, auto_answer=on, auto_answer_routine=on, auto_rebuild=on`,
+		`updated demo: help_command="make help", report_artifact=123e4567-e89b-12d3-a456-426614174000, reviewer_scripts="check.py", spec_check_rows="r16,r24", feedback_for="slicer,some-cli", ui_pass_rows="r36,r14"`,
+		`updated demo: worktree_pattern=".worktrees/{id_lower}", branch_pattern="{id_lower}", check_command="make test", build_command="make build", round_check_command="make fast", contract_probe="make contract", slicer_check_command="make slicer-check", check_minutes=9`,
+		`updated demo: budget_minutes=30, budget_tokens=5000, spec_ahead_buffer=3, local_trial=S:3`,
+		`updated demo: permissions=reviewer:read-only, vendor_env=codex:K`,
+	} {
+		assertRenderLine(t, "projects-set-fields", line)
 	}
 }
 
