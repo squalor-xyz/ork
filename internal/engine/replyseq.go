@@ -28,7 +28,9 @@ const addedCallsMarker = "Added calls:"
 // (S1075, S1077), omitting checkout arguments and uppercase placeholders
 // (S1124: a span with an -update argument is a golden rewrite and is skipped).
 // A go test or go vet span is a check the implementer runs by hand, so it is
-// skipped (S1254). An `Added calls:` line in Implement (adj 1445) lists the
+// skipped (S1254). An error-message prefix such as `slicer note in NAME` is
+// skipped (S1970, adj 1661): an `in` at field index 2 or later followed by a
+// placeholder. An `Added calls:` line in Implement (adj 1445) lists the
 // commands that count: its backticked spans are used alone, with no skips,
 // `none` yields no commands, and a line without backticks or `none` falls
 // back to every span of Implement.
@@ -58,6 +60,9 @@ func replySequenceCommands(raw string) []replySequenceCommand {
 		if !declared && slices.ContainsFunc(fields, func(f string) bool { return f == "-update" || strings.HasPrefix(f, "-update=") }) {
 			continue
 		}
+		if !declared && isErrorPrefix(fields) {
+			continue
+		}
 		if !declared && fields[0] == "go" {
 			rest := fields[1:]
 			if len(rest) >= 2 && rest[0] == "-C" {
@@ -84,6 +89,33 @@ func replySequenceCommands(raw string) []replySequenceCommand {
 		}
 	}
 	return commands
+}
+
+// isErrorPrefix reports whether fields have an `in` at index 2 or later
+// followed by a placeholder (S1970, adj 1661).
+func isErrorPrefix(fields []string) bool {
+	for i := 2; i+1 < len(fields); i++ {
+		if fields[i] == "in" && isPlaceholder(fields[i+1]) {
+			return true
+		}
+	}
+	return false
+}
+
+func isPlaceholder(f string) bool {
+	if strings.HasPrefix(f, "%") {
+		return true
+	}
+	upper, lower := false, false
+	for _, r := range f {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			upper = true
+		case r >= 'a' && r <= 'z':
+			lower = true
+		}
+	}
+	return upper && !lower
 }
 
 // replySequenceHelper is a route with a fixed Seq in a helper function, one

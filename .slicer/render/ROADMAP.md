@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 338 · done 1318 · retired 588
+2244 items · — 337 · done 1319 · retired 588
 
 ## v1.6
 
@@ -470,7 +470,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 416 | [S1967](slices/S1967.md) | before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod |  | - |  |  | — |
 | 417 | [S1968](slices/S1968.md) | before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them | S | 2 |  |  | — |
 | 418 | [S1969](slices/S1969.md) | allow read-only `adj context` in the spec-check shell allowlist, or say in the prompt that only `adj check` runs |  | - |  |  | — |
-| 419 | [S1970](slices/S1970.md) | Do not list an error-message prefix in a slice's Implement, such as "slicer note in NAME", as a command for the reply-sequence advisory | S | 1 |  | discovered from S1822 | — |
+| 419 | [S1970](slices/S1970.md) | Do not list an error-message prefix in a slice's Implement, such as "slicer note in NAME", as a command for the reply-sequence advisory | S | 1 |  | discovered from S1822 | done |
 | 420 | [S1971](slices/S1971.md) | Re-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written |  | - |  | discovered from S1819 | — |
 | 421 | [S1972](slices/S1972.md) | In the brief's "Tests on changed templates" list, match only text the slice removes or rewrites, and skip common words such as project and --json | S | 2 |  | discovered from S1823 | — |
 | 422 | [S1973](slices/S1973.md) | give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief | S | 1 |  |  | — |

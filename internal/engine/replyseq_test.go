@@ -134,6 +134,29 @@ func TestReplySequenceCommandsSkipsGoldenUpdate(t *testing.T) {
 	}
 }
 
+func TestReplySequenceCommandsSkipsErrorPrefix(t *testing.T) {
+	cases := []struct {
+		name      string
+		implement string
+		want      []replySequenceCommand
+	}{
+		{"error prefix colon", "Set Err to `slicer note in NAME: ...`.", nil},
+		{"error prefix bare", "The error starts `slicer note in NAME`.", nil},
+		{"percent placeholder", "Return `adj list in %s: %w`.", nil},
+		{"real and error prefix", "Call `slicer note ITEM`, and on failure report `slicer note in NAME: ...`.", []replySequenceCommand{{"slicer", []string{"note"}}}},
+		{"lowercase after in", "Run `slicer find in progress`.", []replySequenceCommand{{"slicer", []string{"find", "in", "progress"}}}},
+		{"declared not filtered", "Added calls: `slicer note in NAME`", []replySequenceCommand{{"slicer", []string{"note", "in"}}}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", c.implement})
+			if got := replySequenceCommands(raw); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %+v\nwant %+v", got, c.want)
+			}
+		})
+	}
+}
+
 func TestReplySequenceFindingsListsHelperUsers(t *testing.T) {
 	root := t.TempDir()
 	files := map[string]string{
