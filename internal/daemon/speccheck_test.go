@@ -791,6 +791,32 @@ func TestSpecCheckFlagsABareOrkCheckLine(t *testing.T) {
 	}
 }
 
+func TestSpecCheckFlagsAMissingSubcommand(t *testing.T) {
+	binDir := t.TempDir()
+	script := "#!/bin/sh\ncase \"$*\" in\n  \"changelog --help\") exit 0 ;;\n  *) exit 2 ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(binDir, "slicer"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rig := proposedUntilRig(t, false)
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	writeImplementSlice(t, rig, "S1", "", "- `slicer changelog check`")
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	held := rig.item(rig.check(t, "S1"), "S1")
+	want := `Check entry "slicer changelog check": slicer has no subcommand "changelog check" (slicer changelog check --help exited 2)`
+	if held.Ready || len(held.Questions) != 0 || !reflect.DeepEqual(held.Findings, []string{want}) {
+		t.Fatalf("findings %+v, ready %t", held.Findings, held.Ready)
+	}
+	if len(rig.requests()) != 0 {
+		t.Fatal("spec-check role ran")
+	}
+}
+
 func TestSpecCheckSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, false)
