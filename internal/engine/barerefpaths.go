@@ -14,11 +14,28 @@ import (
 	"strings"
 )
 
+// isListedPath reports whether cleaned is a cleaned Files entry or a
+// whole-component tail of one.
+func isListedPath(listed map[string]bool, cleaned string) bool {
+	if listed[cleaned] {
+		return true
+	}
+	for entry := range listed {
+		if strings.HasSuffix(entry, "/"+cleaned) {
+			return true
+		}
+	}
+	return false
+}
+
 // bareRefPathFindings lists each backticked relative path in the slice's
 // sections other than Files that is not in Files and not in the checkout at
-// root (S1615, *proposed*). A path with whitespace, an absolute path, a ./ or
-// ../ path, a token with no "/" and a token whose last element has no "." is
-// not a path to check. Each path is listed once, in section heading order.
+// root (S1615, *proposed*). A path counts as in Files when its cleaned form
+// equals a cleaned Files entry or when a cleaned Files entry ends with a "/"
+// followed by that cleaned form (S1979). A path with whitespace, an absolute
+// path, a ./ or ../ path, a token with no "/" and a token whose last element
+// has no "." is not a path to check. Each path is listed once, in section
+// heading order.
 func bareRefPathFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	listed := map[string]bool{}
@@ -44,7 +61,7 @@ func bareRefPathFindings(root, raw string) []string {
 				!strings.Contains(path, "/") || !strings.Contains(path[strings.LastIndex(path, "/")+1:], ".") {
 				continue
 			}
-			if seen[path] || listed[filepath.Clean(path)] {
+			if seen[path] || isListedPath(listed, filepath.Clean(path)) {
 				continue
 			}
 			if _, err := os.Lstat(filepath.Join(root, path)); err == nil {

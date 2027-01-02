@@ -96688,7 +96688,7 @@
       "id": "S1979",
       "title": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found",
       "short_title": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -96698,6 +96698,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T05:37:46Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3d5f4c8f-3077-40b0-b499-769eb0523749",
+          "kind": "",
+          "text": "**2027-01-02** — Shorthand reference paths that are whole-component tails of Files entries are no longer reported as not found; non-tail paths remain listed.",
+          "created_at": "2027-01-02T08:12:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -96724,7 +96738,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

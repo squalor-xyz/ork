@@ -3663,7 +3663,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (S1615, *proposed*): the spec check brief lists under
     `## Reference paths not found` each backticked relative path in a slice's
     sections, other than Files, that is not in Files and not in the checkout
-    (`internal/engine/barerefpaths.go`, `bareRefPathFindings`). The list is
+    (`internal/engine/barerefpaths.go`, `bareRefPathFindings`), where a path
+    that is the tail of a Files entry, starting at a "/" boundary, counts as
+    listed in Files (S1979). The list is
     advisory. A bare `.py` name after the word Port that no cited path or
     checkout file reaches is listed in the same section, with no new grant
     (adj 1285; `internal/engine/barerefpaths.go`, `portedNameFindings`).

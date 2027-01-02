@@ -53,7 +53,7 @@ func bareRefWant(path string) string {
 }
 
 func TestBareRefPathFindings(t *testing.T) {
-	const files = "- `internal/engine/gone.go` (new)\n- `a/listed.go:5-9`"
+	const files = "- `internal/engine/gone.go` (new)\n- `a/listed.go:5-9`\n- `parity/scenarios/e2e/mutation.json`"
 	for _, tc := range []struct {
 		name, why string
 		want      []string
@@ -73,6 +73,15 @@ func TestBareRefPathFindings(t *testing.T) {
 		{name: "no extension", why: "See `x/y` and `x/y.d/z`."},
 		{name: "once per slice", why: "`tests/a.py`, `tests/a.py`.",
 			want: []string{bareRefWant("tests/a.py")}},
+		{name: "Files tail", why: "Why names `e2e/mutation.json`."},
+		{name: "Files tail with anchor", why: "Why names `scenarios/e2e/mutation.json:3-9`."},
+		{name: "text suffix not component tail", why: "Why names `2e/mutation.json`.",
+			want: []string{bareRefWant("2e/mutation.json")}},
+		{name: "tail with other file", why: "Why names `e2e/other.json`.",
+			want: []string{bareRefWant("e2e/other.json")}},
+		{name: "directory tail no extension", why: "Why names `scenarios/e2e`."},
+		{name: "longer than Files entry", why: "Why names `x/parity/scenarios/e2e/mutation.json`.",
+			want: []string{bareRefWant("x/parity/scenarios/e2e/mutation.json")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()

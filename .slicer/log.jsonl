@@ -22591,3 +22591,6 @@
 {"when": "2027-01-02T07:23:42Z", "item": "S1988", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2027-01-02T07:23:43Z", "item": "S1988", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
 {"when": "2027-01-02T07:23:46Z", "item": "S1988", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:01:32Z", "item": "S1979", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:12:59Z", "item": "S1979", "action": "note", "from": "", "to": "", "note": "Shorthand reference paths that are whole-component tails of ", "by": "Jon Robbins"}
+{"when": "2027-01-02T08:13:00Z", "item": "S1979", "action": "status", "from": "started", "to": "done", "note": "Shorthand reference paths that are whole-component tails of Files entries are no longer reported as not found; non-tail paths remain listed.", "by": "Jon Robbins"}
