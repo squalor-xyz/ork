@@ -479,7 +479,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 425 | [S1976](slices/S1976.md) | allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist |  | - |  | discovered from S1821 | — |
 | 426 | [S1977](slices/S1977.md) | make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief |  | - |  |  | — |
 | 427 | [S1978](slices/S1978.md) | make clitest fail a test that starts slicer or adj from PATH when a fake is installed |  | - |  | discovered from S1821 | — |
-| 428 | [S1979](slices/S1979.md) | resolve shorthand reference paths against the slice's Files entries before reporting them as not found |  | - |  |  | — |
+| 428 | [S1979](slices/S1979.md) | resolve shorthand reference paths against the slice's Files entries before reporting them as not found | S | 1 |  |  | — |
 | 429 | [S1980](slices/S1980.md) | in the "Tests on changed templates" list, ignore matches inside test comments and matches on text the slice says it keeps |  | - |  | discovered from S1109 | — |
 | 430 | [S1981](slices/S1981.md) | have the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked |  | - |  |  | — |
 | 431 | [S1982](slices/S1982.md) | bash: allow `rm -rf` on a build directory inside the worktree, or say which form is allowed, since `Bash(rm *)` is listed |  | - |  |  | — |
