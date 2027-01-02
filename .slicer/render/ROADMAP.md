@@ -494,13 +494,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 440 | [S1997](slices/S1997.md) | Decide whether tracking-only changes should keep a dismissed worktree |  | 1 |  | discovered from S1923 | — |
 | 441 | [S1998](slices/S1998.md) | Say "number of changed paths" in the design.md run.dismiss paragraph |  | 1 |  | discovered from S1923 | — |
 | 442 | [S1999](slices/S1999.md) | cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists | S | 1 |  | discovered from S1809 | — |
-| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text |  | - |  | discovered from S1963 | — |
-| 444 | [S2003](slices/S2003.md) | let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief |  | - |  |  | — |
+| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text | S | 1 |  | discovered from S1963 | — |
+| 444 | [S2003](slices/S2003.md) | let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief | S | 1 |  |  | — |
 | 445 | [S2004](slices/S2004.md) | allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition |  | - |  | Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261). | retired |
 | 446 | [S2005](slices/S2005.md) | edit: keep a trailing space in the replacement text |  | - |  |  | — |
 | 447 | [S2006](slices/S2006.md) | File a failed CI run even when its log cannot be read |  | 1 |  | discovered from S1900 | — |
 | 448 | [S2007](slices/S2007.md) | Resume a landing's CI watch after the daemon rebuilds itself |  | 2 |  | discovered from S1900 | — |
-| 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied |  | - |  |  | — |
+| 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied | S | 1 |  |  | — |
 | 450 | [S2009](slices/S2009.md) | allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree |  | - |  |  | — |
 | 451 | [S2010](slices/S2010.md) | flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it |  | - |  |  | — |
 | 452 | [S2011](slices/S2011.md) | Label or skip citations of another project's adj records, such as "ork adj 1116", instead of reporting the check as incomplete |  | - |  |  | — |

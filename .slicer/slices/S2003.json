@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S57, project adjudicate, item S57:\n\nlet the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief\n\nEvidence: S57 names `ork ai feedback` as the definition, and the command was denied as requiring approval; the brief names only `ork api` commands as allowed"
+      "body": "A spec check on another project (adjudicate, S57) met a slice that names `ork ai feedback` as the definition of the tool feedback entry. The command was denied as requiring approval, and the brief names only `ork api` commands as allowed. The role could not read the definition the slice cites.\n\nThe owner decided (adj 1260, option all-read-only) to allow exactly `ork ai feedback` for every Claude role on the read-only list. The command only prints text embedded in the binary (`internal/cli/ai_feedback.md`). It needs no daemon and writes nothing."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go:43-102`\n- `internal/engine/perm_test.go`\n- `internal/daemon/runner_test.go:434-436`\n- `docs/design.md:2380-2385`\n- `docs/guide.md:2217-2223`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestReadOnlyAllowlistAllowsAIFeedback (new, in `internal/engine/perm_test.go`): for each of the lists from `LocalReadOnlyAllowlist`, `CloudUIAllowlist` and `ReviewerGateReadOnlyAllowlist` with the worktree /w, the only entry that matches the bare command is the exact entry `Bash(ork ai feedback)`, and no entry matches any other command below. It uses the existing `matchingEntries` helper. Cases, input and expected result:\n    - `ork ai feedback` is admitted, by that one entry.\n    - `ork ai feedback --json` is denied, because the grant is the exact command.\n    - `ork ai feedback extra` is denied.\n    - `ork ai instructions` is denied.\n    - `ork ai skill --install` is denied.\n    - `ork ai hook --install` is denied.\n    - `ork ai tick` is denied.\n    - `ork feedback accept k` is denied.\n- TestLocalDispatcherUsesLaunchersAndRowFlags (existing, in `internal/daemon/runner_test.go`): the claude-local argv carries the read-only list with the new entry directly after the `ork api` entry. It fails until both the template `localReadOnlyTemplate` and the list in `perm.go` have the entry."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/perm_test.go`, add `TestReadOnlyAllowlistAllowsAIFeedback` with the cases under Failing tests.\n2. In `internal/daemon/runner_test.go`, add `Bash(ork ai feedback)` to the end of `localReadOnlyTemplate`, after `Bash(ork api *)`.\n3. In `internal/engine/perm.go`, add the literal entry `Bash(ork ai feedback)` to `LocalReadOnlyAllowlist`, directly after `Bash(ork api *)`. The entry has no `*`. `CloudUIAllowlist` and `ReviewerGateReadOnlyAllowlist` build on this list, and the runner uses it for every read-only Claude role, cloud and claude-local (adj 1260).\n4. In the doc comment of `LocalReadOnlyAllowlist`, say that the list admits exactly `ork ai feedback` (S2003, adj 1260), which prints embedded text and writes nothing. Keep the comment one unbroken block, because two existing tests read it.\n5. Do not change the implementer presets, `specTrackerReads`, the brief text or the Codex and Grok permissions.\n6. In `docs/design.md`, extend the S722 paragraph that describes `ork ai feedback`: every read-only Claude role may run that exact command (S2003, adj 1260). In `docs/guide.md`, add the same fact to the S722 paragraph. Extend or rewrap the existing paragraph lines, and do not insert a bare line.\n7. Write the changelog entry with the command `slicer changelog add S2003 --text '...'`.\n\nEdited symbols: `LocalReadOnlyAllowlist`\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a read-only Claude role can print the shared tool feedback definition without a permission denial, and no other form of that command is newly admitted.\n\n- `go -C DIR test -v -run TestReadOnlyAllowlistAllowsAIFeedback ./internal/engine`\n- `go -C DIR test -v -run TestLocalDispatcherUsesLaunchersAndRowFlags ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
