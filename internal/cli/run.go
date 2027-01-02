@@ -527,6 +527,13 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	}
 	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, Read: reads, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain, MergeMain: mergeMain}
 	p.Implementer, p.Force = lineup.Lineup["implementer"], force
+	if command == "answer" {
+		getenv := a.Getenv
+		if getenv == nil {
+			getenv = os.Getenv
+		}
+		p.By = getenv("ADJ_DECIDED_BY")
+	}
 	if command == "file" {
 		n, err := strconv.Atoi(pos[1])
 		if err != nil || n < 1 {

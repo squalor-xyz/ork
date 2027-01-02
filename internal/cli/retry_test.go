@@ -192,7 +192,7 @@ func TestAnswerReadFlagSendsPaths(t *testing.T) {
 // "method params" and the CLI result.
 func ownerCalls(t *testing.T, args ...string) (calls []string, code int, stdout, stderr string) {
 	t.Helper()
-	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+	app := &App{Getenv: func(string) string { return "" }, Call: func(_ context.Context, method string, params, result any) error {
 		b, err := json.Marshal(params)
 		if err != nil {
 			t.Fatal(err)
@@ -202,6 +202,47 @@ func ownerCalls(t *testing.T, args ...string) (calls []string, code int, stdout,
 	}}
 	code, stdout, stderr = run(t, app, args...)
 	return calls, code, stdout, stderr
+}
+
+func TestAnswerSendsCallersDecidedBy(t *testing.T) {
+	for _, tc := range []struct {
+		by        string
+		args      []string
+		want      string
+		nilGetenv bool
+	}{
+		{"Claude (standing rule)", []string{"answer", "r1", "1"}, `run.answer {"by":"Claude (standing rule)","run":"r1","text":"1","no_wait":true}`, false},
+		{"", []string{"answer", "r1", "1"}, `run.answer {"run":"r1","text":"1","no_wait":true}`, false},
+		{"Claude (standing rule)", []string{"retry", "r1"}, `run.retry {"run":"r1","no_wait":true}`, false},
+		{"Claude (standing rule)", []string{"answer", "r1", "1"}, `run.answer {"by":"Claude (standing rule)","run":"r1","text":"1","no_wait":true}`, true},
+	} {
+		t.Run(tc.want, func(t *testing.T) {
+			var calls []string
+			var getenv func(string) string
+			if tc.nilGetenv {
+				t.Setenv("ADJ_DECIDED_BY", tc.by)
+			} else {
+				getenv = func(k string) string {
+					if k == "ADJ_DECIDED_BY" {
+						return tc.by
+					}
+					return ""
+				}
+			}
+			app := &App{Getenv: getenv, Call: func(_ context.Context, method string, params, result any) error {
+				b, err := json.Marshal(params)
+				if err != nil {
+					t.Fatal(err)
+				}
+				calls = append(calls, method+" "+string(b))
+				return json.Unmarshal([]byte(`{"id":"r1","state":"implement"}`), result)
+			}}
+			var out, errs bytes.Buffer
+			if code := app.Run(context.Background(), tc.args, &out, &errs); code != ExitOK || len(calls) != 1 || calls[0] != tc.want {
+				t.Errorf("by %q args %v: code %d, stderr %q, calls %q, want %q", tc.by, tc.args, code, errs.String(), calls, tc.want)
+			}
+		})
+	}
 }
 
 func TestAnswerAndRetrySendNoWaitByDefault(t *testing.T) {

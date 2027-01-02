@@ -2672,8 +2672,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   every caller (`ork answer`, the TUI). It files when the pending question has a
   decision key, the project has adj, the registry's `file_answers` is not off
   and an owner resolves with `engine.ResolveOwner`: the caller's `by`, else the
-  registry's `owner`. The TUI sends its `ADJ_DECIDED_BY` as `by`; `ork answer`
-  sends no name, so for it only the owner setting applies. The wire field
+  registry's `owner`. The TUI and `ork answer` both send their
+  `ADJ_DECIDED_BY` as `by`, so the owner setting applies only when the caller
+  has none. The wire field
   `no_adj` opts one call out; the run pane's ctrl+a sets it for that pane only.
   A caller that sends `adj` explicitly is still refused when no owner is known;
   a default call with no owner files nothing and its reply says `no owner set;

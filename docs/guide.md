@@ -1144,10 +1144,10 @@ appear in the **Questions** view and under **Needs you** on the Overview.
   read-only access to PATH for the rest of the run; words in TEXT grant nothing
   (adj 1274). A Claude role reads PATH itself; a role of another vendor gets
   a copy of a granted file and a copy of the regular files under a granted directory (adj 1079, adj 1402).
-  *Proposed (S355):* the daemon
-  files the answer in adj by the same default, under the owner setting (the CLI
-  sends no name; `ork settings set --file-answers off` stops it, and the CLI has
-  no flag to opt out). *Proposed (S237):* the
+  *Proposed (S355):* the daemon files the answer in adj by the same default,
+  under your `ADJ_DECIDED_BY` when set, else the owner setting
+  (`ork settings set --file-answers off` stops it, and the CLI has no flag to
+  opt out). *Proposed (S237):* the
   command returns as soon as the run has resumed and prints its new state
   (for example `r1 implement`); `ork status` shows the role at work. Add
   `--wait` to wait until the run rests again. `ork retry RUN` works the same
