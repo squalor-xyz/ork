@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S59, project adjudicate, item S59:\n\nDo not report a path as not found when the slice's own Implement step creates it under an ignored cache directory\n\nEvidence: brief listed S59 .cache/cover-before.out under Reference paths not found, though Implement step 1 records it"
+      "body": "The spec check brief lists under `## Reference paths not found` each backticked path that is neither in Files nor in the checkout. In spec check of S59 in adjudicate it listed `.cache/cover-before.out`, although that slice's Implement step 1 records the file. The file does not exist yet, git ignores it, and it does not belong in Files, so neither fix the section suggests applies.\n\nA missing path that git ignores and that the slice's Implement names is no longer listed adj 1680. Every other missing path is listed as before."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/barerefpaths.go`\n- `internal/engine/barerefpaths_test.go`\n- `internal/engine/speccheck.go:525-550`\n- `docs/design.md:3664-3672`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestBareRefPathFindingsSkipsIgnoredPathImplementNames (in `internal/engine/barerefpaths_test.go`): a table over `bareRefPathFindings` with an ignored set. A missing path is dropped only when it is both in the ignored set and named by Implement adj 1680. In each case Why names the path in backticks.\n  - ignored `.cache/cover-before.out`, Implement names it in backticks: no finding.\n  - ignored, Implement has `go test -coverprofile=.cache/cover-before.out ./...` in backticks: no finding.\n  - ignored, Implement names `.cache/cover-before.out:3`: no finding.\n  - ignored, Implement does not name it: one finding.\n  - ignored `.cache/a.out`, Implement names only `x.cache/a.out`: one finding for `.cache/a.out` (a longer path is not a mention).\n  - not ignored `tests/a.py`, Implement names it: one finding.\n  - nil ignored set (git failed), Implement names it: one finding.\n- TestSpecCheckBriefSkipsIgnoredPathImplementCreates (in `internal/engine/barerefpaths_test.go`): a spec check with a fake `git check-ignore` that answers `.cache/cover-before.out`. S10's Why names `.cache/cover-before.out` and `tests/test_ids.py`, and its Implement names the cache file only as a `-coverprofile=` value.\n  - The `## Reference paths not found` section lists `tests/test_ids.py` and does not list `.cache/cover-before.out`.\n  - The arguments of the `git check-ignore` call include `.cache/cover-before.out`.\n- The existing `TestBareRefPathFindings` passes a nil ignored set and keeps its expected results."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/barerefpaths.go`, move the scan now in `bareRefPathFindings` into `bareRefPaths(root, raw string) []string`. It returns the missing paths in the same order and with the same filters and dedup.\n2. In the same file, add `implementNames(raw, path string) bool`. It splits the Implement section (from `sliceChecklistSections`) on whitespace, backticks, quotes, `=`, `<`, `>`, parentheses, commas and semicolons. It trims a trailing `.` or `:` from each word, removes a `lineAnchor`, and compares `filepath.Clean` of the word with `filepath.Clean(path)`.\n3. Change the signature to `bareRefPathFindings(root, raw string, ignored map[string]bool) []string`. It formats the paths of `bareRefPaths` as now, and skips a path when `ignored[path]` is true and `implementNames(raw, path)` is true adj 1680. Update the doc comment.\n4. In `internal/engine/speccheck.go`, keep `c := specPathCandidates(string(raw))`. Build the list to ask git about from `c` plus each path of `bareRefPaths` that `implementNames` accepts, sorted and without repeats. Do not add a path whose `filepath.Clean` is `..` or starts with `../`, because git fails the whole call on a path outside the checkout. Call `gitIgnoredPaths` once with that list. Pass the result to `ignoredPathFindings` (still with `c`) and to `bareRefPathFindings`. The `portedNameFindings` append stays as it is.\n5. In `internal/engine/barerefpaths_test.go`, add the two tests and pass `nil` as the new argument in the existing `bareRefPathFindings` calls.\n6. In `docs/design.md`, in the S1615 paragraph, extend the existing lines to say that a missing path that git ignores and that Implement names is not listed (S2017, *proposed*) adj 1680. Insert no bare line into the paragraph.\n7. Write the changelog entry with `slicer changelog add S2017 --text 'The spec check no longer lists a git-ignored path as not found when the slice Implement section names it.'`. Do not edit `CHANGELOG.md`.\n\nEdited symbols: `bareRefPathFindings`\n\nAdded calls: `git check-ignore`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec check brief no longer lists a missing, git-ignored path that the slice's own Implement section names, and it still lists every other missing path.\n\n- `go -C DIR test -v -run TestBareRefPathFindingsSkipsIgnoredPathImplementNames ./internal/engine`\n- `go -C DIR test -v -run TestSpecCheckBriefSkipsIgnoredPathImplementCreates ./internal/engine`\n- `go -C DIR test -v -run TestBareRefPathFindings ./internal/engine`\n- `go -C DIR test -v -run TestSpecCheckBriefListsIgnoredPaths ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
