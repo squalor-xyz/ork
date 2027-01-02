@@ -365,9 +365,44 @@ func TestReadOnlyRolesGetReadOnlyMode(t *testing.T) {
 	}
 }
 
+// S2008 (adj 1264): the shared read-only allowlist admits slicer status,
+// including -r, and still denies slicer writes that hold the word status.
+func TestReadOnlyAllowlistAdmitsSlicerStatus(t *testing.T) {
+	lists := map[string][]string{
+		"local":         LocalReadOnlyAllowlist("/w"),
+		"cloudui":       CloudUIAllowlist("/w"),
+		"reviewer-gate": ReviewerGateReadOnlyAllowlist("/w"),
+	}
+	admitted := []string{"slicer status", "slicer status --root /w --json --lean", "slicer status -r"}
+	denied := []string{"slicer set S1 --status done", "slicer start S1"}
+	for name, list := range lists {
+		for _, command := range admitted {
+			t.Run(name+"/admits "+command, func(t *testing.T) {
+				for _, entry := range list {
+					if allowlistMatches(entry, command) {
+						return
+					}
+				}
+				t.Errorf("no entry matches %q", command)
+			})
+		}
+		for _, command := range denied {
+			t.Run(name+"/denies "+command, func(t *testing.T) {
+				for _, entry := range list {
+					if allowlistMatches(entry, command) {
+						t.Errorf("entry %s matches %q", entry, command)
+					}
+				}
+			})
+		}
+	}
+}
+
 // S2176, launch.spec-role-tracker-reads (adj 1427): a spec check and a spec
 // draft may run the slicer and adj commands that only read. No other read-only
 // role gains them, and no read-only role gains a command that writes.
+// `slicer status` is now also on the shared list (adj 1264), so the other
+// read-only roles may run it too.
 func TestSpecRolesGetTheTrackerReads(t *testing.T) {
 	reads := []string{
 		"slicer --help", "slicer --version", "slicer import --skeleton", "adj --help", "adj ai", "adj inbox",

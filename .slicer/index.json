@@ -97995,7 +97995,7 @@
       "id": "S2008",
       "title": "allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied",
       "short_title": "allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -98005,6 +98005,20 @@
           "text": "**2027-01-02** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2027-01-02T08:20:11Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3a4dff3d-7923-4f0e-982a-0568950f3ebb",
+          "kind": "",
+          "text": "**2027-01-02** — `slicer status` added to the shared read-only allowlist; new and updated tests pass, full suite green.",
+          "created_at": "2027-01-02T11:01:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -98031,7 +98045,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

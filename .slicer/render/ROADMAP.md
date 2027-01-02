@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 328 · done 1328 · retired 588
+2244 items · — 327 · done 1329 · retired 588
 
 ## v1.6
 
@@ -500,7 +500,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 446 | [S2005](slices/S2005.md) | edit: keep a trailing space in the replacement text |  | - |  |  | — |
 | 447 | [S2006](slices/S2006.md) | File a failed CI run even when its log cannot be read |  | 1 |  | discovered from S1900 | — |
 | 448 | [S2007](slices/S2007.md) | Resume a landing's CI watch after the daemon rebuilds itself | S | 2 |  | discovered from S1900 | — |
-| 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied | S | 1 |  |  | — |
+| 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied | S | 1 |  |  | done |
 | 450 | [S2009](slices/S2009.md) | allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree |  | - |  |  | — |
 | 451 | [S2010](slices/S2010.md) | flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it | S | 2 |  |  | — |
 | 452 | [S2011](slices/S2011.md) | Label or skip citations of another project's adj records, such as "ork adj 1116", instead of reporting the check as incomplete |  | - |  |  | — |

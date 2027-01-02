@@ -62,6 +62,9 @@ func SpecCheckWorktreeList(worktree string) []string {
 // It admits exactly `ork ai feedback` (S2003, adj 1260), which prints
 // embedded text and writes nothing.
 //
+// It includes `slicer status` (S2008, adj 1264); its trailing `*` admits
+// `-r`, which reads every project below the start directory.
+//
 // `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
 // positional arguments. None of those write a file, name a root or run a
 // program (S811, adj 816). `files` runs one `slicer show ID --json --lean
@@ -92,7 +95,7 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(git diff*)", "Bash(git log*)", "Bash(git status*)", "Bash(git show*)",
 		"Bash(git -C * diff*)", "Bash(git -C * log*)", "Bash(git -C * status*)", "Bash(git -C * show*)",
 		"Bash(git merge-base*)", "Bash(git -C * merge-base*)",
-		"Bash(slicer show*)", "Bash(slicer goals*)", "Bash(slicer list*)", "Bash(slicer deps*)", "Bash(slicer find*)", "Bash(slicer check*)",
+		"Bash(slicer show*)", "Bash(slicer goals*)", "Bash(slicer list*)", "Bash(slicer deps*)", "Bash(slicer find*)", "Bash(slicer check*)", "Bash(slicer status*)",
 		"Bash(slicer relay-roles show*)",
 		"Bash(adj show*)", "Bash(adj check*)", "Bash(adj lint*)",
 		"Bash(go test*)", "Bash(go vet*)", "Bash(go -C * test*)", "Bash(go -C * vet*)",

@@ -5237,7 +5237,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   absolute, or holds a space, `*`, `,`, a quote or a parenthesis, drops every
   `git -C` and `go -C` entry instead (adj 580). The list also allows
   `slicer show`, `slicer goals`, `slicer list`, `slicer deps`, `slicer find`,
-  `slicer check` (adj 504, including `slicer check --root DIR`),
+  `slicer check` (adj 504, including `slicer check --root DIR`), `slicer status` (S2008, adj 1264),
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
   with `go -C`), `go list` (also with `go -C`; S1408, adj 1394), the exact `go env`, `go env GOROOT`, `go env GOPATH`, `go env GOOS` and `go env GOARCH` forms, `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
   see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
