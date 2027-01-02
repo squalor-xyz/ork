@@ -94568,7 +94568,7 @@
       "id": "S1934",
       "title": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`",
       "short_title": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -94599,6 +94599,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a63fbcfc-af76-408d-aefa-2bee7709f1fc",
+          "kind": "",
+          "text": "**2027-01-02** — Skipped backticked `Type.go` file-name spans in structFieldFindings, so `VendorOut.go` no longer reports missing field `go` while unknown fields are still reported.",
+          "created_at": "2027-01-02T01:37:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -94618,7 +94632,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

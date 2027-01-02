@@ -3539,8 +3539,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     (`internal/engine/structfields.go`, `methodDecl`); a struct with an
     embedded field and a path that is missing or does not parse are skipped,
     only backticked spans are checked, though Implement text is scanned as
-    a whole for method declarations (`internal/engine/structfields.go`, `structFieldFindings`). The
-    spec draft prompt asks for the `Type.Field` form. The list is advisory.
+    a whole for method declarations (`internal/engine/structfields.go`, `structFieldFindings`).
+    A span ending in `.go` is read as a file name and skipped (*proposed*,
+    S1934). The spec draft prompt asks for the `Type.Field` form. The list
+    is advisory.
 
     (S1605, *proposed*): when a slice's Implement names a `Method...`
     identifier that no non-test `const` in `internal/daemon` declares, and its
