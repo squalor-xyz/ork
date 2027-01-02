@@ -499,7 +499,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 445 | [S2004](slices/S2004.md) | allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition |  | - |  | Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261). | retired |
 | 446 | [S2005](slices/S2005.md) | edit: keep a trailing space in the replacement text |  | - |  |  | — |
 | 447 | [S2006](slices/S2006.md) | File a failed CI run even when its log cannot be read |  | 1 |  | discovered from S1900 | — |
-| 448 | [S2007](slices/S2007.md) | Resume a landing's CI watch after the daemon rebuilds itself |  | 2 |  | discovered from S1900 | — |
+| 448 | [S2007](slices/S2007.md) | Resume a landing's CI watch after the daemon rebuilds itself | S | 2 |  | discovered from S1900 | — |
 | 449 | [S2008](slices/S2008.md) | allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied | S | 1 |  |  | — |
 | 450 | [S2009](slices/S2009.md) | allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree |  | - |  |  | — |
 | 451 | [S2010](slices/S2010.md) | flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it |  | - |  |  | — |
