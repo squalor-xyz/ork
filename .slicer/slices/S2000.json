@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #1238 was decided to file it:\n\nProposal: add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text\nRole: ui\nRun: ork-20261216-040328-50f936d8\nProject: ork\nItem: S1963\nEvidence: the brief says \"internal/cli/apimoved.go: none. No fixture prints this file's output\"; I needed a go test -overlay file in my temp directory to read the new text"
+      "body": "A UI pass renders `ork api` output from the CLI fixtures. The feedback behind adj 1238 came from S1963: no fixture printed the output of `internal/cli/apimoved.go`, so the role needed a `go test -overlay` file to read the new text.\n\nS1841 has since added one `ork api moved` step to the `api` fixture. That step shows only a kept order and unmatched added lines. No fixture shows the order-differs row that S1963 worked on, the unmatched removed list, a not-read file, the `--json` form or the no-changes text. A new `api-moved` fixture shows these, so a UI pass can render them with `-render-fixture api-moved`.\n\nThe fixture leaves out the line-cap row (\"cut: N lines omitted\"), which needs more than 150 output lines. The `ork api moved` step in the `api` fixture stays."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go`\n- `internal/engine/clifixtures.go`\n- `internal/engine/clifixtures_test.go`\n- `docs/guide.md`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderAPIMovedFixture` (new, `internal/cli/render_test.go`): the `api-moved` fixture has three steps, headed \"api moved\", \"api moved --json\" and \"api moved\". It asserts the text of steps 1 and 3 after the merge-base line, and decodes step 2 as JSON.\n  - Input for steps 1 and 2: the base sample.go holds Keep, Draw and TestDraw, each followed by a blank line except the last. The branch's sample.go keeps only the package line, a blank line and a changed TestDraw. An untracked draw.go holds Draw, a blank line, Keep, a blank line and the comment \"// Draw moved here.\". An untracked blob.bin holds a NUL byte.\n  - Step 1 expected text after the merge-base line:\n\n        counts: removed 5, added 6, matched 4, unmatched removed 1, unmatched added 2\n        draw.go: order differs, 1 lines out of order\n        unmatched removed:\n        sample.go:7  func TestDraw(t *testing.T) {}\n        unmatched added:\n        sample.go:3  func TestDraw(t *testing.T) { _ = t }\n        draw.go:5  // Draw moved here.\n        not read: blob.bin\n\n  - Step 2 expected JSON values: removed 5, added 6, matched 4, order_kept false, out_of_order one entry (draw.go, count 1), not_read holding only blob.bin, cut 0.\n  - Step 3 input is a fresh worktree with no change. Its expected text after the merge-base line is \"no changes\", with no counts line.\n- `TestCLIFixturesForAPI` (`internal/engine/clifixtures_test.go`): `internal/cli/apimoved.go` maps to exactly `api` and `api-moved`, in that order.\n  - `internal/cli/apirunsplit.go` still gives only `api`.\n  - `internal/cli/apiworktree.go` still gives only `api`.\n- `TestRenderFixtureDocsListEveryFixture` (`internal/cli/render_test.go`): with `api-moved` in `renderFixtureNames`, both docs list it.\n- `TestUIPassBriefListsEveryRenderFixture` (`internal/cli/render_test.go`): with `api-moved` in `renderFixtureNames`, the UI brief's default list names it."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/cli/render_test.go`, add `renderAPIMoved`. Take a worktree from `apiChangedWorktree` and write the three files described under Failing tests with `writeAPIMovedFile`. Take a second, unchanged worktree from `apiChangedWorktree`. Return `renderSteps` of `api moved` and `api moved --json` on the first app, then `api moved` on the second. Give it a short comment that says what it shows.\n2. In the same file, add the row `{name: \"api-moved\", text: renderAPIMoved}` at the end of `renderViews`, and append `api-moved` to `renderFixtureNames`. Keep that variable on one line.\n3. Add `TestRenderAPIMovedFixture`, using `renderStepTexts` with three steps.\n4. In `internal/engine/clifixtures.go`, append an `api-moved` entry that lists only `internal/cli/apimoved.go` to `cliRenderFixtureFiles`, and append `api-moved` to `defaultRenderFixtureNames`. Leave `internal/cli/apimoved.go` in the `api` entry.\n5. In `internal/engine/clifixtures_test.go`, update the loop in `TestCLIFixturesForAPI` so that `internal/cli/apimoved.go` expects `api` and `api-moved`, and the other two files still expect only `api`.\n6. In `docs/guide.md` and `docs/design.md`, add `api-moved` to the `-render-fixture` name list, right after the `api` description. Describe it as `ork api moved` with lines out of order, unmatched lines and a file not read, then its `--json` form, then a branch with no changes. Change existing lines of the paragraph; insert no bare line.\n7. Add the changelog entry: `slicer changelog add S2000 --text 'The api-moved CLI render fixture shows the ork api moved order, unmatched, not-read, JSON and no-changes output.'`\n\nEdited symbols: `renderViews`, `defaultRenderFixtureNames`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: rendering the api-moved fixture shows the order-differs row, both unmatched lists, the not-read file, the JSON form and the no-changes text, without an overlay file.\n\n- `go -C DIR test -run TestRenderAPIMovedFixture ./internal/cli` passes.\n- `go -C DIR test -run TestCLIFixturesForAPI ./internal/engine` passes.\n- `go -C DIR test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli` passes.\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli` passes.\n- `go -C DIR test -run TestUIPassBriefListsEveryRenderFixture ./internal/cli` passes.\n- `go -C DIR test -v -run TestRenderCLIViews ./internal/cli -renders .scratch/s2000 -render-fixture api-moved` passes and writes api-moved.txt under the worktree's scratch directory, with three \"ork api moved\" steps.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
