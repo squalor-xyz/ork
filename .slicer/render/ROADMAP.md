@@ -484,8 +484,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 430 | [S1981](slices/S1981.md) | have the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked | S | 1 |  |  | — |
 | 431 | [S1982](slices/S1982.md) | bash: allow `rm -rf` on a build directory inside the worktree, or say which form is allowed, since `Bash(rm *)` is listed | S | 1 |  |  | — |
 | 432 | [S1983](slices/S1983.md) | ork answer on the CLI records the configured owner as the decider even when ADJ_DECIDED_BY names someone else | S | 1 |  |  | — |
-| 433 | [S1987](slices/S1987.md) | flag a slice that changes a reason template in DialectSelector.cs without touching docs/descriptor.md |  | - |  |  | — |
-| 434 | [S1988](slices/S1988.md) | after an owner answer that asks for fixes, start the implementer round before resuming the architect |  | - |  |  | — |
+| 433 | [S1987](slices/S1987.md) | flag a slice that changes a reason template in DialectSelector.cs without touching docs/descriptor.md | S | 2 |  |  | — |
+| 434 | [S1988](slices/S1988.md) | after an owner answer that asks for fixes, start the implementer round before resuming the architect | S | 2 |  |  | — |
 | 435 | [S1992](slices/S1992.md) | allow `bash <absolute path>/scripts/check.sh` or document that only the relative form is allowed |  | - |  |  | — |
 | 436 | [S1993](slices/S1993.md) | TUI stopped-run hints still say dismiss removes the worktree without a condition |  | 1 |  | discovered from S1923 | — |
 | 437 | [S1994](slices/S1994.md) | Say in the dirty-worktree reply when the kept branch also has unmerged commits |  | 1 |  | discovered from S1923 | — |

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The architect reported this as tool feedback (deterministic-check) on ork in ork run ork-20261215-211627-036c1270, project squalify, item sq-88:\n\nflag a slice that changes a reason template in DialectSelector.cs without touching docs/descriptor.md\n\nEvidence: the suffix at DialectSelector.cs:443 is absent from descriptor.md:737, and neither the implementer nor the reviewer reported it"
+      "body": "Tool feedback from an architect on another project (squalify, item sq-88): a slice changed a reason template in `DialectSelector.cs`, and `docs/descriptor.md` kept the old text. The implementer and the reviewer both missed it.\n\nork does not hardcode another project's file names. Instead, the reviewer and gate briefs get an advisory `## Docs quoting changed strings` section adj 1672. It lists each line under `docs/` that still holds a phrase from a string literal on a source line the branch changes or removes. It works for any project and needs no configuration.\n\nIt has known limits. A suffix added wholly on a new line, with no old line changed, is not caught. Neither is a doc that words the template differently. The squalify files are outside this workspace, so whether this rule would have caught that case is not verified."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/changedstringdocs.go` (new)\n- `internal/engine/changedstringdocs_test.go` (new)\n- `internal/engine/round.go:1144-1146`\n- `internal/engine/round.go:1279-1281`\n- `docs/design.md:4089-4095`\n- `landed-changed/S1987.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestChangedStringDocsSection`: a table over a zero-context diff and a temporary worktree with files under `docs/`. Each row asserts the listed doc lines, or that there is no section. In the cases below, the source is `src/DialectSelector.cs` and the doc is `docs/descriptor.md`.\n\n      suffix on the same line: removed `r = $\"Selected {n} because the model is small\";`, added `r = $\"Selected {n} because the model is small\" + s;`, doc line 3 \"Selected <n> because the model is small\" -> one row naming docs/descriptor.md:3, \"because the model is small\" and src/DialectSelector.cs\n      changed literal: removed \"falls back to the default dialect\", added \"falls back to the generic dialect\", doc holds the old phrase -> one row\n      doc updated: same source change as the suffix case, and the diff adds the doc line that holds the phrase -> no section\n      re-indented only: the removed and added lines are equal after trimming -> no section\n      short or single word: removed literal \"feedback\" or \"a b\", doc holds it -> no section\n      placeholder split: removed \"retry %d of the upload queue\", doc holds \"of the upload queue\" -> one row naming `of the upload queue`\n      test source: the same change in `tests/DialectSelectorTests.cs` or `a_test.go` -> no section\n      outside docs: the phrase is only in `README.md` -> no section\n      cap: 22 matching doc lines -> 20 rows and \"2 more not listed.\"\n\n- `TestChangedStringDocsReviewerAndGateBriefs`: an engine run whose faked branch diff changes a documented literal. The reviewer brief and the gate brief both hold `## Docs quoting changed strings` with the doc line and the word advisory. The run reaches awaiting approval without pausing."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add `internal/engine/changedstringdocs.go`, starting with the SPDX line. It holds `changedStringDocsSection(worktree, diff string) *BriefSection` and the method `(e *Engine) branchChangedStringDocsSection(ctx, rec, change)` adj 1672.\n2. The method returns nil when `change.Err` is set, `change.MergeBase` is empty, no path in `change.Paths` is a checked source file, or the diff read fails. Otherwise it reads the diff with the same `git diff --no-color --no-ext-diff --no-renames --unified=0 MERGEBASE` arguments that `repeatedCommentSection` uses.\n3. A checked source file ends in `.go`, `.cs`, `.js`, `.ts`, `.py` or `.sh`. Skip paths that `skipDecisionKeyPath` skips, paths with a `testdata` element, and names ending in `Test.cs`, `Tests.cs`, `.test.js`, `.test.ts`, `.spec.js`, `.spec.ts` or `_test.py`, or starting with `test_` and ending in `.py`. Take each file's path with `repeatedCommentHeaderPath`, which leaves out deleted files.\n4. For each removed line of a checked file, skip it when it equals, after trimming, an added line of the same file. Otherwise take the contents of its double-quoted literals. Split each at `{...}` placeholders and `%` format verbs, and trim each segment. Keep a segment of at least 12 bytes that holds white space.\n5. Search the `.md` files under the worktree's `docs/` for each segment, case-sensitive, reading each with `readDecisionKeyFile`. Leave out the doc lines the diff adds, using `repeatedCommentAdded`. Leave out a changed doc that has no diff header, because it is untracked and all of it is new.\n6. Build the section titled `Docs quoting changed strings`. Give one row for each doc line, naming `docs/FILE:LINE`, the first matching segment and its source file. Sort by doc path and then line, list at most 20 rows, and count the rest as \"N more not listed.\" End with a sentence that asks the role to check that each line is still correct, and say the check is advisory and does not block the run. Return nil when there are no rows.\n7. In `internal/engine/round.go`, append the section in both the reviewer block and the gate block of `runRound`, directly after the `staleDocsSection` call.\n8. Add the tests in `internal/engine/changedstringdocs_test.go`. Use `globGrantHarness` or the harness in `internal/engine/wsdrift_test.go` for the engine test.\n9. In `docs/design.md`, add a new *proposed* (S1987) bullet after the `## Repeated comment blocks` bullet, with a blank line before and after it. State the source files, the segment rule, the doc lines left out, the cap and that the section is advisory. Cite (`internal/engine/changedstringdocs.go`, `changedStringDocsSection`).\n10. Run `slicer changelog add S1987 --text 'Reviewer and gate briefs list docs lines that still hold a phrase from a string the branch changes or removes.'`\n\nEdited symbols: `runRound`\nAdded calls: `git diff`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a branch changes a source line whose string is still quoted under docs, the reviewer and gate briefs name that doc line, and they say nothing when the branch already updated it.\n\n- `go -C DIR test -v -run TestChangedStringDocsSection ./internal/engine` passes, including the suffix, doc updated and cap rows.\n- `go -C DIR test -v -run TestChangedStringDocsReviewerAndGateBriefs ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

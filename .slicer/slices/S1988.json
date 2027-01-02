@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261215-211627-036c1270, project squalify, item sq-88:\n\nafter an owner answer that asks for fixes, start the implementer round before resuming the architect\n\nEvidence: this round resumed the architect on an unchanged tree, so all three findings could only be reported NOT-FIXED"
+      "body": "When the architect asks an owner question and the answer asks for a fix, ork resumes the architect first (`Engine.answerQuestion` returns the run to the `architect` state). No implementer round has run, so the tree is unchanged, and the resumed architect can only report its findings as NOT-FIXED. The reported evidence is ork run `ork-20261215-211627-036c1270` (project squalify, sq-88), where all three findings came back NOT-FIXED.\n\nork should run the implementer round first, with the architect's report and the owner's answer, and resume the architect after the checks are green. An answer asks for fixes when it picks an option tagged `[change]`, the rule adj 1169 uses for owner findings adj 1673. Any other answer resumes the architect at once, as today. The resumed architect's report still goes to an implementer round (`slice.architect-report`, adj 150), and the architect still runs before the gate (`slice.architect-order`, adj 123)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/states.go`\n- `internal/engine/architect_test.go`\n- `docs/design.md`\n- `landed-changed/S1988.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestArchitectAnswerPicksTheNextRole` in `internal/engine/architect_test.go`: a table test over the owner's answer. The architect's first report asks a question with the options `1. [change] cap: limit it` and `2. [keep] leave: keep it`, with session `architect-session`. Its later reports ask nothing. The run is reloaded from the store before the answer. Each case asserts the exact role order and that the run ends awaiting approval.\n  - answer `1`: implementer-1, reviewer-1, architect-1, implementer-2, architect-2, implementer-3, gate-3\n  - answer `cap`: the same order as answer `1`\n  - answer `2`: implementer-1, reviewer-1, architect-1, architect-1, implementer-2, gate-2\n  - answer `do what you think is best` (names no option) adj 1673: the same order as answer `2`\n  - In the `[change]` cases, the implementer-2 brief holds the Architect findings section and the answer under \"Answers the owner gave other roles\", and does not hold \"Your report asked the owner\".\n  - In the `[change]` cases, the architect-2 request resumes `architect-session`, and its brief holds the Owner answer section with the question and the answer."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/states.go`, add a helper beside `beforeGate` that takes the run record and returns the architect question that is owed a fix round, if any. Take the newest entry of `Record.Questions` with `Question.Role` equal to `RoleArchitect`. It qualifies when `Question.Ask` is not nil, `Question.Answer` is not empty, `changeAnswer` accepts the answer adj 1673, and `Record.Roles` holds no architect entry with a later round and an ok exit. Check `Question.Ask` for nil before the call, because `chosenOption` reads its options.\n2. In `Engine.architect`, when the helper returns a question of the current round, start the fix round and do not run the architect. Clear `Record.Pending`, so the implementer does not get the architect's answer as its own. Then call `bumpRound` with feedback of kind `architect` whose file is the report that `roundReport` gives for `RoleArchitect`. `bumpRound` keeps the round limit: at the limit the run pauses for more rounds. This reads only the run record, so a daemon restart takes the same path. Leave `answerQuestion` unchanged. The implementer gets the answer through `otherAnswersSection`.\n3. In `Engine.architect`, when the helper returns a question of an earlier round, add `RoleArchitect` to the round's `resumeFrom` and append the section that `pendingKindSection` builds for an answered question (`Pending.Question`, `Pending.Answer` and `Pending.Key` taken from the `Question`). Do this with sections, not with a new `Pending`, so that a shape retry or a budget grant keeps its own pause context.\n4. In `Engine.beforeGate`, inside the lineup check, return `runrec.StateArchitect` when the helper returns a question, before the loop that sends a run with any architect entry to the gate. A red check round between the fix and the architect then keeps the architect owed.\n5. In `docs/design.md`, extend the **architect:** bullet of the role list: an answer to the architect's question that picks a `[change]` option starts the implementer fix round first, and the architect resumes after the green checks (adj 1169, adj 150) adj 1673.\n6. Write the changelog entry with `slicer changelog add S1988 --text '...'`.\n\nEdited symbols: `architect`, `beforeGate`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when the owner answers an architect question with an option that changes the slice, the implementer fix round runs next and the architect resumes only after it, on the changed tree; any other answer resumes the architect at once.\n\n- `go -C DIR test -run TestArchitectAnswerPicksTheNextRole ./internal/engine`\n- `go -C DIR test -run TestArchitectOwnerQuestionResumesAfterReload ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
