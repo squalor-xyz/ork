@@ -1270,7 +1270,9 @@ slice.
     `ork api config` printing a string, a list, `--json` and a refused key,
     then `ork api refs`, `changed`, `moved`, `run-split` and `worktree`; a
     test requires every `ork api` subcommand to be shown by an `api` or
-    `api-*` fixture),
+    `api-*` fixture), `api-moved` (S2000; `ork api moved` with lines out of
+    order, unmatched lines and a file not read, then its `--json` form, then a
+    branch with no changes),
     `api-tests` (S1011, *proposed*; `ork api tests` passing with a skipped
     count, with a failed test and a failed package, exiting with no failure
     with and without a stderr tail, and the JSON form), `feedback`

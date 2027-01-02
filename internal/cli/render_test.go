@@ -174,6 +174,7 @@ func renderViews() []renderView {
 		{name: "handoff-save", text: renderHandoffSave},
 		{name: "ai-tick-skill", text: renderAITickSkill},
 		{name: "api-refs-guards", text: renderAPIRefsGuards},
+		{name: "api-moved", text: renderAPIMoved},
 	}
 }
 
@@ -1412,6 +1413,21 @@ func renderAPI(t *testing.T) string {
 	)
 }
 
+// renderAPIMoved is ork api moved with lines out of order, unmatched lines and
+// a file not read, its --json form, and a branch with no changes.
+func renderAPIMoved(t *testing.T) string {
+	app, wt := apiChangedWorktree(t)
+	writeAPIMovedFile(t, filepath.Join(wt, "sample.go"), "package sample\n\nfunc TestDraw(t *testing.T) { _ = t }\n")
+	writeAPIMovedFile(t, filepath.Join(wt, "draw.go"), "func Draw() {}\n\nfunc Keep() {}\n\n// Draw moved here.\n")
+	writeAPIMovedFile(t, filepath.Join(wt, "blob.bin"), "\x00")
+	unchanged, _ := apiChangedWorktree(t)
+	return renderSteps(t,
+		renderStep{app, []string{"api", "moved"}},
+		renderStep{app, []string{"api", "moved", "--json"}},
+		renderStep{unchanged, []string{"api", "moved"}},
+	)
+}
+
 // renderAPITests is ork api tests (S1011, adj 909) against the fake go of
 // apitests_test.go: passing with a skipped count, a failed test and a failed
 // package, an exit with no failure with a stderr tail and with no stderr, and
@@ -2036,7 +2052,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-fields", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill", "api-refs-guards"}
+var renderFixtureNames = []string{"projects-set", "projects-set-fields", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "stats-trial", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save", "ai-tick-skill", "api-refs-guards", "api-moved"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -2475,6 +2491,68 @@ func renderStepTexts(t *testing.T, fixture string, want int) []string {
 		t.Fatalf("%s has %d steps, want %d:\n%s", fixture, len(steps), want, text)
 	}
 	return steps
+}
+
+func TestRenderAPIMovedFixture(t *testing.T) {
+	steps := renderStepTexts(t, "api-moved", 3)
+	for i, want := range []string{"api moved", "api moved --json", "api moved"} {
+		if header, _, _ := strings.Cut(steps[i], "\n"); header != want {
+			t.Errorf("step %d header %q, want %q", i+1, header, want)
+		}
+	}
+	after := func(step string) string {
+		parts := strings.SplitN(step, "\n", 4)
+		if len(parts) != 4 {
+			t.Fatalf("step has no merge-base line:\n%s", step)
+		}
+		return parts[3]
+	}
+	wantText := "counts: removed 5, added 6, matched 4, unmatched removed 1, unmatched added 2\n" +
+		"draw.go: order differs, 1 lines out of order\n" +
+		"unmatched removed:\n" +
+		"sample.go:7  func TestDraw(t *testing.T) {}\n" +
+		"unmatched added:\n" +
+		"sample.go:3  func TestDraw(t *testing.T) { _ = t }\n" +
+		"draw.go:5  // Draw moved here.\n" +
+		"not read: blob.bin\n"
+	if got := after(steps[0]); got != wantText {
+		t.Errorf("step 1 after merge-base = %q, want %q", got, wantText)
+	}
+	var doc movedDoc
+	if _, body, _ := strings.Cut(steps[1], "\n"); true {
+		if err := json.Unmarshal([]byte(body), &doc); err != nil {
+			t.Fatalf("step 2 is not JSON: %v\n%s", err, steps[1])
+		}
+	}
+	if doc.Removed != 5 || doc.Added != 6 || doc.Matched != 4 || doc.OrderKept || doc.Cut != 0 {
+		t.Errorf("step 2 counts = removed %d added %d matched %d order_kept %v cut %d, want 5, 6, 4, false, 0", doc.Removed, doc.Added, doc.Matched, doc.OrderKept, doc.Cut)
+	}
+	// Presence check: decode the zero-valued keys as pointers so a missing
+	// or null order_kept / cut does not pass as the expected zero value.
+	var presence struct {
+		OrderKept *bool `json:"order_kept"`
+		Cut       *int  `json:"cut"`
+	}
+	if _, body, _ := strings.Cut(steps[1], "\n"); true {
+		if err := json.Unmarshal([]byte(body), &presence); err != nil {
+			t.Fatalf("step 2 is not JSON: %v\n%s", err, steps[1])
+		}
+	}
+	if presence.OrderKept == nil || *presence.OrderKept {
+		t.Errorf("step 2 order_kept = %v, want present and false", presence.OrderKept)
+	}
+	if presence.Cut == nil || *presence.Cut != 0 {
+		t.Errorf("step 2 cut = %v, want present and 0", presence.Cut)
+	}
+	if !reflect.DeepEqual(doc.OutOfOrder, []movedOrder{{Path: "draw.go", Count: 1}}) {
+		t.Errorf("step 2 out_of_order = %v, want one draw.go entry with count 1", doc.OutOfOrder)
+	}
+	if !reflect.DeepEqual(doc.NotRead, []string{"blob.bin"}) {
+		t.Errorf("step 2 not_read = %v, want only blob.bin", doc.NotRead)
+	}
+	if got := after(steps[2]); got != "no changes\n" {
+		t.Errorf("step 3 after merge-base = %q, want %q", got, "no changes\n")
+	}
 }
 
 // requireRender fails for each string the text lacks (or, with absent set, has).

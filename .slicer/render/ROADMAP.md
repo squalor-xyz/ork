@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 330 · done 1326 · retired 588
+2244 items · — 329 · done 1327 · retired 588
 
 ## v1.6
 
@@ -494,7 +494,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 440 | [S1997](slices/S1997.md) | Decide whether tracking-only changes should keep a dismissed worktree |  | 1 |  | discovered from S1923 | — |
 | 441 | [S1998](slices/S1998.md) | Say "number of changed paths" in the design.md run.dismiss paragraph |  | 1 |  | discovered from S1923 | — |
 | 442 | [S1999](slices/S1999.md) | cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists | S | 1 |  | discovered from S1809 | — |
-| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text | S | 1 |  | discovered from S1963 | — |
+| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text | S | 1 |  | discovered from S1963 | done |
 | 444 | [S2003](slices/S2003.md) | let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief | S | 1 |  |  | — |
 | 445 | [S2004](slices/S2004.md) | allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition |  | - |  | Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261). | retired |
 | 446 | [S2005](slices/S2005.md) | edit: keep a trailing space in the replacement text |  | - |  |  | — |
