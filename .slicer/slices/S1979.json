@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S134, project slicer-go, item S134:\n\nresolve shorthand reference paths against the slice's Files entries before reporting them as not found\n\nEvidence: e2e/mutation.json was reported missing although Files lists parity/scenarios/e2e/mutation.json"
+      "body": "The spec check adds an advisory list, \"Reference paths not found\", to its brief. The list names each backticked relative path in a slice's sections, other than Files, that is neither in Files nor in the checkout. `bareRefPathFindings` in `internal/engine/barerefpaths.go` compares such a path with the Files entries only as a whole cleaned path.\n\nA slice often lists the full path in Files and then uses a shorter tail of it in prose. In the spec check of slicer-go S134, e2e/mutation.json was reported missing although Files listed parity/scenarios/e2e/mutation.json. That is a false finding that the spec check role has to read and dismiss. A shorthand that matches the end of a Files entry should count as listed."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/barerefpaths.go`\n- `internal/engine/barerefpaths_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBareRefPathFindings`: new table rows in the existing test. The shared Files fixture also lists parity/scenarios/e2e/mutation.json, and none of the paths below exists in the temporary checkout. A path that is a whole-component tail of a Files entry gives no finding. Every other path is still listed. The two rows with no finding fail before the change.\n  - Why names e2e/mutation.json: no finding.\n  - Why names scenarios/e2e/mutation.json with the line anchor :3-9: no finding.\n  - Why names 2e/mutation.json, a text suffix that does not start at a path component: one finding for 2e/mutation.json.\n  - Why names e2e/other.json: one finding for e2e/other.json.\n  - Why names scenarios/e2e, a directory part with no file name: no finding, as before, because it has no extension.\n  - Why names x/parity/scenarios/e2e/mutation.json, longer than the Files entry: one finding for that path."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/barerefpaths.go`, change `bareRefPathFindings` so that a path counts as listed when its cleaned form equals a cleaned Files entry, or when a cleaned Files entry ends with a \"/\" followed by that cleaned form. Entries marked (new) count like any other entry, as they do now. Any one matching entry is enough, also when several entries match. A matched path is left out of the list with no other note. Keep the other skip rules and the finding text as they are.\n2. Update the doc comment of `bareRefPathFindings` to state the tail match.\n3. In `docs/design.md`, in the paragraph that names `bareRefPathFindings`, extend an existing line (do not insert a bare line) to say that a path that is the tail of a Files entry, starting at a \"/\" boundary, counts as listed in Files (S1979). Keep the paragraph's advisory wording.\n4. Write the changelog entry with `slicer changelog add S1979 --text 'The spec check no longer lists a shorthand path under Reference paths not found when it is the tail of a path in the slice Files section.'`\n\nEdited symbols: `bareRefPathFindings`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a shortened path that matches the end of a Files entry is no longer listed under Reference paths not found, while a path that matches no Files entry and is not in the checkout is still listed.\n\n- `go -C DIR test -v -run TestBareRefPathFindings ./internal/engine` exits 0 and shows a PASS line for the test.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
