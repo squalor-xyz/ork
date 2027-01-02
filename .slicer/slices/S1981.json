@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nhave the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked\n\nEvidence: `bash scripts/check.sh` created `proto/target/` inside the worktree, which git reports as untracked"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nhave the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked\n\nEvidence: `bash scripts/check.sh` created `proto/target/` inside the worktree, which git reports as untracked\n\nBoth remedies in the title change files that belong to ainal: its check script or its git ignore rules. ork's checkout has no `scripts/check.sh` and no `proto/` directory, and a search of ork's non-test Go code under `internal` for \"cargo\" finds nothing. ork therefore makes no change, and this slice is closed as not ork work adj 1671."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `.gitignore` is listed only as a reference and is not changed. It is ork's own ignore file, and ainal's `proto/target/` does not belong in it. The slice changes no file adj 1671."
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Change no file in ork and none in ainal. Close the slice as not ork work adj 1671."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the slice is closed as not ork work, and no product file in ork or ainal has changed.\n\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
