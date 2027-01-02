@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2244 items · — 329 · done 1327 · retired 588
+2244 items · — 328 · done 1328 · retired 588
 
 ## v1.6
 
@@ -494,7 +494,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 440 | [S1997](slices/S1997.md) | Decide whether tracking-only changes should keep a dismissed worktree |  | 1 |  | discovered from S1923 | — |
 | 441 | [S1998](slices/S1998.md) | Say "number of changed paths" in the design.md run.dismiss paragraph |  | 1 |  | discovered from S1923 | — |
 | 442 | [S1999](slices/S1999.md) | cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists | S | 1 |  | discovered from S1809 | — |
-| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text | S | 1 |  | discovered from S1963 | — |
+| 443 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text | S | 1 |  | discovered from S1963 | done |
 | 444 | [S2003](slices/S2003.md) | let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief | S | 1 |  |  | done |
 | 445 | [S2004](slices/S2004.md) | allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition |  | - |  | Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261). | retired |
 | 446 | [S2005](slices/S2005.md) | edit: keep a trailing space in the replacement text |  | - |  |  | — |
@@ -508,12 +508,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 454 | [S2013](slices/S2013.md) | Add CLI render fixtures for an auto-on project's questions |  | 1 |  | discovered from S1985 | — |
 | 455 | [S2014](slices/S2014.md) | Label question-step errors apart from handoff errors in ork auto status |  | 1 |  | discovered from S1985 | — |
 | 456 | [S2015](slices/S2015.md) | Send one notice per open spec question, and send a re-asked keyed question again |  | 1 |  | discovered from S1985 | — |
-| 457 | [S2017](slices/S2017.md) | Do not report a path as not found when the slice's own Implement step creates it under an ignored cache directory |  | - |  |  | — |
+| 457 | [S2017](slices/S2017.md) | Do not report a path as not found when the slice's own Implement step creates it under an ignored cache directory | S | 2 |  |  | — |
 | 458 | [S2019](slices/S2019.md) | allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form |  | - |  |  | — |
 | 459 | [S2020](slices/S2020.md) | leave a test out of the "Failing tests outside Files" list when its entry says it is existing and unchanged |  | - |  | discovered from S2018 | — |
 | 460 | [S2022](slices/S2022.md) | Resolve a citation written as "ork adj N" in the ork project, or mark it as external, instead of looking it up as a local record |  | - |  |  | — |
 | 461 | [S2024](slices/S2024.md) | Create the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files |  | - |  |  | — |
-| 462 | [S2025](slices/S2025.md) | Allow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round |  | - |  |  | — |
+| 462 | [S2025](slices/S2025.md) | Allow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round | S | 1 |  |  | — |
 | 463 | [S2026](slices/S2026.md) | Do not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten |  | - |  |  | — |
 | 464 | [S2027](slices/S2027.md) | Build the implementer mutation command with the package that holds the named test, not the package of the mutated file |  | - |  |  | — |
 | 465 | [S2028](slices/S2028.md) | skip paths that a slice's own Check command writes, such as a -coverprofile target, when listing reference paths not found |  | - |  |  | — |

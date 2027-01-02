@@ -134,7 +134,10 @@ func TestCLIFixturesForAPI(t *testing.T) {
 	if strings.Contains(body, "No fixture prints this file's output") {
 		t.Errorf("the section says no fixture prints %s:\n%s", path, body)
 	}
-	for _, path := range []string{"internal/cli/apimoved.go", "internal/cli/apirunsplit.go", "internal/cli/apiworktree.go"} {
+	if got := cliFixturesFor(cliRenderFixtureFiles, "internal/cli/apimoved.go"); !reflect.DeepEqual(got, []string{"api", "api-moved"}) {
+		t.Errorf("cliFixturesFor(internal/cli/apimoved.go) = %v, want [api api-moved]", got)
+	}
+	for _, path := range []string{"internal/cli/apirunsplit.go", "internal/cli/apiworktree.go"} {
 		if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, []string{"api"}) {
 			t.Errorf("cliFixturesFor(%s) = %v, want [api]", path, got)
 		}

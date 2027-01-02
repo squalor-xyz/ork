@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2244 items · — 329 · done 1327 · retired 588</p>
+<p class="summary">2244 items · — 328 · done 1328 · retired 588</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S2169</td><td>Pass a long codex or codex-local prompt on stdin: a brief over the exec limit stops the round before it starts</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -494,7 +494,7 @@
 <tr class="open"><td>440</td><td>S1997</td><td>Decide whether tracking-only changes should keep a dismissed worktree</td><td></td><td>1</td><td></td><td>discovered from S1923</td><td class="status">—</td></tr>
 <tr class="open"><td>441</td><td>S1998</td><td>Say &quot;number of changed paths&quot; in the design.md run.dismiss paragraph</td><td></td><td>1</td><td></td><td>discovered from S1923</td><td class="status">—</td></tr>
 <tr class="open"><td>442</td><td>S1999</td><td>cut the slicer check --json block in the Ork round check result section down to the run item&#x27;s own warnings, since a separate per-item section already exists</td><td>S</td><td>1</td><td></td><td>discovered from S1809</td><td class="status">—</td></tr>
-<tr class="open"><td>443</td><td>S2000</td><td>add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text</td><td>S</td><td>1</td><td></td><td>discovered from S1963</td><td class="status">—</td></tr>
+<tr class="done"><td>443</td><td>S2000</td><td>add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text</td><td>S</td><td>1</td><td></td><td>discovered from S1963</td><td class="status">done</td></tr>
 <tr class="done"><td>444</td><td>S2003</td><td>let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="retired"><td>445</td><td>S2004</td><td>allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition</td><td></td><td>-</td><td></td><td>Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261).</td><td class="status">retired</td></tr>
 <tr class="open"><td>446</td><td>S2005</td><td>edit: keep a trailing space in the replacement text</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -508,12 +508,12 @@
 <tr class="open"><td>454</td><td>S2013</td><td>Add CLI render fixtures for an auto-on project&#x27;s questions</td><td></td><td>1</td><td></td><td>discovered from S1985</td><td class="status">—</td></tr>
 <tr class="open"><td>455</td><td>S2014</td><td>Label question-step errors apart from handoff errors in ork auto status</td><td></td><td>1</td><td></td><td>discovered from S1985</td><td class="status">—</td></tr>
 <tr class="open"><td>456</td><td>S2015</td><td>Send one notice per open spec question, and send a re-asked keyed question again</td><td></td><td>1</td><td></td><td>discovered from S1985</td><td class="status">—</td></tr>
-<tr class="open"><td>457</td><td>S2017</td><td>Do not report a path as not found when the slice&#x27;s own Implement step creates it under an ignored cache directory</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="open"><td>457</td><td>S2017</td><td>Do not report a path as not found when the slice&#x27;s own Implement step creates it under an ignored cache directory</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>458</td><td>S2019</td><td>allow `. scripts/env.sh` in the implementer&#x27;s Bash allow-list, or name it in the brief as a permitted form</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>459</td><td>S2020</td><td>leave a test out of the &quot;Failing tests outside Files&quot; list when its entry says it is existing and unchanged</td><td></td><td>-</td><td></td><td>discovered from S2018</td><td class="status">—</td></tr>
 <tr class="open"><td>460</td><td>S2022</td><td>Resolve a citation written as &quot;ork adj N&quot; in the ork project, or mark it as external, instead of looking it up as a local record</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>461</td><td>S2024</td><td>Create the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>462</td><td>S2025</td><td>Allow `go -C DIR tool cover -func=FILE` in the role&#x27;s allowed command forms so the coverage check can run in-round</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="open"><td>462</td><td>S2025</td><td>Allow `go -C DIR tool cover -func=FILE` in the role&#x27;s allowed command forms so the coverage check can run in-round</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>463</td><td>S2026</td><td>Do not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>464</td><td>S2027</td><td>Build the implementer mutation command with the package that holds the named test, not the package of the mutated file</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>465</td><td>S2028</td><td>skip paths that a slice&#x27;s own Check command writes, such as a -coverprofile target, when listing reference paths not found</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
