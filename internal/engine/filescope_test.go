@@ -365,6 +365,37 @@ func TestScopeSectionKeepsTheListWhenPrefixReadFails(t *testing.T) {
 	}
 }
 
+// S1975: the project's own .slicer folder under its subfolder prefix is exempt,
+// other unlisted paths including another project's .slicer folder still report.
+func TestScopeSectionExemptsProjectTrackingFiles(t *testing.T) {
+	t.Run("own tracking files exempt", func(t *testing.T) {
+		h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00 M libraries/p/.slicer/index.json\x00 M libraries/p/.slicer/render/ROADMAP.md\x00 M .slicer/index.json\x00", "", func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
+		})
+		writeFile(t, filepath.Join(subfolderOf(h.W), "README.md"), "p\n")
+		e := &Engine{d: h.deps, proj: registry.Project{Path: h.P}}
+		if section := e.scopeSection(context.Background(), runrec.Record{Item: item, Worktree: h.W}); section != nil {
+			t.Errorf("scope section reports exempt files: %+v", section)
+		}
+	})
+	t.Run("other unlisted paths still report", func(t *testing.T) {
+		h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/.slicer/index.json\x00 M libraries/p/src/b.cs\x00 M libraries/p/.slicer-notes/x.md\x00 M libraries/q/.slicer/index.json\x00", "", func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
+		})
+		writeFile(t, filepath.Join(subfolderOf(h.W), "README.md"), "p\n")
+		e := &Engine{d: h.deps, proj: registry.Project{Path: h.P}}
+		section := e.scopeSection(context.Background(), runrec.Record{Item: item, Worktree: h.W})
+		if section == nil {
+			t.Fatal("scope section is nil")
+		}
+		body := strings.SplitN(section.Body, "\n\n", 2)[0]
+		want := "- libraries/p/.slicer-notes/x.md\n- libraries/p/src/b.cs\n- libraries/q/.slicer/index.json"
+		if body != want {
+			t.Errorf("scope section body = %q, want %q", body, want)
+		}
+	})
+}
+
 // S1643: the item's changelog entry is project-relative, so the prefix applies to it too.
 func TestGateBriefScopeResolvesProjectPrefixForTheChangelogEntry(t *testing.T) {
 	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00?? libraries/p/landed-changed/S04.md\x00?? libraries/p/landed-changed/S05.md\x00", "", func(P, W string) []clitest.Route {

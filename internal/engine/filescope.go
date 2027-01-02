@@ -113,12 +113,14 @@ func (e *Engine) scopeSection(ctx context.Context, rec runrec.Record) *BriefSect
 	}
 	// S1643: git status paths are relative to the repository root, while the Files
 	// list and the changelog entry are relative to the project. A prefix read error
-	// leaves the list as it is.
+	// leaves the list as it is. S1975: the project's own .slicer folder under the
+	// prefix is exempt too, so its tracking files are not flagged.
 	if prefix, err := projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path); err == nil && prefix != "" {
-		joined := make([]string, len(allowed))
+		joined := make([]string, len(allowed)+1)
 		for i, entry := range allowed {
 			joined[i] = prefix + entry
 		}
+		joined[len(allowed)] = prefix + ".slicer"
 		allowed = joined
 	}
 	warnings := ScopeWarnings(changed, allowed)

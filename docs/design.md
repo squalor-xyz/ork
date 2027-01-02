@@ -1624,7 +1624,7 @@ slice.
   as for any red round. A failed config read pauses the run in `gate` (pending
   kind `error`) with a reason that starts `changelog entry check: `. The
   item's own entry file is added to the Files list for the `Out of scope
-  files` section, so it is never flagged there. In a project in a repository subfolder, the Files paths and the entry are joined to the project prefix first, because git status paths are relative to the repository (`internal/engine/filescope.go`, `scopeSection`). *Proposed* (S1553): while the
+  files` section, so it is never flagged there. In a project in a repository subfolder, the Files paths and the entry are joined to the project prefix first, because git status paths are relative to the repository (`internal/engine/filescope.go`, `scopeSection`). *Proposed* (S1975): the project's own `.slicer/` folder under that prefix is exempt there too. *Proposed* (S1553): while the
   entry is missing, each implementer brief of a first or fix round has a
   Changelog entry section that names the path and the `slicer changelog add`
   command (`internal/engine/changelog.go`, `changelogSection`). A failed config
