@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S135, project slicer-go, item S135:\n\nallow read-only `slicer status` for the spec-check role, or say in the brief that it is denied\n\nEvidence: command `slicer status --root /home/jon/code/squalor-xyz/slicer-go --json --lean` returned \"Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically.\" and \"What required approval: This command requires approval\"; `slicer list` gave the information needed"
+      "body": "A spec check of slicer-go S135 ran `slicer status --root DIR --json --lean`, was denied because no approval surface exists, and fell back to `slicer list`. S2176 (adj 1427) has since given the spec check and the spec draft `slicer status`, through `SpecTrackerReads`. The shared read-only list, `LocalReadOnlyAllowlist`, still lacks it. A claude or claude-local reviewer, gate, architect or UI pass is therefore still denied this command.\n\nThe owner chose to add `slicer status` to the shared read-only allowlist (adj 1264, option 1, allow-read-only). Every read-only cloud and local role that uses that list can then run it. The command only reads, like the other slicer reads already on the list."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go`\n- `internal/engine/perm_test.go`\n- `internal/daemon/runner_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReadOnlyAllowlistAdmitsSlicerStatus` (new, in `internal/engine/perm_test.go`): the lists from `LocalReadOnlyAllowlist`, `CloudUIAllowlist` and `ReviewerGateReadOnlyAllowlist`, each for worktree `/w`, admit `slicer status` and still deny slicer writes. It uses the existing `allowlistMatches` helper.\n  - `slicer status` is admitted.\n  - `slicer status --root /w --json --lean` is admitted (the shape that was denied).\n  - `slicer status -r` is admitted (it reports on every project below the start directory, and only reads).\n  - `slicer set S1 --status done` is denied (it holds the word status but is a write).\n  - `slicer start S1` is denied.\n- `TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList` (existing, in `internal/daemon/runner_test.go`): the `localReadOnlyTemplate` constant gains `Bash(slicer status*)` right after `Bash(slicer check*)`. Each read-only role's allowlist and argv then equal the new list. The test fails until `LocalReadOnlyAllowlist` holds the entry at that place.\n  - A spec check and a spec draft hold the entry twice, once from the shared list and once from `SpecTrackerReads`. The test's expected string already appends `SpecTrackerReads`, so it expects both."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the tests first. Add `TestReadOnlyAllowlistAdmitsSlicerStatus` to `internal/engine/perm_test.go`, and add `Bash(slicer status*)` after `Bash(slicer check*)` in `localReadOnlyTemplate` in `internal/daemon/runner_test.go`.\n2. In `internal/engine/perm.go`, add `Bash(slicer status*)` to `LocalReadOnlyAllowlist`, right after `Bash(slicer check*)` (adj 1264).\n3. In the doc comment of `LocalReadOnlyAllowlist`, say that it includes `slicer status` (S2008, adj 1264), and that the trailing `*` admits `-r`, which reads every project below the start directory.\n4. Leave `specTrackerReads` as it is. `ResolvePermission` returns it for the spec roles, and `TestSpecRolesGetTheTrackerReads` expects `slicer status` there. The repeated entry in a spec role's argv is harmless. In that test's comment in `internal/engine/perm_test.go`, note that `slicer status` is now also on the shared list (adj 1264), so the other read-only roles may run it too.\n5. Leave `partSlicerReads` and the implementer presets as they are. A part is not a read-only role.\n6. In `docs/design.md`, in the **Permissions** bullet (`launch.permissions`), add `slicer status` (S2008, adj 1264) to the sentence that lists what the shared list allows. Change the existing lines and insert no bare line.\n7. Write the changelog entry with `slicer changelog add S2008 --text 'Read-only Claude roles, such as the reviewer and the gate, may now run slicer status.'`.\n\nEdited symbols: `LocalReadOnlyAllowlist`\n\nAdded calls: none"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a read-only Claude role, such as a reviewer or a gate, can run slicer status without a permission denial, and slicer commands that write stay denied.\n\n- `go -C DIR test -v -run TestReadOnlyAllowlistAdmitsSlicerStatus ./internal/engine` passes and prints a PASS line for that test.\n- `go -C DIR test -v -run TestSpecRolesGetTheTrackerReads ./internal/engine` passes and prints a PASS line for that test.\n- `go -C DIR test -v -run TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList ./internal/daemon` passes and prints a PASS line for that test and each of its role subtests.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
